@@ -1,0 +1,51 @@
+# MarginGuard profile overlay — applied after dsh-base and dsh-web-app.
+#
+# Scope (user decision, 2026-12-08): keep everything from DeepSeek Harness
+# except (1) the user-facing plugin system, (2) the DeepSeek account sign-in,
+# and (3) the DeepSeek logo. The Cordis plugin *runtime* stays: it is how dsh
+# composes its own agent loop, tools, sessions, and UI, and removing it would
+# remove the product itself. What goes away is the manager/market surface and
+# the ability to install plugins from the UI.
+#
+# API-key model access stays. Only the browser account sign-in is removed, so
+# any OpenAI-compatible provider (DeepSeek, Qwen, Kimi, Ollama, …) can still be
+# configured on the Models page.
+
+# ---- 1. plugin system: UI, manager service, inventory, preset tools ----------
+- id: tool-plugin-manager
+  disabled: true
+- id: plugin-manager
+  disabled: true
+- id: plugin-package-inventory-deepseek
+  disabled: true
+- id: ui-plugin-manager
+  disabled: true
+- id: ui-settings-plugins
+  disabled: true
+- id: ui-settings-plugin-inventory
+  disabled: true
+
+# ---- 2. DeepSeek account sign-in (keep API-key routes) ----------------------
+- id: deepseek-account
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: ui-account-notifications
+  disabled: true
+
+# ---- 3. brand: replace the official DeepSeek artwork -----------------------
+- id: ui-brand-official
+  disabled: true
+
+- insert:
+    - id: marginguard-brand
+      name: '@marginguard/dsh-brand'
+
+# The upstream first-run notice introduces DeepSeek Harness and its plugin
+# ecosystem. Mark it acknowledged so new sessions start on the product surface
+# instead; MarginGuard's own onboarding lives in the model settings page.
+- id: ui-settings-general
+  config:
+    welcomeNoticeVersion: '9999-01-01'
