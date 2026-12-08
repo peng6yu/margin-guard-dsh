@@ -85,7 +85,15 @@
 - id: ui-trajectory
   disabled: true
 
-# ---- 8. brand: replace the official DeepSeek artwork -----------------------
+# ---- 8. startup: no API-key modal ------------------------------------------
+# The first-run credential dialog covers the workspace before the user has done
+# anything. Model configuration is one click away in Settings → Models, so the
+# product should open on the workspace instead of a gate.
+- id: ui-settings-models
+  config:
+    credentialOnboarding: false
+
+# ---- 9. brand: replace the official DeepSeek artwork -----------------------
 - id: ui-brand-official
   disabled: true
 
