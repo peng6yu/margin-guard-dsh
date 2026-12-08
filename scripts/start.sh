@@ -17,4 +17,13 @@ if [[ ! -f "$DSH_HOME/profiles/web/cordis.patch.yml" ]]; then
   exit 1
 fi
 
+# Refuse to start on an unstripped base. A freshly fetched vendor/dsh carries
+# the upstream bundle edits only until bootstrap re-applies them, so starting
+# without this check would quietly serve the DeepSeek-branded surface.
+if ! bash "$ROOT/scripts/check.sh" >/dev/null 2>&1; then
+  echo "The composition is not stripped. Run npm run bootstrap first." >&2
+  echo "Diagnose with: bash scripts/check.sh" >&2
+  exit 1
+fi
+
 exec node "$DSH_BIN" web --port "$PORT" --no-open
