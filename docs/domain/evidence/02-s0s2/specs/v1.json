@@ -1,0 +1,298 @@
+{
+  "schema_version": "1.0",
+  "spec": "v1",
+  "origin": "greenfield",
+  "goal": {
+    "raw": "（用户尚未描述，待补充）",
+    "structured": {
+      "main_function": "",
+      "scene": "",
+      "unknowns": [
+        "电池续航目标未确认"
+      ]
+    }
+  },
+  "architecture": [
+    {
+      "path": "power.regulator",
+      "state": "decided",
+      "choice": "buck_boost",
+      "reason": "锂电 3.0–4.2V 跨过 3.3V，LDO 与纯 Buck 在 3.0V 时都无法输出 3.3V",
+      "decided_by": "user_confirmed",
+      "alternatives": [
+        "ldo",
+        "buck"
+      ],
+      "blocking": true,
+      "decided_at": null
+    },
+    {
+      "path": "comms.radio",
+      "state": "decided",
+      "choice": "ble",
+      "reason": "默认值，待用户确认",
+      "decided_by": "user_confirmed",
+      "alternatives": [
+        "wifi",
+        "lora"
+      ],
+      "blocking": true,
+      "decided_at": null
+    },
+    {
+      "path": "power.battery_life",
+      "state": "unresolved",
+      "choice": null,
+      "reason": "用户尚未回答",
+      "decided_by": null,
+      "alternatives": [
+        "7d",
+        "30d"
+      ],
+      "blocking": false,
+      "decided_at": null
+    },
+    {
+      "path": "mechanical.ip_rating",
+      "state": "unresolved",
+      "choice": null,
+      "reason": "用户尚未回答",
+      "decided_by": null,
+      "alternatives": [
+        "ip54",
+        "ip67",
+        "none"
+      ],
+      "blocking": false,
+      "decided_at": null
+    }
+  ],
+  "power_tree": {
+    "rails": {
+      "BATT": {
+        "kind": "input",
+        "voltage_nom": 3.7,
+        "voltage_min": 3.0,
+        "voltage_max": 4.2,
+        "current_max": 300.0,
+        "vin": null,
+        "vout": null,
+        "iout_max": null,
+        "enabled_by": null,
+        "pgood_to": [],
+        "order": 1,
+        "source": "model_derived",
+        "confirmed_at": "2026-12-07T08:53:53.980Z"
+      },
+      "3V3": {
+        "kind": "buck_boost",
+        "voltage_nom": null,
+        "voltage_min": null,
+        "voltage_max": null,
+        "current_max": null,
+        "vin": "BATT",
+        "vout": 3.3,
+        "iout_max": 300.0,
+        "enabled_by": "BATT",
+        "pgood_to": [],
+        "order": 2,
+        "source": "model_derived",
+        "confirmed_at": "2026-12-07T08:53:56.597Z"
+      }
+    },
+    "constraints": [
+      {
+        "rule": "downstream_not_before_upstream",
+        "checked": true
+      }
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "BLE",
+      "pins": [
+        "UART_TX",
+        "UART_RX"
+      ],
+      "voltage": "3V3",
+      "constraints": [
+        "uart"
+      ],
+      "sheets": [
+        1
+      ],
+      "template": null
+    }
+  ],
+  "blocks": {
+    "definitions": {},
+    "instances": []
+  },
+  "parts": [],
+  "constraints": {
+    "board": {
+      "width_max": 40.0,
+      "height_max": 40.0,
+      "layers": 2,
+      "unit": "mm"
+    },
+    "cost": {
+      "bom_total_max": null,
+      "currency": "CNY"
+    },
+    "environment": {
+      "temp_min": -10.0,
+      "temp_max": 60.0,
+      "unit": "C"
+    }
+  },
+  "acceptance": {
+    "G1": {
+      "required": true
+    },
+    "G2": {
+      "required": true,
+      "derating": 0.8
+    },
+    "G3": null,
+    "G4": {
+      "required": true
+    },
+    "G5": {
+      "required": true,
+      "min_routability": 0.95
+    },
+    "G6": null
+  },
+  "unresolved": [
+    {
+      "path": "power.battery_life",
+      "branches": [
+        {
+          "condition": "7d",
+          "effect": "2000mAh + BLE 可满足"
+        },
+        {
+          "condition": "30d",
+          "effect": "需要间歇唤醒或更大电池"
+        }
+      ]
+    },
+    {
+      "path": "mechanical.ip_rating",
+      "branches": [
+        {
+          "condition": "ip54",
+          "effect": "成本 +¥8，覆盖多数室内外场景"
+        },
+        {
+          "condition": "ip67",
+          "effect": "成本 +¥25，需防水接头"
+        },
+        {
+          "condition": "none",
+          "effect": "成本不变"
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    "SI",
+    "PI",
+    "EMI",
+    "thermal",
+    "spice"
+  ],
+  "risks": [
+    {
+      "kind": "reverse_check:q2.unverified",
+      "text": "power.battery_life: 仍有待定项（2 个分支）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q2.unverified",
+      "text": "mechanical.ip_rating: 仍有待定项（3 个分支）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.regulator: 选 buck_boost，放弃 ldo、buck；理由：锂电 3.0–4.2V 跨过 3.3V，LDO 与纯 Buck 在 3.0V 时都无法输出 3.3V（代价未量化）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "comms.radio: 选 ble，放弃 wifi、lora；理由：默认值，待用户确认（代价未量化）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.battery_life: 选 None，放弃 7d、30d；理由：用户尚未回答（代价未量化）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "mechanical.ip_rating: 选 None，放弃 ip54、ip67、none；理由：用户尚未回答（代价未量化）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.battery_life 若选 7d：2000mAh + BLE 可满足",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.battery_life 若选 30d：需要间歇唤醒或更大电池",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "mechanical.ip_rating 若选 ip54：成本 +¥8，覆盖多数室内外场景",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "mechanical.ip_rating 若选 ip67：成本 +¥25，需防水接头",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "mechanical.ip_rating 若选 none：成本不变",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q4.boundaries",
+      "text": "环境温度超出 -10~60 C 时，器件选型需重做",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q4.boundaries",
+      "text": "板框超过 40×40 mm 或必须更小时，布局方案作废",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q4.boundaries",
+      "text": "BATT: 若负载超过 300 mA，需要改电源拓扑",
+      "impact": "见反向检查",
+      "mitigation": null
+    }
+  ],
+  "reverse_checked_at": "2026-12-07T16:54:03+08:00",
+  "quality": {
+    "completeness": null,
+    "traceability": null,
+    "assumptions_exposed": null
+  }
+}

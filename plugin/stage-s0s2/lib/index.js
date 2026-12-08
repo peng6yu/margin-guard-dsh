@@ -14,6 +14,7 @@
 import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { emptySpec, setPath } from './domain/schema.js'
 import { qualityMetrics, sevenQuestionStatus, validateDraft, validateLock } from './domain/validator.js'
@@ -63,16 +64,20 @@ function tool(name, description, properties, required, execute) {
   }
 }
 
-/** Snapshot ids a lock may reference: `parts/<lcsc>@<fetched_at>`. */
-async function loadSnapshotIds(root) {
-  const dir = join(root, 'parts')
+/**
+ * Snapshot ids a lock may reference: one per device in `data/parts`.
+ * The id is `parts/<lcsc>`; the manifest pins the set, so a spec that points
+ * at a device we never stored is caught by check 11 instead of passing silently.
+ */
+async function loadSnapshotIds(dir) {
   if (!existsSync(dir)) return []
   const ids = []
   for (const file of await readdir(dir)) {
     if (!file.endsWith('.json')) continue
     try {
       const record = JSON.parse(await readFile(join(dir, file), 'utf8'))
-      if (record.lcsc && record.fetched_at) ids.push(`parts/${record.lcsc}@${String(record.fetched_at).slice(0, 16)}`)
+      const lcsc = record.part ?? record.lcsc
+      if (lcsc) ids.push(`parts/${lcsc}`)
     } catch {
       /* an unreadable snapshot is simply not available to reference */
     }
@@ -95,6 +100,7 @@ function view(state, draft) {
 export function apply(ctx, config = {}) {
   const root =
     config.root ?? process.env.MARGINGUARD_ROOT ?? join(process.env.DSH_HOME ?? '.dsh-home', 'storages', 'marginguard')
+  const snapshotsDir = config.snapshotsDir ?? fileURLToPath(new URL('../../../data/parts', import.meta.url))
 
   const needSession = id => {
     if (!id) throw new Error('session is required')
@@ -139,7 +145,7 @@ export function apply(ctx, config = {}) {
   async function lockCheck({ session }) {
     const draft = await readDraft(root, needSession(session))
     if (draft === null) throw new Error('no draft')
-    return validateLock(draft, { pinned: { snapshots: await loadSnapshotIds(root) } })
+    return validateLock(draft, { pinned: { snapshots: await loadSnapshotIds(snapshotsDir) } })
   }
 
   async function lock({ session, accept_soft = false, locked_by = 'user' }) {
@@ -148,7 +154,7 @@ export function apply(ctx, config = {}) {
       const result = await lockDraft(root, id, {
         acceptSoft: accept_soft === true,
         lockedBy: locked_by,
-        availableSnapshots: await loadSnapshotIds(root),
+        availableSnapshots: await loadSnapshotIds(snapshotsDir),
       })
       return { ok: true, ...result }
     } catch (error) {
@@ -209,6 +215,21 @@ export function apply(ctx, config = {}) {
     })
   }
 
+  async function partLookup({ lcsc, name }) {
+    if (!existsSync(snapshotsDir)) return { ok: false, error: 'no device library on disk' }
+    const wanted = String(lcsc ?? '').trim()
+    if (!wanted) return { ok: false, error: 'lcsc is required' }
+    const path = join(snapshotsDir, `${wanted}.json`)
+    if (!existsSync(path)) {
+      const known = (await readdir(snapshotsDir)).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, ''))
+      return { ok: false, error: `unknown device ${wanted}`, known }
+    }
+    const record = JSON.parse(await readFile(path, 'utf8'))
+    // Every parameter carries its own four-element provenance; the panel and
+    // the model read the same bytes, so a number cannot be invented in transit.
+    return { ok: true, snapshot: `parts/${wanted}`, ...record, name: name ?? record.manufacturer_part ?? null }
+  }
+
   const tools = [
     tool(
       'mg_session_open',
@@ -249,6 +270,13 @@ export function apply(ctx, config = {}) {
       { session: SESSION, question_id: SESSION, option_id: SESSION },
       ['session', 'question_id', 'option_id'],
       answer,
+    ),
+    tool(
+      'mg_part',
+      'Look up a device in the bundled snapshot library. Returns parameters with their datasheet provenance — the only source device facts may cite.',
+      { lcsc: { type: 'string', description: 'LCSC part number, e.g. C6186.' } },
+      ['lcsc'],
+      partLookup,
     ),
   ]
   for (const definition of tools) ctx.tools.register(definition)
@@ -292,6 +320,7 @@ export function apply(ctx, config = {}) {
             if (req.method === 'GET' && route === '/state') return send(res, await stateView({ session }))
             if (req.method === 'GET' && route === '/lock-check') return send(res, await lockCheck({ session }))
             if (req.method === 'GET' && route === '/specs') return send(res, await specs({ session }))
+            if (req.method === 'GET' && route === '/part') return send(res, await partLookup({ lcsc: url.searchParams.get('lcsc') }))
             if (req.method === 'POST' && route === '/open') {
               return send(res, await sessionOpen({ session, origin: body.origin, goal_raw: body.goal_raw }))
             }

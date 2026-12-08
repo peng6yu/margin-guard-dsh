@@ -1,0 +1,15 @@
+{"at": "2026-12-07T18:30:45+08:00", "type": "session_created", "origin": "greenfield"}
+{"at": "2026-12-07T18:32:17+08:00", "type": "user_message", "text": "我要一块能测室内温度、用电池供电、能无线发数据的小板子，续航要尽量久"}
+{"at": "2026-12-07T18:32:27+08:00", "type": "questions_generated", "source": "model"}
+{"at": "2026-12-07T18:32:27+08:00", "type": "decision_made", "path": "sensing.sensor_part", "value": "temperature", "source": "user_stated", "applied": false}
+{"at": "2026-12-07T18:32:27+08:00", "type": "decision_made", "path": "power.source", "value": "battery", "source": "user_stated", "applied": false}
+{"at": "2026-12-07T18:32:27+08:00", "type": "decision_made", "path": "design.priority", "value": "battery_life", "source": "user_stated", "applied": false}
+{"at": "2026-12-07T18:33:11+08:00", "type": "decision_made", "question_id": "radio", "choice": "ble", "is_default": false}
+{"at": "2026-12-07T18:33:31+08:00", "type": "decision_made", "question_id": "battery", "choice": "cr2032", "is_default": false}
+{"at": "2026-12-07T18:33:31+08:00", "type": "draft_created", "source": "template"}
+{"at": "2026-12-07T18:34:20+08:00", "type": "spec_edited", "path": "architecture.3.choice", "value": "60s"}
+{"at": "2026-12-07T18:35:07+08:00", "type": "reverse_check_run"}
+{"at": "2026-12-07T18:36:26+08:00", "type": "risks_accepted", "count": 9}
+{"at": "2026-12-07T18:40:12+08:00", "type": "spec_edited", "path": "power_tree.rails.3V3.confirmed_at", "value": "2026-12-07T10:39:35.038Z"}
+{"at": "2026-12-07T18:40:13+08:00", "type": "spec_edited", "path": "architecture.0.decided_by", "value": "user_confirmed"}
+{"at": "2026-12-07T18:40:54+08:00", "type": "spec_locked", "spec": "v1", "hash": "sha256:a7db61c356e198bb"}

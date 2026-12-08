@@ -1,0 +1,157 @@
+{
+  "dir": "/tmp/eeda-study/gen/RLink",
+  "design": "/tmp/eeda-study/skill-src/test/fixtures/ai-resistor-link.json",
+  "name": "ai-resistor-link",
+  "schematic": {
+    "parts": 2,
+    "blocks": [],
+    "wiring": "ai-authored",
+    "segments": 6,
+    "flags": 0,
+    "ports": 0,
+    "layout": {
+      "strategy": "ai-authored"
+    }
+  },
+  "pcb": {
+    "parts": 2,
+    "mode": "routed",
+    "source": "record-emitter",
+    "layout": "ai-authored",
+    "tracks": 4,
+    "vias": 2,
+    "board": {
+      "width": 500,
+      "height": 350
+    },
+    "rats": 0
+  },
+  "bom": [
+    {
+      "ref": "R1",
+      "device": null,
+      "value": null,
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "R2",
+      "device": null,
+      "value": null,
+      "footprint": "R0603",
+      "lcsc": null
+    }
+  ],
+  "elapsed_ms": 19,
+  "generatedAt": "2026-12-07T02:43:19.436Z",
+  "issues": [],
+  "validate": {
+    "errors": [],
+    "warnings": []
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 3,
+          "pins": 4,
+          "nets": 2,
+          "unconnected": 0
+        }
+      ],
+      "pcbs": [
+        {
+          "pcb": "PCB1",
+          "pads": 4,
+          "nets": 2
+        }
+      ]
+    }
+  },
+  "netcheck": {
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 4,
+        "nets": 2,
+        "parts": 2
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 4
+        }
+      ],
+      "unconnected": 0
+    },
+    "issues": []
+  },
+  "audit": {
+    "ok": true,
+    "specAvailable": true,
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 4,
+          "nets": 2,
+          "parts": 2
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 4
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "diff": {
+      "ok": true,
+      "nets": []
+    },
+    "missingPins": [],
+    "pinTwice": {
+      "spec": [],
+      "built": []
+    },
+    "ncViolations": [],
+    "suspicions": []
+  },
+  "lint": {
+    "sheets": [
+      {
+        "sheet": "Schematic1/P1",
+        "file": "/tmp/eeda-study/gen/RLink/sch/Schematic1/P1.esch2",
+        "findings": [],
+        "score": 100,
+        "counts": {
+          "parts": 2,
+          "wires": 6
+        }
+      }
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100
+  },
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100,
+    "counts": {
+      "pads": 4,
+      "tracks": 4,
+      "vias": 2,
+      "pours": 0
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "schema_version": "1.0",
+  "spec": "v1",
+  "origin": "greenfield",
+  "goal": {
+    "raw": "我要一块能测室内温度、用电池供电、能无线发数据的小板子，续航要尽量久",
+    "structured": {
+      "main_function": "",
+      "scene": "",
+      "unknowns": []
+    }
+  },
+  "architecture": [
+    {
+      "path": "power.regulator",
+      "state": "decided",
+      "choice": "boost",
+      "reason": "输入始终低于输出，必须升压",
+      "decided_by": "system_default",
+      "alternatives": [
+        "ldo",
+        "buck",
+        "buck_boost"
+      ],
+      "blocking": true,
+      "decided_at": null
+    },
+    {
+      "path": "comms.radio",
+      "state": "decided",
+      "choice": "ble",
+      "reason": "由用户选择",
+      "decided_by": "user",
+      "alternatives": [],
+      "blocking": false,
+      "decided_at": null
+    },
+    {
+      "path": "power.battery",
+      "state": "decided",
+      "choice": "cr2032",
+      "reason": "由用户选择",
+      "decided_by": "user",
+      "alternatives": [],
+      "blocking": false,
+      "decided_at": null
+    },
+    {
+      "path": "power.report_interval",
+      "state": "unresolved",
+      "choice": null,
+      "reason": "用户尚未回答",
+      "decided_by": null,
+      "alternatives": [
+        "60s",
+        "300s",
+        "900s"
+      ],
+      "blocking": false,
+      "decided_at": null
+    },
+    {
+      "path": "power.source",
+      "state": "decided",
+      "choice": "battery",
+      "reason": "由用户选择",
+      "decided_by": "user",
+      "alternatives": [],
+      "blocking": false,
+      "decided_at": null
+    },
+    {
+      "path": "sensing.sensor_part",
+      "state": "decided",
+      "choice": "temperature",
+      "reason": "由用户选择",
+      "decided_by": "user",
+      "alternatives": [],
+      "blocking": false,
+      "decided_at": null
+    },
+    {
+      "path": "design.priority",
+      "state": "decided",
+      "choice": "battery_life",
+      "reason": "由用户选择",
+      "decided_by": "user",
+      "alternatives": [],
+      "blocking": false,
+      "decided_at": null
+    }
+  ],
+  "power_tree": {
+    "rails": {
+      "BATT": {
+        "kind": "input",
+        "voltage_nom": 3.0,
+        "voltage_min": 2.0,
+        "voltage_max": 3.2,
+        "current_max": 300.0,
+        "vin": null,
+        "vout": null,
+        "iout_max": null,
+        "enabled_by": null,
+        "pgood_to": [],
+        "order": 1,
+        "source": "library",
+        "confirmed_at": null,
+        "source_note": "CR2032 锂锰纽扣电池：标称 3.0V、截止 2.0V（行业通识；具体以电芯 datasheet 为准）"
+      },
+      "3V3": {
+        "kind": "boost",
+        "voltage_nom": null,
+        "voltage_min": null,
+        "voltage_max": null,
+        "current_max": null,
+        "vin": "BATT",
+        "vout": 3.3,
+        "iout_max": 300.0,
+        "enabled_by": "BATT",
+        "pgood_to": [],
+        "order": 2,
+        "source": "model_derived",
+        "confirmed_at": "2026-12-07T10:55:57.869Z",
+        "source_note": "由 BATT 2–3.2V → 3.3V 推导"
+      }
+    },
+    "constraints": [
+      {
+        "rule": "downstream_not_before_upstream",
+        "checked": true
+      }
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "BLE",
+      "pins": [
+        "UART_TX",
+        "UART_RX"
+      ],
+      "voltage": "3V3",
+      "constraints": [
+        "uart"
+      ],
+      "sheets": [
+        1
+      ],
+      "template": null
+    }
+  ],
+  "blocks": {
+    "definitions": {},
+    "instances": []
+  },
+  "parts": [],
+  "constraints": {
+    "board": {
+      "width_max": 40.0,
+      "height_max": 40.0,
+      "layers": 2,
+      "unit": "mm"
+    },
+    "cost": {
+      "bom_total_max": null,
+      "currency": "CNY"
+    },
+    "environment": {
+      "temp_min": -10.0,
+      "temp_max": 60.0,
+      "unit": "C"
+    }
+  },
+  "acceptance": {
+    "G1": {
+      "required": true
+    },
+    "G2": {
+      "required": true,
+      "derating": 0.8
+    },
+    "G3": null,
+    "G4": {
+      "required": true
+    },
+    "G5": {
+      "required": true,
+      "min_routability": 0.95
+    },
+    "G6": null
+  },
+  "unresolved": [
+    {
+      "path": "power.report_interval",
+      "branches": [
+        {
+          "condition": "60s",
+          "effect": "数据最实时，耗电最高"
+        },
+        {
+          "condition": "300s",
+          "effect": "室温变化慢，这个间隔续航与实时性均衡"
+        },
+        {
+          "condition": "900s",
+          "effect": "最省电，曲线较粗"
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    "SI",
+    "PI",
+    "EMI",
+    "thermal",
+    "spice"
+  ],
+  "risks": [
+    {
+      "kind": "reverse_check:q2.unverified",
+      "text": "power.report_interval: 仍有待定项（3 个分支）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.regulator: 选 boost，放弃 ldo、buck、buck_boost；理由：输入始终低于输出，必须升压（代价未量化）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.report_interval: 选 None，放弃 60s、300s、900s；理由：用户尚未回答（代价未量化）",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.report_interval 若选 60s：数据最实时，耗电最高",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.report_interval 若选 300s：室温变化慢，这个间隔续航与实时性均衡",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q3.tradeoffs",
+      "text": "power.report_interval 若选 900s：最省电，曲线较粗",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q4.boundaries",
+      "text": "环境温度超出 -10~60 C 时，器件选型需重做",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q4.boundaries",
+      "text": "板框超过 40×40 mm 或必须更小时，布局方案作废",
+      "impact": "见反向检查",
+      "mitigation": null
+    },
+    {
+      "kind": "reverse_check:q4.boundaries",
+      "text": "BATT: 若负载超过 300 mA，需要改电源拓扑",
+      "impact": "见反向检查",
+      "mitigation": null
+    }
+  ],
+  "reverse_checked_at": "2026-12-07T18:59:40+08:00",
+  "revisions": [],
+  "quality": {
+    "completeness": null,
+    "traceability": null,
+    "assumptions_exposed": null
+  }
+}
