@@ -1,21 +1,33 @@
 /**
- * On-disk session layout for the S0-S2 stage (docs/版本管理.md §2).
+ * Read and write the project on disk (docs/版本管理.md §2, layout.js).
  *
- *   sessions/<id>/
- *     state.json             authoritative current state
- *     events.jsonl           append-only, never rewritten
- *     drafts/working.json    mutable, produces nothing downstream
- *     specs/vN.json          immutable once locked (chmod 0444)
- *     specs/vN.manifest.json hash + pinned inputs
- *     change-requests/       one file per request
+ * One workspace holds one board. State is split by lifetime:
+ *
+ *   board/            the board itself — readable, diffable, the user may git it
+ *     draft/          mutable working copy; produces nothing downstream
+ *     spec/v<N>       locked snapshots; immutable, hashed, manifest beside them
+ *     doc/            rendered from spec, never hand-written
+ *   .marginguard/     program state — audit log, not a product artefact
+ *
+ * Nothing here moves or deletes a user's file. Writes go to paths this module
+ * owns, and only after `requireProject` confirms the layout.
  */
-import { chmod, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { chmod, readFile, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 
 import { emptySpec } from './schema.js'
 import { specHash } from './hash.js'
 import { validateLock } from './validator.js'
+import {
+  docPath,
+  changeRequestPath,
+  listVersions,
+  manifestPath,
+  nextVersion,
+  paths,
+  requireProject,
+  specPath,
+} from './layout.js'
 
 export class LockBlocked extends Error {
   constructor(report) {
@@ -25,127 +37,94 @@ export class LockBlocked extends Error {
   }
 }
 
-export function sessionDir(root, id) {
-  return join(root, 'sessions', id)
+/** Board state that is not the spec itself: stage, current version, decisions. */
+export async function readState(root) {
+  const file = paths(root).working
+  if (!existsSync(file)) return null
+  const envelope = JSON.parse(await readFile(file, 'utf8'))
+  return envelope.state ?? null
 }
 
-const paths = (root, id) => {
-  const dir = sessionDir(root, id)
-  return {
-    dir,
-    state: join(dir, 'state.json'),
-    events: join(dir, 'events.jsonl'),
-    drafts: join(dir, 'drafts'),
-    working: join(dir, 'drafts', 'working.json'),
-    specs: join(dir, 'specs'),
-    changeRequests: join(dir, 'change-requests'),
-  }
+/** The draft spec. Kept in the same file as state so one write cannot split them. */
+export async function readDraft(root) {
+  const file = paths(root).working
+  if (!existsSync(file)) return null
+  const envelope = JSON.parse(await readFile(file, 'utf8'))
+  return envelope.spec ?? null
 }
 
-async function ensureDirs(root, id) {
-  const p = paths(root, id)
-  for (const dir of [p.dir, p.drafts, p.specs, p.changeRequests]) await mkdir(dir, { recursive: true })
-  return p
+async function writeEnvelope(root, state, spec) {
+  await requireProject(root)
+  const file = paths(root).working
+  await writeFile(file, `${JSON.stringify({ state, spec }, null, 2)}\n`)
 }
 
-export async function readState(root, id) {
-  const p = paths(root, id)
-  if (!existsSync(p.state)) return null
-  return JSON.parse(await readFile(p.state, 'utf8'))
+export async function writeDraft(root, spec) {
+  const state = (await readState(root)) ?? defaultState()
+  await writeEnvelope(root, state, spec)
+  return spec
 }
 
-export async function writeState(root, id, state) {
-  const p = await ensureDirs(root, id)
-  await writeFile(p.state, `${JSON.stringify(state, null, 2)}\n`)
+export async function writeState(root, state) {
+  const spec = (await readDraft(root)) ?? emptySpec()
+  await writeEnvelope(root, state, spec)
   return state
 }
 
-export async function openSession(root, id, origin = 'greenfield', goalRaw = '') {
-  const existing = await readState(root, id)
-  if (existing) return existing
-  const state = {
-    id,
-    origin,
+function defaultState() {
+  return {
     stage: 'S0',
-    created_at: new Date().toISOString(),
     spec_version: null,
     spec_hash: null,
-    questions: [],
-    answers: {},
     decisions: [],
     revisions: [],
-    messages: [],
+    created_at: new Date().toISOString(),
   }
-  await writeState(root, id, state)
-  await writeDraft(root, id, emptySpec(goalRaw))
-  await appendEvent(root, id, { type: 'session_opened', origin, goal_raw: goalRaw })
-  return state
 }
 
-export async function appendEvent(root, id, event) {
-  const p = await ensureDirs(root, id)
+/** Attach the project to a workspace: create the layout, seed an empty draft. */
+export async function attach(root, { title = '', goalRaw = '' } = {}) {
+  const { initialise } = await import('./layout.js')
+  await initialise(root, { title })
+  if (!existsSync(paths(root).working)) {
+    const spec = emptySpec(goalRaw)
+    await writeEnvelope(root, defaultState(), spec)
+  } else if (goalRaw) {
+    const spec = await readDraft(root)
+    if (spec && !spec.goal.raw) {
+      spec.goal.raw = goalRaw
+      await writeDraft(root, spec)
+    }
+  }
+  return { state: await readState(root), draft: await readDraft(root) }
+}
+
+export async function appendEvent(root, event) {
   const row = { at: new Date().toISOString(), ...event }
-  await writeFile(p.events, `${JSON.stringify(row)}\n`, { flag: 'a' })
+  await writeFile(paths(root).events, `${JSON.stringify(row)}\n`, { flag: 'a' })
   return row
 }
 
-export async function readEvents(root, id) {
-  const p = paths(root, id)
-  if (!existsSync(p.events)) return []
-  const text = await readFile(p.events, 'utf8')
-  return text
+export async function readEvents(root) {
+  const file = paths(root).events
+  if (!existsSync(file)) return []
+  return (await readFile(file, 'utf8'))
     .split('\n')
     .filter(Boolean)
     .map(line => JSON.parse(line))
 }
 
-export async function readDraft(root, id) {
-  const p = paths(root, id)
-  if (!existsSync(p.working)) return null
-  return JSON.parse(await readFile(p.working, 'utf8'))
-}
-
-export async function writeDraft(root, id, spec) {
-  const p = await ensureDirs(root, id)
-  await writeFile(p.working, `${JSON.stringify(spec, null, 2)}\n`)
-  return spec
-}
-
-/** v1, v2, … — a rollback is a new version based on an old one, never an edit. */
-export async function listSpecs(root, id) {
-  const p = await ensureDirs(root, id)
-  const files = (await readdir(p.specs)).filter(name => /^v\d+\.json$/.test(name))
-  const versions = files.map(name => Number(name.slice(1, -5))).sort((a, b) => a - b)
-  const out = []
-  for (const version of versions) {
-    const manifestPath = join(p.specs, `v${version}.manifest.json`)
-    const manifest = existsSync(manifestPath) ? JSON.parse(await readFile(manifestPath, 'utf8')) : null
-    const spec = JSON.parse(await readFile(join(p.specs, `v${version}.json`), 'utf8'))
-    out.push({
-      version,
-      hash: manifest?.hash ?? null,
-      locked_at: manifest?.locked_at ?? null,
-      intact: manifest === null ? false : `sha256:${specHash(spec)}` === manifest.hash,
-    })
-  }
-  return out
-}
-
-export async function nextVersion(root, id) {
-  const specs = await listSpecs(root, id)
-  return specs.length === 0 ? 1 : specs[specs.length - 1].version + 1
-}
-
 /**
- * Lock the current draft as `vN`.
+ * Lock the draft as `vN`.
  *
- * The manifest pins the inputs the verdict depended on: without it, check 11
- * cannot tell "this snapshot existed" from "nobody looked".
+ * A rollback is never a file edit: v1 has to verify against its hash forever,
+ * so going back to v1 means locking a new v3 that carries v1's content. That is
+ * what `rollback` below does.
  */
-export async function lockDraft(root, id, options = {}) {
+export async function lockDraft(root, options = {}) {
   const { acceptSoft = false, lockedBy = 'user', availableSnapshots = [], pinned = {} } = options
-  const p = await ensureDirs(root, id)
-  const draft = await readDraft(root, id)
+  await requireProject(root)
+  const draft = await readDraft(root)
   if (draft === null) throw new Error('no draft to lock')
 
   const manifest = {
@@ -159,51 +138,131 @@ export async function lockDraft(root, id, options = {}) {
   const report = validateLock(draft, manifest)
   if (!report.can_lock && !(acceptSoft && report.can_lock_accept_soft)) throw new LockBlocked(report)
 
-  const version = await nextVersion(root, id)
+  const version = await nextVersion(root)
   const locked = { ...draft, spec: `v${version}` }
   manifest.spec = `v${version}`
   manifest.hash = `sha256:${specHash(locked)}`
 
-  const specPath = join(p.specs, `v${version}.json`)
-  if (existsSync(specPath)) throw new Error(`v${version} already exists`)
-  await writeFile(specPath, `${JSON.stringify(locked, null, 2)}\n`)
-  await chmod(specPath, 0o444)
-  await writeFile(join(p.specs, `v${version}.manifest.json`), `${JSON.stringify(manifest, null, 2)}\n`)
+  const file = specPath(root, version)
+  if (existsSync(file)) throw new Error(`v${version} already exists`)
+  await writeFile(file, `${JSON.stringify(locked, null, 2)}\n`)
+  await chmod(file, 0o444)
+  await writeFile(manifestPath(root, version), `${JSON.stringify(manifest, null, 2)}\n`)
 
-  const state = await readState(root, id)
-  await writeState(root, id, {
+  const state = (await readState(root)) ?? defaultState()
+  await writeState(root, {
     ...state,
     stage: 'S2',
     spec_version: `v${version}`,
     spec_hash: manifest.hash,
     locked_at: manifest.locked_at,
   })
-  await appendEvent(root, id, { type: 'spec_locked', version, hash: manifest.hash, accept_soft: acceptSoft })
+  await appendEvent(root, { type: 'spec_locked', version, hash: manifest.hash, accept_soft: acceptSoft })
 
   return { version, hash: manifest.hash, manifest, spec: locked }
 }
 
 /** Re-hash a locked spec to catch tampering (files are read-only, not immutable). */
-export async function verifyLocked(root, id, version) {
-  const p = paths(root, id)
-  const spec = JSON.parse(await readFile(join(p.specs, `v${version}.json`), 'utf8'))
-  const manifest = JSON.parse(await readFile(join(p.specs, `v${version}.manifest.json`), 'utf8'))
+export async function verifyLocked(root, version) {
+  const spec = JSON.parse(await readFile(specPath(root, version), 'utf8'))
+  const manifest = JSON.parse(await readFile(manifestPath(root, version), 'utf8'))
   const actual = `sha256:${specHash(spec)}`
   return { version, expected: manifest.hash, actual, intact: actual === manifest.hash }
 }
 
-export async function writeChangeRequest(root, id, request) {
-  const p = await ensureDirs(root, id)
-  const existing = (await readdir(p.changeRequests)).filter(name => /^CR-\d+\.json$/.test(name))
-  const next = existing.length === 0 ? 1 : Math.max(...existing.map(name => Number(name.slice(3, -5)))) + 1
+/** Version list with integrity, mirroring `git log` for this board. */
+export async function history(root) {
+  const rows = []
+  for (const entry of await listVersions(root)) {
+    if (!entry.hasManifest) {
+      rows.push({ version: entry.version, hash: null, intact: false, reason: 'manifest missing' })
+      continue
+    }
+    const manifest = JSON.parse(await readFile(entry.manifest, 'utf8'))
+    const spec = JSON.parse(await readFile(entry.spec, 'utf8'))
+    rows.push({
+      version: entry.version,
+      hash: manifest.hash,
+      locked_at: manifest.locked_at,
+      locked_by: manifest.locked_by,
+      intact: `sha256:${specHash(spec)}` === manifest.hash,
+    })
+  }
+  return rows
+}
+
+/**
+ * Go back to an earlier version by producing a new one.
+ *
+ * The earlier snapshot stays untouched, so its hash keeps verifying; the new
+ * version records which version it came from in `revisions`.
+ */
+export async function rollback(root, version, { lockedBy = 'user' } = {}) {
+  await requireProject(root)
+  const source = JSON.parse(await readFile(specPath(root, version), 'utf8'))
+  const restored = {
+    ...source,
+    revisions: [
+      ...(source.revisions ?? []),
+      { at: new Date().toISOString(), path: '*', reason: `rollback to v${version}`, from: `v${version}` },
+    ],
+  }
+  const previousManifest = JSON.parse(await readFile(manifestPath(root, version), 'utf8'))
+  await writeDraft(root, restored)
+  // Re-lock with the pinned inputs the original version used: going back must
+  // not be an excuse to skip the checks the forward lock had to pass.
+  const result = await lockDraft(root, {
+    lockedBy,
+    acceptSoft: true,
+    availableSnapshots: previousManifest.pinned?.snapshots ?? [],
+  })
+  await appendEvent(root, { type: 'rolled_back', from: version, produced: result.version })
+  return result
+}
+
+/** A field-level diff between two locked versions, for the panel and for review. */
+export async function diff(root, from, to) {
+  const a = JSON.parse(await readFile(specPath(root, from), 'utf8'))
+  const b = JSON.parse(await readFile(specPath(root, to), 'utf8'))
+  const changes = []
+  const walk = (left, right, path) => {
+    if (left === right) return
+    // Arrays are compared whole: a reviewer wants "exclusions changed", not a
+    // walk through indices that mostly shifted by one.
+    const bothObjects =
+      left !== null && right !== null && typeof left === 'object' && typeof right === 'object' &&
+      !Array.isArray(left) && !Array.isArray(right)
+    if (!bothObjects) {
+      changes.push({ path: path || '*', from: left, to: right })
+      return
+    }
+    const keys = new Set([...Object.keys(left), ...Object.keys(right)])
+    for (const key of keys) walk(left[key], right[key], path ? `${path}.${key}` : key)
+  }
+  walk(a, b, '')
+  return { from, to, changes }
+}
+
+export async function writeChangeRequest(root, request) {
+  await requireProject(root)
+  const rows = await listChangeRequests(root)
+  const next = rows.length === 0 ? 1 : Math.max(...rows.map(row => Number(row.id.slice(3)))) + 1
   const row = { id: `CR-${String(next).padStart(3, '0')}`, at: new Date().toISOString(), ...request }
-  await writeFile(join(p.changeRequests, `${row.id}.json`), `${JSON.stringify(row, null, 2)}\n`)
-  await appendEvent(root, id, { type: 'change_requested', id: row.id })
+  await writeFile(changeRequestPath(root, row.id), `${JSON.stringify(row, null, 2)}\n`)
+  await appendEvent(root, { type: 'change_requested', id: row.id })
   return row
 }
 
-export async function listChangeRequests(root, id) {
-  const p = await ensureDirs(root, id)
-  const files = (await readdir(p.changeRequests)).filter(name => name.endsWith('.json')).sort()
-  return Promise.all(files.map(async name => JSON.parse(await readFile(join(p.changeRequests, name), 'utf8'))))
+export async function listChangeRequests(root) {
+  const dir = paths(root).changeRequests
+  if (!existsSync(dir)) return []
+  const { readdir } = await import('node:fs/promises')
+  const files = (await readdir(dir)).filter(name => /^CR-\d{3}\.json$/.test(name)).sort()
+  return Promise.all(files.map(name => readFile(changeRequestPath(root, name.slice(0, -5)), 'utf8').then(JSON.parse)))
+}
+
+/** Write the human-readable plan that is rendered from a locked spec. */
+export async function writeDoc(root, version, markdown) {
+  await requireProject(root)
+  await writeFile(docPath(root, version), markdown)
 }

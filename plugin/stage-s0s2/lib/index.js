@@ -1,37 +1,41 @@
 /**
  * Host half of the S0-S2 stage plugin.
  *
+ * Scope is the workspace, not a private session tree: dsh already owns
+ * conversations and workspaces, and one workspace is one board. The board's
+ * files live under `<workspace>/board` (see domain/layout.js).
+ *
  * Two surfaces over one store:
  *  - model-facing tools, so the agent can drive the stage in conversation;
- *  - a small same-origin HTTP API under /marginguard, so the stage panel can
- *    show and edit the same state without a second protocol stack.
+ *  - a small same-origin HTTP API under /marginguard for the stage panel.
  *
- * Tool definitions are written as plain ToolDefinition objects (JSON Schema in,
- * JSON Schema out) rather than via `defineTool`: this package is linked into the
- * profile, and importing `@deepseek-ai/dsh-tools` from here would have to cross
- * package boundaries.
+ * Tool definitions are plain ToolDefinition objects (JSON Schema in and out)
+ * rather than `defineTool`: this package is linked into the profile, and
+ * importing `@deepseek-ai/dsh-tools` from here would cross package boundaries.
  */
 import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { initialise, inspect, requireProject } from './domain/layout.js'
 import { emptySpec, setPath } from './domain/schema.js'
 import { qualityMetrics, sevenQuestionStatus, validateDraft, validateLock } from './domain/validator.js'
 import {
   LockBlocked,
   appendEvent,
+  attach,
+  diff,
+  history,
   listChangeRequests,
-  listSpecs,
   lockDraft,
-  openSession,
   readDraft,
   readEvents,
   readState,
+  rollback,
   verifyLocked,
   writeChangeRequest,
   writeDraft,
-  writeState,
 } from './domain/store.js'
 
 export const name = 'marginguard-stage-s0s2'
@@ -40,15 +44,10 @@ export const inject = ['tools']
 const objective = {
   type: 'object',
   additionalProperties: true,
-  properties: {
-    ok: { type: 'boolean' },
-    session: { type: 'string' },
-    stage: { type: 'string' },
-  },
+  properties: { ok: { type: 'boolean' } },
 }
 
-
-const str = (description, required = false) => ({ type: 'string', description, ...(required ? {} : {}) })
+const str = description => ({ type: 'string', description })
 
 function tool(name, description, properties, required, execute) {
   return {
@@ -60,11 +59,7 @@ function tool(name, description, properties, required, execute) {
   }
 }
 
-/**
- * Snapshot ids a lock may reference: one per device in `data/parts`.
- * The id is `parts/<lcsc>`; the manifest pins the set, so a spec that points
- * at a device we never stored is caught by check 11 instead of passing silently.
- */
+/** Snapshot ids a lock may reference: one per device in `data/parts`. */
 async function loadSnapshotIds(dir) {
   if (!existsSync(dir)) return []
   const ids = []
@@ -83,7 +78,6 @@ async function loadSnapshotIds(dir) {
 
 function view(state, draft) {
   return {
-    session: state?.id ?? null,
     stage: state?.stage ?? null,
     spec_version: state?.spec_version ?? null,
     spec_hash: state?.spec_hash ?? null,
@@ -94,55 +88,76 @@ function view(state, draft) {
 }
 
 export function apply(ctx, config = {}) {
-  const root =
-    config.root ?? process.env.MARGINGUARD_ROOT ?? join(process.env.DSH_HOME ?? '.dsh-home', 'storages', 'marginguard')
   const snapshotsDir = config.snapshotsDir ?? fileURLToPath(new URL('../../../data/parts', import.meta.url))
 
   /**
-   * The conversation a tool call belongs to. dsh already owns sessions and
-   * hands the live one to every call; inventing a second id space here would
-   * be the same duplicate-shell mistake the old backend made.
+   * The workspace a call belongs to. dsh owns both the workspace and the
+   * conversation; this plugin owns neither. `cwd` is the folder the user
+   * opened, and that is where the board lives.
    */
-  const sessionOf = (args, exec) => {
-    const id = exec?.agent?.session?.id ?? args.session
-    if (!id) throw new Error('this tool must run inside a conversation')
-    return String(id)
+  const workspaceOf = (args, exec) => {
+    const dir = args.workspace ?? exec?.agent?.session?.header?.cwd ?? exec?.cwd
+    if (!dir) throw new Error('this tool must run inside a workspace')
+    return String(dir)
   }
 
-  async function stateView({ session }, exec) {
-    const id = sessionOf({ session }, exec)
-    const state = await readState(root, id)
-    if (state === null) throw new Error(`unknown session ${id}`)
-    return view(state, await readDraft(root, id))
+  /**
+   * Bring a workspace up to the layout before touching it.
+   *
+   * Creating missing directories is safe (additive). A workspace that already
+   * holds entries the layout forbids is *not* something to fix silently: those
+   * may be the user's files, so the call fails and names them.
+   */
+  async function ensured(ws) {
+    const state = await inspect(ws)
+    if (state.unexpected.length > 0) {
+      throw new Error(
+        `工作区结构不合规，未做任何改动：${state.unexpected.join('、')}。` +
+          '这些条目不属于 MarginGuard 布局，请先移走或确认如何处理。',
+      )
+    }
+    if (state.missing.length > 0 || !state.schemaOk) {
+      const { state: attached, draft } = await attach(ws)
+      return { state: attached, draft }
+    }
+    return { state: await readState(ws), draft: await readDraft(ws) }
   }
 
-  async function patch({ session, path, value }, exec) {
-    const id = sessionOf({ session }, exec)
-    if (await readState(root, id) === null) throw new Error(`unknown session ${id}`)
-    const draft = (await readDraft(root, id)) ?? emptySpec()
-    setPath(draft, path, value)
-    const checks = validateDraft(draft)
+  async function stateView({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    const { state, draft } = await ensured(ws)
+    return view(state, draft)
+  }
+
+  async function patch({ workspace, path, value }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    const { draft } = await ensured(ws)
+    const next = draft ?? emptySpec()
+    setPath(next, path, value)
+    const checks = validateDraft(next)
     const blocking = checks.filter(check => check.hard && !check.ok)
     if (blocking.length > 0) {
       // Never persist a draft that violates structure or device-fact sourcing:
       // every later verdict would inherit the error.
       return { ok: false, blocked: true, path, validation: checks }
     }
-    await writeDraft(root, id, draft)
-    await appendEvent(root, id, { type: 'spec_patched', path })
-    return { ok: true, path, draft, validation: checks }
+    await writeDraft(ws, next)
+    await appendEvent(ws, { type: 'spec_patched', path })
+    return { ok: true, path, draft: next, validation: checks }
   }
 
-  async function lockCheck({ session }, exec) {
-    const draft = await readDraft(root, sessionOf({ session }, exec))
+  async function lockCheck({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    const { draft } = await ensured(ws)
     if (draft === null) throw new Error('no draft')
     return validateLock(draft, { pinned: { snapshots: await loadSnapshotIds(snapshotsDir) } })
   }
 
-  async function lock({ session, accept_soft = false, locked_by = 'user' }, exec) {
-    const id = sessionOf({ session }, exec)
+  async function lock({ workspace, accept_soft = false, locked_by = 'user' }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
     try {
-      const result = await lockDraft(root, id, {
+      const result = await lockDraft(ws, {
         acceptSoft: accept_soft === true,
         lockedBy: locked_by,
         availableSnapshots: await loadSnapshotIds(snapshotsDir),
@@ -154,50 +169,40 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  async function answer({ session, question_id, option_id }, exec) {
-    const id = sessionOf({ session }, exec)
-    const state = await readState(root, id)
-    if (state === null) throw new Error(`unknown session ${id}`)
-    const question = (state.questions ?? []).find(entry => entry.id === question_id)
-    if (!question) throw new Error(`unknown question ${question_id}`)
-    const option = (question.options ?? []).find(entry => entry.id === option_id)
-    if (!option) throw new Error(`unknown option ${option_id} for ${question_id}`)
-
-    const draft = (await readDraft(root, id)) ?? emptySpec()
-    for (const write of option.writes ?? []) setPath(draft, write.path, write.value)
-    const checks = validateDraft(draft)
-    const blocking = checks.filter(check => check.hard && !check.ok)
-    if (blocking.length === 0) await writeDraft(root, id, draft)
-
-    const next = {
-      ...state,
-      answers: { ...(state.answers ?? {}), [question_id]: option_id },
-      decisions: option.writes?.length
-        ? [...(state.decisions ?? []), { id: question_id, path: question?.path, choice: option_id, decided_at: new Date().toISOString() }]
-        : state.decisions,
-    }
-    await writeState(root, id, next)
-    await appendEvent(root, id, { type: 'question_answered', question_id, option_id })
-    return { ok: blocking.length === 0, validation: checks, draft }
+  async function versions({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await requireProject(ws)
+    return { versions: await history(ws), change_requests: await listChangeRequests(ws) }
   }
 
-  async function specs({ session }, exec) {
-    const id = sessionOf({ session }, exec)
-    return { specs: await listSpecs(root, id), change_requests: await listChangeRequests(root, id) }
+  async function verify({ workspace, version }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await requireProject(ws)
+    return verifyLocked(ws, Number(version))
   }
 
-  async function verify({ session, version }, exec) {
-    return verifyLocked(root, sessionOf({ session }, exec), Number(version))
+  async function goBack({ workspace, version, locked_by = 'user' }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await requireProject(ws)
+    const result = await rollback(ws, Number(version), { lockedBy: locked_by })
+    return { ok: true, restored_from: Number(version), ...result }
   }
 
-  async function events({ session }, exec) {
-    return { events: await readEvents(root, sessionOf({ session }, exec)) }
+  async function compare({ workspace, from, to }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await requireProject(ws)
+    return diff(ws, Number(from), Number(to))
   }
 
-  async function changeRequest({ session, trigger, changes, invalidated = [], preserved = [] }, exec) {
-    const id = sessionOf({ session }, exec)
-    const state = await readState(root, id)
-    return writeChangeRequest(root, id, {
+  async function events({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    return { events: await readEvents(ws) }
+  }
+
+  async function changeRequest({ workspace, trigger, changes, invalidated = [], preserved = [] }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    const state = await readState(ws)
+    return writeChangeRequest(ws, {
       base: { spec: state?.spec_version ?? null, hash: state?.spec_hash ?? null },
       trigger,
       changes,
@@ -206,62 +211,74 @@ export function apply(ctx, config = {}) {
     })
   }
 
-  async function partLookup({ lcsc, name }) {
+  async function structure({ workspace }, exec) {
+    return inspect(workspaceOf({ workspace }, exec))
+  }
+
+  async function setup({ workspace, title = '' }, exec) {
+    return initialise(workspaceOf({ workspace }, exec), { title })
+  }
+
+  async function partLookup({ lcsc }) {
     if (!existsSync(snapshotsDir)) return { ok: false, error: 'no device library on disk' }
     const wanted = String(lcsc ?? '').trim()
     if (!wanted) return { ok: false, error: 'lcsc is required' }
-    const path = join(snapshotsDir, `${wanted}.json`)
-    if (!existsSync(path)) {
+    const file = join(snapshotsDir, `${wanted}.json`)
+    if (!existsSync(file)) {
       const known = (await readdir(snapshotsDir)).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, ''))
       return { ok: false, error: `unknown device ${wanted}`, known }
     }
-    const record = JSON.parse(await readFile(path, 'utf8'))
-    // Every parameter carries its own four-element provenance; the panel and
-    // the model read the same bytes, so a number cannot be invented in transit.
-    return { ok: true, snapshot: `parts/${wanted}`, ...record, name: name ?? record.manufacturer_part ?? null }
+    const record = JSON.parse(await readFile(file, 'utf8'))
+    // Parameters carry their own four-element provenance; the model and the
+    // panel read the same bytes, so a number cannot be invented in transit.
+    return { ok: true, snapshot: `parts/${wanted}`, ...record }
   }
 
+  const WS = { workspace: str('工作区绝对路径。省略则用当前会话的工作目录。') }
   const tools = [
-    tool('mg_state', 'Read the current stage, draft spec, seven-question status and quality metrics.', {}, [], stateView),
+    tool(
+      'mg_setup',
+      '建立或检查工作区的 MarginGuard 目录结构。只增不改：不移动、不删除已有文件；发现冲突会原样报告。',
+      { ...WS, title: str('板子名，可选。') },
+      [],
+      setup,
+    ),
+    tool('mg_structure', '查看工作区结构是否合规：缺哪些目录、多出哪些不符合布局的条目。只读。', WS, [], structure),
+    tool('mg_state', '读取当前方案：阶段、草案、七问完成度、质量指标。', WS, [], stateView),
     tool(
       'mg_spec_patch',
-      'Set one field of the draft spec by dotted path, then re-run draft validation. Refuses structural or device-fact-source errors.',
-      { path: str('Dotted path, e.g. power_tree.rails.v3v3.vout'), value: {} },
+      '按点分路径改草案的一个字段，改完自动跑草案校验。结构与器件事实来源错误会拒绝保存。',
+      { ...WS, path: str('例如 power_tree.rails.v3v3.vout'), value: {} },
       ['path'],
       patch,
     ),
-    tool('mg_lock_check', 'Run the 13 lock checks against the current draft.', {}, [], lockCheck),
+    tool('mg_lock_check', '对当前草案跑 13 项锁定校验。', WS, [], lockCheck),
     tool(
       'mg_lock',
-      'Lock the draft as an immutable vN with hash and pinned inputs. Soft failures require accept_soft.',
-      { accept_soft: { type: 'boolean', description: 'Accept 8b (power-tree order) instead of blocking.' }, locked_by: str('Who locked it.') },
+      '把草案锁定为只读的 vN，记录哈希与被固定的输入。建议项未过时需要 accept_soft。',
+      { ...WS, accept_soft: { type: 'boolean', description: '接受 8b（上电顺序）建议项。' }, locked_by: str('谁锁定的。') },
       [],
       lock,
     ),
-    tool('mg_specs', 'List locked versions with hash integrity plus any change requests.', {}, [], specs),
-    tool('mg_verify', 'Re-hash a locked version to detect tampering.', { version: { type: 'number' } }, ['version'], verify),
-    tool('mg_events', 'Read the append-only event log of a session.', {}, [], events),
+    tool('mg_versions', '列出所有已锁定版本及完整性，附变更请求列表。等价于 git log。', WS, [], versions),
+    tool('mg_verify', '重算某个锁定版本的哈希，检测文件是否被改过。', { ...WS, version: { type: 'number' } }, ['version'], verify),
+    tool(
+      'mg_rollback',
+      '回退到某个历史版本：以它为基准产生一个新版本，旧版本本身不动、哈希仍可验证。',
+      { ...WS, version: { type: 'number' }, locked_by: str('谁回退的。') },
+      ['version'],
+      goBack,
+    ),
+    tool('mg_diff', '比较两个锁定版本的字段差异。', { ...WS, from: { type: 'number' }, to: { type: 'number' } }, ['from', 'to'], compare),
+    tool('mg_events', '读取只追加的事件日志。', WS, [], events),
     tool(
       'mg_change_request',
-      'Record a change request against the locked spec: what changed, what it invalidates, what it preserves.',
-      { trigger: {}, changes: {}, invalidated: {}, preserved: {} },
+      '记录一次变更请求：改了什么、失效了什么、保留了什么。',
+      { ...WS, trigger: {}, changes: {}, invalidated: {}, preserved: {} },
       ['trigger', 'changes'],
       changeRequest,
     ),
-    tool(
-      'mg_answer',
-      'Answer an S0 question by option id; the option writes its values into the draft.',
-      { question_id: str('Question id.'), option_id: str('Option id.') },
-      ['question_id', 'option_id'],
-      answer,
-    ),
-    tool(
-      'mg_part',
-      'Look up a device in the bundled snapshot library. Returns parameters with their datasheet provenance — the only source device facts may cite.',
-      { lcsc: { type: 'string', description: 'LCSC part number, e.g. C6186.' } },
-      ['lcsc'],
-      partLookup,
-    ),
+    tool('mg_part', '在随仓库的器件库里查一个器件。返回的参数带 datasheet 出处，这是器件事实的唯一合法来源。', { lcsc: str('立创编号，例如 C6186。') }, ['lcsc'], partLookup),
   ]
   for (const definition of tools) ctx.tools.register(definition)
 
@@ -297,28 +314,24 @@ export function apply(ctx, config = {}) {
         handler: async (req, res) => {
           const url = new URL(req.url ?? '/', 'http://local')
           const route = url.pathname.replace(/^\/marginguard/, '') || '/state'
-          const querySession = url.searchParams.get('session') ?? ''
           try {
             const body = req.method === 'POST' ? await readBody(req) : {}
-            const session = body.session ?? querySession
-            if (req.method === 'GET' && route === '/state') return send(res, await stateView({ session }))
-            if (req.method === 'GET' && route === '/lock-check') return send(res, await lockCheck({ session }))
-            if (req.method === 'GET' && route === '/specs') return send(res, await specs({ session }))
+            const workspace = body.workspace ?? url.searchParams.get('workspace') ?? undefined
+            if (req.method === 'GET' && route === '/state') return send(res, await stateView({ workspace }))
+            if (req.method === 'GET' && route === '/structure') return send(res, await structure({ workspace }))
+            if (req.method === 'GET' && route === '/lock-check') return send(res, await lockCheck({ workspace }))
+            if (req.method === 'GET' && route === '/versions') return send(res, await versions({ workspace }))
+            if (req.method === 'GET' && route === '/diff') {
+              return send(res, await compare({ workspace, from: url.searchParams.get('from'), to: url.searchParams.get('to') }))
+            }
             if (req.method === 'GET' && route === '/part') return send(res, await partLookup({ lcsc: url.searchParams.get('lcsc') }))
-            // The panel never invents a conversation: it passes the id of the
-            // conversation the user is already in, and the stage attaches to it.
-            if (req.method === 'POST' && route === '/attach') {
-              const state = await openSession(root, session, body.origin ?? 'greenfield', body.goal_raw ?? '')
-              return send(res, view(state, await readDraft(root, session)))
-            }
-            if (req.method === 'POST' && route === '/patch') {
-              return send(res, await patch({ session, path: body.path, value: body.value }))
-            }
+            if (req.method === 'POST' && route === '/setup') return send(res, await setup({ workspace, title: body.title }))
+            if (req.method === 'POST' && route === '/patch') return send(res, await patch({ workspace, path: body.path, value: body.value }))
             if (req.method === 'POST' && route === '/lock') {
-              return send(res, await lock({ session, accept_soft: body.accept_soft === true, locked_by: body.locked_by }))
+              return send(res, await lock({ workspace, accept_soft: body.accept_soft === true, locked_by: body.locked_by }))
             }
-            if (req.method === 'POST' && route === '/answer') {
-              return send(res, await answer({ session, question_id: body.question_id, option_id: body.option_id }))
+            if (req.method === 'POST' && route === '/rollback') {
+              return send(res, await goBack({ workspace, version: body.version, locked_by: body.locked_by }))
             }
             return send(res, { ok: false, error: `no route ${req.method} ${route}` }, 404)
           } catch (error) {
