@@ -20,7 +20,7 @@ echo "==> applying MarginGuard profile patch"
 cp "$ROOT/profile/cordis.patch.yml" "$DSH_HOME/profiles/web/cordis.patch.yml"
 
 echo "==> installing the local brand plugin"
-node "$DSH_BIN" plugin --profile web add "$ROOT/plugin/brand"
+node "$ROOT/scripts/link-brand.mjs"
 
 echo "==> removing plugin tools from the vendored presets"
 node "$ROOT/scripts/patch-vendor.mjs"
