@@ -131,6 +131,10 @@ for (const { name, bytes } of plan) console.log(`prune: ${(bytes / 1e6).toFixed(
 console.log(`prune: ${plan.length} package(s), ${(freed / 1e6).toFixed(0)} MB${dryRun ? ' (dry run)' : ''}`)
 
 if (dryRun) process.exit(0)
+if (plan.length === 0) {
+  console.log('prune: nothing to remove')
+  process.exit(0)
+}
 
 for (const { name } of plan) {
   await rm(join(scopeDir, name.slice('@deepseek-ai/'.length)), { recursive: true, force: true })
