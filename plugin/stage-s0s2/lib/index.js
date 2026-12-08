@@ -47,10 +47,6 @@ const objective = {
   },
 }
 
-const SESSION = {
-  type: 'string',
-  description: 'Stable session id, e.g. the workspace name plus a short slug.',
-}
 
 const str = (description, required = false) => ({ type: 'string', description, ...(required ? {} : {}) })
 
@@ -102,31 +98,26 @@ export function apply(ctx, config = {}) {
     config.root ?? process.env.MARGINGUARD_ROOT ?? join(process.env.DSH_HOME ?? '.dsh-home', 'storages', 'marginguard')
   const snapshotsDir = config.snapshotsDir ?? fileURLToPath(new URL('../../../data/parts', import.meta.url))
 
-  const needSession = id => {
-    if (!id) throw new Error('session is required')
-    return id
+  /**
+   * The conversation a tool call belongs to. dsh already owns sessions and
+   * hands the live one to every call; inventing a second id space here would
+   * be the same duplicate-shell mistake the old backend made.
+   */
+  const sessionOf = (args, exec) => {
+    const id = exec?.agent?.session?.id ?? args.session
+    if (!id) throw new Error('this tool must run inside a conversation')
+    return String(id)
   }
 
-  async function sessionOpen({ session, origin = 'greenfield', goal_raw = '' }) {
-    const state = await openSession(root, needSession(session), origin, goal_raw)
-    const draft = await readDraft(root, session)
-    if (draft && goal_raw && !draft.goal.raw) {
-      draft.goal.raw = goal_raw
-      await writeDraft(root, session, draft)
-    }
-    await appendEvent(root, session, { type: 'tool', name: 'session_open' })
-    return view(state, await readDraft(root, session))
-  }
-
-  async function stateView({ session }) {
-    const id = needSession(session)
+  async function stateView({ session }, exec) {
+    const id = sessionOf({ session }, exec)
     const state = await readState(root, id)
     if (state === null) throw new Error(`unknown session ${id}`)
     return view(state, await readDraft(root, id))
   }
 
-  async function patch({ session, path, value }) {
-    const id = needSession(session)
+  async function patch({ session, path, value }, exec) {
+    const id = sessionOf({ session }, exec)
     if (await readState(root, id) === null) throw new Error(`unknown session ${id}`)
     const draft = (await readDraft(root, id)) ?? emptySpec()
     setPath(draft, path, value)
@@ -142,14 +133,14 @@ export function apply(ctx, config = {}) {
     return { ok: true, path, draft, validation: checks }
   }
 
-  async function lockCheck({ session }) {
-    const draft = await readDraft(root, needSession(session))
+  async function lockCheck({ session }, exec) {
+    const draft = await readDraft(root, sessionOf({ session }, exec))
     if (draft === null) throw new Error('no draft')
     return validateLock(draft, { pinned: { snapshots: await loadSnapshotIds(snapshotsDir) } })
   }
 
-  async function lock({ session, accept_soft = false, locked_by = 'user' }) {
-    const id = needSession(session)
+  async function lock({ session, accept_soft = false, locked_by = 'user' }, exec) {
+    const id = sessionOf({ session }, exec)
     try {
       const result = await lockDraft(root, id, {
         acceptSoft: accept_soft === true,
@@ -163,8 +154,8 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  async function answer({ session, question_id, option_id }) {
-    const id = needSession(session)
+  async function answer({ session, question_id, option_id }, exec) {
+    const id = sessionOf({ session }, exec)
     const state = await readState(root, id)
     if (state === null) throw new Error(`unknown session ${id}`)
     const question = (state.questions ?? []).find(entry => entry.id === question_id)
@@ -190,21 +181,21 @@ export function apply(ctx, config = {}) {
     return { ok: blocking.length === 0, validation: checks, draft }
   }
 
-  async function specs({ session }) {
-    const id = needSession(session)
+  async function specs({ session }, exec) {
+    const id = sessionOf({ session }, exec)
     return { specs: await listSpecs(root, id), change_requests: await listChangeRequests(root, id) }
   }
 
-  async function verify({ session, version }) {
-    return verifyLocked(root, needSession(session), Number(version))
+  async function verify({ session, version }, exec) {
+    return verifyLocked(root, sessionOf({ session }, exec), Number(version))
   }
 
-  async function events({ session }) {
-    return { events: await readEvents(root, needSession(session)) }
+  async function events({ session }, exec) {
+    return { events: await readEvents(root, sessionOf({ session }, exec)) }
   }
 
-  async function changeRequest({ session, trigger, changes, invalidated = [], preserved = [] }) {
-    const id = needSession(session)
+  async function changeRequest({ session, trigger, changes, invalidated = [], preserved = [] }, exec) {
+    const id = sessionOf({ session }, exec)
     const state = await readState(root, id)
     return writeChangeRequest(root, id, {
       base: { spec: state?.spec_version ?? null, hash: state?.spec_hash ?? null },
@@ -231,44 +222,37 @@ export function apply(ctx, config = {}) {
   }
 
   const tools = [
-    tool(
-      'mg_session_open',
-      'Open or resume a MarginGuard S0-S2 design session. Returns the stage, the draft spec and the seven-question status.',
-      { session: SESSION, origin: str('greenfield | imported | continued'), goal_raw: str("The user's own words describing what to build.") },
-      ['session'],
-      sessionOpen,
-    ),
-    tool('mg_state', 'Read the current stage, draft spec, seven-question status and quality metrics.', { session: SESSION }, ['session'], stateView),
+    tool('mg_state', 'Read the current stage, draft spec, seven-question status and quality metrics.', {}, [], stateView),
     tool(
       'mg_spec_patch',
       'Set one field of the draft spec by dotted path, then re-run draft validation. Refuses structural or device-fact-source errors.',
-      { session: SESSION, path: str('Dotted path, e.g. power_tree.rails.v3v3.vout'), value: {} },
-      ['session', 'path'],
+      { path: str('Dotted path, e.g. power_tree.rails.v3v3.vout'), value: {} },
+      ['path'],
       patch,
     ),
-    tool('mg_lock_check', 'Run the 13 lock checks against the current draft.', { session: SESSION }, ['session'], lockCheck),
+    tool('mg_lock_check', 'Run the 13 lock checks against the current draft.', {}, [], lockCheck),
     tool(
       'mg_lock',
       'Lock the draft as an immutable vN with hash and pinned inputs. Soft failures require accept_soft.',
-      { session: SESSION, accept_soft: { type: 'boolean', description: 'Accept 8b (power-tree order) instead of blocking.' }, locked_by: str('Who locked it.') },
-      ['session'],
+      { accept_soft: { type: 'boolean', description: 'Accept 8b (power-tree order) instead of blocking.' }, locked_by: str('Who locked it.') },
+      [],
       lock,
     ),
-    tool('mg_specs', 'List locked versions with hash integrity plus any change requests.', { session: SESSION }, ['session'], specs),
-    tool('mg_verify', 'Re-hash a locked version to detect tampering.', { session: SESSION, version: { type: 'number' } }, ['session', 'version'], verify),
-    tool('mg_events', 'Read the append-only event log of a session.', { session: SESSION }, ['session'], events),
+    tool('mg_specs', 'List locked versions with hash integrity plus any change requests.', {}, [], specs),
+    tool('mg_verify', 'Re-hash a locked version to detect tampering.', { version: { type: 'number' } }, ['version'], verify),
+    tool('mg_events', 'Read the append-only event log of a session.', {}, [], events),
     tool(
       'mg_change_request',
       'Record a change request against the locked spec: what changed, what it invalidates, what it preserves.',
-      { session: SESSION, trigger: {}, changes: {}, invalidated: {}, preserved: {} },
-      ['session', 'trigger', 'changes'],
+      { trigger: {}, changes: {}, invalidated: {}, preserved: {} },
+      ['trigger', 'changes'],
       changeRequest,
     ),
     tool(
       'mg_answer',
       'Answer an S0 question by option id; the option writes its values into the draft.',
-      { session: SESSION, question_id: SESSION, option_id: SESSION },
-      ['session', 'question_id', 'option_id'],
+      { question_id: str('Question id.'), option_id: str('Option id.') },
+      ['question_id', 'option_id'],
       answer,
     ),
     tool(
@@ -321,8 +305,11 @@ export function apply(ctx, config = {}) {
             if (req.method === 'GET' && route === '/lock-check') return send(res, await lockCheck({ session }))
             if (req.method === 'GET' && route === '/specs') return send(res, await specs({ session }))
             if (req.method === 'GET' && route === '/part') return send(res, await partLookup({ lcsc: url.searchParams.get('lcsc') }))
-            if (req.method === 'POST' && route === '/open') {
-              return send(res, await sessionOpen({ session, origin: body.origin, goal_raw: body.goal_raw }))
+            // The panel never invents a conversation: it passes the id of the
+            // conversation the user is already in, and the stage attaches to it.
+            if (req.method === 'POST' && route === '/attach') {
+              const state = await openSession(root, session, body.origin ?? 'greenfield', body.goal_raw ?? '')
+              return send(res, view(state, await readDraft(root, session)))
             }
             if (req.method === 'POST' && route === '/patch') {
               return send(res, await patch({ session, path: body.path, value: body.value }))

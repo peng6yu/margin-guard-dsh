@@ -44,41 +44,46 @@ window.__ModuleLoader__.load({
       return payload
     }
 
-    function StagePanel() {
-      const [session, setSession] = react.useState(() => localStorage.getItem('mg.session') ?? 'demo')
+    function StagePanel({ ctx }) {
+      // The conversation belongs to the user: read whichever one the shell has
+      // open. `uiWorkspace.selection` is the shell's own record of that (it is
+      // persisted as dsh.sessions.current), so the panel follows navigation.
+      // No fallback id — an empty panel is honest, a made-up one is not.
+      const selection = ctx?.get ? ctx.get('uiWorkspace')?.selection ?? null : null
+      const saved = selection === null
+        ? null
+        : react.useSyncExternalStore(selection.subscribe, selection.getSnapshot)
+      const session = saved?.sessionId ?? saved?.subagentAddress?.sessionId ?? null
       const [state, setState] = react.useState(null)
       const [report, setReport] = react.useState(null)
       const [specs, setSpecs] = react.useState([])
       const [error, setError] = react.useState(null)
       const [busy, setBusy] = react.useState(false)
 
-      const remember = value => {
-        setSession(value)
-        localStorage.setItem('mg.session', value)
-      }
-
-      const refresh = react.useCallback(async (id = session) => {
+      const refresh = react.useCallback(async id => {
+        if (!id) {
+          setState(null)
+          setSpecs([])
+          return
+        }
         setBusy(true)
         setError(null)
         try {
-          try {
-            setState(await call(`/marginguard/state?session=${encodeURIComponent(id)}`))
-          } catch {
-            // First visit for this id: create the session instead of showing an error.
-            setState(await call('/marginguard/open', { session: id }))
-          }
+          setState(await call(`/marginguard/state?session=${encodeURIComponent(id)}`))
           setSpecs((await call(`/marginguard/specs?session=${encodeURIComponent(id)}`)).specs ?? [])
-        } catch (failure) {
+        } catch {
+          // This conversation has no design yet; the first edit attaches one.
           setState(null)
-          setError(String(failure.message ?? failure))
+          setSpecs([])
         } finally {
           setBusy(false)
         }
-      }, [session])
+      }, [])
 
-      react.useEffect(() => { refresh() }, [refresh])
+      react.useEffect(() => { refresh(session) }, [refresh, session])
 
       const check = async () => {
+        if (!session) return
         setBusy(true)
         setError(null)
         try {
@@ -91,18 +96,26 @@ window.__ModuleLoader__.load({
       }
 
       const lock = async acceptSoft => {
+        if (!session) return
         setBusy(true)
         setError(null)
         try {
           const result = await call('/marginguard/lock', { session, accept_soft: acceptSoft })
-          setReport(result.ok ? result.report ?? null : result.report)
+          setReport(result.report ?? null)
           if (!result.ok) setError(result.report?.summary ?? '锁定被拒绝')
-          await refresh()
+          await refresh(session)
         } catch (failure) {
           setError(String(failure.message ?? failure))
         } finally {
           setBusy(false)
         }
+      }
+
+      if (!session) {
+        return h('div', { style: CSS.page },
+          h('div', { style: CSS.head }, h('span', { style: CSS.title }, '方案确定（S0–S2）')),
+          h('div', { style: { ...CSS.hint, marginTop: 24 } }, '先在左侧打开一个会话。方案与对话是一对一的，不单独建。'),
+        )
       }
 
       const seven = state?.seven_questions ?? {}
@@ -111,17 +124,20 @@ window.__ModuleLoader__.load({
       return h('div', { style: CSS.page },
         h('div', { style: CSS.head },
           h('span', { style: CSS.title }, '方案确定（S0–S2）'),
-          h('span', { style: CSS.stage }, state?.stage ?? '未打开'),
+          h('span', { style: CSS.stage }, state?.stage ?? '未开始'),
           state?.spec_version ? h('span', { style: CSS.stage }, `${state.spec_version} · ${state.spec_hash}`) : null,
         ),
         h('div', { style: CSS.hint }, '需求对话 → 方案草案 → 13 项锁定校验。锁定的版本只读，改动产生新版本。'),
         h('div', { style: CSS.row },
-          h('input', { style: CSS.input, value: session, onChange: event => remember(event.target.value), placeholder: '会话 id' }),
-          h('button', { style: CSS.button, disabled: busy, onClick: () => refresh() }, busy ? '读取中…' : '刷新'),
+          h('span', { style: { ...CSS.hint, marginBottom: 0, flex: 1 } }, `会话 ${session}`),
+          h('button', { style: CSS.button, disabled: busy, onClick: () => refresh(session) }, busy ? '读取中…' : '刷新'),
           h('button', { style: CSS.button, disabled: busy || state === null, onClick: check }, '跑 13 项校验'),
           h('button', { style: CSS.primary, disabled: busy || state === null, onClick: () => lock(false) }, '锁定'),
         ),
         error ? h('div', { style: { ...CSS.bad, marginBottom: 14, fontSize: 13 } }, error) : null,
+        state === null
+          ? h('div', { style: { ...CSS.hint, marginTop: 18 } }, '这个会话还没有方案。和模型对话，或改一处参数后由第一处修改创建。')
+          : null,
 
         h('div', { style: CSS.grid },
           Object.entries(seven).map(([key, done]) =>
@@ -194,7 +210,7 @@ window.__ModuleLoader__.load({
         ctx.slots.register({ name: 'sidebar.panellist', id: 'marginguard', order: 20, label: () => '方案' }, StageIcon),
       )
       ctx.slots.inject('main', () =>
-        ctx.slots.register({ name: 'main', key: 'marginguard' }, StagePanel),
+        ctx.slots.register({ name: 'main', key: 'marginguard' }, () => StagePanel({ ctx })),
       )
     }
 
