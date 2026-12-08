@@ -12,7 +12,7 @@ trap 'rm -f "$DUMP"' EXIT
 node "$DSH_BIN" --profile web --dump-config >"$DUMP"
 
 fail=0
-for id in plugin-manager tool-plugin-manager deepseek-account llm-deepseek-account ui-settings-account ui-account-notifications ui-plugin-manager ui-settings-plugins ui-settings-plugin-inventory ui-brand-official schedule ui-schedule entry-customization ui-cordis cordis-inspect-providers session-log-deepseek ui-settings-session-log; do
+for id in plugin-manager tool-plugin-manager deepseek-account llm-deepseek-account ui-settings-account ui-account-notifications ui-plugin-manager ui-settings-plugins ui-settings-plugin-inventory ui-brand-official schedule ui-schedule entry-customization ui-cordis cordis-inspect-providers session-log-deepseek ui-settings-session-log ui-settings-shell ui-settings-agent-loop ui-settings-subagent ui-settings-web-search ui-trajectory; do
   if ! awk -v id="$id" '
     $0 == "- id: " id { found=1; next }
     found && /^- id: / { exit }

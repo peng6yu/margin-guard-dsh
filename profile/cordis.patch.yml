@@ -69,7 +69,23 @@
 - id: ui-settings-session-log
   disabled: true
 
-# ---- 7. brand: replace the official DeepSeek artwork -----------------------
+# ---- 7. dead settings cards and the debug timeline -------------------------
+# These five register into slots whose only renderers were the plugin settings
+# page or their own panel, and both are gone. Keeping them composed mounts code
+# nothing can display.
+- id: ui-settings-shell
+  disabled: true
+- id: ui-settings-agent-loop
+  disabled: true
+- id: ui-settings-subagent
+  disabled: true
+- id: ui-settings-web-search
+  disabled: true
+# 轨迹 is the raw event/timing view — a dsh debugging affordance.
+- id: ui-trajectory
+  disabled: true
+
+# ---- 8. brand: replace the official DeepSeek artwork -----------------------
 - id: ui-brand-official
   disabled: true
 
