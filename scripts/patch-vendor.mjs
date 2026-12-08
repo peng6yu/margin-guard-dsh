@@ -2,7 +2,7 @@
 /**
  * Remove the plugin manager/market tool rows from the vendored preset files.
  *
- * The host-side rows are disabled by `profile/cordis.patch.yml`; these rows
+ * The host-side rows are disabled by `scripts/patch-bundle.mjs`; these rows
  * live inside each agent preset's `config.plugins`, where a top-level profile
  * patch cannot reach them. Editing the vendored bundle is deliberate: the
  * preset list is part of the base image, and removing the rows here keeps the

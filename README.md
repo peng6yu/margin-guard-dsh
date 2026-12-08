@@ -77,7 +77,6 @@ dsh web: http://127.0.0.1:3099/?token=...
 
 ```
 margin-guard-dsh/
-├── profile/cordis.patch.yml    裁剪 + 品牌替换的 profile 覆盖层
 ├── plugin/brand/               MarginGuard 浏览器品牌插件（侧栏 + 首页图标）
 ├── plugin/stage-s0s2/          S0–S2 这一个「步骤」的插件
 │   ├── lib/index.js            宿主：工具 + 面板用的 /marginguard 接口
@@ -89,6 +88,7 @@ margin-guard-dsh/
 │   ├── fetch-dsh.sh            获取 dsh 运行时到 vendor/dsh
 │   ├── bootstrap.sh            初始化 profile 并应用全部改动
 │   ├── link-plugins.mjs        把本地插件链进 profile
+│   ├── patch-bundle.mjs        把裁剪/配置/插件行写进 bundle 层（出厂默认）
 │   ├── patch-vendor.mjs        删除各 Agent 预设里的插件工具行 / 摘掉 cordis、ptc 预设
 │   ├── prune-vendor.mjs        删除组合从不加载的包（已关停的面板 + experimental）
 │   ├── patch-web.mjs           替换 Web 壳的 title / manifest / favicon / 图标
