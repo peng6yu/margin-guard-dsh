@@ -67,8 +67,9 @@ bash scripts/start.sh 3100
 dsh web: http://127.0.0.1:3099/?token=...
 ```
 
-`npm run check` 会在不启动服务器的情况下检查组合：插件/登录相关行是否全部
-disabled、品牌行是否已插入、预设里是否还残留插件工具。
+`npm run check` 会在不启动服务器的情况下检查组合：插件 / 登录 / 定时任务 /
+插件创作 / 会话上报相关行是否全部 disabled、品牌行是否已插入、预设里是否还残留
+插件或定时任务工具、`welcomeNoticeVersion` 是否与 bundle 的版本号一致。
 
 ---
 

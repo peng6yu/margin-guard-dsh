@@ -42,12 +42,17 @@ function removeRow(text, id) {
   return out.join('\n')
 }
 
+/** Preset rows removed: plugin management (product surface gone) and the
+ * schedule tools (their host service and page are disabled in the profile). */
+const REMOVED_ROWS = ['tool-plugin-manager', 'tool-plugin-market', 'tool-schedule']
+
 let changed = 0
 for (const name of await readdir(presetsDir)) {
   if (!name.endsWith('.patch.yml')) continue
   const path = join(presetsDir, name)
   const before = await readFile(path, 'utf8')
-  const after = removeRow(removeRow(before, 'tool-plugin-manager'), 'tool-plugin-market')
+  let after = before
+  for (const id of REMOVED_ROWS) after = removeRow(after, id)
   if (after !== before) {
     await writeFile(path, after)
     changed += 1
@@ -55,3 +60,21 @@ for (const name of await readdir(presetsDir)) {
   }
 }
 console.log(changed === 0 ? 'presets: already clean' : `presets: ${changed} file(s) updated`)
+
+/** Presets are *inserted* rows, so a profile patch cannot disable them; the
+ * bundle has to stop applying their declaration. Creator mode (cordis) is the
+ * write-your-own-plugin agent preset, and ptc's description advertises plugin
+ * management that no longer exists. */
+const webAppManifest = join(presetsDir, '..', 'package.json')
+const droppedPresets = ['./presets/cordis.patch.yml', './presets/ptc.patch.yml']
+const manifestBefore = await readFile(webAppManifest, 'utf8')
+const manifest = JSON.parse(manifestBefore)
+const kept = manifest.dsh.bundle.patch.filter(file => !droppedPresets.includes(file))
+const removedCount = manifest.dsh.bundle.patch.length - kept.length
+if (removedCount > 0) {
+  manifest.dsh.bundle.patch = kept
+  await writeFile(webAppManifest, `${JSON.stringify(manifest, null, 2)}\n`)
+  console.log(`presets: dropped ${removedCount} preset bundle(s); now ${JSON.stringify(kept)}`)
+} else {
+  console.log('presets: cordis/ptc presets already dropped')
+}

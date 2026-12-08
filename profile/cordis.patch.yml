@@ -35,7 +35,41 @@
 - id: ui-account-notifications
   disabled: true
 
-# ---- 3. brand: replace the official DeepSeek artwork -----------------------
+# ---- 3. scheduled tasks: sidebar entry, host service, preset tools ----------
+# The 自动化任务 page is a developer convenience around the schedule service.
+- id: ui-schedule
+  disabled: true
+- id: schedule
+  disabled: true
+
+# ---- 4. plugin authoring entry in the sidebar "More" menu -------------------
+# entry-customization is what puts 创建你的插件 / 浏览更多插件 into the More menu;
+# it is the only registrant of `sidebar.panellist.actions`, so disabling it also
+# removes the More button itself and unpinned panels return to the main list.
+- id: entry-customization
+  disabled: true
+
+# ---- 5. Creator mode: write-your-own-plugin agent preset -------------------
+# The preset itself is an *inserted* row, which a profile patch cannot disable:
+# `scripts/patch-vendor.mjs` drops ./presets/cordis.patch.yml from the web
+# bundle's patch list instead, which removes the preset and everything nested
+# in it (its cordis tools included). What remains here is the browser half of
+# that mode — its run/inventory panel, reachable from the sidebar footer.
+- id: ui-cordis
+  disabled: true
+- id: cordis-inspect-providers
+  disabled: true
+
+# ---- 6. DeepSeek-only telemetry surfaces -----------------------------------
+# Session-log upload feeds DeepSeek's own model training; it makes no sense for
+# a product whose sessions run on the user's own provider key. The row and its
+# Settings → General switch go together.
+- id: session-log-deepseek
+  disabled: true
+- id: ui-settings-session-log
+  disabled: true
+
+# ---- 7. brand: replace the official DeepSeek artwork -----------------------
 - id: ui-brand-official
   disabled: true
 
@@ -44,8 +78,10 @@
       name: '@marginguard/dsh-brand'
 
 # The upstream first-run notice introduces DeepSeek Harness and its plugin
-# ecosystem. Mark it acknowledged so new sessions start on the product surface
-# instead; MarginGuard's own onboarding lives in the model settings page.
+# ecosystem. The browser treats it as acknowledged only when this value equals
+# the bundle's own WELCOME_NOTICE_VERSION (`2026-09-28.1`) — an arbitrary later
+# date never matches, so the dialog reappeared on every fresh profile. Quote the
+# exact literal; bump it in lockstep if `vendor/dsh` moves to a newer dsh.
 - id: ui-settings-general
   config:
-    welcomeNoticeVersion: '9999-01-01'
+    welcomeNoticeVersion: '2026-09-28.1'

@@ -22,6 +22,11 @@ const files = [
   'dsh-client-ui-settings-models/lib/client.js',
   'dsh-client-ui-conversation/src/client/locales.ts',
   'dsh-client-ui-conversation/lib/client.js',
+  'dsh-client-ui-layout/src/client/AppFrame.tsx',
+  'dsh-client-ui-layout/lib/client.js',
+  'dsh-client-ui-agent-preset/src/client/locales.ts',
+  'dsh-client-ui-agent-preset/lib/client.js',
+  'dsh-client-ui-settings-general/lib/client.js',
 ].map(file => join(pkgs, file))
 
 const replacements = [
@@ -41,6 +46,32 @@ const replacements = [
   ['插件 API', '工具 API'],
   ['plugin ecosystem', 'tool ecosystem'],
   ['plugin APIs', 'tool APIs'],
+  // The browser tab title is set at runtime from a hard-coded constant; the
+  // shipped HTML <title> alone is not enough (the SPA overwrites it on mount).
+  ['const productTitle=`DeepSeek Harness`', 'const productTitle=`MarginGuard`'],
+  // Creator mode and PTC are dropped from the bundle (see patch-vendor), so the
+  // Agent-preset page must stop pointing at them.
+  [
+    '选择 Agent 的工具和工作方式。日常任务用「标准模式」，扩展 DSH 的能力用「创造模式」。',
+    '选择 Agent 的工具和工作方式。日常任务用「标准模式」，需要大范围批处理时用「极简模式」。',
+  ],
+  [
+    "Choose the agent’s tools and how it works. Use Standard mode for everyday tasks, or Creator mode to add capabilities to DSH.",
+    "Choose the agent’s tools and how it works. Use Standard mode for everyday tasks, or Minimal mode for bulk, terminal-driven work.",
+  ],
+  // "Open config file" is a dsh-developer affordance (it opens cordis.patch.yml
+  // in an editor). MarginGuard's users are hardware designers, so drop the slot
+  // registration rather than the button text.
+  [
+    'if(documentInjected!==void 0)ctx.slots.inject(`settings.action`,()=>ctx.slots.register({name:`settings.action`,id:`open-document`,order:0,locale:NS,inject:documentInjected},SettingsDocumentAction));',
+    '',
+  ],
+  // Drop the "preview" badge next to the hero headline: it is upstream
+  // preview-version messaging, not something MarginGuard ships.
+  [
+    ',(0,react_jsx_runtime.jsx)(`span`,{className:HeroShell_module_css_default.previewBadge,children:t(`hero.preview`)})',
+    '',
+  ],
 ]
 
 let changed = 0
