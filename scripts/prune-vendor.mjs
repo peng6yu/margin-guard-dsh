@@ -114,6 +114,31 @@ async function bytesOf(path) {
 }
 
 const imported = await readEnabledImports()
+
+/**
+ * Packages a live bundle row names. A bundle patch is the authority on what
+ * must exist: the loader imports those by name from the profile directory, so
+ * a package can be required even when no JavaScript mentions it. Deleting one
+ * is a boot failure, not a space saving.
+ */
+async function bundleNamed() {
+  const names = new Set()
+  for (const bundle of ['dsh-base', 'dsh-web-app']) {
+    const dir = join(scopeDir, bundle)
+    if (!existsSync(dir)) continue
+    for (const entry of await readdir(dir, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.yml')) continue
+      const text = await readFile(join(entry.parentPath, entry.name), 'utf8')
+      for (const match of text.matchAll(/name:\s*'?(@deepseek-ai\/[^'\s]+)'?/g)) {
+        // `@scope/name/subpath` resolves to the package `@scope/name`.
+        names.add(match[1].split('/').slice(0, 2).join('/'))
+      }
+    }
+  }
+  return names
+}
+
+const named = await bundleNamed()
 const candidates = new Set(disabled)
 for (const name of await readdir(scopeDir)) {
   if (name.startsWith('dsh-experimental-')) candidates.add(`@deepseek-ai/${name}`)
@@ -123,7 +148,7 @@ const plan = []
 let freed = 0
 for (const name of candidates) {
   if (ESSENTIAL.has(name) || enabled.has(name)) continue
-  if (imported.has(name)) continue
+  if (imported.has(name) || named.has(name)) continue
   const path = join(scopeDir, name.slice('@deepseek-ai/'.length))
   let info
   try {

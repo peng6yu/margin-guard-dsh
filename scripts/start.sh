@@ -12,11 +12,6 @@ if [[ ! -f "$DSH_BIN" ]]; then
   exit 1
 fi
 
-if [[ ! -f "$DSH_HOME/profiles/web/cordis.patch.yml" ]]; then
-  echo "No profile yet. Run npm run bootstrap first." >&2
-  exit 1
-fi
-
 # Refuse to start on an unstripped base. A freshly fetched vendor/dsh carries
 # the upstream bundle edits only until bootstrap re-applies them, so starting
 # without this check would quietly serve the DeepSeek-branded surface.

@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 # Verify the composition without starting a server.
+#
+# A row counts as "not present" either way: disabled, or absent from the
+# composition entirely. Both mean the model and the user cannot reach it, and
+# which one happens depends on whether a bundle declares the row at all.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,46 +13,63 @@ DSH_BIN="$ROOT/vendor/dsh/lib/bin.js"
 DUMP="$(mktemp)"
 trap 'rm -f "$DUMP"' EXIT
 
-node "$DSH_BIN" --profile web --dump-config >"$DUMP"
+node "$DSH_BIN" --profile web --dump-config >"$DUMP" 2>/dev/null
 
 fail=0
-for id in plugin-manager tool-plugin-manager deepseek-account llm-deepseek-account ui-settings-account ui-account-notifications ui-plugin-manager ui-settings-plugins ui-settings-plugin-inventory ui-brand-official schedule ui-schedule entry-customization ui-cordis cordis-inspect-providers session-log-deepseek ui-settings-session-log ui-settings-shell ui-settings-agent-loop ui-settings-subagent ui-settings-web-search ui-trajectory; do
-  if ! awk -v id="$id" '
+
+# Rows this product must not expose. Absent or disabled both pass.
+for id in \
+  plugin-manager tool-plugin-manager plugin-package-inventory-deepseek \
+  ui-plugin-manager ui-settings-plugins ui-settings-plugin-inventory \
+  deepseek-account llm-deepseek-account ui-settings-account ui-account-notifications \
+  ui-schedule schedule entry-customization ui-cordis cordis-inspect-providers \
+  session-log-deepseek ui-settings-session-log \
+  ui-settings-shell ui-settings-agent-loop ui-settings-subagent ui-settings-web-search \
+  ui-trajectory ui-brand-official ; do
+  if awk -v id="$id" '
     $0 == "- id: " id { found=1; next }
     found && /^- id: / { exit }
     found && /^  disabled: true$/ { ok=1; exit }
-    END { exit !(found && ok) }
+    END { exit !(found && !ok) }
   ' "$DUMP"; then
-    echo "FAIL: $id is not disabled" >&2
+    echo "FAIL: $id is mounted and enabled" >&2
     fail=1
   fi
 done
 
-if ! grep -q "^- id: marginguard-brand$" "$DUMP"; then
-  echo "FAIL: marginguard-brand row is missing" >&2
-  fail=1
-fi
-
-if grep -q "tool-plugin-manager" "$DUMP"; then
-  # The top-level row may remain disabled; preset rows must not remain.
-  preset_hits="$(grep -c "id: tool-plugin-manager" "$DUMP" || true)"
-  if [[ "$preset_hits" -gt 1 ]]; then
-    echo "FAIL: tool-plugin-manager still appears in a preset ($preset_hits rows)" >&2
+# Our own rows must be present.
+for id in marginguard-brand marginguard-stage-s0s2; do
+  if ! grep -qx -- "- id: $id" "$DUMP"; then
+    echo "FAIL: $id row is missing" >&2
     fail=1
   fi
-fi
+done
 
+# Preset-embedded tools must be gone: a row inside an agent preset is reachable
+# even when the top-level row is disabled.
 for id in tool-schedule tool-plugin-market; do
   hits="$(grep -c "id: $id" "$DUMP" || true)"
   if [[ "$hits" -ne 0 ]]; then
-    echo "FAIL: $id still appears in a preset ($hits rows)" >&2
+    echo "FAIL: $id still appears ($hits rows)" >&2
     fail=1
   fi
 done
+hits="$(grep -c 'id: tool-plugin-manager' "$DUMP" || true)"
+if [[ "$hits" -gt 1 ]]; then
+  echo "FAIL: tool-plugin-manager still appears in a preset ($hits rows)" >&2
+  fail=1
+fi
 
-# The welcome notice only hides while this literal equals the bundle's own
-# WELCOME_NOTICE_VERSION; any other value re-shows the DeepSeek首次启动 dialog.
-if ! grep -q 'welcomeNoticeVersion: 2026-09-28.1' "$DUMP"; then
+# The permission menu must not offer full access. Only the preset table counts;
+# user-approval's env-var expression names the mode without offering it.
+if awk '/^- id: permission$/{f=1;next} f&&/^- id: /{exit} f' "$DUMP" | grep -q 'danger-full-access'; then
+  echo "FAIL: danger-full-access preset is still configured" >&2
+  fail=1
+fi
+
+# The first-run notice hides only while this literal equals the bundle's own
+# WELCOME_NOTICE_VERSION; any other value re-shows the DeepSeek dialog.
+if ! grep -q "welcomeNoticeVersion: .*'2026-09-28.1'" "$DUMP" && ! grep -q 'welcomeNoticeVersion: 2026-09-28.1' "$DUMP"; then
   echo "FAIL: welcomeNoticeVersion does not match the bundle's notice version" >&2
   fail=1
 fi
