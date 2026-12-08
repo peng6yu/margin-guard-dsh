@@ -40,6 +40,8 @@ function lockable() {
   spec.parts = [
     {
       desig: 'U2',
+      part_number: 'AMS1117-3.3',
+      part_number_source: 'datasheet',
       params: {
         vout: {
           value: 3.3,

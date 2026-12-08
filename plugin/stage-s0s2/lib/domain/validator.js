@@ -137,6 +137,33 @@ function checkNets(spec) {
   return details
 }
 
+/**
+ * Every `source: model_derived` in the tree, by path.
+ *
+ * Check 4 used to scan only `parts[].params` and `power_tree.rails`; a derived
+ * value sitting in `power_tree.constraints` (ripple, efficiency) was invisible
+ * and could be locked without ever being shown to the user.
+ */
+function collectModelDerived(spec) {
+  const found = []
+  const walk = (node, path) => {
+    if (node === null || typeof node !== 'object') return
+    if (Array.isArray(node)) {
+      node.forEach((value, index) => walk(value, `${path}.${index}`))
+      return
+    }
+    if (node.source === 'model_derived' && !String(node.confirmed_at ?? '').trim()) {
+      found.push(path || '*')
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key === 'source' || key === 'confirmed_at') continue
+      walk(value, path ? `${path}.${key}` : key)
+    }
+  }
+  walk(spec, '')
+  return found
+}
+
 /** The 13 S2 lock checks. `manifest` is what makes check 11 answerable. */
 export function validateLock(spec, manifest = null) {
   const checks = []
@@ -164,7 +191,34 @@ export function validateLock(spec, manifest = null) {
   for (const [name, rail] of Object.entries(rails)) {
     if (rail.source === 'model_derived' && !String(rail.confirmed_at ?? '').trim()) unconfirmed.push(`power_tree.rails.${name}`)
   }
+  // Power-tree constraints carry design parameters too (ripple, efficiency).
+  // Scanning only parts and rails let a model-derived target slip through.
+  for (const [index, constraint] of (spec.power_tree?.constraints ?? []).entries()) {
+    if (constraint?.source === 'model_derived' && !String(constraint.confirmed_at ?? '').trim()) {
+      unconfirmed.push(`power_tree.constraints.${index}${constraint.name ? `（${constraint.name}）` : ''}`)
+    }
+  }
   checks.push(result('4.model_derived_confirmed', unconfirmed.length === 0, unconfirmed.length ? `${unconfirmed.length} 个模型推导值未确认` : '模型推导值已确认', unconfirmed))
+
+  // 13 每个器件都必须选型
+  // 没有型号的器件意味着方案还没做完：G1/G2/G3 全围着具体型号转，锁一份
+  // 「参数要求」而不是「参数」的方案，后面每个环节都会踩空。
+  const unselected = (spec.parts ?? [])
+    .filter(part => !String(part.part_number ?? '').trim())
+    .map(part => `${part.desig}${part.requirement ? `（${String(part.requirement).slice(0, 24)}…）` : ''}`)
+  checks.push(result('13.parts_selected', unselected.length === 0, unselected.length ? `${unselected.length} 个器件未选型` : '器件已全部选型', unselected))
+
+  // 14 选了的器件必须有参数
+  // 旧的第 5/6 项遍历的是「已有参数」，没有参数的器件一次都没进循环——
+  // 空集合自然全过。这条把「空」本身变成错误。
+  const empty = []
+  for (const part of spec.parts ?? []) {
+    if (!String(part.part_number ?? '').trim()) continue
+    if (Object.keys(part.params ?? {}).length === 0) {
+      empty.push(`${part.desig}（${part.part_number}）没有任何参数，无法判降额`)
+    }
+  }
+  checks.push(result('14.part_params_present', empty.length === 0, empty.length ? `${empty.length} 个已选型器件没有参数` : '已选型器件都有参数', empty))
 
   const illegal = []
   for (const { part, name, param } of iterPartParams(spec)) {

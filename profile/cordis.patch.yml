@@ -93,7 +93,26 @@
   config:
     credentialOnboarding: false
 
-# ---- 9. brand: replace the official DeepSeek artwork -----------------------
+# ---- 9. permission: no "full access" preset --------------------------------
+# A hardware-design tool never needs to write outside its own workspace, and an
+# unapproved full-access mode is one careless click away from damaging the
+# user's machine. Two presets stay: read-only and workspace-write.
+- id: permission
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+        name: 仅可查看
+        description: 只读。需要写入时会请求批准。
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+        name: 工作区内修改
+        description: 可在工作区内写入；越界操作需要批准。
+    defaultPreset: workspace-write
+
+# ---- 10. brand: replace the official DeepSeek artwork -----------------------
 - id: ui-brand-official
   disabled: true
 

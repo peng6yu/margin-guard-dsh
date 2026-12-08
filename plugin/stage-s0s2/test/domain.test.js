@@ -45,11 +45,11 @@ function goodSpec() {
 
 const manifest = { pinned: { snapshots: ['parts/C6186@2026-12-07T10:30'], datasheet_revs: { C6186: 'x' } } }
 
-test('good spec passes all 13 checks', () => {
+test('good spec passes every check', () => {
   const report = validateLock(goodSpec(), manifest)
   const failed = report.checks.filter(check => !check.ok)
   assert.deepEqual(failed, [], `unexpected failures: ${JSON.stringify(failed)}`)
-  assert.equal(report.checks.length, 13)
+  assert.equal(report.checks.length, 15)
   assert.equal(report.can_lock, true)
 })
 
@@ -156,4 +156,40 @@ test('canonical json sorts keys recursively', () => {
 
 test('schema version constant is the documented one', () => {
   assert.equal(SCHEMA_VERSION, '1.0')
+})
+
+
+test('a part with no selected number blocks the lock', () => {
+  const spec = goodSpec()
+  spec.parts[0].part_number = null
+  const report = validateLock(spec, manifest)
+  const check = report.checks.find(c => c.id === '13.parts_selected')
+  assert.equal(check.ok, false)
+  assert.equal(report.can_lock, false)
+})
+
+test('a selected part with no parameters blocks the lock', () => {
+  const spec = goodSpec()
+  spec.parts[0].params = {}
+  const report = validateLock(spec, manifest)
+  assert.equal(report.checks.find(c => c.id === '14.part_params_present').ok, false)
+  assert.equal(report.can_lock, false)
+})
+
+test('a model-derived value in power_tree.constraints must be confirmed', () => {
+  const spec = goodSpec()
+  spec.power_tree.constraints = [{ name: 'vout_ripple', max: 50, unit: 'mVpp', source: 'model_derived' }]
+  const report = validateLock(spec, manifest)
+  const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  assert.equal(check.ok, false)
+  assert.ok(check.details.some(detail => detail.includes('vout_ripple')))
+})
+
+test('confirming that value lets it pass', () => {
+  const spec = goodSpec()
+  spec.power_tree.constraints = [
+    { name: 'vout_ripple', max: 50, unit: 'mVpp', source: 'model_derived', confirmed_at: '2026-12-08T10:00:00+08:00' },
+  ]
+  const report = validateLock(spec, manifest)
+  assert.equal(report.checks.find(c => c.id === '4.model_derived_confirmed').ok, true)
 })
