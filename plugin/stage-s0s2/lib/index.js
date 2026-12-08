@@ -19,6 +19,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { initialise, inspect, requireProject } from './domain/layout.js'
+import { boardGuard } from './domain/guard.js'
 import { emptySpec, setPath } from './domain/schema.js'
 import { qualityMetrics, sevenQuestionStatus, validateDraft, validateLock } from './domain/validator.js'
 import {
@@ -281,6 +282,11 @@ export function apply(ctx, config = {}) {
     tool('mg_part', '在随仓库的器件库里查一个器件。返回的参数带 datasheet 出处，这是器件事实的唯一合法来源。', { lcsc: str('立创编号，例如 C6186。') }, ['lcsc'], partLookup),
   ]
   for (const definition of tools) ctx.tools.register(definition)
+
+  // dsh's own write/edit/apply_patch/bash tools do not know this layout, so the
+  // board's protected directories are guarded at dispatch instead of trusted to
+  // a prompt. See domain/guard.js for the exact rule.
+  ctx.effect(() => ctx.tools.guard(boardGuard(exec => exec?.agent?.session?.header?.cwd)))
 
   // ---- same-origin API for the stage panel ---------------------------------
   // A `handler` route (not `resource`): the panel needs POST, and only a
