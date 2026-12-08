@@ -82,7 +82,8 @@ margin-guard-dsh/
 ├── scripts/
 │   ├── fetch-dsh.sh            获取 dsh 运行时到 vendor/dsh
 │   ├── bootstrap.sh            初始化 profile 并应用全部改动
-│   ├── patch-vendor.mjs        删除各 Agent 预设里的插件工具行
+│   ├── patch-vendor.mjs        删除各 Agent 预设里的插件工具行 / 摘掉 cordis、ptc 预设
+│   ├── prune-vendor.mjs        删除组合从不加载的包（已关停的面板 + experimental）
 │   ├── patch-web.mjs           替换 Web 壳的 title / manifest / favicon / 图标
 │   ├── patch-copy.mjs          替换预览版说明、首页标语等用户可见文案
 │   ├── make-icons.mjs          从 SVG 生成 PNG 图标

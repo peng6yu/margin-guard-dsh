@@ -25,6 +25,9 @@ node "$DSH_BIN" plugin --profile web add "$ROOT/plugin/brand"
 echo "==> removing plugin tools from the vendored presets"
 node "$ROOT/scripts/patch-vendor.mjs"
 
+echo "==> pruning packages the composition never loads"
+node "$ROOT/scripts/prune-vendor.mjs"
+
 echo "==> rebranding the web shell assets"
 node "$ROOT/scripts/patch-web.mjs"
 
