@@ -28,7 +28,11 @@ fi
 
 echo "==> installing @deepseek-ai/dsh@$VERSION from npm"
 mkdir -p "$ROOT/vendor"
-npm install --prefix "$ROOT/vendor/npm-dsh" "@deepseek-ai/dsh@$VERSION" --no-audit --no-fund
+# `nested` keeps dsh's dependency tree inside its own directory, so the copy
+# below is self-contained (the default hoisting would leave deps in the prefix
+# root, outside vendor/dsh).
+npm install --prefix "$ROOT/vendor/npm-dsh" --install-strategy=nested \
+  "@deepseek-ai/dsh@$VERSION" --no-audit --no-fund
 rm -rf "$TARGET"
 cp -a "$ROOT/vendor/npm-dsh/node_modules/@deepseek-ai/dsh" "$TARGET"
 echo "==> installed $(du -sh "$TARGET" | cut -f1)"
