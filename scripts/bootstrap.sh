@@ -19,8 +19,8 @@ node "$DSH_BIN" --profile web --dump-config >/dev/null
 echo "==> applying MarginGuard profile patch"
 cp "$ROOT/profile/cordis.patch.yml" "$DSH_HOME/profiles/web/cordis.patch.yml"
 
-echo "==> installing the local brand plugin"
-node "$ROOT/scripts/link-brand.mjs"
+echo "==> linking the local plugins"
+node "$ROOT/scripts/link-plugins.mjs"
 
 echo "==> removing plugin tools from the vendored presets"
 node "$ROOT/scripts/patch-vendor.mjs"

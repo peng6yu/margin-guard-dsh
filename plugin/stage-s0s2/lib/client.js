@@ -1,0 +1,205 @@
+/**
+ * Browser half of the S0-S2 stage panel.
+ *
+ * A sidebar entry plus a main page. All state lives on the host, reached over
+ * the plugin's own same-origin API (`/marginguard/...`), so the panel and the
+ * agent's tools can never disagree about what the draft contains.
+ */
+window.__ModuleLoader__.load({
+  id: `@marginguard/dsh-stage-s0s2`,
+  factory: require => {
+    var module = { exports: {} }
+    var exports = module.exports
+    Object.defineProperty(exports, Symbol.toStringTag, { value: `Module` })
+
+    const react = require('react')
+    const h = react.createElement
+
+    const CSS = {
+      page: { padding: '24px 28px', maxWidth: 980, margin: '0 auto', fontFamily: 'inherit' },
+      head: { display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 4 },
+      title: { fontSize: 18, fontWeight: 600 },
+      stage: { fontSize: 12, padding: '2px 8px', borderRadius: 10, background: 'var(--dsw-alias-bg-secondary)', color: 'var(--dsw-alias-label-secondary)' },
+      hint: { color: 'var(--dsw-alias-label-secondary)', fontSize: 12, marginBottom: 18 },
+      row: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 },
+      input: { flex: '0 0 220px', height: 30, padding: '0 8px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit' },
+      button: { height: 30, padding: '0 12px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 13 },
+      primary: { height: 30, padding: '0 12px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-info-primary, #3b82f6)', color: '#fff', cursor: 'pointer', fontSize: 13 },
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8, marginBottom: 18 },
+      chip: { fontSize: 12, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)' },
+      ok: { color: '#16a34a' },
+      bad: { color: '#dc2626' },
+      pre: { fontSize: 12, lineHeight: 1.6, padding: 12, borderRadius: 8, background: 'var(--dsw-alias-bg-secondary)', overflow: 'auto', maxHeight: 420 },
+      list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7 },
+    }
+
+    async function call(path, body) {
+      const response = await fetch(path, body === undefined ? {} : {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const payload = await response.json()
+      if (!response.ok || payload.error) throw new Error(payload.error ?? `HTTP ${response.status}`)
+      return payload
+    }
+
+    function StagePanel() {
+      const [session, setSession] = react.useState(() => localStorage.getItem('mg.session') ?? 'demo')
+      const [state, setState] = react.useState(null)
+      const [report, setReport] = react.useState(null)
+      const [specs, setSpecs] = react.useState([])
+      const [error, setError] = react.useState(null)
+      const [busy, setBusy] = react.useState(false)
+
+      const remember = value => {
+        setSession(value)
+        localStorage.setItem('mg.session', value)
+      }
+
+      const refresh = react.useCallback(async (id = session) => {
+        setBusy(true)
+        setError(null)
+        try {
+          try {
+            setState(await call(`/marginguard/state?session=${encodeURIComponent(id)}`))
+          } catch {
+            // First visit for this id: create the session instead of showing an error.
+            setState(await call('/marginguard/open', { session: id }))
+          }
+          setSpecs((await call(`/marginguard/specs?session=${encodeURIComponent(id)}`)).specs ?? [])
+        } catch (failure) {
+          setState(null)
+          setError(String(failure.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }, [session])
+
+      react.useEffect(() => { refresh() }, [refresh])
+
+      const check = async () => {
+        setBusy(true)
+        setError(null)
+        try {
+          setReport(await call(`/marginguard/lock-check?session=${encodeURIComponent(session)}`))
+        } catch (failure) {
+          setError(String(failure.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const lock = async acceptSoft => {
+        setBusy(true)
+        setError(null)
+        try {
+          const result = await call('/marginguard/lock', { session, accept_soft: acceptSoft })
+          setReport(result.ok ? result.report ?? null : result.report)
+          if (!result.ok) setError(result.report?.summary ?? '锁定被拒绝')
+          await refresh()
+        } catch (failure) {
+          setError(String(failure.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const seven = state?.seven_questions ?? {}
+      const checks = report?.checks ?? []
+
+      return h('div', { style: CSS.page },
+        h('div', { style: CSS.head },
+          h('span', { style: CSS.title }, '方案确定（S0–S2）'),
+          h('span', { style: CSS.stage }, state?.stage ?? '未打开'),
+          state?.spec_version ? h('span', { style: CSS.stage }, `${state.spec_version} · ${state.spec_hash}`) : null,
+        ),
+        h('div', { style: CSS.hint }, '需求对话 → 方案草案 → 13 项锁定校验。锁定的版本只读，改动产生新版本。'),
+        h('div', { style: CSS.row },
+          h('input', { style: CSS.input, value: session, onChange: event => remember(event.target.value), placeholder: '会话 id' }),
+          h('button', { style: CSS.button, disabled: busy, onClick: () => refresh() }, busy ? '读取中…' : '刷新'),
+          h('button', { style: CSS.button, disabled: busy || state === null, onClick: check }, '跑 13 项校验'),
+          h('button', { style: CSS.primary, disabled: busy || state === null, onClick: () => lock(false) }, '锁定'),
+        ),
+        error ? h('div', { style: { ...CSS.bad, marginBottom: 14, fontSize: 13 } }, error) : null,
+
+        h('div', { style: CSS.grid },
+          Object.entries(seven).map(([key, done]) =>
+            h('div', { key, style: CSS.chip },
+              h('span', { style: done ? CSS.ok : CSS.bad }, done ? '✓ ' : '○ '),
+              key,
+            ),
+          ),
+        ),
+
+        state?.quality
+          ? h('div', { style: CSS.hint },
+              `完整度 ${(state.quality.completeness * 100).toFixed(0)}% · 可追溯 ${(state.quality.traceability * 100).toFixed(0)}% · 风险 ${state.quality.assumptions_exposed} 条`)
+          : null,
+
+        checks.length
+          ? h('div', null,
+              h('div', { style: { ...CSS.title, fontSize: 14, marginBottom: 8 } },
+                report.can_lock ? '可以锁定' : report.summary,
+              ),
+              report.soft_failures.length
+                ? h('div', { style: { ...CSS.row, marginTop: 4 } },
+                    h('span', { style: { ...CSS.hint, marginBottom: 0 } }, `建议项未过：${report.soft_failures.join('、')}`),
+                    h('button', { style: CSS.button, disabled: busy, onClick: () => lock(true) }, '接受建议项并锁定'),
+                  )
+                : null,
+              h('ul', { style: CSS.list },
+                checks.map(item =>
+                  h('li', { key: item.id, style: item.ok ? CSS.ok : CSS.bad },
+                    `${item.ok ? '✓' : '✗'} ${item.id} · ${item.message}`,
+                    item.details?.length ? h('div', { style: { ...CSS.hint, marginBottom: 0 } }, item.details.join('；')) : null,
+                  ),
+                ),
+              ),
+            )
+          : null,
+
+        h('div', { style: { ...CSS.title, fontSize: 14, margin: '18px 0 8px' } }, '草案'),
+        h('pre', { style: CSS.pre }, state?.draft ? JSON.stringify(state.draft, null, 2) : '（还没有草案）'),
+
+        specs.length
+          ? h('div', null,
+              h('div', { style: { ...CSS.title, fontSize: 14, margin: '18px 0 8px' } }, '已锁定版本'),
+              h('ul', { style: CSS.list },
+                specs.map(entry =>
+                  h('li', { key: entry.version, style: entry.intact ? CSS.ok : CSS.bad },
+                    `v${entry.version} · ${entry.hash ?? '无 manifest'}${entry.intact ? '' : '（哈希不符，文件被改过）'}`,
+                  ),
+                ),
+              ),
+            )
+          : null,
+      )
+    }
+
+    /** Tiny icon: a shield with a check, matching the sidebar brand mark. */
+    function StageIcon({ size }) {
+      const edge = size || 18
+      return react.createElement('svg', {
+        width: edge, height: edge, viewBox: '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', strokeWidth: 1.6, 'aria-hidden': 'true',
+      },
+        react.createElement('path', { d: 'M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z' }),
+        react.createElement('path', { d: 'M9 12l2 2 4-4' }),
+      )
+    }
+
+    function apply(ctx) {
+      ctx.slots.inject('sidebar.panellist', () =>
+        ctx.slots.register({ name: 'sidebar.panellist', id: 'marginguard', order: 20, label: () => '方案' }, StageIcon),
+      )
+      ctx.slots.inject('main', () =>
+        ctx.slots.register({ name: 'main', key: 'marginguard' }, StagePanel),
+      )
+    }
+
+    exports.apply = apply
+    exports.inject = ['slots']
+    return module.exports
+  },
+})

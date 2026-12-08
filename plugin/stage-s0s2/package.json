@@ -1,0 +1,30 @@
+{
+  "name": "@marginguard/dsh-stage-s0s2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MarginGuard S0-S2 stage: requirements conversation, draft spec, lock checks",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

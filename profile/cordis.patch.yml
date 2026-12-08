@@ -92,6 +92,9 @@
 - insert:
     - id: marginguard-brand
       name: '@marginguard/dsh-brand'
+    # S0-S2 stage: requirements → draft → 13 lock checks, as one step plugin.
+    - id: marginguard-stage-s0s2
+      name: '@marginguard/dsh-stage-s0s2'
 
 # The upstream first-run notice introduces DeepSeek Harness and its plugin
 # ecosystem. The browser treats it as acknowledged only when this value equals
