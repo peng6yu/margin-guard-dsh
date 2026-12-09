@@ -5,10 +5,41 @@
  * docs/S2-锁定内容标准.md §5). Hardness is deliberate: only 8b is soft. The
  * rest gate the lock, because a wrong number locked once is trusted forever.
  */
-import { DEVICE_FACT_SOURCES, SCHEMA_VERSION, detailIsComplete, iterPartParams } from './schema.js'
+import {
+  DEVICE_FACT_SOURCES,
+  SCHEMA_VERSION,
+  designatorOwners,
+  designatorToBlock,
+  detailIsComplete,
+  iterPartParams,
+  slotBinding,
+} from './schema.js'
 
 function result(id, ok, message, details = [], hard = true) {
   return { id, ok, message, details, hard }
+}
+
+/**
+ * 待办（followups）不是风险：它是"锁定之后才做、且已知会影响某条验收判据"的活。
+ *
+ * 允许带待办锁定（否则 S2 会被器件选型卡死——那本来是 S3 的事），
+ * 但每条必须写清三件事：在哪个阶段做、谁做、影响哪条验收。
+ * 写不全就等于把"还没想清楚"伪装成"已经安排好了"。
+ */
+export const FOLLOWUP_STAGES = new Set(['S3', 'S4', 'S5', 'S6', 'S7'])
+
+export function followupProblems(spec) {
+  const problems = []
+  for (const [index, item] of (spec.followups ?? []).entries()) {
+    const where = String(item?.what ?? '').trim() || `第 ${index + 1} 条`
+    if (!String(item?.what ?? '').trim()) problems.push(`${where}: 缺 what（要做的事）`)
+    if (!FOLLOWUP_STAGES.has(String(item?.stage ?? '').trim())) {
+      problems.push(`${where}: stage 必须是 ${[...FOLLOWUP_STAGES].join('/')} 之一`)
+    }
+    if (!String(item?.owner ?? '').trim()) problems.push(`${where}: 缺 owner（谁做）`)
+    if (!String(item?.affects ?? '').trim()) problems.push(`${where}: 缺 affects（影响哪条验收或哪个结论）`)
+  }
+  return problems
 }
 
 export function draftBlockingFailures(checks) {
@@ -65,6 +96,9 @@ export function validateDraft(spec) {
     }
   }
   checks.push(result('draft.references', dangling.length === 0, dangling.length ? '存在悬空引用' : '引用完整', dangling))
+
+  const followupGaps = followupProblems(spec)
+  checks.push(result('draft.followups', followupGaps.length === 0, followupGaps.length ? '待办项描述不全' : '待办项描述完整', followupGaps, false))
 
   return checks
 }
@@ -138,12 +172,45 @@ function checkNets(spec) {
 }
 
 /**
- * Every `source: model_derived` in the tree, by path.
+ * Structured values that carry a source, across the whole spec.
  *
- * Check 4 used to scan only `parts[].params` and `power_tree.rails`; a derived
- * value sitting in `power_tree.constraints` (ripple, efficiency) was invisible
- * and could be locked without ever being shown to the user.
+ * `parts[].params` are device facts; `thermal.rth_ja/tj_max` are device facts;
+ * `bom.items[].unit_price/stock` are external price/stock snapshots; everything
+ * else here is a design parameter or a model-derived estimate.
  */
+export function* iterStructuredValues(spec) {
+  for (const { part, name, param } of iterPartParams(spec)) {
+    yield { kind: 'device', path: `parts.${part.desig}.params.${name}`, value: param }
+  }
+  for (const [name, rail] of Object.entries(spec.power_tree?.rails ?? {})) {
+    yield { kind: 'design', path: `power_tree.rails.${name}`, value: rail }
+  }
+  for (const [index, constraint] of (spec.power_tree?.constraints ?? []).entries()) {
+    yield { kind: 'design', path: `power_tree.constraints.${index}`, value: constraint }
+  }
+  for (const [name, value] of Object.entries(spec.design_estimates ?? {})) {
+    yield { kind: 'design', path: `design_estimates.${name}`, value }
+  }
+  for (const [name, value] of Object.entries(spec.thermal ?? {})) {
+    const kind = name === 'rth_ja' || name === 'tj_max' ? 'thermal_fact' : 'design'
+    yield { kind, path: `thermal.${name}`, value }
+  }
+  for (const [index, item] of (spec.bom?.items ?? []).entries()) {
+    if (item?.unit_price) yield { kind: 'price', path: `bom.items.${index}.unit_price`, value: item.unit_price }
+    if (item?.stock) yield { kind: 'price', path: `bom.items.${index}.stock`, value: item.stock }
+  }
+  if (spec.bom?.total) yield { kind: 'design', path: 'bom.total', value: spec.bom.total }
+}
+
+/**
+ * Every derived value that has not been confirmed, by path.
+ *
+ * This walks the whole tree, not just parts/rails: a model-derived estimate in
+ * `design_estimates` or a `decided_by: system_derived` architecture node must
+ * be just as visible before lock as one in `parts`.
+ */
+const USER_DECIDED = new Set(['user', 'user_confirmed', 'user_stated'])
+
 function collectModelDerived(spec) {
   const found = []
   const walk = (node, path) => {
@@ -152,8 +219,12 @@ function collectModelDerived(spec) {
       node.forEach((value, index) => walk(value, `${path}.${index}`))
       return
     }
-    if (node.source === 'model_derived' && !String(node.confirmed_at ?? '').trim()) {
-      found.push(path || '*')
+    const unconfirmed = !String(node.confirmed_at ?? '').trim()
+    if (unconfirmed && node.source === 'model_derived') {
+      found.push(node.name ? `${path}（${node.name}）` : (path || '*'))
+    }
+    if (unconfirmed && node.decided_by && !USER_DECIDED.has(node.decided_by)) {
+      found.push(node.path ?? path ?? '*')
     }
     for (const [key, value] of Object.entries(node)) {
       if (key === 'source' || key === 'confirmed_at') continue
@@ -164,8 +235,36 @@ function collectModelDerived(spec) {
   return found
 }
 
+export const REVERSE_QUESTIONS = ['failure_mode', 'unverified_assumptions', 'tradeoffs', 'boundary']
+
+/**
+ * A reverse check is an artefact, not a timestamp.
+ *
+ * The four questions are the ones S2-锁定质量设计 §5.2 requires. Each needs an
+ * answer and the basis for it; a missing basis is the model telling the user
+ * "trust me", which is exactly what the review exists to prevent.
+ */
+export function reverseCheckProblems(spec, reverseCheck = null) {
+  const problems = []
+  if (!String(spec.reverse_checked_at ?? '').trim()) problems.push('未做反向检查')
+  if ((spec.risks ?? []).length < 1) problems.push('风险清单为空')
+  if (!reverseCheck) {
+    problems.push('缺少反向检查记录')
+    return problems
+  }
+  if (String(reverseCheck.checked_at ?? '') !== String(spec.reverse_checked_at ?? '')) {
+    problems.push('反向检查记录的时间与 spec 不一致')
+  }
+  for (const key of REVERSE_QUESTIONS) {
+    const question = reverseCheck.questions?.[key]
+    if (!String(question?.answer ?? '').trim()) problems.push(`${key}: 缺回答`)
+    if (!String(question?.basis ?? '').trim()) problems.push(`${key}: 缺依据`)
+  }
+  return problems
+}
+
 /** The 13 S2 lock checks. `manifest` is what makes check 11 answerable. */
-export function validateLock(spec, manifest = null) {
+export function validateLock(spec, manifest = null, reverseCheck = null) {
   const checks = []
   const rails = spec.power_tree?.rails ?? {}
 
@@ -184,29 +283,93 @@ export function validateLock(spec, manifest = null) {
   }
   checks.push(result('3.unresolved_branches', branches.length === 0, branches.length ? '待定项分支不完整' : '待定项分支完整', branches))
 
-  const unconfirmed = []
-  for (const { part, name, param } of iterPartParams(spec)) {
-    if (param.source === 'model_derived' && !String(param.confirmed_at ?? '').trim()) unconfirmed.push(`${part.desig}.${name}`)
-  }
-  for (const [name, rail] of Object.entries(rails)) {
-    if (rail.source === 'model_derived' && !String(rail.confirmed_at ?? '').trim()) unconfirmed.push(`power_tree.rails.${name}`)
-  }
-  // Power-tree constraints carry design parameters too (ripple, efficiency).
-  // Scanning only parts and rails let a model-derived target slip through.
-  for (const [index, constraint] of (spec.power_tree?.constraints ?? []).entries()) {
-    if (constraint?.source === 'model_derived' && !String(constraint.confirmed_at ?? '').trim()) {
-      unconfirmed.push(`power_tree.constraints.${index}${constraint.name ? `（${constraint.name}）` : ''}`)
-    }
-  }
+  const unconfirmed = collectModelDerived(spec)
   checks.push(result('4.model_derived_confirmed', unconfirmed.length === 0, unconfirmed.length ? `${unconfirmed.length} 个模型推导值未确认` : '模型推导值已确认', unconfirmed))
 
-  // 13 每个器件都必须选型
-  // 没有型号的器件意味着方案还没做完：G1/G2/G3 全围着具体型号转，锁一份
-  // 「参数要求」而不是「参数」的方案，后面每个环节都会踩空。
-  const unselected = (spec.parts ?? [])
-    .filter(part => !String(part.part_number ?? '').trim())
-    .map(part => `${part.desig}${part.requirement ? `（${String(part.requirement).slice(0, 24)}…）` : ''}`)
-  checks.push(result('13.parts_selected', unselected.length === 0, unselected.length ? `${unselected.length} 个器件未选型` : '器件已全部选型', unselected))
+  // 13 块里的每个槽位都要落到板上一个真实元件上
+  //
+  // 原来只有一条 13.parts_selected，只扫 `spec.parts`，于是
+  // `blocks.definitions.*.parts[]` 里声明的器件完全不可见——真实板 v4 有 14 个
+  // 槽位、顶层只登记了 U1，check 13 却说「器件已全部选型」。
+  //
+  // 现在拆成三条，各管一件事：
+  //   13a 槽位覆盖：块里声明的每个槽位，都要有位号在 spec.parts 里登记
+  //   13b 位号绑定：位号全板唯一；parts[].block 若写了要与实例映射一致
+  //   13c 选型：未选型的位必须有 requirement（按 S2-锁定内容标准 §4.3，
+  //        S2 阶段允许 part_number 为空，S3 才选型）
+  const coverage = []
+  const definedBlocks = spec.blocks?.definitions ?? {}
+  for (const instance of spec.blocks?.instances ?? []) {
+    if (!definedBlocks[instance.block]) continue // 10.block_port_map 已经报过
+    const binding = slotBinding(instance, definedBlocks[instance.block])
+    for (const [slot, desig] of Object.entries(binding)) {
+      if (!String(desig ?? '').trim()) {
+        coverage.push(`${instance.desig}.${slot}: 槽位没有分配位号`)
+      } else if (!(spec.parts ?? []).some(part => part.desig === desig)) {
+        coverage.push(`${instance.desig}.${slot} → ${desig}：位号没有登记在 parts 里`)
+      }
+    }
+    for (const slot of definedBlocks[instance.block].parts ?? []) {
+      if (slot?.id && !(slot.id in binding)) {
+        coverage.push(`${instance.desig}.${slot.id}: 槽位没有被映射`)
+      }
+    }
+  }
+  checks.push(result(
+    '13a.slot_coverage',
+    coverage.length === 0,
+    coverage.length ? `${coverage.length} 个槽位没有落到板上元件` : '块内槽位都已登记',
+    coverage,
+  ))
+
+  const owners = designatorOwners(spec)
+  const bindings = []
+  for (const [desig, instances] of owners) {
+    if (instances.length > 1) bindings.push(`${desig} 被多个实例占用：${instances.join(' / ')}`)
+  }
+  const seen = new Map()
+  for (const part of spec.parts ?? []) {
+    const desig = String(part.desig ?? '').trim()
+    if (!desig) continue
+    if (seen.has(desig)) bindings.push(`位号 ${desig} 在 parts 里重复登记`)
+    seen.set(desig, part)
+  }
+  const blockOf = designatorToBlock(spec)
+  for (const part of spec.parts ?? []) {
+    const declared = String(part.block ?? '').trim()
+    if (!declared) continue
+    const actual = blockOf.get(part.desig)
+    if (!actual) bindings.push(`${part.desig}: 声明属于块 ${declared}，但没有任何实例引用它`)
+    else if (actual !== declared) bindings.push(`${part.desig}: 声明属于块 ${declared}，实际由 ${actual} 引用`)
+  }
+  checks.push(result(
+    '13b.binding_consistent',
+    bindings.length === 0,
+    bindings.length ? `${bindings.length} 处位号绑定不一致` : '位号绑定一致',
+    bindings,
+  ))
+
+  const unselected = []
+  const pending = []
+  const partsList = spec.parts ?? []
+  for (const part of partsList) {
+    const number = String(part.part_number ?? '').trim()
+    const requirement = String(part.requirement ?? '').trim()
+    if (number) continue
+    if (requirement) pending.push(`${part.desig}（${requirement.slice(0, 28)}…）`)
+    else unselected.push(`${part.desig}: 既没有型号也没有要求，无法在 S3 选型`)
+  }
+  if (partsList.length === 0) {
+    unselected.push('器件清单为空：至少要登记主控、功率器件和无源件')
+  }
+  checks.push(result(
+    '13c.part_selection',
+    unselected.length === 0,
+    unselected.length
+      ? `${unselected.length} 个位既无型号也无要求`
+      : (pending.length ? `全部位已登记，${pending.length} 个待 S3 选型` : '器件已全部选型'),
+    [...unselected, ...pending.map(item => `${item} — 待 S3 选型`)],
+  ))
 
   // 14 选了的器件必须有参数
   // 旧的第 5/6 项遍历的是「已有参数」，没有参数的器件一次都没进循环——
@@ -221,21 +384,34 @@ export function validateLock(spec, manifest = null) {
   checks.push(result('14.part_params_present', empty.length === 0, empty.length ? `${empty.length} 个已选型器件没有参数` : '已选型器件都有参数', empty))
 
   const illegal = []
-  for (const { part, name, param } of iterPartParams(spec)) {
-    if (!DEVICE_FACT_SOURCES.has(param.source)) illegal.push(`${part.desig}.${name}: ${param.source}`)
+  for (const { kind, path, value } of iterStructuredValues(spec)) {
+    if (kind === 'device' || kind === 'thermal_fact') {
+      if (!DEVICE_FACT_SOURCES.has(value?.source)) {
+        illegal.push(`${path}: ${value?.source}（器件事实只允许 datasheet / cli_library）`)
+      }
+    } else if (kind === 'price' && value?.source !== 'cli_library') {
+      illegal.push(`${path}: ${value?.source}（价格 / 库存只允许 cli_library）`)
+    }
   }
   checks.push(result('5.device_fact_source', illegal.length === 0, illegal.length ? `${illegal.length} 个器件事实来源非法` : '器件事实来源合法', illegal))
 
   const lacking = []
-  for (const { part, name, param } of iterPartParams(spec)) {
-    if (!DEVICE_FACT_SOURCES.has(param.source)) continue
-    if (detailIsComplete(param.detail)) continue
-    const missing = param.detail
-      ? ['doc', 'page', 'table', 'excerpt'].filter(key => param.detail[key] === null || param.detail[key] === undefined || String(param.detail[key]).trim() === '')
-      : ['detail']
-    lacking.push(`${part.desig}.${name}: 缺 ${missing.join('/')}`)
+  for (const { kind, path, value } of iterStructuredValues(spec)) {
+    if (kind === 'device' || kind === 'thermal_fact') {
+      if (!DEVICE_FACT_SOURCES.has(value?.source)) continue
+      if (detailIsComplete(value.detail)) continue
+      const missing = value.detail
+        ? ['doc', 'page', 'table', 'excerpt'].filter(key => value.detail[key] === null || value.detail[key] === undefined || String(value.detail[key]).trim() === '')
+        : ['detail']
+      lacking.push(`${path}: 缺 ${missing.join('/')}`)
+    } else if (kind === 'price') {
+      const missing = []
+      if (!String(value?.snapshot ?? '').trim()) missing.push('snapshot')
+      if (!String(value?.fetched_at ?? '').trim()) missing.push('fetched_at')
+      if (missing.length > 0) lacking.push(`${path}: 缺 ${missing.join('/')}`)
+    }
   }
-  checks.push(result('6.detail_four_elements', lacking.length === 0, lacking.length ? `${lacking.length} 个参数出处不全` : '出处四要素齐全', lacking))
+  checks.push(result('6.detail_four_elements', lacking.length === 0, lacking.length ? `${lacking.length} 个参数出处不全` : '出处完整', lacking))
 
   const acceptance = spec.acceptance ?? {}
   const acceptanceDetails = []
@@ -280,18 +456,27 @@ export function validateLock(spec, manifest = null) {
     const pinned = manifest.pinned ?? {}
     const available = new Set([...(pinned.snapshots ?? []), ...Object.keys(pinned.datasheet_revs ?? {})])
     snapshots = []
-    for (const { part, name, param } of iterPartParams(spec)) {
-      if (param.snapshot && !available.has(param.snapshot)) {
-        snapshots.push(`${part.desig}.${name}: ${param.snapshot} 在 manifest 中不存在`)
+    for (const { kind, path, value } of iterStructuredValues(spec)) {
+      const deviceFact = (kind === 'device' || kind === 'thermal_fact') && DEVICE_FACT_SOURCES.has(value?.source)
+      if (!deviceFact && kind !== 'price') continue
+      if (!String(value?.snapshot ?? '').trim()) {
+        snapshots.push(`${path}: 缺 snapshot`)
+        continue
+      }
+      if (!available.has(value.snapshot)) {
+        snapshots.push(`${path}: ${value.snapshot} 在 manifest 中不存在`)
       }
     }
   }
   checks.push(result('11.snapshot_refs', snapshots.length === 0, snapshots.length ? '存在悬空快照引用' : '快照引用可解析', snapshots))
 
-  const riskDetails = []
-  if (!String(spec.reverse_checked_at ?? '').trim()) riskDetails.push('未做反向检查')
-  if ((spec.risks ?? []).length < 1) riskDetails.push('风险清单为空')
+  const riskDetails = reverseCheckProblems(spec, reverseCheck)
   checks.push(result('12.risks_reverse_check', riskDetails.length === 0, riskDetails.length ? '反向检查或风险清单不完整' : '反向检查已完成且记录了风险', riskDetails))
+
+  // 15 待办必须写得能执行：哪个阶段、谁做、影响哪条验收。
+  // 不阻塞锁定（选型本来就归 S3），但描述不全就不算"已经安排好了"。
+  const followupGaps = followupProblems(spec)
+  checks.push(result('15.followups_described', followupGaps.length === 0, followupGaps.length ? `${followupGaps.length} 处待办描述不全` : '待办已写明阶段/负责人/影响面', followupGaps, false))
 
   return summarize(checks)
 }

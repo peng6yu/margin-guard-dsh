@@ -4,66 +4,77 @@ import test from 'node:test'
 import { canonicalJson, specHash } from '../lib/domain/hash.js'
 import { emptySpec, SCHEMA_VERSION } from '../lib/domain/schema.js'
 import { sevenQuestionStatus, validateDraft, validateLock } from '../lib/domain/validator.js'
+import { SNAPSHOT, lockableSpec, reverseCheckFor } from './fixtures.js'
 
-/** A spec that passes all 13 checks — the baseline every failure test mutates. */
+/** A spec that passes all 15 checks — the baseline every failure test mutates. */
 function goodSpec() {
-  const spec = emptySpec('做一个室内温湿度节点')
-  spec.spec = 'draft'
-  spec.goal.structured.scene = '室内'
-  spec.architecture = [{ path: 'mcu', state: 'decided', choice: 'CH32V003', reason: '够用', blocking: true }]
-  spec.power_tree.rails = {
-    vin: { kind: 'input', voltage_nom: 5, order: 0, source: 'user_stated' },
-    v3v3: { kind: 'ldo', vin: 'vin', vout: 3.3, iout_max: 0.3, order: 1, source: 'user_stated' },
+  return lockableSpec()
+}
+
+const manifest = { pinned: { snapshots: [SNAPSHOT], datasheet_revs: { C6186: 'x' } } }
+
+function p2Spec() {
+  const spec = goodSpec()
+  spec.design_estimates = {
+    efficiency_nom: { value: 0.89, source: 'model_derived', derivation: '10W / 11.2W', confirmed_at: '2026-12-08T10:00:00+08:00' },
+    loss_w: { value: 1.3, unit: 'W', source: 'model_derived', derivation: '10W × (1-0.89)', confirmed_at: '2026-12-08T10:00:00+08:00' },
   }
-  spec.interfaces = [{ name: 'i2c', pins: ['scl', 'sda'], voltage: '3v3' }]
-  spec.blocks.definitions = { sensor: { version: '1.0', ports: { vcc: 'rail', sda: 'net' }, parts: [] } }
-  spec.blocks.instances = [{ block: 'sensor', desig: 'U1', port_map: { vcc: 'v3v3', sda: 'i2c_sda' } }]
-  spec.parts = [
-    {
-      desig: 'U2',
-      part_number: 'AMS1117-3.3',
-      part_number_source: 'datasheet',
-      params: {
-        vout: {
-          value: 3.3,
-          unit: 'V',
-          source: 'datasheet',
-          detail: { doc: 'AMS1117.pdf', page: 1, table: 'Electrical Characteristics', excerpt: 'Vout 3.3V' },
-          snapshot: 'parts/C6186@2026-12-07T10:30',
-        },
-      },
+  spec.thermal = {
+    rth_ja: {
+      value: 42, unit: 'C/W', source: 'datasheet',
+      detail: { doc: 'D.pdf', page: 5, table: '6.4 Thermal Information', excerpt: 'RθJA 42 °C/W' },
+      snapshot: 'datasheets/D@2026-12-09',
     },
-  ]
-  spec.acceptance.G1 = { required: true }
-  spec.acceptance.G2 = { required: true, derating: 0.8 }
-  spec.unresolved = [{ path: 'power.rail', branches: [{ if: '用电池', effect: '加充电管理' }, { if: '用适配器', effect: '直接降压' }] }]
-  spec.exclusions = ['不做无线']
-  spec.risks = [{ kind: 'thermal', text: 'LDO 发热', impact: '降额', mitigation: '加铜皮' }]
-  spec.reverse_checked_at = '2026-12-08T10:00:00+08:00'
+    tj_max: {
+      value: 150, unit: 'C', source: 'datasheet',
+      detail: { doc: 'D.pdf', page: 5, table: '6.4 Thermal Information', excerpt: 'TJ 150 °C' },
+      snapshot: 'datasheets/D@2026-12-09',
+    },
+    tj_calc: { value: 88, unit: 'C', source: 'model_derived', derivation: '25 + 1.5×42', confirmed_at: '2026-12-08T10:00:00+08:00' },
+  }
+  spec.bom = {
+    items: [{
+      desig: 'U2', part_number: 'AMS1117-3.3', qty: 1,
+      unit_price: { value: 0.65, source: 'cli_library', snapshot: 'prices/cny@2026-12-05', fetched_at: '2026-12-05' },
+      stock: { value: 1000, source: 'cli_library', snapshot: 'prices/cny@2026-12-05', fetched_at: '2026-12-05' },
+    }],
+    total: { value: 0.65, source: 'model_derived', derivation: '1 × 0.65', confirmed_at: '2026-12-08T10:00:00+08:00' },
+  }
+  spec.architecture.push({
+    path: 'power.thermal', state: 'decided', choice: '2oz', blocking: false,
+    decided_by: 'system_derived', confirmed_at: '2026-12-08T10:00:00+08:00',
+  })
   return spec
 }
 
-const manifest = { pinned: { snapshots: ['parts/C6186@2026-12-07T10:30'], datasheet_revs: { C6186: 'x' } } }
+const p2Manifest = {
+  pinned: {
+    snapshots: [SNAPSHOT, 'datasheets/D@2026-12-09', 'prices/cny@2026-12-05'],
+    datasheet_revs: { C6186: 'x' },
+  },
+}
 
 test('good spec passes every check', () => {
-  const report = validateLock(goodSpec(), manifest)
+  const spec = goodSpec()
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   const failed = report.checks.filter(check => !check.ok)
   assert.deepEqual(failed, [], `unexpected failures: ${JSON.stringify(failed)}`)
-  assert.equal(report.checks.length, 15)
+  assert.equal(report.checks.length, 18)
   assert.equal(report.can_lock, true)
 })
 
 test('only 8b is soft', () => {
-  const report = validateLock(goodSpec(), manifest)
+  const spec = goodSpec()
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   const soft = report.checks.filter(check => !check.hard).map(check => check.id)
-  assert.deepEqual(soft, ['8b.power_tree_order'])
+  assert.deepEqual(soft, ['8b.power_tree_order', '15.followups_described'])
 })
 
 test('device fact from a model is a hard failure', () => {
   const spec = goodSpec()
   spec.parts[0].params.vout.source = 'model_derived'
   spec.parts[0].params.vout.confirmed_at = '2026-12-08T10:00:00+08:00'
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '5.device_fact_source').ok, false)
   assert.equal(report.can_lock, false)
 })
@@ -71,7 +82,7 @@ test('device fact from a model is a hard failure', () => {
 test('a missing provenance field fails check 6', () => {
   const spec = goodSpec()
   spec.parts[0].params.vout.detail.table = ''
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '6.detail_four_elements').ok, false)
 })
 
@@ -79,28 +90,28 @@ test('an unconfirmed model-derived value fails check 4', () => {
   const spec = goodSpec()
   spec.power_tree.rails.v3v3.source = 'model_derived'
   spec.power_tree.rails.v3v3.confirmed_at = null
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '4.model_derived_confirmed').ok, false)
 })
 
 test('a blocking unresolved node fails check 2', () => {
   const spec = goodSpec()
   spec.architecture.push({ path: 'power', state: 'unresolved', blocking: true })
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '2.blocking_architecture').ok, false)
 })
 
 test('a power-tree cycle fails 8a', () => {
   const spec = goodSpec()
   spec.power_tree.rails.vin.vin = 'v3v3'
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '8a.power_tree_cycle').ok, false)
 })
 
 test('wrong start-up order fails only the soft check', () => {
   const spec = goodSpec()
   spec.power_tree.rails.v3v3.order = 0
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '8b.power_tree_order').ok, false)
   assert.equal(report.can_lock, false)
   assert.equal(report.can_lock_accept_soft, true)
@@ -109,7 +120,7 @@ test('wrong start-up order fails only the soft check', () => {
 test('a dangling snapshot fails check 11', () => {
   const spec = goodSpec()
   spec.parts[0].params.vout.snapshot = 'parts/C9999@2026-12-07T10:30'
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
 })
 
@@ -117,7 +128,32 @@ test('missing reverse check or risks fails check 12', () => {
   const spec = goodSpec()
   spec.reverse_checked_at = null
   spec.risks = []
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '12.risks_reverse_check').ok, false)
+})
+
+test('a missing reverse-check record fails check 12 even when the timestamp is set', () => {
+  const spec = goodSpec()
+  const report = validateLock(spec, manifest, null)
+  const check = report.checks.find(c => c.id === '12.risks_reverse_check')
+  assert.equal(check.ok, false)
+  assert.ok(check.details.some(detail => detail.includes('缺少反向检查记录')))
+})
+
+test('a reverse-check record missing one question fails check 12', () => {
+  const spec = goodSpec()
+  const artifact = reverseCheckFor(spec)
+  delete artifact.questions.boundary
+  const report = validateLock(spec, manifest, artifact)
+  const check = report.checks.find(c => c.id === '12.risks_reverse_check')
+  assert.equal(check.ok, false)
+  assert.ok(check.details.some(detail => detail.includes('boundary')))
+})
+
+test('a reverse-check record with the wrong timestamp fails check 12', () => {
+  const spec = goodSpec()
+  const artifact = reverseCheckFor(spec, { checked_at: '2026-12-09T10:00:00+08:00' })
+  const report = validateLock(spec, manifest, artifact)
   assert.equal(report.checks.find(c => c.id === '12.risks_reverse_check').ok, false)
 })
 
@@ -159,19 +195,71 @@ test('schema version constant is the documented one', () => {
 })
 
 
-test('a part with no selected number blocks the lock', () => {
+test('a part with no number and no requirement blocks the lock', () => {
+  // S2 允许 part_number 为空（选型是 S3 的事，见 S2-锁定内容标准 §4.3），
+  // 但「型号」和「要求」不能同时为空——那样 S3 手里没有任何可依据的东西。
   const spec = goodSpec()
   spec.parts[0].part_number = null
-  const report = validateLock(spec, manifest)
-  const check = report.checks.find(c => c.id === '13.parts_selected')
+  spec.parts[0].requirement = ''
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const check = report.checks.find(c => c.id === '13c.part_selection')
   assert.equal(check.ok, false)
   assert.equal(report.can_lock, false)
+})
+
+test('a part with no number but a full requirement may lock, and is reported', () => {
+  const spec = goodSpec()
+  spec.parts[0].part_number = null
+  spec.parts[0].requirement = '3.3V LDO，500mA，SOT-23'
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const check = report.checks.find(c => c.id === '13c.part_selection')
+  assert.equal(check.ok, true)
+  assert.match(check.message, /待 S3 选型/)
+  assert.match(check.details.join(' '), /U2/)
+  assert.equal(report.can_lock, true)
+})
+
+test('an empty parts list blocks the lock', () => {
+  // 空集合会让「每个器件都已选型」变成空话：一条都没登记，filter 自然没有失败项。
+  const spec = goodSpec()
+  spec.parts = []
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const check = report.checks.find(c => c.id === '13c.part_selection')
+  assert.equal(check.ok, false)
+  assert.match(check.details.join(' '), /器件清单为空/)
+  assert.equal(report.can_lock, false)
+})
+
+test('a followup must say which stage, who and what it affects', () => {
+  const spec = goodSpec()
+  spec.followups = [{ what: '选被动件' }]
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const check = report.checks.find(c => c.id === '15.followups_described')
+  assert.equal(check.ok, false)
+  assert.equal(check.hard, false)
+  assert.match(check.details.join(' '), /stage/)
+  assert.match(check.details.join(' '), /owner/)
+  assert.match(check.details.join(' '), /affects/)
+  assert.equal(report.can_lock, false)
+})
+
+test('a fully described followup does not block the lock', () => {
+  const spec = goodSpec()
+  spec.followups = [{
+    what: '把电感/电容/PPTC 落到具体料号',
+    stage: 'S3',
+    owner: '模型',
+    affects: 'G2 降额目前按要求值核算',
+  }]
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '15.followups_described').ok, true)
+  assert.equal(report.can_lock, true)
 })
 
 test('a selected part with no parameters blocks the lock', () => {
   const spec = goodSpec()
   spec.parts[0].params = {}
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '14.part_params_present').ok, false)
   assert.equal(report.can_lock, false)
 })
@@ -179,7 +267,7 @@ test('a selected part with no parameters blocks the lock', () => {
 test('a model-derived value in power_tree.constraints must be confirmed', () => {
   const spec = goodSpec()
   spec.power_tree.constraints = [{ name: 'vout_ripple', max: 50, unit: 'mVpp', source: 'model_derived' }]
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
   assert.equal(check.ok, false)
   assert.ok(check.details.some(detail => detail.includes('vout_ripple')))
@@ -190,6 +278,101 @@ test('confirming that value lets it pass', () => {
   spec.power_tree.constraints = [
     { name: 'vout_ripple', max: 50, unit: 'mVpp', source: 'model_derived', confirmed_at: '2026-12-08T10:00:00+08:00' },
   ]
-  const report = validateLock(spec, manifest)
+  const report = validateLock(spec, manifest, reverseCheckFor(spec))
   assert.equal(report.checks.find(c => c.id === '4.model_derived_confirmed').ok, true)
+})
+
+test('P2 structured blocks pass every check', () => {
+  const spec = p2Spec()
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const failed = report.checks.filter(check => !check.ok)
+  assert.deepEqual(failed, [], `unexpected failures: ${JSON.stringify(failed)}`)
+  assert.equal(report.can_lock, true)
+})
+
+test('an unconfirmed design estimate fails check 4', () => {
+  const spec = p2Spec()
+  delete spec.design_estimates.efficiency_nom.confirmed_at
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  assert.equal(check.ok, false)
+  assert.ok(check.details.some(detail => detail.includes('design_estimates.efficiency_nom')))
+})
+
+test('a system-derived architecture decision must be confirmed', () => {
+  const spec = p2Spec()
+  delete spec.architecture.at(-1).confirmed_at
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  assert.equal(check.ok, false)
+  assert.ok(check.details.some(detail => detail.includes('power.thermal')))
+})
+
+test('a system-suggested decision must also be confirmed', () => {
+  const spec = p2Spec()
+  const node = spec.architecture.at(-1)
+  node.decided_by = 'system_suggested_user_accepted'
+  delete node.confirmed_at
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  assert.equal(check.ok, false)
+  assert.ok(check.details.some(detail => detail.includes('power.thermal')))
+})
+
+test('a confirmed system-suggested decision passes', () => {
+  const spec = p2Spec()
+  const node = spec.architecture.at(-1)
+  node.decided_by = 'system_suggested_user_accepted'
+  node.confirmed_at = '2026-12-08T10:00:00+08:00'
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '4.model_derived_confirmed').ok, true)
+})
+
+test('a thermal device fact cannot come from the model', () => {
+  const spec = p2Spec()
+  spec.thermal.rth_ja.source = 'model_derived'
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '5.device_fact_source').ok, false)
+})
+
+test('a thermal device fact needs four-element provenance', () => {
+  const spec = p2Spec()
+  spec.thermal.rth_ja.detail.table = ''
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '6.detail_four_elements').ok, false)
+})
+
+test('a device fact without a snapshot fails check 11', () => {
+  const spec = p2Spec()
+  delete spec.thermal.rth_ja.snapshot
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
+})
+
+test('a dangling datasheet snapshot fails check 11', () => {
+  const spec = p2Spec()
+  spec.thermal.rth_ja.snapshot = 'datasheets/X@2026-12-09'
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
+})
+
+test('a price cannot come from the model', () => {
+  const spec = p2Spec()
+  spec.bom.items[0].unit_price.source = 'model_derived'
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '5.device_fact_source').ok, false)
+})
+
+test('a price needs a fetch time', () => {
+  const spec = p2Spec()
+  delete spec.bom.items[0].unit_price.fetched_at
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '6.detail_four_elements').ok, false)
+})
+
+test('a price without a snapshot fails check 11', () => {
+  const spec = p2Spec()
+  delete spec.bom.items[0].unit_price.snapshot
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
 })
