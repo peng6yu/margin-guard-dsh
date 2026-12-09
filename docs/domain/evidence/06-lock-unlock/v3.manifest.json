@@ -1,0 +1,84 @@
+{
+  "spec": "v3",
+  "hash": "sha256:1fa5474f599f06ad",
+  "pinned": {
+    "snapshots": [
+      "parts/C14663",
+      "parts/C15850",
+      "parts/C2977777",
+      "parts/C6186",
+      "parts/C7593",
+      "parts/C7955"
+    ]
+  },
+  "locked_at": "2026-12-09T01:36:59.108Z",
+  "locked_by": "user",
+  "confirmed_by": "user",
+  "confirmation": {
+    "function_matches": true,
+    "constraints_accepted": true,
+    "risks_accepted": true
+  },
+  "based_on": null,
+  "reverse_check": {
+    "schema": 1,
+    "checked_at": "2026-12-09T01:36:59.094Z",
+    "checked_by": "model",
+    "questions": {
+      "failure_mode": {
+        "answer": "LDO 在 3.3V 时散热不足",
+        "basis": "12V 输入压差大，满载耗散高"
+      },
+      "unverified_assumptions": {
+        "answer": "假设负载不超过 300mA",
+        "basis": "用户未给出实际负载"
+      },
+      "tradeoffs": {
+        "answer": "选 LDO 成本低但效率低",
+        "basis": "相比 buck 少一颗电感"
+      },
+      "boundary": {
+        "answer": "输入低于 3.5V 时方案不成立",
+        "basis": "LDO 需要压差"
+      }
+    },
+    "risks": [
+      {
+        "kind": "unverified_assumption",
+        "text": "输入按 6–36V 设计，但未验证实际浪涌等级；36V TVS 只能吸收有限能量",
+        "impact": "遇到 ISO 7637-2 load dump（可达 60V 以上、能量大）时可能过压损坏",
+        "mitigation": "明确使用场景；若需车载认证，增加前端浪涌抑制/热插拔控制并实测"
+      },
+      {
+        "kind": "thermal",
+        "text": "2A 满载、36V 输入时开关损耗最大，估算总损耗 1.2–1.5W",
+        "impact": "自然对流下结温可能接近 125°C 推荐上限",
+        "mitigation": "2oz 铜、散热过孔、预留散热片焊盘；做满载老化测试"
+      },
+      {
+        "kind": "tradeoff",
+        "text": "为覆盖 36V 输入选 60V 耐压器件，比 28V 档贵约 ¥1–2，且低占空比效率略低",
+        "impact": "成本与效率的取舍",
+        "mitigation": "若确认只需 12V±10%，可降为 28V 档 buck"
+      },
+      {
+        "kind": "boundary",
+        "text": "若输入源与负载不能共地（需要隔离），本方案整体不成立",
+        "impact": "需改隔离拓扑（反激或隔离模块）",
+        "mitigation": "锁定前确认输入源与负载共地"
+      },
+      {
+        "kind": "unverified_assumption",
+        "text": "v1 只锁定 U1 与拓扑；电感、电容、TVS、保险丝、MOSFET、端子尚未选型",
+        "impact": "BOM 与布局在 S3 才完整，G2 降额届时需复检",
+        "mitigation": "S3 按电流/纹波/降额选型；若关键参数变化，走变更请求 CR"
+      },
+      {
+        "kind": "supply_risk",
+        "text": "TPS54360B 的 LCSC 库存与价格未核实（G6 在 S7 才跑）",
+        "impact": "可能缺货或交期长",
+        "mitigation": "S3 核实库存，准备 TPS54560B、MP4560 等替代"
+      }
+    ]
+  }
+}
