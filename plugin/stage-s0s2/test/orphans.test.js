@@ -412,6 +412,10 @@ const KNOWN_HOLES = {
   'blocks.definitions.*.parts.*.kind': '槽位的元件类别只做描述；不检查「要求」与类别是否匹配',
   'blocks.definitions.*.parts.*.requirement': '槽位的要求文本没人核对；13c 只检查顶层 parts 的要求',
   'parts.*.block': '器件属于哪个块：13b 会核对它若写了就必须一致，但推导入口是实例映射而非它',
+  'acceptance.*.items.*.id': '验收条目的 id 没人读：check 7 只看门级 required 与阈值，条目本身不参与判定',
+  'acceptance.*.items.*.check': '条目的判据文本没人读：清空所有 items 后 check 7 仍然通过（已实测）',
+  'acceptance.*.items.*.method': '条目的方法文本没人读：同上，只有展示用途',
+  'acceptance.*.items.*.fail_if': '条目的失败条件没人读：同上，只有展示用途',
 }
 
 /**
@@ -474,6 +478,23 @@ test('每个 readBy 指向的锁定检查真的存在', () => {
     }
   }
   assert.deepEqual(missing, [], `这些字段声明的读者不存在：\n  ${missing.join('\n  ')}`)
+})
+
+test('登记为 none 的字段必须同时在 KNOWN_HOLES 里（洞不能悄悄存在）', () => {
+  // 这是棘轮的另一半。前四个测试只保证「登记表覆盖了出现过的字段」和
+  // 「KNOWN_HOLES 里的条目仍然没人读」，但没有强制「readBy: none 的每个
+  // 字段都在 KNOWN_HOLES 里」。缺了这条，可以在登记表里写 20 条 none
+  // 而 KNOWN_HOLES 一条不写——洞依然存在，只是不再被点名。
+  const covered = path => Object.entries(KNOWN_HOLES).some(
+    ([pattern]) => path === pattern || patternToRegExp(pattern).test(path),
+  )
+  const undeclared = Object.keys(FIELD_REGISTRY)
+    .filter(path => FIELD_REGISTRY[path].readBy === 'none' && !covered(path))
+  assert.deepEqual(
+    undeclared, [],
+    `这些字段登记为 readBy: "none"，却没有出现在 KNOWN_HOLES 里：\n  ${undeclared.join('\n  ')}\n` +
+    '要么给它们补检查并把 readBy 改掉，要么在 KNOWN_HOLES 里写清为什么允许它没人读。',
+  )
 })
 
 test('KNOWN_HOLES 每条都还是真的没人读（补了检查就要删掉）', () => {
