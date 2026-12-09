@@ -14,12 +14,25 @@ test('reads are never denied', () => {
 
 test('writing into board/spec is denied whoever asks', () => {
   const denial = run('write', { path: 'board/spec/v1.json' })
-  assert.match(denial, /mg_lock/)
+  assert.match(denial, /mg_request_lock/)
   assert.equal(run('edit', { path: 'board/spec/v1.manifest.json' }) !== undefined, true)
 })
 
 test('writing into board/doc is denied', () => {
   assert.match(run('write', { path: 'board/doc/plan-v1.md' }), /渲染/)
+})
+
+test('writing the lock state or reverse-check record by hand is denied', () => {
+  assert.match(run('write', { path: '.marginguard/lock-state.json' }), /工具/)
+  assert.match(run('write', { path: '.marginguard/reverse-check.json' }), /工具/)
+  assert.match(run('bash', { command: 'echo {} > .marginguard/lock-state.json' }), /工具/)
+})
+
+test('bash cannot call the user-only lock, unlock or rollback endpoints', () => {
+  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/lock' }), /用户/)
+  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/unlock' }), /用户/)
+  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/rollback' }), /用户/)
+  assert.equal(run('bash', { command: 'curl http://127.0.0.1:3099/marginguard/lock-check' }), undefined)
 })
 
 test('a bad file name elsewhere in an owned dir is denied', () => {
@@ -29,7 +42,12 @@ test('a bad file name elsewhere in an owned dir is denied', () => {
 
 test('the allowed names pass', () => {
   assert.equal(run('write', { path: 'board/change-requests/CR-001.json' }), undefined)
-  assert.equal(run('write', { path: 'board/draft/working.json', content: '{}' }), undefined)
+  assert.match(run('write', { path: 'board/draft/working.json', content: '{}' }), /mg_spec_patch/)
+})
+
+test('bash cannot write the draft directly', () => {
+  assert.match(run('bash', { command: "python3 -c \"open('board/draft/working.json','w')\"" }), /mg_spec_patch/)
+  assert.match(run('bash', { command: 'echo {} > working.json' }), /mg_spec_patch/)
 })
 
 test('outside the workspace is not our business', () => {
@@ -42,7 +60,7 @@ test('a sibling directory with a similar name is not inside', () => {
 })
 
 test('absolute paths inside the workspace are caught', () => {
-  assert.match(run('write', { path: `${WS}/board/spec/v2.json` }), /mg_lock/)
+  assert.match(run('write', { path: `${WS}/board/spec/v2.json` }), /mg_request_lock/)
 })
 
 test('bash touching the product-owned directories is denied', () => {

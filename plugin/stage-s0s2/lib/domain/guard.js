@@ -32,6 +32,23 @@ const WRITE_TOOLS = {
 /** Directories only the tool layer may write to: lock, rollback, render. */
 const PRODUCT_OWNED = new Set(['board/spec', 'board/doc'])
 
+/** Program state that only the tool layer may write. */
+const PRODUCT_OWNED_FILES = new Set([
+  'board/draft/working.json',
+  '.marginguard/project.json',
+  '.marginguard/events.jsonl',
+  '.marginguard/structure.jsonl',
+  '.marginguard/lock-state.json',
+  '.marginguard/reverse-check.json',
+])
+
+/** Endpoints that create or destroy a lock: the user, never the model, calls them. */
+const USER_ONLY_ENDPOINTS = [
+  /\/marginguard\/lock(?!-)/,
+  /\/marginguard\/unlock/,
+  /\/marginguard\/rollback/,
+]
+
 /** Filename rules inside our directories; `null` means "any name is fine". */
 const ALLOWED = {
   'board/draft': [/^working\.json$/],
@@ -39,7 +56,7 @@ const ALLOWED = {
   'board/doc': [/^plan-v\d+\.md$/],
   'board/change-requests': [/^CR-\d{3}\.json$/],
   'board/source': null,
-  '.marginguard': [/^project\.json$/, /^events\.jsonl$/, /^structure\.jsonl$/],
+  '.marginguard': [/^project\.json$/, /^events\.jsonl$/, /^structure\.jsonl$/, /^lock-state\.json$/, /^reverse-check\.json$/],
 }
 
 /** Where in the workspace does `target` land? Null when it is outside. */
@@ -64,13 +81,19 @@ function ownedDir(rel) {
 function denyWrite(workspace, target) {
   const rel = relativeTo(workspace, target)
   if (rel === null) return undefined
+  if (rel === 'board/draft/working.json') {
+    return 'board/draft/working.json 由工具写入，不能手写；请用 mg_spec_patch（或 /marginguard/patch）。'
+  }
+  if (PRODUCT_OWNED_FILES.has(rel)) {
+    return `此文件由工具写入，不能手写：${rel}。`
+  }
   const dir = ownedDir(rel)
   if (dir === null) return undefined
 
   if (PRODUCT_OWNED.has(dir)) {
     return (
       `${dir} 由锁定/渲染生成，不能手写：${rel}。` +
-      `请改用 mg_lock（产生 ${dir === 'board/spec' ? 'spec' : '文档'}）或 mg_spec_patch（改草案）。`
+      `请改用 ${dir === 'board/spec' ? 'mg_request_lock（发起请求，由用户确认）' : '渲染工具'} 或 mg_spec_patch（改草案）。`
     )
   }
 
@@ -108,6 +131,15 @@ export function boardGuard(workspaceOf) {
     if (name === 'bash') {
       const args = exec.arguments ?? {}
       const command = args.command ?? args.cmd ?? ''
+      if (USER_ONLY_ENDPOINTS.some(pattern => pattern.test(command))) {
+        return '锁定、解锁和回退只能由用户在方案面板确认，模型不能调用这些接口。'
+      }
+      if (command.includes('board/draft/') || command.includes('working.json')) {
+        return '草案只能由 mg_spec_patch（或 /marginguard/patch）写入，bash 不能直接改 working.json。'
+      }
+      if (command.includes('.marginguard/')) {
+        return '这里的运行状态由工具写入，bash 不能碰：请用 mg_state / mg_events。'
+      }
       for (const candidate of pathsInCommand(String(command))) {
         const rel = relativeTo(workspace, candidate)
         if (rel === null) continue

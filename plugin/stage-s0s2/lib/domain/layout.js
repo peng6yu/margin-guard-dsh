@@ -45,7 +45,7 @@ const ALLOWED_FILES = {
   'board/doc': [/^plan-v\d+\.md$/],
   'board/change-requests': [/^CR-\d{3}\.json$/],
   'board/source': null, // anything: imported files keep their own names
-  '.marginguard': [/^project\.json$/, /^events\.jsonl$/, /^structure\.jsonl$/],
+  '.marginguard': [/^project\.json$/, /^events\.jsonl$/, /^structure\.jsonl$/, /^lock-state\.json$/, /^reverse-check\.json$/],
 }
 
 export const paths = root => ({
@@ -61,6 +61,8 @@ export const paths = root => ({
   project: join(root, '.marginguard', 'project.json'),
   events: join(root, '.marginguard', 'events.jsonl'),
   structureLog: join(root, '.marginguard', 'structure.jsonl'),
+  lockState: join(root, '.marginguard', 'lock-state.json'),
+  reverseCheck: join(root, '.marginguard', 'reverse-check.json'),
 })
 
 export const specPath = (root, version) => join(root, 'board', 'spec', `v${version}.json`)

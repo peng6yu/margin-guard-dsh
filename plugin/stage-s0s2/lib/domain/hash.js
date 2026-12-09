@@ -72,3 +72,27 @@ export function canonicalJson(value) {
 export function specHash(spec) {
   return createHash('sha256').update(canonicalJson(canonicalPayload(spec)), 'utf8').digest('hex').slice(0, 16)
 }
+
+/**
+ * Content identity without the version label.
+ *
+ * `spec` carries `vN` in a locked snapshot, so two locks of identical content
+ * would hash differently. This key answers "did anything except the version
+ * number change?", which is what a re-lock after unlock needs to know.
+ */
+export function contentKey(spec) {
+  const payload = canonicalPayload(spec)
+  delete payload.spec
+  return canonicalJson(payload)
+}
+
+/** Full 64-hex SHA-256, used by the append-only audit chain. */
+export function sha256Hex(value) {
+  const text = typeof value === 'string' ? value : canonicalJson(value)
+  return createHash('sha256').update(text, 'utf8').digest('hex')
+}
+
+/** Full content hash without the version label, for before/after patch checks. */
+export function specContentHash(spec) {
+  return sha256Hex(contentKey(spec))
+}
