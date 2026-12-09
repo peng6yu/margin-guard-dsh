@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
-# Start the MarginGuard web UI. First argument is the port (default 3099).
+# Start the MarginGuard web UI.
+#
+#   scripts/start.sh [port]
+#
+# Extra trusted authorities (for a reverse proxy, e.g. Tailscale) come from
+# MARGINGUARD_TRUSTED_HOSTS, comma or space separated. dsh's /api browser-trust
+# fence rejects any Host it was not told about, so a proxied page loads but its
+# API calls fail until the proxy's authority is listed here.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DSH_HOME="${MARGINGUARD_DSH_HOME:-$ROOT/.dsh-home}"
-PORT="${1:-3099}"
+# 端口优先级：位置参数 > PORT 环境变量 > 3099。
+# 认环境变量是为了让编辑器的 launch.json（它只能传 PORT）也能指定端口；
+# 位置参数保留给手工 `scripts/start.sh 3100` 的用法。
+PORT="${1:-${PORT:-3099}}"
 DSH_BIN="$ROOT/vendor/dsh/lib/bin.js"
 
 if [[ ! -f "$DSH_BIN" ]]; then
@@ -21,4 +31,13 @@ if ! bash "$ROOT/scripts/check.sh" >/dev/null 2>&1; then
   exit 1
 fi
 
-exec node "$DSH_BIN" web --port "$PORT" --no-open
+trusted=()
+if [[ -n "${MARGINGUARD_TRUSTED_HOSTS:-}" ]]; then
+  while IFS= read -r host; do
+    if [[ -n "$host" ]]; then
+      trusted+=(--trusted-host "$host")
+    fi
+  done < <(printf '%s\n' "$MARGINGUARD_TRUSTED_HOSTS" | tr ', ' '\n' | sed '/^$/d')
+fi
+
+exec node "$DSH_BIN" web --port "$PORT" --no-open "${trusted[@]}"
