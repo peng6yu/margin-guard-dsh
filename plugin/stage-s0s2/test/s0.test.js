@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { classifyDecision } from '../lib/domain/decisions.js'
 import {
   MAX_QUESTIONS_PER_ROUND,
   MAX_STALLED_ROUNDS,
   PROGRESS_KINDS,
-  DECISION_KIND,
+  DECISION_KINDS,
   appendDecision,
   clearAskBlock,
-  decisionKindOf,
   decisionKindOfWrite,
   defaultAskingState,
   detectProgress,
@@ -20,28 +20,28 @@ import { emptySpec } from '../lib/domain/schema.js'
 import { intentStatus } from '../lib/domain/validator.js'
 
 test('decisionKindOf: user sources are user decisions', () => {
-  assert.equal(decisionKindOf({ source: 'user_stated' }), DECISION_KIND.USER)
-  assert.equal(decisionKindOf({ source: 'user_confirmed' }), DECISION_KIND.USER)
-  assert.equal(decisionKindOf({ decided_by: 'user' }), DECISION_KIND.USER)
+  assert.equal(classifyDecision({ source: 'user_stated' }), DECISION_KINDS.USER)
+  assert.equal(classifyDecision({ source: 'user_confirmed' }), DECISION_KINDS.USER)
+  assert.equal(classifyDecision({ decided_by: 'user' }), DECISION_KINDS.USER)
 })
 
 test('decisionKindOf: model_derived without confirmed_at is unconfirmed', () => {
-  assert.equal(decisionKindOf({ source: 'model_derived' }), DECISION_KIND.MODEL_UNCONFIRMED)
+  assert.equal(classifyDecision({ source: 'model_derived' }), DECISION_KINDS.MODEL_UNCONFIRMED)
   assert.equal(
-    decisionKindOf({ source: 'model_derived', confirmed_at: '2026-12-10T00:00:00Z' }),
-    DECISION_KIND.MODEL_CONFIRMED,
+    classifyDecision({ source: 'model_derived', confirmed_at: '2026-12-10T00:00:00Z' }),
+    DECISION_KINDS.MODEL_CONFIRMED,
   )
 })
 
 test('decisionKindOf: device facts do not need per-item confirmation', () => {
   for (const source of ['datasheet', 'cli_library', 'library', 'footprint', 'measured', 'simulated', 'vendor']) {
-    assert.equal(decisionKindOf({ source }), DECISION_KIND.MODEL_CONFIRMED, source)
+    assert.equal(classifyDecision({ source }), DECISION_KINDS.MODEL_CONFIRMED, source)
   }
 })
 
 test('decisionKindOf: an unlabeled value is reported as none, not quietly accepted', () => {
-  assert.equal(decisionKindOf({}), DECISION_KIND.NONE)
-  assert.equal(decisionKindOf(null), DECISION_KIND.NONE)
+  assert.equal(classifyDecision({}), DECISION_KINDS.NONE)
+  assert.equal(classifyDecision(null), DECISION_KINDS.NONE)
 })
 
 test('makeDecision records before and after, and truncates long values', () => {
@@ -52,7 +52,7 @@ test('makeDecision records before and after, and truncates long values', () => {
     at: '2026-12-10T12:00:00Z',
   })
   assert.equal(d.path, 'goal.raw')
-  assert.equal(d.kind, DECISION_KIND.USER)
+  assert.equal(d.kind, DECISION_KINDS.USER)
   assert.equal(d.at, '2026-12-10T12:00:00Z')
   assert.equal(d.before.source, 'model_derived')
   assert.equal(d.after.truncated, true)
@@ -155,14 +155,14 @@ test('patchDraft records a decision every time it writes', async () => {
 
   const first = await patchDraft(root, { path: 'goal.structured.scene', value: '室内' })
   assert.equal(first.ok, true)
-  assert.equal(first.decision.kind, DECISION_KIND.NONE, '没标来源的裸值应被记为 none，不能当成用户定的')
+  assert.equal(first.decision.kind, DECISION_KINDS.NONE, '没标来源的裸值应被记为 none，不能当成用户定的')
 
   const second = await patchDraft(root, {
     path: 'constraints.cost',
     value: { source: 'model_derived', derivation: '同类板估算', bom_total_max: 30 },
   })
   assert.equal(second.ok, true)
-  assert.equal(second.decision.kind, DECISION_KIND.MODEL_UNCONFIRMED)
+  assert.equal(second.decision.kind, DECISION_KINDS.MODEL_UNCONFIRMED)
 
   const state = await readState(root)
   assert.equal(state.decisions.length, 2)
@@ -172,8 +172,8 @@ test('patchDraft records a decision every time it writes', async () => {
   // 实测 2026-12-10：只报 model_unconfirmed 会让一百条 `none` 隐形。
   const needing = unconfirmedDecisions(state)
   assert.deepEqual(needing.map(d => d.path).sort(), ['constraints.cost', 'goal.structured.scene'])
-  assert.equal(needing.find(d => d.path === 'goal.structured.scene').kind, DECISION_KIND.NONE)
-  assert.equal(needing.find(d => d.path === 'constraints.cost').kind, DECISION_KIND.MODEL_UNCONFIRMED)
+  assert.equal(needing.find(d => d.path === 'goal.structured.scene').kind, DECISION_KINDS.NONE)
+  assert.equal(needing.find(d => d.path === 'constraints.cost').kind, DECISION_KINDS.MODEL_UNCONFIRMED)
 })
 
 test('patchDraft does not record a decision when the write is refused', async () => {
@@ -247,28 +247,28 @@ test('unresolved fails when a branch is missing its effect', () => {
 test('decisionKindOfWrite reads the source from the container when the value itself is bare', () => {
   // 真实 spec 的形状：vout 是裸数字，source 是同级单独一条。
   const rail = { vout: 3, source: { type: 'model_derived', derivation: 'CR2032 标称 3V' } }
-  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.MODEL_UNCONFIRMED)
-  assert.equal(decisionKindOf(rail.vout), DECISION_KIND.NONE, '只看值本身应是 none')
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KINDS.MODEL_UNCONFIRMED)
+  assert.equal(classifyDecision(rail.vout), DECISION_KINDS.NONE, '只看值本身应是 none')
 })
 
 test('decisionKindOfWrite honours a confirmed source object', () => {
   const rail = { vout: 3, source: { type: 'model_derived', confirmed_at: '2026-12-10T00:00:00Z' } }
-  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.MODEL_CONFIRMED)
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KINDS.MODEL_CONFIRMED)
 })
 
 test('decisionKindOfWrite reads a string source at the container level', () => {
   const rail = { vout: 3, source: 'user_stated' }
-  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.USER)
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KINDS.USER)
 })
 
 test('decisionKindOfWrite treats device-fact sources as confirmed', () => {
   const rail = { vout: 3, source: 'datasheet' }
-  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.MODEL_CONFIRMED)
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KINDS.MODEL_CONFIRMED)
 })
 
 test('decisionKindOfWrite falls back to none when neither value nor container is sourced', () => {
   const rail = { vout: 3 }
-  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.NONE)
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KINDS.NONE)
 })
 
 test('patchDraft records a sourced rail value as model-derived, not none', async () => {
@@ -293,7 +293,7 @@ test('patchDraft records a sourced rail value as model-derived, not none', async
 
   const state = await readState(root)
   const vmin = state.decisions.find(d => d.path === 'power_tree.rails.vbat.vmin')
-  assert.equal(vmin.kind, DECISION_KIND.MODEL_UNCONFIRMED, '同级已有 source 时不该记成 none')
+  assert.equal(vmin.kind, DECISION_KINDS.MODEL_UNCONFIRMED, '同级已有 source 时不该记成 none')
 })
 
 test('decisionKindOfWrite scans inside a whole-object write', () => {
@@ -306,7 +306,7 @@ test('decisionKindOfWrite scans inside a whole-object write', () => {
     },
   }
   // 有一处 AI 没确认，整条就该报出来（宁可多提醒）
-  assert.equal(decisionKindOfWrite(goal), DECISION_KIND.MODEL_UNCONFIRMED)
+  assert.equal(decisionKindOfWrite(goal), DECISION_KINDS.MODEL_UNCONFIRMED)
 })
 
 test('decisionKindOfWrite returns user when every sourced value is user-stated', () => {
@@ -317,18 +317,18 @@ test('decisionKindOfWrite returns user when every sourced value is user-stated',
       scene: { value: '室内', source: 'user_confirmed' },
     },
   }
-  assert.equal(decisionKindOfWrite(goal), DECISION_KIND.USER)
+  assert.equal(decisionKindOfWrite(goal), DECISION_KINDS.USER)
 })
 
 test('decisionKindOfWrite finds sources inside arrays of objects', () => {
   const parts = [
     { desig: 'U1', params: { vout: { value: 3.3, source: 'datasheet' } } },
   ]
-  assert.equal(decisionKindOfWrite(parts), DECISION_KIND.MODEL_CONFIRMED)
+  assert.equal(decisionKindOfWrite(parts), DECISION_KINDS.MODEL_CONFIRMED)
 })
 
 test('decisionKindOfWrite stays none when nothing inside carries a source', () => {
-  assert.equal(decisionKindOfWrite({ raw: '做一块板', exclusions: ['SI'] }), DECISION_KIND.NONE)
+  assert.equal(decisionKindOfWrite({ raw: '做一块板', exclusions: ['SI'] }), DECISION_KINDS.NONE)
 })
 
 test('S0 阶段门：S0 不许写板子数据', async () => {
@@ -404,4 +404,28 @@ test('clearAskBlock releases the block but keeps the round history', () => {
   const cleared = clearAskBlock(r.asking)
   assert.equal(cleared.blocked_by, null)
   assert.equal(cleared.round, r.asking.round, '解除阻断不该重置轮次')
+})
+
+// ── check 4 的 decided_by 分支（原先没测到，导致 import 漏了也全绿）──────────
+
+test('architecture with a user decided_by passes check 4', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateLock } = await import('../lib/domain/validator.js')
+  const spec = emptySpec('x')
+  spec.architecture = [{ path: 'power', state: 'decided', blocking: true, decided_by: 'user' }]
+  const report = validateLock(spec, { pinned: { snapshots: [] } }, null)
+  const c4 = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  // 用户定的架构不需要再确认，check 4 不该因为这一条失败
+  assert.equal((c4.details ?? []).some(d => d.includes('architecture')), false, JSON.stringify(c4.details))
+})
+
+test('architecture with no decided_by fails check 4', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateLock } = await import('../lib/domain/validator.js')
+  const spec = emptySpec('x')
+  spec.architecture = [{ path: 'power', state: 'decided', blocking: true }]
+  const report = validateLock(spec, { pinned: { snapshots: [] } }, null)
+  const c4 = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  assert.equal(c4.ok, false)
+  assert.ok((c4.details ?? []).some(d => d.includes('decided_by')), JSON.stringify(c4.details))
 })

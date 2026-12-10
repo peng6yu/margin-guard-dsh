@@ -16,6 +16,7 @@ import {
 } from './schema.js'
 import { acceptanceMessage, acceptanceProblems } from './acceptance.js'
 import { electricalSafetyCheck } from './electrical.js'
+import { USER_SOURCES } from './decisions.js'
 
 function result(id, ok, message, details = [], hard = true, inputs = null) {
   return { id, ok, message, details, hard, inputs }
@@ -234,8 +235,6 @@ export function* iterStructuredValues(spec) {
  * `design_estimates` or a `decided_by: system_derived` architecture node must
  * be just as visible before lock as one in `parts`.
  */
-const USER_DECIDED = new Set(['user', 'user_confirmed', 'user_stated'])
-
 function collectModelDerived(spec) {
   const found = []
   const walk = (node, path) => {
@@ -252,7 +251,7 @@ function collectModelDerived(spec) {
     if (unconfirmed && src === 'model_derived') {
       found.push(node.name ? `${path}（${node.name}）` : (path || '*'))
     }
-    if (unconfirmed && node.decided_by && !USER_DECIDED.has(node.decided_by)) {
+    if (unconfirmed && node.decided_by && !USER_SOURCES.has(node.decided_by)) {
       found.push(node.path ?? path ?? '*')
     }
     for (const [key, value] of Object.entries(node)) {
