@@ -1,0 +1,407 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import {
+  MAX_QUESTIONS_PER_ROUND,
+  MAX_STALLED_ROUNDS,
+  PROGRESS_KINDS,
+  DECISION_KIND,
+  appendDecision,
+  clearAskBlock,
+  decisionKindOf,
+  decisionKindOfWrite,
+  defaultAskingState,
+  detectProgress,
+  makeDecision,
+  registerAsk,
+  unconfirmedDecisions,
+} from '../lib/domain/s0.js'
+import { emptySpec } from '../lib/domain/schema.js'
+import { intentStatus } from '../lib/domain/validator.js'
+
+test('decisionKindOf: user sources are user decisions', () => {
+  assert.equal(decisionKindOf({ source: 'user_stated' }), DECISION_KIND.USER)
+  assert.equal(decisionKindOf({ source: 'user_confirmed' }), DECISION_KIND.USER)
+  assert.equal(decisionKindOf({ decided_by: 'user' }), DECISION_KIND.USER)
+})
+
+test('decisionKindOf: model_derived without confirmed_at is unconfirmed', () => {
+  assert.equal(decisionKindOf({ source: 'model_derived' }), DECISION_KIND.MODEL_UNCONFIRMED)
+  assert.equal(
+    decisionKindOf({ source: 'model_derived', confirmed_at: '2026-12-10T00:00:00Z' }),
+    DECISION_KIND.MODEL_CONFIRMED,
+  )
+})
+
+test('decisionKindOf: device facts do not need per-item confirmation', () => {
+  for (const source of ['datasheet', 'cli_library', 'library', 'footprint', 'measured', 'simulated', 'vendor']) {
+    assert.equal(decisionKindOf({ source }), DECISION_KIND.MODEL_CONFIRMED, source)
+  }
+})
+
+test('decisionKindOf: an unlabeled value is reported as none, not quietly accepted', () => {
+  assert.equal(decisionKindOf({}), DECISION_KIND.NONE)
+  assert.equal(decisionKindOf(null), DECISION_KIND.NONE)
+})
+
+test('makeDecision records before and after, and truncates long values', () => {
+  const d = makeDecision({
+    path: 'goal.raw',
+    value: { source: 'user_stated', text: 'x'.repeat(500) },
+    before: { source: 'model_derived', text: 'old' },
+    at: '2026-12-10T12:00:00Z',
+  })
+  assert.equal(d.path, 'goal.raw')
+  assert.equal(d.kind, DECISION_KIND.USER)
+  assert.equal(d.at, '2026-12-10T12:00:00Z')
+  assert.equal(d.before.source, 'model_derived')
+  assert.equal(d.after.truncated, true)
+})
+
+test('appendDecision numbers entries from 1 and never rewrites history', () => {
+  let state = {}
+  state = appendDecision(state, makeDecision({ path: 'a', value: { source: 'user_stated' } }))
+  state = appendDecision(state, makeDecision({ path: 'b', value: { source: 'model_derived' } }))
+  assert.equal(state.decisions.length, 2)
+  assert.equal(state.decisions[0].seq, 1)
+  assert.equal(state.decisions[1].seq, 2)
+})
+
+test('unconfirmedDecisions only returns AI values the user has not confirmed', () => {
+  let state = {}
+  state = appendDecision(state, makeDecision({ path: 'a', value: { source: 'user_stated' } }))
+  state = appendDecision(state, makeDecision({ path: 'b', value: { source: 'model_derived' } }))
+  state = appendDecision(state, makeDecision({ path: 'c', value: { source: 'model_derived', confirmed_at: 'x' } }))
+  const unconfirmed = unconfirmedDecisions(state)
+  assert.deepEqual(unconfirmed.map(e => e.path), ['b'])
+})
+
+test('registerAsk refuses more than the per-round question limit', () => {
+  const r = registerAsk(defaultAskingState(), { asked: MAX_QUESTIONS_PER_ROUND + 1 })
+  assert.equal(r.ok, false)
+  assert.equal(r.verdict, 'over_quota')
+  assert.ok(r.next.includes('默认值'))
+})
+
+test('registerAsk allows exactly the limit', () => {
+  const r = registerAsk(defaultAskingState(), { asked: MAX_QUESTIONS_PER_ROUND, progress: ['new_value'] })
+  assert.equal(r.ok, true)
+  assert.equal(r.verdict, 'ok')
+})
+
+test('registerAsk stops asking after consecutive rounds with no progress', () => {
+  let asking = defaultAskingState()
+  for (let i = 0; i < MAX_STALLED_ROUNDS; i += 1) {
+    const r = registerAsk(asking, { asked: 1, progress: [] })
+    asking = r.asking
+    if (i < MAX_STALLED_ROUNDS - 1) assert.equal(r.verdict, 'ok', `round ${i + 1}`)
+    else {
+      assert.equal(r.ok, false)
+      assert.equal(r.verdict, 'stop_asking')
+      assert.ok(r.next.includes('最佳方案'))
+    }
+  }
+  assert.equal(asking.stalled_rounds, MAX_STALLED_ROUNDS)
+})
+
+test('registerAsk resets the stall counter once progress is reported', () => {
+  let asking = defaultAskingState()
+  for (let i = 0; i < 3; i += 1) asking = registerAsk(asking, { asked: 1, progress: [] }).asking
+  assert.equal(asking.stalled_rounds, 3)
+  const r = registerAsk(asking, { asked: 1, progress: ['new_value'] })
+  assert.equal(r.asking.stalled_rounds, 0)
+  assert.equal(r.ok, true)
+})
+
+test('registerAsk keeps a record of when progress last happened', () => {
+  const r = registerAsk(defaultAskingState(), {
+    asked: 1,
+    progress: ['branch_narrowed'],
+    at: '2026-12-10T09:00:00Z',
+  })
+  assert.equal(r.asking.last_progress.at, '2026-12-10T09:00:00Z')
+  assert.deepEqual(r.asking.last_progress.kinds, ['branch_narrowed'])
+})
+
+test('PROGRESS_KINDS covers the four documented ways a round can advance', () => {
+  assert.deepEqual(PROGRESS_KINDS, [
+    'new_value',
+    'branch_narrowed',
+    'architecture_advanced',
+    'out_of_scope_removed',
+  ])
+})
+
+test('detectProgress: a new user decision counts as progress', () => {
+  const state = { decisions: [makeDecision({ path: 'a', value: { source: 'user_stated' } })] }
+  const kinds = detectProgress({ decisions: [] }, state.decisions)
+  assert.ok(kinds.includes('new_value'))
+})
+
+test('detectProgress: no new decisions means no progress', () => {
+  const state = { decisions: [makeDecision({ path: 'a', value: { source: 'user_stated' } })] }
+  const kinds = detectProgress(state, state.decisions)
+  assert.equal(kinds.includes('new_value'), false)
+})
+
+test('patchDraft records a decision every time it writes', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft, readState } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s0-test-'))
+  await attach(root, { title: 't', goalRaw: '测温度的板' })
+
+  const first = await patchDraft(root, { path: 'goal.structured.scene', value: '室内' })
+  assert.equal(first.ok, true)
+  assert.equal(first.decision.kind, DECISION_KIND.NONE, '没标来源的裸值应被记为 none，不能当成用户定的')
+
+  const second = await patchDraft(root, {
+    path: 'constraints.cost',
+    value: { source: 'model_derived', derivation: '同类板估算', bom_total_max: 30 },
+  })
+  assert.equal(second.ok, true)
+  assert.equal(second.decision.kind, DECISION_KIND.MODEL_UNCONFIRMED)
+
+  const state = await readState(root)
+  assert.equal(state.decisions.length, 2)
+  assert.equal(state.decisions[0].seq, 1)
+  assert.equal(state.decisions[1].seq, 2)
+  // "需要过目"含两类：AI 定的没确认，以及完全没标来源的。
+  // 实测 2026-12-10：只报 model_unconfirmed 会让一百条 `none` 隐形。
+  const needing = unconfirmedDecisions(state)
+  assert.deepEqual(needing.map(d => d.path).sort(), ['constraints.cost', 'goal.structured.scene'])
+  assert.equal(needing.find(d => d.path === 'goal.structured.scene').kind, DECISION_KIND.NONE)
+  assert.equal(needing.find(d => d.path === 'constraints.cost').kind, DECISION_KIND.MODEL_UNCONFIRMED)
+})
+
+test('patchDraft does not record a decision when the write is refused', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft, readState } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s0-refuse-'))
+  // 不传 goalRaw：goal.raw 为空，任何写入都会被 draft.structure 挡下。
+  await attach(root, { title: 't' })
+  const refused = await patchDraft(root, { path: 'goal.structured.scene', value: '室内' })
+  assert.equal(refused.ok, false)
+  const state = await readState(root)
+  assert.equal(state.decisions.length, 0, '被拒绝的写入不该留下决策记录')
+})
+
+// ── 意图六项（S0 的完成判据）─────────────────────────────
+
+test('intent items report what is still empty', () => {
+  const spec = emptySpec('随便')
+  const status = intentStatus(spec)
+  assert.equal(status.goal, false)
+  assert.equal(status.acceptance, false)
+  assert.equal(status.exclusions, false)
+})
+
+test('intent items do not require a power tree or interfaces', () => {
+  // 一块只做电平转换的板：没有 power_tree、没有 interfaces、没有 functions 字段。
+  // 旧版七问把这两项算进完成度，这类板永远到不了 100%。
+  const spec = emptySpec('电平转换')
+  spec.goal.structured.scene = '板内'
+  spec.functions = [{ id: 'F1', name: '电平转换', metrics: [] }]
+  spec.constraints.board = { width_max: 20, height_max: 20, layers: 2, unit: 'mm' }
+  spec.acceptance = {
+    G1: { required: true, items: [
+      { id: 'G1.1', check: '电平方向一致', method: '网表对照', fail_if: '方向反接', executor: 'auto' },
+    ] },
+    G2: { required: true, derating: 0.8, items: [
+      { id: 'G2.1', check: 'IO 耐压', method: '3.3V ≤ 5V×0.8', fail_if: '超过 4V', executor: 'auto' },
+    ] },
+    G3: { required: false },
+    G4: { required: false },
+    G5: { required: false },
+    G6: { required: false },
+  }
+  spec.exclusions = ['SI']
+  const status = intentStatus(spec)
+  assert.deepEqual(Object.keys(status).sort(), ['acceptance', 'constraints', 'exclusions', 'functions', 'goal', 'unresolved'])
+  assert.ok(Object.values(status).every(Boolean), `还有未完成项：${JSON.stringify(status)}`)
+})
+
+test('intent items fall back to architecture when functions is absent', () => {
+  // 1.0 草案没有 functions 字段：不能因此把完成度打到 0。
+  const spec = emptySpec('旧草案')
+  delete spec.functions
+  spec.architecture = [{ path: 'power', state: 'decided', blocking: true }]
+  assert.equal(intentStatus(spec).functions, true)
+})
+
+test('unresolved fails when a branch is missing its effect', () => {
+  const spec = emptySpec('x')
+  spec.unresolved = [{ path: 'comms', branches: [{ if: 'ble' }, { if: 'wifi', effect: 'ok' }] }]
+  assert.equal(intentStatus(spec).unresolved, false)
+  spec.unresolved[0].branches[0].effect = '也 ok'
+  assert.equal(intentStatus(spec).unresolved, true)
+})
+
+// ── 实测 2026-12-10 暴露的 bug：source 写在同级时被误判成"没标来源" ──
+
+test('decisionKindOfWrite reads the source from the container when the value itself is bare', () => {
+  // 真实 spec 的形状：vout 是裸数字，source 是同级单独一条。
+  const rail = { vout: 3, source: { type: 'model_derived', derivation: 'CR2032 标称 3V' } }
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.MODEL_UNCONFIRMED)
+  assert.equal(decisionKindOf(rail.vout), DECISION_KIND.NONE, '只看值本身应是 none')
+})
+
+test('decisionKindOfWrite honours a confirmed source object', () => {
+  const rail = { vout: 3, source: { type: 'model_derived', confirmed_at: '2026-12-10T00:00:00Z' } }
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.MODEL_CONFIRMED)
+})
+
+test('decisionKindOfWrite reads a string source at the container level', () => {
+  const rail = { vout: 3, source: 'user_stated' }
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.USER)
+})
+
+test('decisionKindOfWrite treats device-fact sources as confirmed', () => {
+  const rail = { vout: 3, source: 'datasheet' }
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.MODEL_CONFIRMED)
+})
+
+test('decisionKindOfWrite falls back to none when neither value nor container is sourced', () => {
+  const rail = { vout: 3 }
+  assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KIND.NONE)
+})
+
+test('patchDraft records a sourced rail value as model-derived, not none', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft, readState } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s0-rail-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  // S0 有阶段门：电源树属于 S1。这条测试测的是"来源分类"，不是阶段门，
+  // 所以把阶段推到 S1（阶段门本身由下一条测试覆盖）。
+  const { readState: rs, writeState: ws } = await import('../lib/domain/store.js')
+  await ws(root, { ...(await rs(root)), stage: 'S1' })
+  await patchDraft(root, { path: 'power_tree.rails.vbat.vout', value: 3 })
+  await patchDraft(root, {
+    path: 'power_tree.rails.vbat.source',
+    value: { type: 'model_derived', derivation: 'CR2032 标称 3V' },
+  })
+  // 再写一个同级的数值：此时容器里已经有 source 了
+  await patchDraft(root, { path: 'power_tree.rails.vbat.vmin', value: 2.7 })
+
+  const state = await readState(root)
+  const vmin = state.decisions.find(d => d.path === 'power_tree.rails.vbat.vmin')
+  assert.equal(vmin.kind, DECISION_KIND.MODEL_UNCONFIRMED, '同级已有 source 时不该记成 none')
+})
+
+test('decisionKindOfWrite scans inside a whole-object write', () => {
+  // 实测 2026-12-10：模型最常用整块写入，来源藏在每个子值里。
+  const goal = {
+    raw: '做一块板',
+    structured: {
+      main_function: { value: '测温度', source: 'model_derived' },
+      scene: { value: '室内', source: 'user_stated' },
+    },
+  }
+  // 有一处 AI 没确认，整条就该报出来（宁可多提醒）
+  assert.equal(decisionKindOfWrite(goal), DECISION_KIND.MODEL_UNCONFIRMED)
+})
+
+test('decisionKindOfWrite returns user when every sourced value is user-stated', () => {
+  const goal = {
+    raw: '做一块板',
+    structured: {
+      main_function: { value: '测温度', source: 'user_stated' },
+      scene: { value: '室内', source: 'user_confirmed' },
+    },
+  }
+  assert.equal(decisionKindOfWrite(goal), DECISION_KIND.USER)
+})
+
+test('decisionKindOfWrite finds sources inside arrays of objects', () => {
+  const parts = [
+    { desig: 'U1', params: { vout: { value: 3.3, source: 'datasheet' } } },
+  ]
+  assert.equal(decisionKindOfWrite(parts), DECISION_KIND.MODEL_CONFIRMED)
+})
+
+test('decisionKindOfWrite stays none when nothing inside carries a source', () => {
+  assert.equal(decisionKindOfWrite({ raw: '做一块板', exclusions: ['SI'] }), DECISION_KIND.NONE)
+})
+
+test('S0 阶段门：S0 不许写板子数据', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s0-gate-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+
+  for (const path of ['power_tree.rails.vbat.vout', 'parts', 'blocks.instances', 'interfaces']) {
+    const r = await patchDraft(root, { path, value: [] })
+    assert.equal(r.ok, false, path + ' 在 S0 应被拦')
+    assert.equal(r.code, 'STAGE_GATE', path)
+    assert.ok(r.next, path + ' 的拒绝必须给 next')
+  }
+})
+
+test('S0 阶段门：S0 允许写意图（goal / unresolved / exclusions 等）', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s0-allow-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  const r = await patchDraft(root, { path: 'exclusions', value: ['SI', 'PI'] })
+  assert.equal(r.ok, true, JSON.stringify(r))
+})
+
+test('S1 阶段门放开：推到 S1 后可以写板子数据', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft, readState, writeState } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s1-open-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  await writeState(root, { ...(await readState(root)), stage: 'S1' })
+  const r = await patchDraft(root, { path: 'interfaces', value: [] })
+  assert.equal(r.ok, true, JSON.stringify(r))
+})
+
+// ── 阻断（2026-12-10 修：只报 verdict 不拦，模型会当耳旁风）──────────────
+
+test('registerAsk marks the state as blocked when over quota', () => {
+  const r = registerAsk(defaultAskingState(), { asked: MAX_QUESTIONS_PER_ROUND + 1 })
+  assert.equal(r.blocking, true)
+  assert.equal(r.asking.blocked_by, 'over_quota')
+})
+
+test('registerAsk marks the state as blocked after too many stalled rounds', () => {
+  let a = defaultAskingState()
+  let last
+  for (let i = 0; i < MAX_STALLED_ROUNDS; i += 1) {
+    last = registerAsk(a, { asked: 1 })
+    a = last.asking
+  }
+  assert.equal(last.blocking, true)
+  assert.equal(last.asking.blocked_by, 'stop_asking')
+})
+
+test('registerAsk does not block when everything is fine', () => {
+  const r = registerAsk(defaultAskingState(), { asked: 2, progress: ['new_value'] })
+  assert.equal(r.blocking, false)
+  assert.equal(r.asking.blocked_by, null)
+})
+
+test('clearAskBlock releases the block but keeps the round history', () => {
+  const r = registerAsk(defaultAskingState(), { asked: 5 })
+  assert.equal(r.asking.blocked_by, 'over_quota')
+  const cleared = clearAskBlock(r.asking)
+  assert.equal(cleared.blocked_by, null)
+  assert.equal(cleared.round, r.asking.round, '解除阻断不该重置轮次')
+})

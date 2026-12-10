@@ -57,6 +57,7 @@ const CONTAINER_RULES = [
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.kind$/, allow: ['string'] },
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.requirement$/, allow: ['string', 'null'] },
   { pattern: /^parts\.\d+\.pins\.[^.]+$/, allow: ['object'] },
+  { pattern: /^functions(\.|$)/, allow: ['array', 'object', 'null'], note: 'functions 是数组' },
 ]
 
 /** The root keys `emptySpec` knows. A path outside these is a typo or a bypass. */
@@ -64,6 +65,9 @@ const KNOWN_ROOTS = new Set([
   'schema_version', 'spec', 'origin', 'goal', 'architecture', 'power_tree', 'interfaces',
   'blocks', 'parts', 'design_estimates', 'thermal', 'bom', 'constraints', 'acceptance',
   'unresolved', 'exclusions', 'risks', 'followups', 'reverse_checked_at', 'revisions', 'quality',
+  // 意图六项之一。设计里 S0 要写功能层，但原先不在白名单里——
+  // 实测 2026-12-10 发现，导致 S0 永远填不满 functions。
+  'functions',
   // fields this project writes during locking / rendering
   'locked_at', 'locked_by',
 ])
@@ -78,10 +82,18 @@ function kindOf(value) {
  * Validate one patch. Returns `{ ok, code, message }`.
  *
  * `path` is a dotted path; `value` is whatever the caller wants to store.
+ *
+ * `next` 是 R-S1 要求的下一步：拒绝必须告诉调用者该怎么改，否则模型只能退回
+ * bash 或编一个值。错误码保留英文（测试与面板靠它），message 给人看。
  */
 export function checkPatchShape(path, value) {
   if (typeof path !== 'string' || path.trim() === '') {
-    return { ok: false, code: 'PATH_REQUIRED', message: 'patch 必须给出点分路径（例如 parts.U1.params.vout）。' }
+    return {
+      ok: false,
+      code: 'PATH_REQUIRED',
+      message: 'patch 必须给出点分路径（例如 parts.U1.params.vout）。',
+      next: '按「对象.字段」写路径，例如 power_tree.rails.3v3.vout；不确定字段先调 mg_state 看当前草案。',
+    }
   }
   const root = path.split('.')[0]
   if (!KNOWN_ROOTS.has(root)) {
@@ -89,6 +101,7 @@ export function checkPatchShape(path, value) {
       ok: false,
       code: 'UNKNOWN_ROOT',
       message: `未知的顶层字段：${root}。允许的顶层字段见 schema.js 的 emptySpec。`,
+      next: `改用已知顶层字段之一：${[...KNOWN_ROOTS].slice(0, 8).join(' / ')} 等；完整清单见 mg_state 返回的草案。`,
     }
   }
 
@@ -96,23 +109,44 @@ export function checkPatchShape(path, value) {
   if (scalar) {
     const kind = kindOf(value)
     if (scalar.type === 'number' && kind !== 'number') {
-      return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 必须是数字（现在是 ${kind}）。` }
+      return {
+        ok: false,
+        code: 'TYPE_MISMATCH',
+        message: `${path} 必须是数字（现在是 ${kind}）。`,
+        next: `把 value 改成数字，例如 ${path}=0.8；不确定该填什么就留空并记入 unresolved。`,
+      }
     }
     if (scalar.type === 'boolean' && kind !== 'boolean') {
-      return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 必须是布尔值（现在是 ${kind}）。` }
+      return {
+        ok: false,
+        code: 'TYPE_MISMATCH',
+        message: `${path} 必须是布尔值（现在是 ${kind}）。`,
+        next: `把 value 改成 true 或 false，不要用 1/0 或字符串。`,
+      }
     }
     if (scalar.type === 'string' && kind !== 'string') {
-      return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 必须是字符串（现在是 ${kind}）。` }
+      return {
+        ok: false,
+        code: 'TYPE_MISMATCH',
+        message: `${path} 必须是字符串（现在是 ${kind}）。`,
+        next: '把 value 改成字符串。',
+      }
     }
     if (scalar.type === 'number') {
       if (scalar.exclusiveMin ? value <= scalar.min : value < scalar.min) {
-        return { ok: false, code: 'RANGE', message: `${path}=${value} 应大于 ${scalar.min}。` }
+        return {
+          ok: false,
+          code: 'RANGE',
+          message: `${path}=${value} 应大于 ${scalar.min}。`,
+          next: `改成大于 ${scalar.min} 的数字${scalar.max !== undefined ? `，且不超过 ${scalar.max}` : ''}。`,
+        }
       }
       if (scalar.max !== undefined && value > scalar.max) {
         return {
           ok: false,
           code: 'RANGE',
           message: `${path}=${value} 应在 ${scalar.min}–${scalar.max} 之间（如 0.8）。`,
+          next: `改成 ${scalar.min} 到 ${scalar.max} 之间的数字（例如 0.8 表示 80% 降额）。`,
         }
       }
     }
@@ -127,6 +161,7 @@ export function checkPatchShape(path, value) {
         ok: false,
         code: 'TYPE_MISMATCH',
         message: `${path} 的值类型不允许：${kind}${rule.note ? `（${rule.note}）` : ''}。`,
+        next: `改用 ${rule.allow.filter(k => k !== 'null').join(' 或 ')}${rule.note ? `；${rule.note}` : ''}。`,
       }
     }
     return { ok: true }
@@ -139,5 +174,10 @@ export function checkPatchShape(path, value) {
   if (kind === 'string' || kind === 'number' || kind === 'boolean' || kind === 'object' || kind === 'array' || kind === 'null') {
     return { ok: true }
   }
-  return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 的值类型不允许：${kind}。` }
+  return {
+    ok: false,
+    code: 'TYPE_MISMATCH',
+    message: `${path} 的值类型不允许：${kind}。`,
+    next: '改用字符串、数字、布尔、对象、数组或 null。',
+  }
 }

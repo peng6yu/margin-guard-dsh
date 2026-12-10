@@ -81,8 +81,8 @@ margin-guard-dsh/
 ├── plugin/stage-s0s2/          S0–S2 这一个「步骤」的插件
 │   ├── lib/index.js            宿主：工具 + 面板用的 /marginguard 接口
 │   ├── lib/client.js           浏览器：侧栏「方案」页
-│   ├── lib/domain/             schema / 13 项校验 / 哈希 / 会话存储
-│   └── test/                   node:test，23 项
+│   ├── lib/domain/             schema / 19 项校验 / 哈希 / 会话存储
+│   └── test/                   node:test，S0 78 项（全量 201 项见 test-archive/）
 ├── data/                       器件快照与 datasheet（从旧项目迁来）
 ├── scripts/
 │   ├── fetch-dsh.sh            获取 dsh 运行时到 vendor/dsh
@@ -97,9 +97,19 @@ margin-guard-dsh/
 │   ├── start.sh                启动 Web UI
 │   └── check.sh                检查裁剪结果
 ├── web-overrides/              MarginGuard 的 SVG / PNG 图标
-├── docs/改造说明.md            底座改动清单与验证记录
-├── docs/领域逻辑迁移方案.md     步骤即插件的架构说明
-├── docs/domain/                领域设计文档与实验证据（旧项目迁来）
+├── docs/
+│   ├── 设计/
+│   │   ├── 总体设计.md         唯一的总体设计（先读它）
+│   │   ├── 数据契约.md         四层字段形状
+│   │   ├── 流程与阶段.md       S0–S9 做什么、锁什么
+│   │   ├── 检查清单.md         全部检查的唯一清单
+│   │   ├── 规则分层.md         内核不变式与剖面
+│   │   ├── 版本与留痕.md       五条版本轴、哈希链、二次开发
+│   │   └── 执行路线.md         排期
+│   ├── 参考/                   赛事规则、竞品调研、官方工具、开发标准
+│   ├── evidence/               实验证据，只增不改
+│   ├── 改造说明.md             底座改动清单与验证记录
+│   └── archive-2026-12-10/     过期文档存档
 └── vendor/                     dsh 运行时（不提交）
 ```
 

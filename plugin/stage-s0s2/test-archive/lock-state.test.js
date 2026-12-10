@@ -25,7 +25,7 @@ import {
   writeDraft,
   writeReverseCheck,
 } from '../lib/domain/store.js'
-import { SNAPSHOT, lockableSpec, reverseCheckFor, userConfirmation } from './fixtures.js'
+import { SNAPSHOT, lockableSpec, reverseCheckFor, userConfirmation } from '../test/fixtures.js'
 
 async function workspace() {
   return mkdtemp(join(tmpdir(), 'mg-lock-'))

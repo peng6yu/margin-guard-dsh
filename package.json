@@ -7,7 +7,9 @@
     "bootstrap": "bash scripts/bootstrap.sh",
     "start": "bash scripts/start.sh",
     "icons": "node scripts/make-icons.mjs",
-    "check": "bash scripts/check.sh"
+    "check": "bash scripts/check.sh",
+    "test": "node --test \"plugin/stage-s0s2/test/*.test.js\"",
+    "test:all": "node --test \"plugin/stage-s0s2/test/*.test.js\" \"plugin/stage-s0s2/test-archive/*.test.js\""
   },
   "license": "MIT"
 }

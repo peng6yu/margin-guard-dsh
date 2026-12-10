@@ -25,7 +25,10 @@ import { initialise, inspect, requireProject } from './domain/layout.js'
 import { boardGuard } from './domain/guard.js'
 import { MARGINGUARD_SECTION, MARGINGUARD_SECTION_ORDER, guidanceForWorkspace } from './domain/guidance.js'
 import { datasheetSnapshotId, priceFor, priceSnapshot } from './domain/catalog.js'
-import { qualityMetrics, sevenQuestionStatus, validateDraft, validateLock } from './domain/validator.js'
+import { decisionInventory } from './domain/decisions.js'
+import { MAX_QUESTIONS_PER_ROUND, MAX_STALLED_ROUNDS, clearAskBlock, decisionCounts, unconfirmedDecisions, registerAsk } from './domain/s0.js'
+import { withNext } from './domain/refusal.js'
+import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
 import {
   LockBlocked,
   LockRefused,
@@ -47,6 +50,7 @@ import {
   unlock,
   verifyLocked,
   writeReverseCheck,
+  writeState,
 } from './domain/store.js'
 
 export const name = 'marginguard-stage-s0s2'
@@ -66,11 +70,35 @@ function tool(name, description, properties, required, execute) {
     description,
     parameters: { type: 'object', additionalProperties: false, properties, required },
     output: { schema: objective, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
-    execute,
+    // R-S1：每个拒绝都必须给出下一步。各工具的 execute 里能写具体 next 的就具体写，
+    // 这里只是兜底，保证模型永远拿到 {code, reason, next} 三段，不会只看到"失败了"。
+    async execute(...args) {
+      const value = await execute(...args)
+      return withNext(value)
+    },
   }
 }
 
 /** Snapshot ids a lock may reference: one per device in `data/parts`. */
+async function loadLibrary(partsDir) {
+  const library = {}
+  if (!existsSync(partsDir)) return library
+  for (const file of await readdir(partsDir)) {
+    if (!file.endsWith('.json')) continue
+    try {
+      const record = JSON.parse(await readFile(join(partsDir, file), 'utf8'))
+      const lcsc = record.part ?? record.lcsc ?? file.replace(/\.json$/, '')
+      if (lcsc) library[lcsc] = record
+      // 按厂商型号也能查到：很多 spec 只写 part_number，不写 lcsc。
+      const mpn = record.manufacturer_part
+      if (mpn) library[mpn] = record
+    } catch {
+      // 坏文件跳过：它是数据问题，不该让整个锁定校验崩掉。
+    }
+  }
+  return library
+}
+
 async function loadSnapshotIds({ partsDir, pricesFile, datasheetsDir, sourceDir }) {
   const ids = new Set()
 
@@ -118,12 +146,25 @@ async function loadSnapshotIds({ partsDir, pricesFile, datasheetsDir, sourceDir 
 }
 
 function view(state, draft) {
+  const inventory = draft ? decisionInventory(draft) : null
   return {
     stage: state?.stage ?? null,
     spec_version: state?.spec_version ?? null,
     spec_hash: state?.spec_hash ?? null,
-    seven_questions: draft ? sevenQuestionStatus(draft) : null,
+    intent_items: draft ? intentStatus(draft) : null,
+    // 兼容面板旧字段名；值已是六项。
+    seven_questions: draft ? intentStatus(draft) : null,
     quality: draft ? qualityMetrics(draft) : null,
+    // R-C1：用户要能一眼看出哪些是 AI 定的、还没确认的。
+    decisions: inventory
+      ? {
+          counts: inventory.counts,
+          // 只把"AI 定的且没确认"的列出来；其余给计数，避免淹没。
+          unconfirmed: inventory.entries
+            .filter(entry => entry.kind === 'model_unconfirmed')
+            .map(entry => entry.path),
+        }
+      : null,
     draft,
   }
 }
@@ -197,11 +238,42 @@ export function apply(ctx, config = {}) {
   async function stateView({ workspace }, exec) {
     const ws = workspaceOf({ workspace }, exec)
     const { state, draft } = await ensured(ws)
+    const asking = state?.asking ?? null
     return {
       ...view(state, draft),
       lock: state?.lock ?? null,
       reverse_check: await readReverseCheck(ws),
       draft_validation: draft ? validateDraft(draft) : null,
+      // S0 纪律：提问轮次、是否该停止追问、AI 未确认的决策明细。
+      asking: asking
+        ? {
+            ...asking,
+            limit: MAX_QUESTIONS_PER_ROUND,
+            stall_limit: MAX_STALLED_ROUNDS,
+            should_stop: (asking.stalled_rounds ?? 0) >= MAX_STALLED_ROUNDS,
+            over_quota: (asking.asked_this_round ?? 0) > MAX_QUESTIONS_PER_ROUND,
+            // blocked_by 非空 = 现在调用 mg_s0_ask 会被拒绝，必须先推进或 resume。
+            can_ask: !asking.blocked_by,
+            note: asking.blocked_by === 'over_quota'
+              ? '上一轮问题超额：先按默认值把方案写出来，用户明确要继续问再带 resume: true。'
+              : asking.blocked_by === 'stop_asking'
+                ? '连续多轮没有推进：给出"最佳方案 + 待定分支"，不要再开新一轮提问。'
+                : null,
+          }
+        : null,
+      // "需要过目"的两类：AI 定的没确认 + 完全没标来源。
+      // 如实分开报，别让用户以为"没标注"就是"没问题"。
+      unconfirmed: unconfirmedDecisions(state).map(entry => ({
+        path: entry.path,
+        kind: entry.kind,
+        at: entry.at,
+        source: entry.source,
+        note: entry.kind === 'none'
+          ? '这个值没标来源：说不清是用户定的、AI 推的、还是抄来的'
+          : 'AI 定的，还没确认',
+      })),
+      decision_counts: decisionCounts(state),
+      recent_decisions: (state?.decisions ?? []).slice(-10),
     }
   }
 
@@ -209,6 +281,53 @@ export function apply(ctx, config = {}) {
     const ws = workspaceOf({ workspace }, exec)
     await ensured(ws)
     return patchDraft(ws, { path, value })
+  }
+
+  /**
+   * 登记一轮提问，并判断是否该停止追问。
+   *
+   * 模型知道自己问了几轮、用户答了几个；它不登记也不影响提问，
+   * 但 `mg_state` 会报"本轮还没登记"，面板也会显示——所以它能装作没看见，用户能看见它装作没看见。
+   */
+  async function s0Ask({ workspace, asked, progress = [], resume = false }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    const { state } = await ensured(ws)
+
+    // 上一轮已经被挡住（超配额 / 连续无进展）：不许直接开新一轮。
+    // 这是"强制"与"建议"的分界——只报 verdict 不拦，模型会当耳旁风。
+    // 两种解除方式：`resume: true`（用户明确要继续问）或真的推进了（progress 非空）。
+    const blocking = state?.asking?.blocked_by ?? null
+    const advancing = Array.isArray(progress) && progress.length > 0
+    if (blocking && !resume && !advancing) {
+      const why = blocking === 'over_quota'
+        ? `上一轮问题超额（>${MAX_QUESTIONS_PER_ROUND}）`
+        : `连续 ${MAX_STALLED_ROUNDS} 轮没有推进`
+      return {
+        ok: false,
+        code: 'ASK_BLOCKED',
+        message: `${why}，已暂停提问。`,
+        next: '先做该做的事：把方案按当前信息写出来，或给出"最佳方案 + 待定分支"让用户选。'
+          + '用户明确说继续问，再带 resume: true 调用。',
+        blocked_by: blocking,
+      }
+    }
+
+    const base = resume ? clearAskBlock(state?.asking) : state?.asking
+    const result = registerAsk(base, { asked: Number(asked) || 0, progress })
+    await writeState(ws, { ...state, asking: result.asking })
+    return {
+      ok: result.ok,
+      round: result.asking.round,
+      asked_this_round: result.asking.asked_this_round,
+      stalled_rounds: result.asking.stalled_rounds,
+      blocked_by: result.asking.blocked_by,
+      limit: MAX_QUESTIONS_PER_ROUND,
+      stall_limit: MAX_STALLED_ROUNDS,
+      verdict: result.verdict,
+      blocking: result.blocking,
+      message: result.message,
+      next: result.next,
+    }
   }
 
   async function lockCheck({ workspace }, exec) {
@@ -230,6 +349,8 @@ export function apply(ctx, config = {}) {
       draft,
       { pinned: { snapshots: await snapshotIdsFor(ws) } },
       reverseCheck,
+      // K9：电气安全要拿设计值撞器件库的绝对最大额定。没有库就判 undetermined。
+      await loadLibrary(snapshotsDir),
     )
     await recordLockCheck(ws, { by: 'panel' })
     return { ...report, lock: state.lock, reverse_check: reverseCheck }
@@ -253,6 +374,7 @@ export function apply(ctx, config = {}) {
         confirmation,
         acceptSoft: accept_soft === true,
         availableSnapshots: await snapshotIdsFor(ws),
+        library: await loadLibrary(snapshotsDir),
       })
       return { ok: true, ...result }
     } catch (error) {
@@ -492,6 +614,26 @@ export function apply(ctx, config = {}) {
       },
       ['questions', 'risks'],
       reverseCheck,
+    ),
+    tool(
+      'mg_s0_ask',
+      '登记一轮提问。每轮最多 3 个问题；连续 5 轮没有实质推进就停止追问。'
+      + '超额或该停时会返回 ASK_BLOCKED，此后必须先推进方案或让用户明确继续（resume: true）才允许再问。',
+      {
+        ...WS,
+        asked: { type: 'number', description: '本轮问了几个问题。' },
+        progress: {
+          type: 'array',
+          items: { type: 'string', enum: ['new_value', 'branch_narrowed', 'architecture_advanced', 'out_of_scope_removed'] },
+          description: '自上一轮以来检测到的进展类型；空数组表示这轮没有推进。',
+        },
+        resume: {
+          type: 'boolean',
+          description: '被 ASK_BLOCKED 挡住后，用户明确表示继续问时传 true。',
+        },
+      },
+      ['asked'],
+      s0Ask,
     ),
     tool('mg_versions', '列出所有已锁定版本及完整性，附变更请求列表。等价于 git log。', WS, [], versions),
     tool('mg_audit', '验证事件哈希链、各版本完整性和当前草案是否等于最后一次 patch/lock 的哈希。只读。', WS, [], audit),

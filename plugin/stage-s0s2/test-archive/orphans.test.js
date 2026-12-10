@@ -26,7 +26,7 @@ import test from 'node:test'
 
 import { emptySpec } from '../lib/domain/schema.js'
 import { validateLock } from '../lib/domain/validator.js'
-import { lockableSpec, reverseCheckFor } from './fixtures.js'
+import { lockableSpec, reverseCheckFor } from '../test/fixtures.js'
 
 // ---------------------------------------------------------------------------
 // 叶子枚举

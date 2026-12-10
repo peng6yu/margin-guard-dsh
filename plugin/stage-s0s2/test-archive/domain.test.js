@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import { canonicalJson, specHash } from '../lib/domain/hash.js'
 import { emptySpec, SCHEMA_VERSION } from '../lib/domain/schema.js'
-import { sevenQuestionStatus, validateDraft, validateLock } from '../lib/domain/validator.js'
-import { SNAPSHOT, lockableSpec, reverseCheckFor } from './fixtures.js'
+import { intentStatus, validateDraft, validateLock } from '../lib/domain/validator.js'
+import { SNAPSHOT, lockableSpec, reverseCheckFor } from '../test/fixtures.js'
 
 /** A spec that passes all 15 checks — the baseline every failure test mutates. */
 function goodSpec() {
@@ -12,6 +12,30 @@ function goodSpec() {
 }
 
 const manifest = { pinned: { snapshots: [SNAPSHOT], datasheet_revs: { C6186: 'x' } } }
+
+/**
+ * K9 需要器件库才能判电气安全。夹具里的 U2 是 AMS1117-3.3（C6186），
+ * 绝对最大输入 15V；它没写 `lcsc`，所以按"说了型号却查不到"判 undetermined。
+ *
+ * 这里给一份最小库：C6186 的 abs max 与 AMS1117 数据手册一致（15V）。
+ * 目的是让"基线 spec 能锁定"继续成立，同时任何改坏电气参数的变异测试都会失败。
+ */
+const LIBRARY = {
+  'AMS1117-3.3': {
+    part: 'C6186',
+    pins: {
+      VIN: { vin_abs_max: { value: 15, unit: 'V', source: { doc: 'AMS1117', page: 3, table: 'ABSOLUTE MAXIMUM RATINGS', excerpt: 'Input Voltage 15V' } } },
+    },
+    parameters: {},
+  },
+  C6186: {
+    part: 'C6186',
+    pins: {
+      VIN: { vin_abs_max: { value: 15, unit: 'V', source: { doc: 'AMS1117', page: 3, table: 'ABSOLUTE MAXIMUM RATINGS', excerpt: 'Input Voltage 15V' } } },
+    },
+    parameters: {},
+  },
+}
 
 function p2Spec() {
   const spec = goodSpec()
@@ -56,16 +80,17 @@ const p2Manifest = {
 
 test('good spec passes every check', () => {
   const spec = goodSpec()
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   const failed = report.checks.filter(check => !check.ok)
   assert.deepEqual(failed, [], `unexpected failures: ${JSON.stringify(failed)}`)
-  assert.equal(report.checks.length, 18)
+  // 19 = 原有 18 项 + 16.electrical_safety（K9，电气安全）
+  assert.equal(report.checks.length, 19)
   assert.equal(report.can_lock, true)
 })
 
 test('only 8b is soft', () => {
   const spec = goodSpec()
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   const soft = report.checks.filter(check => !check.hard).map(check => check.id)
   assert.deepEqual(soft, ['8b.power_tree_order', '15.followups_described'])
 })
@@ -74,7 +99,7 @@ test('device fact from a model is a hard failure', () => {
   const spec = goodSpec()
   spec.parts[0].params.vout.source = 'model_derived'
   spec.parts[0].params.vout.confirmed_at = '2026-12-08T10:00:00+08:00'
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '5.device_fact_source').ok, false)
   assert.equal(report.can_lock, false)
 })
@@ -82,7 +107,7 @@ test('device fact from a model is a hard failure', () => {
 test('a missing provenance field fails check 6', () => {
   const spec = goodSpec()
   spec.parts[0].params.vout.detail.table = ''
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '6.detail_four_elements').ok, false)
 })
 
@@ -90,28 +115,28 @@ test('an unconfirmed model-derived value fails check 4', () => {
   const spec = goodSpec()
   spec.power_tree.rails.v3v3.source = 'model_derived'
   spec.power_tree.rails.v3v3.confirmed_at = null
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '4.model_derived_confirmed').ok, false)
 })
 
 test('a blocking unresolved node fails check 2', () => {
   const spec = goodSpec()
   spec.architecture.push({ path: 'power', state: 'unresolved', blocking: true })
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '2.blocking_architecture').ok, false)
 })
 
 test('a power-tree cycle fails 8a', () => {
   const spec = goodSpec()
   spec.power_tree.rails.vin.vin = 'v3v3'
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '8a.power_tree_cycle').ok, false)
 })
 
 test('wrong start-up order fails only the soft check', () => {
   const spec = goodSpec()
   spec.power_tree.rails.v3v3.order = 0
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '8b.power_tree_order').ok, false)
   assert.equal(report.can_lock, false)
   assert.equal(report.can_lock_accept_soft, true)
@@ -120,7 +145,7 @@ test('wrong start-up order fails only the soft check', () => {
 test('a dangling snapshot fails check 11', () => {
   const spec = goodSpec()
   spec.parts[0].params.vout.snapshot = 'parts/C9999@2026-12-07T10:30'
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
 })
 
@@ -128,7 +153,7 @@ test('missing reverse check or risks fails check 12', () => {
   const spec = goodSpec()
   spec.reverse_checked_at = null
   spec.risks = []
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '12.risks_reverse_check').ok, false)
 })
 
@@ -167,11 +192,53 @@ test('draft validation rejects structure and device-fact errors', () => {
   assert.equal(checks.filter(c => c.hard && !c.ok).length, 2)
 })
 
-test('seven questions report what is still empty', () => {
+test('intent items report what is still empty', () => {
   const spec = emptySpec('随便')
-  const status = sevenQuestionStatus(spec)
-  assert.equal(status['goal.scene'], false)
+  const status = intentStatus(spec)
+  assert.equal(status.goal, false)
   assert.equal(status.acceptance, false)
+  assert.equal(status.exclusions, false)
+})
+
+test('intent items do not require a power tree or interfaces', () => {
+  // 一块只做电平转换的板：没有 power_tree、没有 interfaces、没有 functions 字段。
+  // 旧版七问把这两项算进完成度，这类板永远到不了 100%。
+  const spec = emptySpec('电平转换')
+  spec.goal.structured.scene = '板内'
+  spec.functions = [{ id: 'F1', name: '电平转换', metrics: [] }]
+  spec.constraints.board = { width_max: 20, height_max: 20, layers: 2, unit: 'mm' }
+  spec.acceptance = {
+    G1: { required: true, items: [
+      { id: 'G1.1', check: '电平方向一致', method: '网表对照', fail_if: '方向反接', executor: 'auto' },
+    ] },
+    G2: { required: true, derating: 0.8, items: [
+      { id: 'G2.1', check: 'IO 耐压', method: '3.3V ≤ 5V×0.8', fail_if: '超过 4V', executor: 'auto' },
+    ] },
+    G3: { required: false },
+    G4: { required: false },
+    G5: { required: false },
+    G6: { required: false },
+  }
+  spec.exclusions = ['SI']
+  const status = intentStatus(spec)
+  assert.deepEqual(Object.keys(status).sort(), ['acceptance', 'constraints', 'exclusions', 'functions', 'goal', 'unresolved'])
+  assert.ok(Object.values(status).every(Boolean), `还有未完成项：${JSON.stringify(status)}`)
+})
+
+test('intent items fall back to architecture when functions is absent', () => {
+  // 1.0 草案没有 functions 字段：不能因此把完成度打到 0。
+  const spec = emptySpec('旧草案')
+  delete spec.functions
+  spec.architecture = [{ path: 'power', state: 'decided', blocking: true }]
+  assert.equal(intentStatus(spec).functions, true)
+})
+
+test('unresolved fails when a branch is missing its effect', () => {
+  const spec = emptySpec('x')
+  spec.unresolved = [{ path: 'comms', branches: [{ if: 'ble' }, { if: 'wifi', effect: 'ok' }] }]
+  assert.equal(intentStatus(spec).unresolved, false)
+  spec.unresolved[0].branches[0].effect = '也 ok'
+  assert.equal(intentStatus(spec).unresolved, true)
 })
 
 test('hash ignores volatile fields and tracks source changes', () => {
@@ -201,7 +268,7 @@ test('a part with no number and no requirement blocks the lock', () => {
   const spec = goodSpec()
   spec.parts[0].part_number = null
   spec.parts[0].requirement = ''
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '13c.part_selection')
   assert.equal(check.ok, false)
   assert.equal(report.can_lock, false)
@@ -211,7 +278,7 @@ test('a part with no number but a full requirement may lock, and is reported', (
   const spec = goodSpec()
   spec.parts[0].part_number = null
   spec.parts[0].requirement = '3.3V LDO，500mA，SOT-23'
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '13c.part_selection')
   assert.equal(check.ok, true)
   assert.match(check.message, /待 S3 选型/)
@@ -223,7 +290,7 @@ test('an empty parts list blocks the lock', () => {
   // 空集合会让「每个器件都已选型」变成空话：一条都没登记，filter 自然没有失败项。
   const spec = goodSpec()
   spec.parts = []
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '13c.part_selection')
   assert.equal(check.ok, false)
   assert.match(check.details.join(' '), /器件清单为空/)
@@ -233,7 +300,7 @@ test('an empty parts list blocks the lock', () => {
 test('a followup must say which stage, who and what it affects', () => {
   const spec = goodSpec()
   spec.followups = [{ what: '选被动件' }]
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '15.followups_described')
   assert.equal(check.ok, false)
   assert.equal(check.hard, false)
@@ -251,7 +318,7 @@ test('a fully described followup does not block the lock', () => {
     owner: '模型',
     affects: 'G2 降额目前按要求值核算',
   }]
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '15.followups_described').ok, true)
   assert.equal(report.can_lock, true)
 })
@@ -259,7 +326,7 @@ test('a fully described followup does not block the lock', () => {
 test('a selected part with no parameters blocks the lock', () => {
   const spec = goodSpec()
   spec.parts[0].params = {}
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '14.part_params_present').ok, false)
   assert.equal(report.can_lock, false)
 })
@@ -267,7 +334,7 @@ test('a selected part with no parameters blocks the lock', () => {
 test('a model-derived value in power_tree.constraints must be confirmed', () => {
   const spec = goodSpec()
   spec.power_tree.constraints = [{ name: 'vout_ripple', max: 50, unit: 'mVpp', source: 'model_derived' }]
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
   assert.equal(check.ok, false)
   assert.ok(check.details.some(detail => detail.includes('vout_ripple')))
@@ -278,13 +345,13 @@ test('confirming that value lets it pass', () => {
   spec.power_tree.constraints = [
     { name: 'vout_ripple', max: 50, unit: 'mVpp', source: 'model_derived', confirmed_at: '2026-12-08T10:00:00+08:00' },
   ]
-  const report = validateLock(spec, manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '4.model_derived_confirmed').ok, true)
 })
 
 test('P2 structured blocks pass every check', () => {
   const spec = p2Spec()
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   const failed = report.checks.filter(check => !check.ok)
   assert.deepEqual(failed, [], `unexpected failures: ${JSON.stringify(failed)}`)
   assert.equal(report.can_lock, true)
@@ -293,7 +360,7 @@ test('P2 structured blocks pass every check', () => {
 test('an unconfirmed design estimate fails check 4', () => {
   const spec = p2Spec()
   delete spec.design_estimates.efficiency_nom.confirmed_at
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
   assert.equal(check.ok, false)
   assert.ok(check.details.some(detail => detail.includes('design_estimates.efficiency_nom')))
@@ -302,7 +369,7 @@ test('an unconfirmed design estimate fails check 4', () => {
 test('a system-derived architecture decision must be confirmed', () => {
   const spec = p2Spec()
   delete spec.architecture.at(-1).confirmed_at
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
   assert.equal(check.ok, false)
   assert.ok(check.details.some(detail => detail.includes('power.thermal')))
@@ -313,7 +380,7 @@ test('a system-suggested decision must also be confirmed', () => {
   const node = spec.architecture.at(-1)
   node.decided_by = 'system_suggested_user_accepted'
   delete node.confirmed_at
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   const check = report.checks.find(c => c.id === '4.model_derived_confirmed')
   assert.equal(check.ok, false)
   assert.ok(check.details.some(detail => detail.includes('power.thermal')))
@@ -324,55 +391,55 @@ test('a confirmed system-suggested decision passes', () => {
   const node = spec.architecture.at(-1)
   node.decided_by = 'system_suggested_user_accepted'
   node.confirmed_at = '2026-12-08T10:00:00+08:00'
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '4.model_derived_confirmed').ok, true)
 })
 
 test('a thermal device fact cannot come from the model', () => {
   const spec = p2Spec()
   spec.thermal.rth_ja.source = 'model_derived'
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '5.device_fact_source').ok, false)
 })
 
 test('a thermal device fact needs four-element provenance', () => {
   const spec = p2Spec()
   spec.thermal.rth_ja.detail.table = ''
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '6.detail_four_elements').ok, false)
 })
 
 test('a device fact without a snapshot fails check 11', () => {
   const spec = p2Spec()
   delete spec.thermal.rth_ja.snapshot
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
 })
 
 test('a dangling datasheet snapshot fails check 11', () => {
   const spec = p2Spec()
   spec.thermal.rth_ja.snapshot = 'datasheets/X@2026-12-09'
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
 })
 
 test('a price cannot come from the model', () => {
   const spec = p2Spec()
   spec.bom.items[0].unit_price.source = 'model_derived'
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '5.device_fact_source').ok, false)
 })
 
 test('a price needs a fetch time', () => {
   const spec = p2Spec()
   delete spec.bom.items[0].unit_price.fetched_at
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '6.detail_four_elements').ok, false)
 })
 
 test('a price without a snapshot fails check 11', () => {
   const spec = p2Spec()
   delete spec.bom.items[0].unit_price.snapshot
-  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec))
+  const report = validateLock(spec, p2Manifest, reverseCheckFor(spec), LIBRARY)
   assert.equal(report.checks.find(c => c.id === '11.snapshot_refs').ok, false)
 })

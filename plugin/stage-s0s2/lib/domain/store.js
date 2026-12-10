@@ -13,10 +13,13 @@
  * owns, and only after `requireProject` confirms the layout.
  */
 import { randomUUID } from 'node:crypto'
-import { chmod, readFile, rename, writeFile } from 'node:fs/promises'
+import { chmod, readFile, readdir, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 
 import { emptySpec, setPath } from './schema.js'
+import { appendDecision, makeDecision, registerAsk, detectProgress, defaultAskingState } from './s0.js'
 import { checkPatchShape } from './patch.js'
 import { canonicalJson, contentKey, sha256Hex, specContentHash, specHash } from './hash.js'
 import { REVERSE_QUESTIONS, validateDraft, validateLock } from './validator.js'
@@ -273,6 +276,7 @@ function defaultState() {
     spec_hash: null,
     lock: defaultLockState(),
     decisions: [],
+    asking: defaultAskingState(),
     revisions: [],
     created_at: new Date().toISOString(),
   }
@@ -503,14 +507,23 @@ export async function recordLockCheck(root, { by = 'model' } = {}) {
 export async function patchDraft(root, { path, value }) {
   const state = await readState(root)
   if (state.lock.status === 'locked') {
-    return { ok: false, blocked: true, code: 'LOCKED', message: '已锁定，先解锁再改方案。' }
+    return {
+      ok: false, blocked: true, code: 'LOCKED', message: '已锁定，先解锁再改方案。',
+      next: `当前是 ${state.lock.version}，已锁定。请在方案面板解锁（会生成变更请求），再改 ${path}；模型不能自行解锁。`,
+    }
   }
   // Shape before content: an unknown root or a number in a boolean field is
   // rejected here, not stored and then quietly ignored by every check.
   const shape = checkPatchShape(path, value)
   if (!shape.ok) {
-    return { ok: false, blocked: true, code: `SHAPE_${shape.code}`, path, message: shape.message }
+    return { ok: false, blocked: true, code: `SHAPE_${shape.code}`, path, message: shape.message, next: shape.next }
   }
+  // S0 的阶段门：S0 只谈意图，不写板子数据。
+  // 设计写明"S0 不写 functions / sheets / parts / nets"，但原先没有代码拦。
+  // 实测 2026-12-10 发现模型在 S0 就开始写 parts，没人挡。
+  const gate = stageGateFor(state, path)
+  if (gate) return gate
+
   const draft = (await readDraft(root)) ?? emptySpec()
   const beforeHash = specContentHash(draft)
   const next = JSON.parse(JSON.stringify(draft))
@@ -518,7 +531,16 @@ export async function patchDraft(root, { path, value }) {
   const checks = validateDraft(next)
   const blocking = checks.filter(check => check.hard && !check.ok)
   if (blocking.length > 0) {
-    return { ok: false, blocked: true, path, validation: checks }
+    const first = blocking[0]
+    const detail = (first.details ?? [])[0]
+    return {
+      ok: false, blocked: true, path, validation: checks,
+      code: 'SHAPE_INVALID_DRAFT',
+      message: `这次写入会让草案结构非法：${first.id}${detail ? ` — ${detail}` : ''}`,
+      next: detail
+        ? `先修 ${first.id} 报的那一处（${detail}），再重试写入 ${path}。`
+        : `先修 ${first.id}，再重试写入 ${path}。`,
+    }
   }
   const valueHash = sha256Hex(canonicalJson(value ?? null))
   const confirmsOnly = path === 'confirmed_at' || path.endsWith('.confirmed_at')
@@ -533,14 +555,87 @@ export async function patchDraft(root, { path, value }) {
   }
   const afterHash = specContentHash(next)
   await writeDraft(root, next)
+
+  // ① 决策留痕：每次写入记一条"谁定的、改前是什么"。
+  // 这是"可控"的地基——没有它，用户只能看到一份已经填满的方案，
+  // 然后逐项猜哪些是自己定的、哪些是 AI 定的还没确认。
+  const before = pathGet(draft, path)
+  // 容器：被写入路径所在的那个对象。实测 2026-12-10 发现，真实 spec 把
+  // `source` 写成同级的单独一条（`rails.vbat.source`），只看到 `vout: 3`
+  // 会把它误判成"没标来源"。传容器让分类能看到来源。
+  const container = pathGet(next, parentPathOf(path))
+  const decision = makeDecision({ path, value, before, container, actor: 'model' })
+  const current = await readState(root)
+  await writeState(root, appendDecision(current, decision))
+
   await appendEvent(root, {
     type: 'spec_patched',
     path,
     value_hash: valueHash,
     hash_before: beforeHash,
     hash_after: afterHash,
+    decision_kind: decision.kind,
   })
-  return { ok: true, path, draft: next, validation: checks }
+  // 不返回整份草案：实测 2026-12-10 模型抱怨 "The output is huge each time"，
+  // 一次整块写入后 draft 可以到十几 KB，每次都回传纯属浪费上下文。
+  // 只回"写入的那个值"和未通过项，需要全量时用 mg_state。
+  return {
+    ok: true,
+    path,
+    value: pathGet(next, path),
+    decision,
+    validation: {
+      ok: checks.filter(c => !c.ok).length === 0,
+      failed: checks.filter(c => !c.ok).map(c => ({ id: c.id, message: c.message, hard: c.hard })),
+      total: checks.length,
+    },
+  }
+}
+
+/**
+ * 阶段门：这个阶段不许写哪些路径。
+ *
+ * 返回 null 表示放行，否则返回拒绝对象（带 `next`）。
+ * S0 只允许写横穿元数据：goal / unresolved / exclusions / constraints / acceptance / risks / followups。
+ * 板子本体（parts / nets / sheets / blocks / power_tree）要到 S1 以后。
+ */
+// 必须覆盖"意图六项"（goal / functions / constraints / acceptance / exclusions / unresolved），
+// 否则 S0 永远做不完。实测 2026-12-10 发现漏了 functions 和 interfaces。
+const S0_ALLOWED_ROOTS = new Set([
+  'goal', 'functions', 'constraints', 'acceptance', 'exclusions', 'unresolved',
+  'risks', 'followups', 'architecture',
+  'schema_version', 'spec', 'origin',
+])
+
+function stageGateFor(state, path) {
+  if (state?.stage !== 'S0') return null
+  const root = String(path).split('.')[0]
+  if (S0_ALLOWED_ROOTS.has(root)) return null
+  return {
+    ok: false,
+    blocked: true,
+    code: 'STAGE_GATE',
+    path,
+    message: `S0 只谈意图，不写板子数据；${root} 属于后续阶段。`,
+    next: `S0 先把 意图六项 谈清楚：goal / functions / constraints / acceptance /`
+      + ` exclusions / unresolved。要写 ${root} 请先让方案进入 S1（面板上切阶段）。`,
+  }
+}
+
+/** 一个点分路径的父路径；顶层字段返回 null。 */
+function parentPathOf(path) {
+  const parts = String(path).split('.')
+  return parts.length > 1 ? parts.slice(0, -1).join('.') : null
+}
+
+/** 读一个点分路径的旧值；读不到返回 undefined（新写入时 `before` 为空）。 */
+function pathGet(object, path) {
+  let node = object
+  for (const key of String(path).split('.')) {
+    if (node === null || typeof node !== 'object') return undefined
+    node = node[key]
+  }
+  return node
 }
 
 async function assertReentryComplete(root, lock) {
@@ -582,6 +677,32 @@ async function assertReentryComplete(root, lock) {
  * so going back to v1 means locking a new v3 that carries v1's content. That is
  * what `rollback` below does.
  */
+/**
+ * 随仓器件库：`data/parts/*.json` → `{ [lcsc|型号]: 记录 }`。
+ *
+ * K9（电气安全）要拿设计值撞绝对最大额定，数据只能来自这里。
+ * 这里读不到就返回空对象，让检查判 `undetermined`——绝不判 pass。
+ */
+let repoLibraryCache = null
+async function loadRepoLibrary() {
+  if (repoLibraryCache) return repoLibraryCache
+  const dir = fileURLToPath(new URL('../../../../data/parts', import.meta.url))
+  const library = {}
+  try {
+    for (const file of await readdir(dir)) {
+      if (!file.endsWith('.json')) continue
+      const record = JSON.parse(await readFile(join(dir, file), 'utf8'))
+      const lcsc = record.part ?? record.lcsc ?? file.replace(/\.json$/, '')
+      if (lcsc) library[lcsc] = record
+      if (record.manufacturer_part) library[record.manufacturer_part] = record
+    }
+  } catch {
+    return {}
+  }
+  repoLibraryCache = library
+  return library
+}
+
 export async function lockDraft(root, options = {}) {
   const {
     acceptSoft = false,
@@ -592,6 +713,7 @@ export async function lockDraft(root, options = {}) {
     availableSnapshots = [],
     pinned = {},
     reverseCheck = null,
+    library = null,
   } = options
   await requireProject(root)
   const draft = await readDraft(root)
@@ -637,7 +759,10 @@ export async function lockDraft(root, options = {}) {
 
   const artifact = reverseCheck ?? await readReverseCheck(root)
   manifest.reverse_check = artifact
-  const report = validateLock(draft, manifest, artifact)
+  // K9 需要器件库；调用方没给就从随仓 data/parts 读，那里是器件事实的唯一来源。
+  // 读不到库时 electrical 检查判 undetermined，而不是 pass——缺数据不是安全。
+  const resolvedLibrary = library ?? await loadRepoLibrary()
+  const report = validateLock(draft, manifest, artifact, resolvedLibrary)
   if (!report.can_lock && !(acceptSoft && report.can_lock_accept_soft)) throw new LockBlocked(report)
 
   const version = await nextVersion(root)
@@ -725,6 +850,7 @@ export async function confirmLock(root, {
   availableSnapshots = [],
   pinned = {},
   acceptSoft = false,
+  library = null,
 } = {}) {
   if (confirmedBy !== 'user') {
     throw new LockRefused('LOCK_NOT_BY_USER', '锁定只能由用户确认，模型只能发起锁定请求。')
@@ -736,6 +862,7 @@ export async function confirmLock(root, {
     availableSnapshots,
     pinned,
     acceptSoft,
+    library,
   })
 }
 

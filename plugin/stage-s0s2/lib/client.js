@@ -1225,6 +1225,15 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const INTENT_LABELS = {
+      goal: '目标',
+      functions: '功能',
+      constraints: '约束',
+      acceptance: '验收',
+      exclusions: '不做',
+      unresolved: '待定',
+    }
+
     function QualityPanel({ quality, seven }) {
       return h('div', null,
         h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' } },
@@ -1239,7 +1248,7 @@ window.__ModuleLoader__.load({
           Object.entries(seven ?? {}).map(([key, done]) => h('span', {
             key,
             style: { ...CSS.pinChip, color: done ? '#16a34a' : '#dc2626' },
-          }, `${done ? '✓' : '○'} ${key}`)),
+          }, `${done ? '✓' : '○'} ${INTENT_LABELS[key] ?? key}`)),
         ),
       )
     }
@@ -1623,7 +1632,7 @@ window.__ModuleLoader__.load({
         h(DashCard, { wide: true, title: '总览' },
           h('div', { style: CSS.heroGoal }, spec.goal?.structured?.main_function || spec.goal?.raw || '方案'),
           spec.goal?.structured?.scene ? h('div', { style: CSS.heroScene }, spec.goal.structured.scene) : null,
-          h('div', { style: CSS.heroGrid }, h(QualityPanel, { quality: state.quality, seven: state.seven_questions })),
+          h('div', { style: CSS.heroGrid }, h(QualityPanel, { quality: state.quality, seven: state.intent_items ?? state.seven_questions })),
         ),
         h(DashCard, { wide: true, title: '功率流', hint: '从 spec 的电源轨、架构节点和接口推导；不画没有依据的器件。' },
           h(PowerFlow, { nodes: buildPowerFlow(spec) })),
@@ -1982,7 +1991,7 @@ window.__ModuleLoader__.load({
         )
       }
 
-      const seven = state?.seven_questions ?? {}
+      const seven = state?.intent_items ?? state?.seven_questions ?? {}
       const checks = report?.checks ?? []
       const lock = state?.lock ?? null
       const reverseCheck = state?.reverse_check ?? null

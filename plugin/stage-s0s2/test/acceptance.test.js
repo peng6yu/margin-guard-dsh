@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { validateLock, sevenQuestionStatus } from '../lib/domain/validator.js'
+import { intentStatus, validateLock } from '../lib/domain/validator.js'
 import { acceptanceProblems } from '../lib/domain/acceptance.js'
 import { lockableSpec, reverseCheckFor } from './fixtures.js'
 
@@ -134,11 +134,11 @@ test('回归：阈值写成 whatever:true（原假绿 #3）至少不能静默通
 test('R8 七问的 acceptance 与 check 7 同源（不能再 100% 却锁不上）', () => {
   const broken = good()
   broken.acceptance.G1.items = []
-  assert.equal(sevenQuestionStatus(broken).acceptance, false)
+  assert.equal(intentStatus(broken).acceptance, false)
   assert.equal(check7(broken).ok, false)
 
   const intact = good()
-  assert.equal(sevenQuestionStatus(intact).acceptance, true)
+  assert.equal(intentStatus(intact).acceptance, true)
   assert.equal(check7(intact).ok, true)
 })
 

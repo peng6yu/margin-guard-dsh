@@ -119,7 +119,7 @@ export function* iterPartParams(spec) {
  * 省略 `slots` 时按**恒等映射**处理（槽位名就是位号）。这样「每块只实例化一次」
  * 的老方案（v3/v4）无需迁移，而多实例方案必须显式写清楚。
  *
- * 见 docs/domain/位号方案.md。
+ * 见 docs/设计/数据契约.md §六。
  */
 export function slotBinding(instance, definition) {
   const mapping = instance?.slots

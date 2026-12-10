@@ -15,9 +15,33 @@ import {
   slotBinding,
 } from './schema.js'
 import { acceptanceMessage, acceptanceProblems } from './acceptance.js'
+import { electricalSafetyCheck } from './electrical.js'
 
-function result(id, ok, message, details = [], hard = true) {
-  return { id, ok, message, details, hard }
+function result(id, ok, message, details = [], hard = true, inputs = null) {
+  return { id, ok, message, details, hard, inputs }
+}
+
+/**
+ * R-T1：结论必须能反查到输入。
+ *
+ * "可追溯"如果只做到"出处写了页码"，用户看到一条 fail 仍然不知道它用了哪些值、
+ * 哪些出处。这里给每条检查附 `inputs`：这条结论读了 spec 的哪些路径。
+ * 没有 inputs 的检查项不满足 R-T1（见 test/traceability.test.js 的棘轮）。
+ *
+ * 只记路径，不记值——值会变，路径不会。
+ */
+function pathsOf(values, pick = null) {
+  if (!values) return []
+  const list = []
+  for (const item of values) {
+    if (pick) {
+      const picked = pick(item)
+      if (picked) list.push(picked)
+    } else if (typeof item === 'string') {
+      list.push(item)
+    }
+  }
+  return [...new Set(list)]
 }
 
 /**
@@ -221,7 +245,11 @@ function collectModelDerived(spec) {
       return
     }
     const unconfirmed = !String(node.confirmed_at ?? '').trim()
-    if (unconfirmed && node.source === 'model_derived') {
+    // `source` 也可能是对象（{type:'model_derived'}），两种写法都要认。
+    const src = typeof node.source === 'object' && node.source !== null
+      ? node.source.type ?? node.source.source
+      : node.source
+    if (unconfirmed && src === 'model_derived') {
       found.push(node.name ? `${path}（${node.name}）` : (path || '*'))
     }
     if (unconfirmed && node.decided_by && !USER_DECIDED.has(node.decided_by)) {
@@ -233,6 +261,17 @@ function collectModelDerived(spec) {
     }
   }
   walk(spec, '')
+
+  // 实测 2026-12-10：模型经常给 architecture 项不写 `decided_by`，
+  // 而上面那条判断以 `node.decided_by &&` 开头——不写就整个跳过，
+  // 于是"谁定的"永远查不出来。架构节点必须有决定者。
+  for (const [index, node] of (spec?.architecture ?? []).entries()) {
+    if (node === null || typeof node !== 'object') continue
+    const who = String(node.decided_by ?? '').trim()
+    if (!who) {
+      found.push(`architecture.${index}.decided_by（未写：这条架构是谁定的）`)
+    }
+  }
   return found
 }
 
@@ -265,7 +304,7 @@ export function reverseCheckProblems(spec, reverseCheck = null) {
 }
 
 /** The 13 S2 lock checks. `manifest` is what makes check 11 answerable. */
-export function validateLock(spec, manifest = null, reverseCheck = null) {
+export function validateLock(spec, manifest = null, reverseCheck = null, library = null) {
   const checks = []
   const rails = spec.power_tree?.rails ?? {}
 
@@ -471,6 +510,36 @@ export function validateLock(spec, manifest = null, reverseCheck = null) {
   const followupGaps = followupProblems(spec)
   checks.push(result('15.followups_described', followupGaps.length === 0, followupGaps.length ? `${followupGaps.length} 处待办描述不全` : '待办已写明阶段/负责人/影响面', followupGaps, false))
 
+  // 16 电气安全：设计值与器件绝对最大额定对撞（K9）。
+  //
+  // 这条以前根本不存在：器件库里有 `vin_abs_max = 15V`（带页码出处），
+  // 但没有任何检查读它 —— 24V 接进 AMS1117 能一路绿过锁定。板子会烧，
+  // 检查器却说"安全"。它是最硬的一条，所以不设软失败，`fail` 就是锁定不过。
+  //
+  // 阶段边界：S2 允许"只有要求、没选型"。未选型的位跳过（不是通过，也不是失败），
+  // 选了型却查不到数据才判 undetermined。
+  let safety
+  if (library === null || library === undefined) {
+    safety = { verdict: 'undetermined', details: ['没有加载器件库，无法核对绝对最大额定'], measured: [], skipped: [] }
+  } else {
+    safety = electricalSafetyCheck(spec, library)
+  }
+  const skippedNote = safety.skipped?.length
+    ? `；${safety.skipped.length} 个未选型位跳过（S2 允许）`
+    : ''
+  checks.push(result(
+    '16.electrical_safety',
+    safety.verdict === 'pass',
+    safety.verdict === 'fail'
+      ? `电气安全越界：${safety.details.length} 处工作值超过绝对最大额定`
+      : safety.verdict === 'undetermined'
+        ? `电气安全无法判定（缺数据）：${safety.details.length} 处`
+        : `电气安全：${safety.measured.length} 项工作值均在绝对最大额定内${skippedNote}`,
+    safety.details,
+    true,
+    safety.measured.map(item => `parts.${item.desig}.params`),
+  ))
+
   return summarize(checks)
 }
 
@@ -493,33 +562,52 @@ export function summarize(checks) {
   }
 }
 
-export const SEVEN_QUESTIONS = [
-  'goal.scene',
-  'architecture.decided',
-  'exclusions',
-  'power_tree',
-  'interfaces',
+/**
+ * S0 的完成判据：意图六项。
+ *
+ * 旧版是七问，其中 power_tree / interfaces 是电源板专用——换一块传感板
+ * 永远填不满，会把完成度卡在与板型无关的假进度上。六项对任何板都成立。
+ *
+ * 键名保持 `goal`（旧版是 `goal.scene`），面板按 key 显示，改键名要同步面板。
+ */
+export const INTENT_ITEMS = [
+  'goal',
+  'functions',
   'constraints',
   'acceptance',
+  'exclusions',
+  'unresolved',
 ]
 
-export function sevenQuestionStatus(spec) {
+/** @deprecated 用 INTENT_ITEMS。保留导出只为平滑过渡，勿在新代码里用。 */
+export const SEVEN_QUESTIONS = INTENT_ITEMS
+
+export function intentStatus(spec) {
   // R8: the acceptance ring must use the same rules as check 7, or it can show
   // 100% while the lock refuses. `G1 != null && G2 != null` was exactly that lie.
   const acceptanceOk = acceptanceProblems(spec.acceptance).details.length === 0
   return {
-    'goal.scene': Boolean(String(spec.goal?.structured?.scene ?? '').trim()),
-    'architecture.decided': (spec.architecture ?? []).some(node => node.state === 'decided'),
-    exclusions: (spec.exclusions ?? []).length > 0,
-    power_tree: Object.keys(spec.power_tree?.rails ?? {}).length > 0,
-    interfaces: (spec.interfaces ?? []).length > 0,
+    goal: Boolean(String(spec.goal?.structured?.scene ?? '').trim()),
+    // 功能层：至少一个功能且带指标；没有 functions 字段（1.0 草案）时退回
+    // 架构树已定，这样旧草案的完成度不会因为没这个字段就掉到 0。
+    functions: (spec.functions ?? []).length > 0
+      || (spec.functions === undefined
+        && (spec.architecture ?? []).some(node => node.state === 'decided')),
     constraints: [spec.constraints?.board, spec.constraints?.cost, spec.constraints?.environment].some(v => v !== null && v !== undefined),
     acceptance: acceptanceOk,
+    exclusions: (spec.exclusions ?? []).length > 0,
+    unresolved: (spec.unresolved ?? []).length === 0
+      || (spec.unresolved ?? []).every(entry =>
+        (entry.branches ?? []).length >= 2
+        && (entry.branches ?? []).every(branch => String(branch.effect ?? '').trim())),
   }
 }
 
+/** @deprecated 用 intentStatus。 */
+export const sevenQuestionStatus = intentStatus
+
 export function qualityMetrics(spec) {
-  const seven = sevenQuestionStatus(spec)
+  const seven = intentStatus(spec)
   const values = Object.values(seven)
   let total = 0
   let traced = 0
