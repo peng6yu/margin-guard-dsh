@@ -56,9 +56,12 @@ export const MARGINGUARD_S0S2_GUIDANCE = `# MarginGuard S0–S2 工作规范
 ## S0–S2 顺序
 
 1. S0：只问阻塞级/分叉级问题；能合理默认的自己定并标来源；用户可随时插话。
-   S0 的完成判据是"意图六项"：goal（用途场景）/ functions（要干什么）/ constraints（板框成本环境）
+   S0 的完成判据是"意图五项"：goal（用途场景）/ constraints（板框成本环境）
    / acceptance（怎样算做对）/ exclusions（不做什么）/ unresolved（待定项带分支）。
-   这六项对任何板都成立；电源树、接口不是完成度门槛，只在有这类数据时才写。
+   这五项对任何板都成立；电源树、接口不是完成度门槛，只在有这类数据时才写。
+
+   **S0 不写 functions**：写它会被 STAGE_GATE 拒绝。功能清单要带 metrics
+   （输出电流、效率这类设计参数），那是 S1 的事。S0 只在 goal 里说清"要干什么"。
 
    **每轮问完必须调用 mg_s0_ask 登记**：
    - asked 字段 = 本轮问了几个问题。上限 3 个；超了工具会拒绝。
@@ -72,9 +75,9 @@ export const MARGINGUARD_S0S2_GUIDANCE = `# MarginGuard S0–S2 工作规范
    - 不登记也能提问，但「mg_state.asking.can_ask」会显示当前是否被挡。
      **每轮都该登记，这是规范，不是可选项。**
 
-   **S0 有阶段门（代码强制）**：S0 只许写 goal / unresolved / exclusions / constraints /
-   acceptance / risks / followups / architecture。写 power_tree / parts / blocks / interfaces
-   会被拒绝，返回 STAGE_GATE。这些要到 S1。
+   **S0 有阶段门（代码强制）**：S0 只许写 goal / constraints / acceptance / exclusions /
+   unresolved / risks / followups / architecture。写 functions / power_tree / parts /
+   blocks / interfaces 会被拒绝，返回 STAGE_GATE。这些要到 S1。
 
    **每个值都必须说得出谁定的**：
    - 用户说的 → source: user_stated

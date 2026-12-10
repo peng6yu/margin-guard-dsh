@@ -599,10 +599,11 @@ export async function patchDraft(root, { path, value }) {
  * S0 只允许写横穿元数据：goal / unresolved / exclusions / constraints / acceptance / risks / followups。
  * 板子本体（parts / nets / sheets / blocks / power_tree）要到 S1 以后。
  */
-// 必须覆盖"意图六项"（goal / functions / constraints / acceptance / exclusions / unresolved），
-// 否则 S0 永远做不完。实测 2026-12-10 发现漏了 functions 和 interfaces。
+// 必须覆盖"意图五项"（goal / constraints / acceptance / exclusions / unresolved），
+// 否则 S0 永远做不完。`functions` 不在其中：它的 metrics 是设计参数，
+// 属于 S1——判据和门必须说的是同一件事。
 const S0_ALLOWED_ROOTS = new Set([
-  'goal', 'functions', 'constraints', 'acceptance', 'exclusions', 'unresolved',
+  'goal', 'constraints', 'acceptance', 'exclusions', 'unresolved',
   'risks', 'followups', 'architecture',
   'schema_version', 'spec', 'origin',
 ])
@@ -617,7 +618,7 @@ function stageGateFor(state, path) {
     code: 'STAGE_GATE',
     path,
     message: `S0 只谈意图，不写板子数据；${root} 属于后续阶段。`,
-    next: `S0 先把 意图六项 谈清楚：goal / functions / constraints / acceptance /`
+    next: `S0 先把 意图五项 谈清楚：goal / constraints / acceptance /`
       + ` exclusions / unresolved。要写 ${root} 请先让方案进入 S1（面板上切阶段）。`,
   }
 }

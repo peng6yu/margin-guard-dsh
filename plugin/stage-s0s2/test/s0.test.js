@@ -16,7 +16,7 @@ import {
   unconfirmedDecisions,
 } from '../lib/domain/s0.js'
 import { emptySpec } from '../lib/domain/schema.js'
-import { intentStatus } from '../lib/domain/validator.js'
+import { INTENT_ITEMS, intentStatus } from '../lib/domain/validator.js'
 
 test('decisionKindOf: user sources are user decisions', () => {
   assert.equal(classifySource('user_stated'), DECISION_KINDS.USER)
@@ -188,12 +188,12 @@ test('intent items report what is still empty', () => {
   assert.equal(status.exclusions, false)
 })
 
-test('intent items do not require a power tree or interfaces', () => {
-  // 一块只做电平转换的板：没有 power_tree、没有 interfaces、没有 functions 字段。
-  // 旧版七问把这两项算进完成度，这类板永远到不了 100%。
+test('intent items do not require a power tree, interfaces, or functions', () => {
+  // 一块只做电平转换的板：没有 power_tree、没有 interfaces、没有 functions。
+  // 旧版七问把前两项算进完成度，这类板永远到不了 100%；
+  // functions 的 metrics 是设计参数，属于 S1，也不该卡 S0 的完成度。
   const spec = emptySpec('电平转换')
   spec.goal.structured.scene = '板内'
-  spec.functions = [{ id: 'F1', name: '电平转换', metrics: [] }]
   spec.constraints.board = { width_max: 20, height_max: 20, layers: 2, unit: 'mm' }
   spec.acceptance = {
     G1: { required: true, items: [
@@ -209,16 +209,8 @@ test('intent items do not require a power tree or interfaces', () => {
   }
   spec.exclusions = ['SI']
   const status = intentStatus(spec)
-  assert.deepEqual(Object.keys(status).sort(), ['acceptance', 'constraints', 'exclusions', 'functions', 'goal', 'unresolved'])
+  assert.deepEqual(Object.keys(status).sort(), ['acceptance', 'constraints', 'exclusions', 'goal', 'unresolved'])
   assert.ok(Object.values(status).every(Boolean), `还有未完成项：${JSON.stringify(status)}`)
-})
-
-test('intent items fall back to architecture when functions is absent', () => {
-  // 1.0 草案没有 functions 字段：不能因此把完成度打到 0。
-  const spec = emptySpec('旧草案')
-  delete spec.functions
-  spec.architecture = [{ path: 'power', state: 'decided', blocking: true }]
-  assert.equal(intentStatus(spec).functions, true)
 })
 
 test('unresolved fails when a branch is missing its effect', () => {
@@ -415,4 +407,22 @@ test('architecture with no decided_by fails check 4', async () => {
   const c4 = report.checks.find(c => c.id === '4.model_derived_confirmed')
   assert.equal(c4.ok, false)
   assert.ok((c4.details ?? []).some(d => d.includes('decided_by')), JSON.stringify(c4.details))
+})
+
+test('S0 严格版：functions 属于 S1，S0 不许写', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s0-fn-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  const r = await patchDraft(root, { path: 'functions', value: [{ id: 'F1', name: '测温' }] })
+  assert.equal(r.ok, false)
+  assert.equal(r.code, 'STAGE_GATE')
+})
+
+test('intent items are exactly the five S0 items', () => {
+  assert.deepEqual(INTENT_ITEMS, ['goal', 'constraints', 'acceptance', 'exclusions', 'unresolved'])
+  assert.equal(INTENT_ITEMS.includes('functions'), false, 'functions 的 metrics 是 S1 的产物')
 })

@@ -569,9 +569,13 @@ export function summarize(checks) {
  *
  * 键名保持 `goal`（旧版是 `goal.scene`），面板按 key 显示，改键名要同步面板。
  */
+/**
+ * S0 的完成判据：五项意图。
+ *
+ * `functions` 不在这里，是故意的——见 `intentStatus` 上方的说明。
+ */
 export const INTENT_ITEMS = [
   'goal',
-  'functions',
   'constraints',
   'acceptance',
   'exclusions',
@@ -581,17 +585,24 @@ export const INTENT_ITEMS = [
 /** @deprecated 用 INTENT_ITEMS。保留导出只为平滑过渡，勿在新代码里用。 */
 export const SEVEN_QUESTIONS = INTENT_ITEMS
 
+/**
+ * 为什么 `functions` 不在 S0 的完成判据里
+ *
+ * `functions[].metrics` 是**设计参数**（"输出 500mA""效率 ≥85%"），
+ * 而且 `functions[].sheet` 直接指向分区层。这两样都是 S1 的产物。
+ *
+ * S0 只谈"要做什么"——那由 `goal` 回答。用户可以在一句话里说出功能名，
+ * 但把功能拆成带指标的条目要等 S1，因为那时才有约束和依据去定数值。
+ *
+ * 曾经把 `functions` 算进完成度，于是 S0 硬要求先写一件 S1 才该做的事，
+ * 逼得写入门不得不为它开口子。**判据错了，门就得跟着错。**
+ */
 export function intentStatus(spec) {
   // R8: the acceptance ring must use the same rules as check 7, or it can show
   // 100% while the lock refuses. `G1 != null && G2 != null` was exactly that lie.
   const acceptanceOk = acceptanceProblems(spec.acceptance).details.length === 0
   return {
     goal: Boolean(String(spec.goal?.structured?.scene ?? '').trim()),
-    // 功能层：至少一个功能且带指标；没有 functions 字段（1.0 草案）时退回
-    // 架构树已定，这样旧草案的完成度不会因为没这个字段就掉到 0。
-    functions: (spec.functions ?? []).length > 0
-      || (spec.functions === undefined
-        && (spec.architecture ?? []).some(node => node.state === 'decided')),
     constraints: [spec.constraints?.board, spec.constraints?.cost, spec.constraints?.environment].some(v => v !== null && v !== undefined),
     acceptance: acceptanceOk,
     exclusions: (spec.exclusions ?? []).length > 0,
