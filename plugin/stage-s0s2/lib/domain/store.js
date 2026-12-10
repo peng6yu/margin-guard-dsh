@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
 import { emptySpec, setPath } from './schema.js'
-import { appendDecision, makeDecision, registerAsk, detectProgress, defaultAskingState } from './s0.js'
+import { appendDecision, defaultAskingState, makeDecision } from './s0.js'
 import { checkPatchShape } from './patch.js'
 import { canonicalJson, contentKey, sha256Hex, specContentHash, specHash } from './hash.js'
 import { REVERSE_QUESTIONS, validateDraft, validateLock } from './validator.js'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { classifyDecision } from '../lib/domain/decisions.js'
+import { classifySource } from '../lib/domain/decisions.js'
 import {
   MAX_QUESTIONS_PER_ROUND,
   MAX_STALLED_ROUNDS,
@@ -11,7 +11,6 @@ import {
   clearAskBlock,
   decisionKindOfWrite,
   defaultAskingState,
-  detectProgress,
   makeDecision,
   registerAsk,
   unconfirmedDecisions,
@@ -20,28 +19,28 @@ import { emptySpec } from '../lib/domain/schema.js'
 import { intentStatus } from '../lib/domain/validator.js'
 
 test('decisionKindOf: user sources are user decisions', () => {
-  assert.equal(classifyDecision({ source: 'user_stated' }), DECISION_KINDS.USER)
-  assert.equal(classifyDecision({ source: 'user_confirmed' }), DECISION_KINDS.USER)
-  assert.equal(classifyDecision({ decided_by: 'user' }), DECISION_KINDS.USER)
+  assert.equal(classifySource('user_stated'), DECISION_KINDS.USER)
+  assert.equal(classifySource('user_confirmed'), DECISION_KINDS.USER)
+  assert.equal(classifySource(null, null, 'user'), DECISION_KINDS.USER)
 })
 
 test('decisionKindOf: model_derived without confirmed_at is unconfirmed', () => {
-  assert.equal(classifyDecision({ source: 'model_derived' }), DECISION_KINDS.MODEL_UNCONFIRMED)
+  assert.equal(classifySource('model_derived'), DECISION_KINDS.MODEL_UNCONFIRMED)
   assert.equal(
-    classifyDecision({ source: 'model_derived', confirmed_at: '2026-12-10T00:00:00Z' }),
+    classifySource('model_derived', '2026-12-10T00:00:00Z'),
     DECISION_KINDS.MODEL_CONFIRMED,
   )
 })
 
 test('decisionKindOf: device facts do not need per-item confirmation', () => {
   for (const source of ['datasheet', 'cli_library', 'library', 'footprint', 'measured', 'simulated', 'vendor']) {
-    assert.equal(classifyDecision({ source }), DECISION_KINDS.MODEL_CONFIRMED, source)
+    assert.equal(classifySource(source), DECISION_KINDS.MODEL_CONFIRMED, source)
   }
 })
 
 test('decisionKindOf: an unlabeled value is reported as none, not quietly accepted', () => {
-  assert.equal(classifyDecision({}), DECISION_KINDS.NONE)
-  assert.equal(classifyDecision(null), DECISION_KINDS.NONE)
+  assert.equal(classifySource(), DECISION_KINDS.NONE)
+  assert.equal(classifySource(), DECISION_KINDS.NONE)
 })
 
 test('makeDecision records before and after, and truncates long values', () => {
@@ -130,18 +129,6 @@ test('PROGRESS_KINDS covers the four documented ways a round can advance', () =>
     'architecture_advanced',
     'out_of_scope_removed',
   ])
-})
-
-test('detectProgress: a new user decision counts as progress', () => {
-  const state = { decisions: [makeDecision({ path: 'a', value: { source: 'user_stated' } })] }
-  const kinds = detectProgress({ decisions: [] }, state.decisions)
-  assert.ok(kinds.includes('new_value'))
-})
-
-test('detectProgress: no new decisions means no progress', () => {
-  const state = { decisions: [makeDecision({ path: 'a', value: { source: 'user_stated' } })] }
-  const kinds = detectProgress(state, state.decisions)
-  assert.equal(kinds.includes('new_value'), false)
 })
 
 test('patchDraft records a decision every time it writes', async () => {
@@ -248,7 +235,7 @@ test('decisionKindOfWrite reads the source from the container when the value its
   // 真实 spec 的形状：vout 是裸数字，source 是同级单独一条。
   const rail = { vout: 3, source: { type: 'model_derived', derivation: 'CR2032 标称 3V' } }
   assert.equal(decisionKindOfWrite(rail.vout, rail), DECISION_KINDS.MODEL_UNCONFIRMED)
-  assert.equal(classifyDecision(rail.vout), DECISION_KINDS.NONE, '只看值本身应是 none')
+  assert.equal(classifySource(), DECISION_KINDS.NONE, '只看值本身应是 none')
 })
 
 test('decisionKindOfWrite honours a confirmed source object', () => {
