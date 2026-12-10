@@ -14,6 +14,7 @@ import {
   iterPartParams,
   slotBinding,
 } from './schema.js'
+import { acceptanceMessage, acceptanceProblems } from './acceptance.js'
 
 function result(id, ok, message, details = [], hard = true) {
   return { id, ok, message, details, hard }
@@ -413,16 +414,8 @@ export function validateLock(spec, manifest = null, reverseCheck = null) {
   }
   checks.push(result('6.detail_four_elements', lacking.length === 0, lacking.length ? `${lacking.length} 个参数出处不全` : '出处完整', lacking))
 
-  const acceptance = spec.acceptance ?? {}
-  const acceptanceDetails = []
-  if (acceptance.G1?.required !== true) acceptanceDetails.push('G1 未声明为必需')
-  if (acceptance.G2?.required !== true) {
-    acceptanceDetails.push('G2 未声明为必需')
-  } else {
-    const extra = Object.entries(acceptance.G2).filter(([key, value]) => key !== 'required' && value !== null && value !== undefined)
-    if (extra.length === 0) acceptanceDetails.push('G2 缺阈值（如 derating）')
-  }
-  checks.push(result('7.acceptance', acceptanceDetails.length === 0, acceptanceDetails.length ? '验收判据不完整' : '验收判据完整', acceptanceDetails))
+  const acceptance = acceptanceProblems(spec.acceptance)
+  checks.push(result('7.acceptance', acceptance.details.length === 0, acceptanceMessage(acceptance), acceptance.details))
 
   const cycles = checkPowerTreeCycles(rails)
   checks.push(result('8a.power_tree_cycle', cycles.length === 0, cycles.length ? '电源树存在环' : '电源树无环', cycles, true))
@@ -511,6 +504,9 @@ export const SEVEN_QUESTIONS = [
 ]
 
 export function sevenQuestionStatus(spec) {
+  // R8: the acceptance ring must use the same rules as check 7, or it can show
+  // 100% while the lock refuses. `G1 != null && G2 != null` was exactly that lie.
+  const acceptanceOk = acceptanceProblems(spec.acceptance).details.length === 0
   return {
     'goal.scene': Boolean(String(spec.goal?.structured?.scene ?? '').trim()),
     'architecture.decided': (spec.architecture ?? []).some(node => node.state === 'decided'),
@@ -518,7 +514,7 @@ export function sevenQuestionStatus(spec) {
     power_tree: Object.keys(spec.power_tree?.rails ?? {}).length > 0,
     interfaces: (spec.interfaces ?? []).length > 0,
     constraints: [spec.constraints?.board, spec.constraints?.cost, spec.constraints?.environment].some(v => v !== null && v !== undefined),
-    acceptance: spec.acceptance?.G1 != null && spec.acceptance?.G2 != null,
+    acceptance: acceptanceOk,
   }
 }
 

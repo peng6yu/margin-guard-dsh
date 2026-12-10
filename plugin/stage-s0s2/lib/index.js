@@ -14,6 +14,7 @@
  * importing `@deepseek-ai/dsh-tools` from here would cross package boundaries.
  */
 import { execFile } from 'node:child_process'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative } from 'node:path'
@@ -140,6 +141,25 @@ export function apply(ctx, config = {}) {
     datasheetsDir,
     sourceDir: ws ? join(ws, 'board', 'source') : null,
   })
+
+  /**
+   * The panel token.
+   *
+   * `confirmed_by: "user"` is a string the caller writes — a model can write it
+   * too. This token is minted once per process and never persisted; the panel
+   * fetches it with `GET /marginguard/token` and echoes it in `X-MG-Panel`.
+   * A browser tab can do that; a model driving `bash` cannot read the token out
+   * of a file because it is not on disk, and the guard denies reposting to the
+   * lock endpoints from a shell anyway.
+   *
+   * Limitations, stated honestly: this is same-origin localhost, so a process
+   * that already knows the token could reuse it. It stops the model's self-lock
+   * paths (the ones measured on 2026-12-09), not a hostile local user.
+   */
+  const panelToken = randomBytes(32).toString('hex')
+  const panelTokenOk = header => typeof header === 'string' && header.length === panelToken.length
+    && timingSafeEqual(Buffer.from(header), Buffer.from(panelToken))
+
 
   /**
    * The workspace a call belongs to. dsh owns both the workspace and the
@@ -564,6 +584,7 @@ export function apply(ctx, config = {}) {
           try {
             const body = req.method === 'POST' ? await readBody(req) : {}
             const workspace = body.workspace ?? url.searchParams.get('workspace') ?? undefined
+            if (req.method === 'GET' && route === '/token') return send(res, { token: panelToken })
             if (req.method === 'GET' && route === '/state') return send(res, await stateView({ workspace }))
             if (req.method === 'GET' && route === '/structure') return send(res, await structure({ workspace }))
             if (req.method === 'GET' && route === '/lock-check') return send(res, await lockCheck({ workspace }))
@@ -579,6 +600,16 @@ export function apply(ctx, config = {}) {
               return send(res, await requestLock(workspace, { requestedBy: body.requested_by ?? 'user', note: body.note ?? '' }))
             }
             if (req.method === 'POST' && route === '/lock') {
+              // The panel token is what makes `confirmed_by: "user"` more than
+              // a self-declared string. Without it, a script that finds the
+              // lock URL can lock on the model's behalf.
+              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+                return send(res, {
+                  ok: false,
+                  code: 'PANEL_TOKEN_REQUIRED',
+                  error: '锁定必须由方案面板发起（缺少面板令牌）。模型只能 mg_request_lock。',
+                }, 403)
+              }
               return send(res, await lockConfirm({
                 workspace,
                 request_id: body.request_id ?? null,
@@ -588,6 +619,9 @@ export function apply(ctx, config = {}) {
               }))
             }
             if (req.method === 'POST' && route === '/unlock') {
+              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+                return send(res, { ok: false, code: 'PANEL_TOKEN_REQUIRED', error: '解锁必须由方案面板发起。' }, 403)
+              }
               return send(res, await unlockVersion({
                 workspace,
                 reason: body.reason,
@@ -596,6 +630,9 @@ export function apply(ctx, config = {}) {
               }))
             }
             if (req.method === 'POST' && route === '/rollback') {
+              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+                return send(res, { ok: false, code: 'PANEL_TOKEN_REQUIRED', error: '回退必须由方案面板发起。' }, 403)
+              }
               return send(res, await goBack({
                 workspace,
                 version: body.version,

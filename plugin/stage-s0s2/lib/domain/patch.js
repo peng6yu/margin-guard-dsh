@@ -1,0 +1,143 @@
+/**
+ * Shape rules for `mg_spec_patch` (and `POST /marginguard/patch`).
+ *
+ * Without this, `value` is `{ type: 'object' }` and a model can put a string
+ * where a number belongs, write 80 into `derating`, or create fields the
+ * validator never looks at. The audit on 2026-12-09 measured all three.
+ *
+ * This is a *shape* gate, not a semantic one: it checks that the path is one
+ * the schema knows, and that the value has the right type and range. Whether a
+ * threshold is a good choice is check 7's job, and whether a fact is true is
+ * check 5/6's job.
+ */
+
+/** Scalars with a fixed type, matched by exact path. */
+const SCALAR_RULES = {
+  'schema_version': { type: 'string' },
+  'spec': { type: 'string' },
+  'origin': { type: 'string' },
+  'goal.raw': { type: 'string' },
+  'goal.structured.main_function': { type: 'string' },
+  'goal.structured.scene': { type: 'string' },
+  'reverse_checked_at': { type: 'string' },
+  'acceptance.G1.required': { type: 'boolean' },
+  'acceptance.G2.required': { type: 'boolean' },
+  'acceptance.G3.required': { type: 'boolean' },
+  'acceptance.G4.required': { type: 'boolean' },
+  'acceptance.G5.required': { type: 'boolean' },
+  'acceptance.G6.required': { type: 'boolean' },
+  'acceptance.G2.derating': { type: 'number', min: 0, max: 1, exclusiveMin: true },
+  'acceptance.G3.vout_tolerance_pct': { type: 'number', min: 0, max: 100, exclusiveMin: true },
+  'acceptance.G4.bom_total_max': { type: 'number', min: 0, exclusiveMin: true },
+  'acceptance.G5.min_routability': { type: 'number', min: 0, max: 1, exclusiveMin: true },
+  'acceptance.G6.allow_discontinued': { type: 'boolean' },
+  'acceptance.G4.note': { type: 'string' },
+}
+
+/** Path families whose value must be a given container kind. */
+const CONTAINER_RULES = [
+  { pattern: /^architecture(\.|$)/, allow: ['array', 'object', 'null'], note: 'architecture 是数组' },
+  { pattern: /^power_tree\.rails(\.[^.]+)?$/, allow: ['object', 'null'] },
+  { pattern: /^interfaces(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^blocks(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^parts(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^acceptance\.[^.]+\.items$/, allow: ['array'], note: 'items 是判据数组' },
+  { pattern: /^acceptance(\.|$)/, allow: ['array', 'object', 'null', 'boolean', 'number', 'string'] },
+  { pattern: /^unresolved(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^exclusions(\.|$)/, allow: ['array', 'object', 'null', 'string'] },
+  { pattern: /^risks(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^followups(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^revisions(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^bom(\.|$)/, allow: ['array', 'object', 'null', 'number', 'string'] },
+  { pattern: /^design_estimates(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^thermal(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^constraints(\.|$)/, allow: ['array', 'object', 'null'] },
+  { pattern: /^quality(\.|$)/, allow: ['object', 'null'] },
+  { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.id$/, allow: ['string'] },
+  { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.kind$/, allow: ['string'] },
+  { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.requirement$/, allow: ['string', 'null'] },
+  { pattern: /^parts\.\d+\.pins\.[^.]+$/, allow: ['object'] },
+]
+
+/** The root keys `emptySpec` knows. A path outside these is a typo or a bypass. */
+const KNOWN_ROOTS = new Set([
+  'schema_version', 'spec', 'origin', 'goal', 'architecture', 'power_tree', 'interfaces',
+  'blocks', 'parts', 'design_estimates', 'thermal', 'bom', 'constraints', 'acceptance',
+  'unresolved', 'exclusions', 'risks', 'followups', 'reverse_checked_at', 'revisions', 'quality',
+  // fields this project writes during locking / rendering
+  'locked_at', 'locked_by',
+])
+
+function kindOf(value) {
+  if (value === null) return 'null'
+  if (Array.isArray(value)) return 'array'
+  return typeof value
+}
+
+/**
+ * Validate one patch. Returns `{ ok, code, message }`.
+ *
+ * `path` is a dotted path; `value` is whatever the caller wants to store.
+ */
+export function checkPatchShape(path, value) {
+  if (typeof path !== 'string' || path.trim() === '') {
+    return { ok: false, code: 'PATH_REQUIRED', message: 'patch 必须给出点分路径（例如 parts.U1.params.vout）。' }
+  }
+  const root = path.split('.')[0]
+  if (!KNOWN_ROOTS.has(root)) {
+    return {
+      ok: false,
+      code: 'UNKNOWN_ROOT',
+      message: `未知的顶层字段：${root}。允许的顶层字段见 schema.js 的 emptySpec。`,
+    }
+  }
+
+  const scalar = SCALAR_RULES[path]
+  if (scalar) {
+    const kind = kindOf(value)
+    if (scalar.type === 'number' && kind !== 'number') {
+      return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 必须是数字（现在是 ${kind}）。` }
+    }
+    if (scalar.type === 'boolean' && kind !== 'boolean') {
+      return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 必须是布尔值（现在是 ${kind}）。` }
+    }
+    if (scalar.type === 'string' && kind !== 'string') {
+      return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 必须是字符串（现在是 ${kind}）。` }
+    }
+    if (scalar.type === 'number') {
+      if (scalar.exclusiveMin ? value <= scalar.min : value < scalar.min) {
+        return { ok: false, code: 'RANGE', message: `${path}=${value} 应大于 ${scalar.min}。` }
+      }
+      if (scalar.max !== undefined && value > scalar.max) {
+        return {
+          ok: false,
+          code: 'RANGE',
+          message: `${path}=${value} 应在 ${scalar.min}–${scalar.max} 之间（如 0.8）。`,
+        }
+      }
+    }
+    return { ok: true }
+  }
+
+  for (const rule of CONTAINER_RULES) {
+    if (!rule.pattern.test(path)) continue
+    const kind = kindOf(value)
+    if (!rule.allow.includes(kind)) {
+      return {
+        ok: false,
+        code: 'TYPE_MISMATCH',
+        message: `${path} 的值类型不允许：${kind}${rule.note ? `（${rule.note}）` : ''}。`,
+      }
+    }
+    return { ok: true }
+  }
+
+  // A path under a known root that no rule names: allow only plain scalars and
+  // plain objects. This keeps leaf writes working while refusing structures
+  // nobody defined.
+  const kind = kindOf(value)
+  if (kind === 'string' || kind === 'number' || kind === 'boolean' || kind === 'object' || kind === 'array' || kind === 'null') {
+    return { ok: true }
+  }
+  return { ok: false, code: 'TYPE_MISMATCH', message: `${path} 的值类型不允许：${kind}。` }
+}

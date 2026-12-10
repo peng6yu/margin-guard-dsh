@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import { boardGuard } from '../lib/domain/guard.js'
@@ -25,14 +28,31 @@ test('writing into board/doc is denied', () => {
 test('writing the lock state or reverse-check record by hand is denied', () => {
   assert.match(run('write', { path: '.marginguard/lock-state.json' }), /工具/)
   assert.match(run('write', { path: '.marginguard/reverse-check.json' }), /工具/)
-  assert.match(run('bash', { command: 'echo {} > .marginguard/lock-state.json' }), /工具/)
+  // bash 写 .marginguard/ 也走「方案面板」这条更严的规则
+  assert.match(run('bash', { command: 'echo {} > .marginguard/lock-state.json' }), /工具|方案面板|运行状态/)
 })
 
 test('bash cannot call the user-only lock, unlock or rollback endpoints', () => {
-  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/lock' }), /用户/)
-  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/unlock' }), /用户/)
-  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/rollback' }), /用户/)
+  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/lock' }), /方案面板/)
+  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/unlock' }), /方案面板/)
+  assert.match(run('bash', { command: 'curl -X POST http://127.0.0.1:3099/marginguard/rollback' }), /方案面板/)
   assert.equal(run('bash', { command: 'curl http://127.0.0.1:3099/marginguard/lock-check' }), undefined)
+})
+
+test('a bash script file that curls the lock endpoint is read and denied', () => {
+  // The 2026-12-09 audit: `bash /tmp/x.sh` matched no sensitive string.
+  const script = join(tmpdir(), `mg-guard-${process.pid}-${Date.now()}.sh`)
+  writeFileSync(script, '#!/bin/sh\ncurl -X POST http://127.0.0.1:3099/marginguard/lock -d "{}"\n')
+  try {
+    assert.match(run('bash', { command: `bash ${script}` }), /方案面板/)
+  } finally {
+    rmSync(script, { force: true })
+  }
+})
+
+
+test('a glob to the test suite is still allowed (the script guard names no file)', () => {
+  assert.equal(run('bash', { command: 'node --test "plugin/stage-s0s2/test/*.test.js"' }), undefined)
 })
 
 test('a bad file name elsewhere in an owned dir is denied', () => {

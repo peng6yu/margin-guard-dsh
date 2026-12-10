@@ -196,12 +196,12 @@ function shapeRealV4() {
     environment: { temp_min: 2, temp_max: 50, unit: 'C', note: '台面使用' },
   }
   spec.acceptance = {
-    G1: { required: true, items: [{ id: 'G1.1', check: '拓扑典型应用一致', method: '网表对照 datasheet', fail_if: '缺 BOOT/VCC' }] },
-    G2: { required: true, derating: 0.8, items: [{ id: 'G2.1', check: 'U1 输入耐压', method: '18V ≤ 36V×0.8', fail_if: '超过 28.8V' }] },
-    G3: { required: true, vout_tolerance_pct: 3, items: [{ id: 'G3.1', check: '输出电压范围', method: '4.85–5.15V', fail_if: '越界' }] },
+    G1: { required: true, items: [{ id: 'G1.1', check: '拓扑典型应用一致', method: '网表对照 datasheet', fail_if: '缺 BOOT/VCC', executor: 'auto' }] },
+    G2: { required: true, derating: 0.8, items: [{ id: 'G2.1', check: 'U1 输入耐压', method: '18V ≤ 36V×0.8', fail_if: '超过 28.8V', executor: 'auto' }] },
+    G3: { required: true, vout_tolerance_pct: 3, items: [{ id: 'G3.1', check: '输出电压范围', method: '4.85–5.15V', fail_if: '越界', executor: 'manual' }] },
     G4: { required: false, note: '未设成本上限' },
-    G5: { required: true, min_routability: 0.95, items: [{ id: 'G5.1', check: '布通率与 DRC', method: '自动布线', fail_if: 'DRC 有错' }] },
-    G6: { required: true, allow_discontinued: false, items: [{ id: 'G6.1', check: '在售与库存', method: '立创查询', fail_if: '库存 <100' }] },
+    G5: { required: true, min_routability: 0.95, items: [{ id: 'G5.1', check: '布通率与 DRC', method: '自动布线', fail_if: 'DRC 有错', executor: 'auto' }] },
+    G6: { required: true, allow_discontinued: false, items: [{ id: 'G6.1', check: '在售与库存', method: '立创查询', fail_if: '库存 <100', executor: 'manual' }] },
   }
   spec.unresolved = [{ path: 'power.report_interval', branches: [{ condition: '60s', effect: '耗电最高' }] }]
   spec.risks = [{
@@ -353,26 +353,31 @@ const FIELD_REGISTRY = {
   'acceptance.G5.min_routability': { readBy: 'ui' },
   'acceptance.G6.required': { readBy: 'ui' },
   'acceptance.G6.allow_discontinued': { readBy: 'ui' },
-  'acceptance.G1.items.*.id': { readBy: 'none' },
-  'acceptance.G2.items.*.id': { readBy: 'none' },
-  'acceptance.G3.items.*.id': { readBy: 'none' },
-  'acceptance.G5.items.*.id': { readBy: 'none' },
-  'acceptance.G6.items.*.id': { readBy: 'none' },
-  'acceptance.G1.items.*.check': { readBy: 'none' },
-  'acceptance.G2.items.*.check': { readBy: 'none' },
-  'acceptance.G3.items.*.check': { readBy: 'none' },
-  'acceptance.G5.items.*.check': { readBy: 'none' },
-  'acceptance.G6.items.*.check': { readBy: 'none' },
-  'acceptance.G1.items.*.method': { readBy: 'none' },
-  'acceptance.G2.items.*.method': { readBy: 'none' },
-  'acceptance.G3.items.*.method': { readBy: 'none' },
-  'acceptance.G5.items.*.method': { readBy: 'none' },
-  'acceptance.G6.items.*.method': { readBy: 'none' },
-  'acceptance.G1.items.*.fail_if': { readBy: 'none' },
-  'acceptance.G2.items.*.fail_if': { readBy: 'none' },
-  'acceptance.G3.items.*.fail_if': { readBy: 'none' },
-  'acceptance.G5.items.*.fail_if': { readBy: 'none' },
-  'acceptance.G6.items.*.fail_if': { readBy: 'none' },
+  'acceptance.G1.items.*.id': { readBy: 'shape:check7' },
+  'acceptance.G2.items.*.id': { readBy: 'shape:check7' },
+  'acceptance.G3.items.*.id': { readBy: 'shape:check7' },
+  'acceptance.G5.items.*.id': { readBy: 'shape:check7' },
+  'acceptance.G6.items.*.id': { readBy: 'shape:check7' },
+  'acceptance.G1.items.*.check': { readBy: 'shape:check7' },
+  'acceptance.G2.items.*.check': { readBy: 'shape:check7' },
+  'acceptance.G3.items.*.check': { readBy: 'shape:check7' },
+  'acceptance.G5.items.*.check': { readBy: 'shape:check7' },
+  'acceptance.G6.items.*.check': { readBy: 'shape:check7' },
+  'acceptance.G1.items.*.method': { readBy: 'shape:check7' },
+  'acceptance.G2.items.*.method': { readBy: 'shape:check7' },
+  'acceptance.G3.items.*.method': { readBy: 'shape:check7' },
+  'acceptance.G5.items.*.method': { readBy: 'shape:check7' },
+  'acceptance.G6.items.*.method': { readBy: 'shape:check7' },
+  'acceptance.G1.items.*.fail_if': { readBy: 'shape:check7' },
+  'acceptance.G2.items.*.fail_if': { readBy: 'shape:check7' },
+  'acceptance.G3.items.*.fail_if': { readBy: 'shape:check7' },
+  'acceptance.G5.items.*.fail_if': { readBy: 'shape:check7' },
+  'acceptance.G6.items.*.fail_if': { readBy: 'shape:check7' },
+  'acceptance.G1.items.*.executor': { readBy: 'shape:check7' },
+  'acceptance.G2.items.*.executor': { readBy: 'shape:check7' },
+  'acceptance.G3.items.*.executor': { readBy: 'shape:check7' },
+  'acceptance.G5.items.*.executor': { readBy: 'shape:check7' },
+  'acceptance.G6.items.*.executor': { readBy: 'shape:check7' },
 
   // — 待定项 / 范围 / 风险 / 待办 —
   'unresolved.*.path': { readBy: CHECK(3) },
@@ -412,10 +417,6 @@ const KNOWN_HOLES = {
   'blocks.definitions.*.parts.*.kind': '槽位的元件类别只做描述；不检查「要求」与类别是否匹配',
   'blocks.definitions.*.parts.*.requirement': '槽位的要求文本没人核对；13c 只检查顶层 parts 的要求',
   'parts.*.block': '器件属于哪个块：13b 会核对它若写了就必须一致，但推导入口是实例映射而非它',
-  'acceptance.*.items.*.id': '验收条目的 id 没人读：check 7 只看门级 required 与阈值，条目本身不参与判定',
-  'acceptance.*.items.*.check': '条目的判据文本没人读：清空所有 items 后 check 7 仍然通过（已实测）',
-  'acceptance.*.items.*.method': '条目的方法文本没人读：同上，只有展示用途',
-  'acceptance.*.items.*.fail_if': '条目的失败条件没人读：同上，只有展示用途',
 }
 
 /**
@@ -575,7 +576,7 @@ test('实例显式写 slots 后，两个实例可以各用各的位号', () => {
   assert.equal(report.checks.find(c => c.id === '13b.binding_consistent').ok, true)
 })
 
-test('验收条目写了但没有可执行判据时，check 7 应当说明', { todo: 'acceptance.items 只展示、不判定' }, () => {
+test('验收条目写了但没有可执行判据时，check 7 应当说明', () => {
   const spec = shapeRealV4()
   spec.acceptance.G1.items = [{ id: 'G1.1', check: '拓扑一致', method: '', fail_if: '' }]
   const report = validateLock(spec, { pinned: { snapshots: [] } }, reverseCheckFor(spec))

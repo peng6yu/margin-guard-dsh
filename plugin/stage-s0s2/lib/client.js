@@ -158,10 +158,25 @@ window.__ModuleLoader__.load({
       meterGrid2: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(132px, 1fr))', gap: 5, minWidth: 0 },
     }
 
+    // 面板令牌：只在本进程内存里，模型从磁盘读不到。所有锁定/解锁/回退
+    // 请求必须带上它，服务端才认这是「面板发起」。见 index.js 的 panelToken。
+    let panelToken = null
+    async function token() {
+      if (panelToken !== null) return panelToken
+      const response = await fetch('/marginguard/token')
+      const payload = await response.json()
+      panelToken = payload.token ?? ''
+      return panelToken
+    }
+
     async function call(path, body) {
+      const headers = { 'content-type': 'application/json' }
+      if (typeof path === 'string' && /\/(lock|unlock|rollback)(\?|$)/.test(path)) {
+        headers['x-mg-panel'] = await token()
+      }
       const response = await fetch(path, body === undefined ? {} : {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers,
         body: JSON.stringify(body),
       })
       const payload = await response.json()

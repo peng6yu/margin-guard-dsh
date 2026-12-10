@@ -18,6 +18,7 @@
  *     filename patterns;
  *   - reads are never denied.
  */
+import { existsSync, readFileSync } from 'node:fs'
 import { isAbsolute, relative } from 'node:path'
 
 import { DIRECTORIES } from './layout.js'
@@ -107,11 +108,41 @@ function denyWrite(workspace, target) {
 }
 
 /**
- * Paths inside a shell command. Deliberately crude: quoted strings and
- * whitespace-separated words that look like paths. A command that builds a
- * path at runtime can slip through — that is why `bash` is also denied outright
- * inside the product-owned directories below.
+ * A shell command that hands a *script file* to an interpreter.
+ *
+ * The 2026-12-09 audit found `bash /tmp/x.sh` (a script that curls
+ * `/marginguard/lock`) slipped past the old check, which only matched the
+ * command string. Guessing at shell semantics cannot close that. What can:
+ * when the command names an interpreter and a real file, read the file and look
+ * inside it. A glob (`node --test "test/*.test.js"`) names no single file, so
+ * legitimate project scripts are untouched.
+ *
+ * Paths may be quoted and may contain spaces (tmpdir() here is
+ * `/home/.../deepseek harness/tmp`). We take everything up to the next shell
+ * operator; if that is not a real file, try trimming at each space, which
+ * covers the unquoted-with-spaces case without over-reading the command.
  */
+const INTERPRETER_SCRIPT = /(?:^|[\s;&|])(?:bash|sh|zsh|dash|python3?|node|ruby|perl)\s+(?:-\S+\s+)*(?:"([^"]+)"|'([^']+)'|([^\s;&|]+(?: [^\s;&|]+)*))/
+
+/** Candidate paths from a command: quoted form first, then space-trimmed prefixes. */
+function scriptCandidates(command) {
+  const match = command.match(INTERPRETER_SCRIPT)
+  if (!match) return []
+  const quoted = match[1] ?? match[2]
+  if (quoted) return [quoted]
+  const tail = match[3]
+  const candidates = []
+  // Longest first: the full remainder, then each prefix ending before a space.
+  candidates.push(tail)
+  for (let i = tail.lastIndexOf(' '); i > 0; i = tail.lastIndexOf(' ', i - 1)) {
+    candidates.push(tail.slice(0, i))
+  }
+  return candidates
+}
+
+/** Anything that could reach the user-only lock API. `lock-check` is read-only and allowed. */
+const LOCK_REACH = /marginguard\/(?:lock|unlock|rollback)(?![\w-])/
+
 function pathsInCommand(command) {
   if (typeof command !== 'string') return []
   const found = []
@@ -130,9 +161,27 @@ export function boardGuard(workspaceOf) {
     const name = exec.name
     if (name === 'bash') {
       const args = exec.arguments ?? {}
-      const command = args.command ?? args.cmd ?? ''
+      const command = String(args.command ?? args.cmd ?? '')
       if (USER_ONLY_ENDPOINTS.some(pattern => pattern.test(command))) {
         return '锁定、解锁和回退只能由用户在方案面板确认，模型不能调用这些接口。'
+      }
+      // The token is what actually stops a self-lock; this is the second lock
+      // on the same door, and it covers the case where the token leaks.
+      if (LOCK_REACH.test(command)) {
+        return '锁定、解锁和回退只能由方案面板发起（面板令牌），bash 里的任何调用都不算用户确认。'
+      }
+      // `bash /tmp/x.sh` used to be a way around the string match. Read the
+      // script if the command names one; a glob names no single file.
+      for (const script of scriptCandidates(command)) {
+        if (/[*?[]/.test(script)) continue
+        const absolute = isAbsolute(script) ? script : `${workspace}/${script}`
+        try {
+          if (existsSync(absolute) && LOCK_REACH.test(readFileSync(absolute, 'utf8'))) {
+            return `脚本 ${script} 会调用锁定接口；锁定只能由用户在方案面板确认。`
+          }
+        } catch {
+          // Unreadable script: fall through. The HTTP token still gates the lock.
+        }
       }
       if (command.includes('board/draft/') || command.includes('working.json')) {
         return '草案只能由 mg_spec_patch（或 /marginguard/patch）写入，bash 不能直接改 working.json。'

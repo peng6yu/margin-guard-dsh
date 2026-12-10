@@ -17,6 +17,7 @@ import { chmod, readFile, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 
 import { emptySpec, setPath } from './schema.js'
+import { checkPatchShape } from './patch.js'
 import { canonicalJson, contentKey, sha256Hex, specContentHash, specHash } from './hash.js'
 import { REVERSE_QUESTIONS, validateDraft, validateLock } from './validator.js'
 import {
@@ -503,6 +504,12 @@ export async function patchDraft(root, { path, value }) {
   const state = await readState(root)
   if (state.lock.status === 'locked') {
     return { ok: false, blocked: true, code: 'LOCKED', message: '已锁定，先解锁再改方案。' }
+  }
+  // Shape before content: an unknown root or a number in a boolean field is
+  // rejected here, not stored and then quietly ignored by every check.
+  const shape = checkPatchShape(path, value)
+  if (!shape.ok) {
+    return { ok: false, blocked: true, code: `SHAPE_${shape.code}`, path, message: shape.message }
   }
   const draft = (await readDraft(root)) ?? emptySpec()
   const beforeHash = specContentHash(draft)

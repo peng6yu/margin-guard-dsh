@@ -31,8 +31,20 @@ export function lockableSpec() {
       },
     },
   ]
-  spec.acceptance.G1 = { required: true }
-  spec.acceptance.G2 = { required: true, derating: 0.8 }
+  // R0–R8: every gate must be declared explicitly; G1/G2 must be required with
+  // at least one criterion each; every criterion carries a 5th field `executor`.
+  spec.acceptance = {
+    G1: { required: true, items: [
+      { id: 'G1.1', check: 'LDO 典型应用一致', method: '网表对照 datasheet', fail_if: '缺输入去耦', executor: 'auto' },
+    ] },
+    G2: { required: true, derating: 0.8, items: [
+      { id: 'G2.1', check: 'LDO 输入耐压', method: '5V ≤ 15V×0.8', fail_if: '超过 12V', executor: 'auto' },
+    ] },
+    G3: { required: false },
+    G4: { required: false },
+    G5: { required: false },
+    G6: { required: false },
+  }
   spec.unresolved = [{ path: 'power.rail', branches: [{ if: '用电池', effect: '加充电管理' }, { if: '用适配器', effect: '直接降压' }] }]
   spec.exclusions = ['不做无线']
   spec.risks = [{ kind: 'thermal', text: 'LDO 发热', impact: '降额', mitigation: '加铜皮' }]
