@@ -305,8 +305,10 @@ export function apply(ctx, config = {}) {
       stall_limit: MAX_STALLED_ROUNDS,
       verdict: result.verdict,
       blocking: result.blocking,
-      message: result.message,
-      next: result.next,
+      // 只有被挡时才有 message / next；用 ?? null 保证 JSON 可序列化
+      // （undefined 会让 dsh 报 "value is not lossless JSON"）。
+      message: result.message ?? null,
+      next: result.next ?? null,
     }
   }
 

@@ -83,12 +83,18 @@ export function validateDraft(spec) {
   if (!String(spec.goal?.raw ?? '').trim()) problems.push('goal.raw 为空')
   checks.push(result('draft.structure', problems.length === 0, problems.length ? '结构非法' : '结构合法', problems))
 
+  // 只查"设计值"这一类：器件事实有 check 5/6 管，价格有快照规则管。
+  // 原先只查 power_tree.rails，于是 S0 写的 constraints / acceptance 从不受检——
+  // 账本里全是 none，用户看不出谁定的。
   const missingSource = []
-  for (const [name, rail] of Object.entries(spec.power_tree?.rails ?? {})) {
-    const hasValue = [rail.voltage_nom, rail.vout, rail.iout_max, rail.current_max].some(v => v !== null && v !== undefined)
-    if (!rail.source && hasValue) missingSource.push(`power_tree.rails.${name}: 有数值但缺 source`)
+  for (const { kind, path, value } of iterStructuredValues(spec)) {
+    if (kind !== 'design' || value == null || typeof value !== 'object') continue
+    const hasValue = Object.values(value).some(v => v !== null && v !== undefined && typeof v !== 'object')
+    const sourced = value.source ?? value.decided_by
+    if (hasValue && !sourced && !Array.isArray(value)) missingSource.push(`${path}: 有数值但缺 source`)
   }
-  checks.push(result('draft.source_present', missingSource.length === 0, missingSource.length ? '有数值缺来源' : '所有数值带来源', missingSource, false))
+  checks.push(result('draft.source_present', missingSource.length === 0,
+    missingSource.length ? `${missingSource.length} 处有值缺来源` : '所有数值带来源', missingSource, false))
 
   const illegal = []
   for (const { part, name, param } of iterPartParams(spec)) {
@@ -226,6 +232,15 @@ export function* iterStructuredValues(spec) {
     if (item?.stock) yield { kind: 'price', path: `bom.items.${index}.stock`, value: item.stock }
   }
   if (spec.bom?.total) yield { kind: 'design', path: 'bom.total', value: spec.bom.total }
+  // S0 的意图字段也算"有数值的值"，同样必须能说出谁定的。
+  for (const key of ['board', 'cost', 'environment']) {
+    if (spec.constraints?.[key] != null) {
+      yield { kind: 'design', path: `constraints.${key}`, value: spec.constraints[key] }
+    }
+  }
+  for (const [gate, entry] of Object.entries(spec.acceptance ?? {})) {
+    if (entry != null) yield { kind: 'design', path: `acceptance.${gate}`, value: entry }
+  }
 }
 
 /**
@@ -606,10 +621,11 @@ export function intentStatus(spec) {
     constraints: [spec.constraints?.board, spec.constraints?.cost, spec.constraints?.environment].some(v => v !== null && v !== undefined),
     acceptance: acceptanceOk,
     exclusions: (spec.exclusions ?? []).length > 0,
-    unresolved: (spec.unresolved ?? []).length === 0
-      || (spec.unresolved ?? []).every(entry =>
-        (entry.branches ?? []).length >= 2
-        && (entry.branches ?? []).every(branch => String(branch.effect ?? '').trim())),
+    // 有待定项 → 每项都要有分支；完全没有待定项 → 也算想清楚了。
+    // 不要求"必须有待定项"：那会逼人编一个。
+    unresolved: (spec.unresolved ?? []).every(entry =>
+      (entry.branches ?? []).length >= 2
+      && (entry.branches ?? []).every(branch => String(branch.effect ?? '').trim())),
   }
 }
 

@@ -1225,9 +1225,9 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // 和 validator.js 的 INTENT_ITEMS 对齐：S0 是五项，functions 属于 S1。
     const INTENT_LABELS = {
       goal: '目标',
-      functions: '功能',
       constraints: '约束',
       acceptance: '验收',
       exclusions: '不做',

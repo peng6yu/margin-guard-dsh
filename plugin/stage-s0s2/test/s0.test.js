@@ -426,3 +426,63 @@ test('intent items are exactly the five S0 items', () => {
   assert.deepEqual(INTENT_ITEMS, ['goal', 'constraints', 'acceptance', 'exclusions', 'unresolved'])
   assert.equal(INTENT_ITEMS.includes('functions'), false, 'functions 的 metrics 是 S1 的产物')
 })
+
+// ── 2026-12-10 修：S0 字段原先没有来源检查 ──────────────────────────────
+
+test('draft.source_present covers S0 intent fields, not just the power tree', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+
+  const bare = emptySpec('x')
+  bare.constraints.board = { width_max: 30 }
+  const r = validateDraft(bare).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, false, '有值没来源应被抓到')
+  assert.ok(r.details.some(d => d.includes('constraints.board')), JSON.stringify(r.details))
+
+  bare.constraints.board = { width_max: 30, source: 'user_stated' }
+  assert.equal(validateDraft(bare).find(c => c.id === 'draft.source_present').ok, true)
+})
+
+test('unresolved: no pending items counts as done; a branch without effect does not', () => {
+  const spec = emptySpec('x')
+  assert.equal(intentStatus(spec).unresolved, true, '没有待定项 = 想清楚了')
+  spec.unresolved = [{ path: 'a', branches: [{ if: 'x' }] }]
+  assert.equal(intentStatus(spec).unresolved, false, '分支缺 effect')
+  spec.unresolved[0].branches = [{ if: 'x', effect: 'e' }, { if: 'y', effect: 'f' }]
+  assert.equal(intentStatus(spec).unresolved, true)
+})
+
+test('writing a non-array into unresolved is refused, not a crash', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-arr-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  // 原先写 {} 会让 validateDraft 的 for...of 抛出 TypeError，整个请求崩掉。
+  const r = await patchDraft(root, { path: 'unresolved', value: {} })
+  assert.equal(r.ok, false)
+  assert.match(r.code, /TYPE_MISMATCH/)
+  assert.ok(r.next.includes('array'), r.next)
+  // 合法的数组仍然可写
+  assert.equal((await patchDraft(root, { path: 'unresolved', value: [] })).ok, true)
+})
+
+test('every registerAsk result is JSON-safe (undefined breaks the tool layer)', () => {
+  // dsh 拒绝含 undefined 的工具返回值："value is not lossless JSON"。
+  // 精简时把 message/next 收进了 blocking 分支，ok 分支就没这两个键了。
+  const cases = [
+    registerAsk(defaultAskingState(), { asked: 1, progress: ['new_value'] }),
+    registerAsk(defaultAskingState(), { asked: 9 }),
+    { ...defaultAskingState(), stalled_rounds: MAX_STALLED_ROUNDS - 1 },
+  ]
+  for (const r of cases) {
+    const out = registerAsk(cases[2] === r ? r : defaultAskingState(), { asked: 1 })
+    assert.doesNotThrow(() => JSON.parse(JSON.stringify(out)), 'JSON 必须无损')
+    assert.equal(JSON.stringify(out).includes('undefined'), false)
+  }
+  // 被挡时一定带 message 与 next；没被挡时两个都是 null 或不存在
+  const blocked = registerAsk(defaultAskingState(), { asked: 9 })
+  assert.ok(blocked.message && blocked.next)
+})

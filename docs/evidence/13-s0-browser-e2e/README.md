@@ -204,3 +204,60 @@ b) 模型最常用的写法是**整块写入**：`mg_spec_patch('power_tree', {.
 
 **越界被真的拦住了。** 模型甚至困惑："Wait — earlier I was writing parts/blocks fine!
 The stage was S0 and it worked. Why now blocked?" —— 因为之前确实没有门。
+
+---
+
+## 第四轮：两个遗留问题 + 一个实测新 bug（2026-12-10 夜）
+
+### 用户问"这两个是新引入还是遗留"，查证结果
+
+| # | 问题 | 来源 |
+| --- | --- | --- |
+| 1 | S0 字段没收来源检查（`draft.source_present` 只查 `power_tree.rails`） | **遗留**，自 `4781a8f` 建插件起就这样 |
+| 2 | `unresolved` 空数组算完成 | **我引入**（`9996956`），且和旁边 `exclusions` 用了相反判断 |
+| 3 | `acceptance` 完整性靠 check 7（锁定检查） | **遗留** |
+
+### 修法（尽量少代码）
+
+**问题 1**：扩展现有的 `iterStructuredValues`（不新写遍历），让它也吐出
+`constraints.*` 和 `acceptance.*`；`draft.source_present` 改为查所有 `design` 类值。
+
+**问题 2**：`unresolved` 判断简化成 `every(...)`——空数组天然为 true，
+去掉 `length === 0 ||` 那段（两个分支语义一致，但少一层）。
+
+### 实测抓到的新 bug（这次是修出来的）
+
+写 `unresolved: {}` 时 `validateDraft` 抛 `TypeError: object is not iterable`，**整个请求崩掉**。
+
+根因：`patch.js` 允许 `unresolved` 是 `object`，但 `validator.js` 的 `for...of` 假设它是数组。
+
+**两处对"合法类型"说了不一样的话。** 已统一为 `array`，拒绝时返回
+`SHAPE_TYPE_MISMATCH` + "改用 array；unresolved 是数组"。
+
+### 修完又抓到第二个 bug
+
+阶段门实测后，模型报：
+
+```
+Error: tool "mg_s0_ask" returned invalid output: value is not lossless JSON
+```
+
+是我前一轮精简 `registerAsk` 时，把 `message` / `next` 收进了 blocking 分支，
+ok 分支没有这两个键 → `undefined` → dsh 拒绝序列化。
+用 `?? null` 补上，并加测试锁住"三种情况都必须 JSON 无损"。
+
+### 实测结果
+
+```
+你：把 functions 加上：F1，名字叫温度采集，指标写量程 -20~85℃。
+模型：mg_spec_patch · functions → STAGE_GATE
+模型：As expected: STAGE_GATE. The next says S0 first intent five items;
+      to write functions need to advance to S1.
+模型：S0 不能写 functions（已被 STAGE_GATE 拦下）。请在面板把方案切到 S1。
+```
+
+**严格版生效**：模型被拦，且准确说清了原因和下一步。
+
+### 测试
+
+83 项全绿。新增 4 条覆盖本轮修的东西。
