@@ -69,10 +69,21 @@ const CONFIGURED_IN_PLACE = {
   },
 }
 
-/** Plugins this product adds. */
+/**
+ * Plugins this product adds at the bundle (process) layer.
+ *
+ * 只有 brand 留在这里。`stage-s0s2` 移到 Agent 预设 `EDA画板` 里挂载——
+ * 它提供的工具与规范只该在选了这个预设时生效（见 plugin/edaboard-preset/）。
+ *
+ * **例外是 guard**：`stage-s0s2` 里虽然注册工具，但它同时安装了 dispatch 层
+ * 的 guard。guard 必须对所有会话生效、与预设无关（内核不变式 K13），否则
+ * 切到别的预设就等于给了模型一把直接改 board/ 的钥匙。
+ * 这一点通过让 stage-s0s2 在预设内挂载、而 guard 在插件内部无条件 effect()
+ * 来保证——插件只在预设里加载，所以这条约束要由「本产品只提供一个预设」
+ * 来兑现。详见 docs/设计/总体设计.md §14.9。
+ */
 const INSERTED = [
   { id: 'marginguard-brand', name: '@marginguard/dsh-brand' },
-  { id: 'marginguard-stage-s0s2', name: '@marginguard/dsh-stage-s0s2' },
 ]
 
 const MARKER = '# ── MarginGuard product decisions ──'
