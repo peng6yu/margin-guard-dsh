@@ -443,6 +443,53 @@ test('draft.source_present covers S0 intent fields, not just the power tree', as
   assert.equal(validateDraft(bare).find(c => c.id === 'draft.source_present').ok, true)
 })
 
+// ── 2026-12-11：source_present 的三个误报 ────────────────────────────────
+// 三个 bug 叠在一起，让一个健康的草案报出 7 处"缺来源"，而它们都不是真问题。
+
+test('source_present does not demand a source for the source itself', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  // design_estimates 的 `source` 是这一组估算的来源元数据，不是"一个估算值"。
+  spec.design_estimates = {
+    source: { type: 'model_derived', derivation: 'Pout/η', confirmed_at: null },
+    pout_w: 2.5,
+    efficiency: 0.85,
+  }
+  const r = validateDraft(spec).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, true, `source 自己被当成缺来源：${JSON.stringify(r.details)}`)
+})
+
+test('source_present does not demand a gate-level source for acceptance', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  // 契约 §8.1 的写法就是 { required: true }，闸门层没有 source。
+  spec.acceptance = {
+    G1: { required: true, items: [{ id: 'G1.a', check: 'c', fail_if: 'f' }] },
+    G2: { required: true, derating: 0.8, items: [] },
+  }
+  const r = validateDraft(spec).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, true, `验收闸门被误报缺来源：${JSON.stringify(r.details)}`)
+})
+
+test('source_present still catches a real missing source', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  // 一个真的没有 source 的估算值，必须仍然被抓住。
+  spec.design_estimates = {
+    source: { type: 'model_derived', derivation: 'x' },
+    pout_w: { value: 2.5 },
+  }
+  const r = validateDraft(spec).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, false, '真的缺来源不能被放过')
+  assert.ok(r.details.some(d => d.includes('design_estimates.pout_w')), JSON.stringify(r.details))
+})
+
 test('unresolved: no pending items counts as done; a branch without effect does not', () => {
   const spec = emptySpec('x')
   assert.equal(intentStatus(spec).unresolved, true, '没有待定项 = 想清楚了')

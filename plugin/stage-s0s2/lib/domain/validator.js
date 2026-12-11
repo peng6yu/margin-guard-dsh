@@ -113,10 +113,12 @@ export function validateDraft(maybeSpec) {
   // 账本里全是 none，用户看不出谁定的。
   const missingSource = []
   for (const { kind, path, value } of iterStructuredValues(spec)) {
-    if (kind !== 'design' || value == null || typeof value !== 'object') continue
+    if (kind !== 'design' || value == null || typeof value !== 'object' || Array.isArray(value)) continue
+    // `source` 是来源本身，不是"需要来源的值"。原来把它当独立条目查，
+    // 于是带完整推导的 design_estimates 被报"缺 source"——它自己就是 source。
+    if (value.source !== undefined || value.decided_by !== undefined) continue
     const hasValue = Object.values(value).some(v => v !== null && v !== undefined && typeof v !== 'object')
-    const sourced = value.source ?? value.decided_by
-    if (hasValue && !sourced && !Array.isArray(value)) missingSource.push(`${path}: 有数值但缺 source`)
+    if (hasValue) missingSource.push(`${path}: 有数值但缺 source`)
   }
   checks.push(result('draft.source_present', missingSource.length === 0,
     missingSource.length ? `${missingSource.length} 处有值缺来源` : '所有数值带来源', missingSource, false))
@@ -246,6 +248,8 @@ export function* iterStructuredValues(spec) {
     yield { kind: 'design', path: `power_tree.constraints.${index}`, value: constraint }
   }
   for (const [name, value] of Object.entries(spec.design_estimates ?? {})) {
+    // `source` / `confirmed_at` 是这一组估算的元数据，不是"一个估算值"。
+    if (name === 'source' || name === 'confirmed_at') continue
     yield { kind: 'design', path: `design_estimates.${name}`, value }
   }
   for (const [name, value] of Object.entries(spec.thermal ?? {})) {
@@ -258,14 +262,23 @@ export function* iterStructuredValues(spec) {
   }
   if (spec.bom?.total) yield { kind: 'design', path: 'bom.total', value: spec.bom.total }
   // S0 的意图字段也算"有数值的值"，同样必须能说出谁定的。
+  //
+  // 但 `constraints.board / cost / environment` 允许两种写法：对象
+  // `{value, source}`（来源挂在自己身上），或直接一个字符串数组（来源挂在
+  // 兄弟节点 `constraints.<key>.source`，或整个 `constraints.source`）。
+  // 数组本身的"来源"不是数组内部一个个字符串能回答的，检查时按 payload
+  // 类型分流——见 validateDraft 的 source_present。
   for (const key of ['board', 'cost', 'environment']) {
     if (spec.constraints?.[key] != null) {
       yield { kind: 'design', path: `constraints.${key}`, value: spec.constraints[key] }
     }
   }
-  for (const [gate, entry] of Object.entries(spec.acceptance ?? {})) {
-    if (entry != null) yield { kind: 'design', path: `acceptance.${gate}`, value: entry }
-  }
+  // `acceptance.G*` 的 `required` / `derating` / `bom_total_max` 是**闸门配置**
+  // （开关和阈值），不是"某个设计值"；来源记在每个 `items[].source` 上，
+  // 不在闸门这一层。所以这里不再把整个闸门对象当设计值产出去查 source——
+  // 那会逼用户写一个契约里不存在的字段（数据契约 §8.1 示例就是
+  // `"G1": { "required": true }`，没有 source）。
+  // 闸门里的具体阈值（如 derating）是否要来源，由 acceptance 的 E2 判据管。
 }
 
 /**
