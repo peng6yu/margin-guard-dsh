@@ -73,7 +73,30 @@ export function draftBlockingFailures(checks) {
 }
 
 /** Draft-level checks: lenient except structure and device-fact source. */
-export function validateDraft(spec) {
+/**
+ * 把"必须是数组"的字段规范化，防止错类型把校验器打崩。
+ *
+ * 写入闸（`patch.js`）已经挡住了错类型，但这里还要再兜一次：文件可能是
+ * 手改的、别人工具写的、或更早版本留下的。**校验器不该因为读到坏数据就抛异常**——
+ * 那会让整个请求失败，用户看到的是"系统坏了"而不是"这个字段有问题"。
+ *
+ * 只处理三个入口都会碰到的顶层数组字段；深层字段由各自的遍历守卫。
+ */
+const ARRAY_FIELDS = ['architecture', 'interfaces', 'parts', 'risks', 'followups', 'unresolved', 'exclusions', 'revisions', 'functions']
+
+const badTypeFields = spec => (spec === null || typeof spec !== 'object')
+  ? []
+  : ARRAY_FIELDS.filter(key => key in spec && spec[key] !== null && !Array.isArray(spec[key]))
+
+function asArrays(spec) {
+  if (spec === null || typeof spec !== 'object') return spec
+  const out = { ...spec }
+  for (const key of badTypeFields(spec)) out[key] = []
+  return out
+}
+
+export function validateDraft(maybeSpec) {
+  const spec = asArrays(maybeSpec)
   const checks = []
 
   const problems = []
@@ -81,6 +104,8 @@ export function validateDraft(spec) {
     problems.push(`schema_version=${spec.schema_version}，期望 ${SCHEMA_VERSION}`)
   }
   if (!String(spec.goal?.raw ?? '').trim()) problems.push('goal.raw 为空')
+  // 被 asArrays 规范化掉的字段要报出来——静默修好等于把问题藏起来。
+  for (const key of badTypeFields(maybeSpec)) problems.push(`${key}: 应为数组，实际是 ${typeof maybeSpec[key]}`)
   checks.push(result('draft.structure', problems.length === 0, problems.length ? '结构非法' : '结构合法', problems))
 
   // 只查"设计值"这一类：器件事实有 check 5/6 管，价格有快照规则管。
@@ -318,7 +343,8 @@ export function reverseCheckProblems(spec, reverseCheck = null) {
 }
 
 /** The 13 S2 lock checks. `manifest` is what makes check 11 answerable. */
-export function validateLock(spec, manifest = null, reverseCheck = null, library = null) {
+export function validateLock(maybeSpec, manifest = null, reverseCheck = null, library = null) {
+  const spec = asArrays(maybeSpec)
   const checks = []
   const rails = spec.power_tree?.rails ?? {}
 
@@ -612,7 +638,8 @@ export const SEVEN_QUESTIONS = INTENT_ITEMS
  * 曾经把 `functions` 算进完成度，于是 S0 硬要求先写一件 S1 才该做的事，
  * 逼得写入门不得不为它开口子。**判据错了，门就得跟着错。**
  */
-export function intentStatus(spec) {
+export function intentStatus(maybeSpec) {
+  const spec = asArrays(maybeSpec)
   // R8: the acceptance ring must use the same rules as check 7, or it can show
   // 100% while the lock refuses. `G1 != null && G2 != null` was exactly that lie.
   const acceptanceOk = acceptanceProblems(spec.acceptance).details.length === 0

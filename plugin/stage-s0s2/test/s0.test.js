@@ -486,3 +486,40 @@ test('every registerAsk result is JSON-safe (undefined breaks the tool layer)', 
   const blocked = registerAsk(defaultAskingState(), { asked: 9 })
   assert.ok(blocked.message && blocked.next)
 })
+
+// ── 2026-12-11 扫出来的崩溃簇：错类型把校验器打崩 ────────────────────────
+
+test('先跑测试：错类型不应让任何校验器抛异常', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft, validateLock, intentStatus } = await import('../lib/domain/validator.js')
+  const fields = ['architecture', 'interfaces', 'parts', 'risks', 'followups',
+    'unresolved', 'exclusions', 'revisions', 'functions', 'blocks']
+  for (const field of fields) {
+    for (const bad of [{ x: 1 }, 'x', 7, null]) {
+      const spec = emptySpec('x')
+      spec[field] = bad
+      assert.doesNotThrow(() => validateDraft(spec), `${field}=${JSON.stringify(bad)} draft`)
+      assert.doesNotThrow(() => intentStatus(spec), `${field}=${JSON.stringify(bad)} intent`)
+      assert.doesNotThrow(() => validateLock(spec, { pinned: { snapshots: [] } }, null), `${field}=${JSON.stringify(bad)} lock`)
+    }
+  }
+})
+
+test('bad type is reported, not silently repaired', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+  const spec = emptySpec('x')
+  spec.unresolved = { bad: 1 }
+  const structure = validateDraft(spec).find(c => c.id === 'draft.structure')
+  assert.equal(structure.ok, false)
+  assert.ok((structure.details ?? []).some(d => d.includes('unresolved')), JSON.stringify(structure.details))
+})
+
+test('source can be written as a sibling path inside constraints', async () => {
+  // 收紧顶层类型时误伤过这里：constraints.board.source 是合法写法，
+  // 不能被"constraints 必须是 object"那条规则挡住。
+  const { checkPatchShape } = await import('../lib/domain/patch.js')
+  assert.equal(checkPatchShape('constraints', []).ok, false, '顶层必须是对象')
+  assert.equal(checkPatchShape('constraints.board.source', 'user_stated').ok, true)
+  assert.equal(checkPatchShape('constraints.board.source', { type: 'user_stated' }).ok, true)
+})

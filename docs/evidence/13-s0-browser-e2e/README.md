@@ -261,3 +261,46 @@ ok 分支没有这两个键 → `undefined` → dsh 拒绝序列化。
 ### 测试
 
 83 项全绿。新增 4 条覆盖本轮修的东西。
+
+---
+
+## 第五轮：全字段暴力扫描（2026-12-11）
+
+用户问"还有 bug 吗"。这次不靠印象，写脚本把每个字段 × 每种类型都试一遍。
+
+### 扫出来的崩溃簇
+
+| 字段 | 错类型 | 后果 |
+| --- | --- | --- |
+| `followups` | object / string / number | `.entries is not a function` |
+| `unresolved` | object / number | `is not iterable` |
+| `architecture` | object / string / number | `.filter is not a function` |
+| `interfaces` | object / number | `is not iterable` |
+| `parts` | object / string / number | `.map is not a function` |
+
+**根因是同一个**：写入闸允许 `object`，校验器假设 `array`。
+
+### 修法
+
+**① 写入闸收紧**：把这些字段的 `allow` 从 `['array','object','null']` 改成 `['array','null']`，
+并给 `note` 说明是什么类型。**精确顶层匹配**（`^parts$` 不是 `^parts(\.|$)`），
+否则会误伤 `parts.0.pins.VIN` 这种合法叶子路径。
+
+**② 校验器兜底**：`asArrays()` 在三个入口把错类型字段置空，防止读到手改的坏文件就崩。
+但它**不静默**——`validateDraft` 会把被改掉的字段报出来：
+
+```
+unresolved: 应为数组，实际是 object
+```
+
+### 扫描结果
+
+```
+576 次组合（24 字段 × 6 类型 × 4 入口），零崩溃
+```
+
+### 测试
+
+85 项全绿。新增两条：
+- 错类型不得让任何校验器抛异常
+- 错类型必须被报出来，不能静默修复
