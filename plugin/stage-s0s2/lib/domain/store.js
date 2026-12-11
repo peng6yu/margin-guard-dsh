@@ -22,7 +22,7 @@ import { emptySpec, setPath } from './schema.js'
 import { appendDecision, defaultAskingState, makeDecision } from './s0.js'
 import { checkPatchShape } from './patch.js'
 import { canonicalJson, contentKey, sha256Hex, specContentHash, specHash } from './hash.js'
-import { REVERSE_QUESTIONS, validateDraft, validateLock } from './validator.js'
+import { REVERSE_QUESTIONS, intentStatus, validateDraft, validateLock } from './validator.js'
 import {
   docPath,
   changeRequestPath,
@@ -865,6 +865,43 @@ export async function confirmLock(root, {
     acceptSoft,
     library,
   })
+}
+
+/**
+ * 阶段推进：S0 → S1，只能由用户触发。
+ *
+ * 和锁定是两件事：锁是"方案定稿，冻结成版本"；推进是"意图问清了，可以开始设计"。
+ *
+ * 为什么必须由用户触发：S1 之后能写 functions / power_tree / parts，那是设计。
+ * 如果模型能自己推进，它就能绕过 S0 的门自己跳过去写设计数据。
+ *
+ * 前置条件是意图五项全绿——判据和 `intentStatus` 同源，不能各算一套。
+ */
+export async function advanceStage(root, { to, by = 'user' } = {}) {
+  if (by !== 'user') {
+    throw new LockRefused('STAGE_USER_ONLY', '阶段推进只能由用户确认；模型不得自行推进。')
+  }
+  const state = await readState(root)
+  if (state.lock.status === 'locked') {
+    throw new LockRefused('STAGE_LOCKED', '已锁定时不谈阶段推进；要改方案请先解锁。')
+  }
+  if (state.stage !== 'S0') {
+    throw new LockRefused('STAGE_NOOP', `当前已是 ${state.stage}。`)
+  }
+  if (to !== 'S1') {
+    throw new LockRefused('STAGE_SKIP', `不能从 S0 直接到 ${to}；先到 S1。`)
+  }
+
+  const draft = await readDraft(root)
+  const status = intentStatus(draft ?? {})
+  const missing = Object.entries(status).filter(([, ok]) => !ok).map(([key]) => key)
+  if (missing.length > 0) {
+    throw new LockRefused('INTENT_INCOMPLETE', `意图还没谈完：${missing.join(' / ')}。`, missing)
+  }
+
+  await writeState(root, { ...state, stage: 'S1' })
+  await appendEvent(root, { type: 'stage_advanced', from: 'S0', to: 'S1', by })
+  return { ok: true, stage: 'S1', intent: status }
 }
 
 /**

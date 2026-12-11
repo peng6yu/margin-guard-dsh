@@ -212,7 +212,13 @@ window.__ModuleLoader__.load({
 
     function asText(value) {
       if (value === null || value === undefined) return ''
-      if (Array.isArray(value)) return value.join('、')
+      if (Array.isArray(value)) return value.map(asText).join('、')
+      // 对象必须转成可读文本才能交给 React：直接渲染对象会抛 React error #31。
+      if (typeof value === 'object') {
+        const { pin, net, ...rest } = value
+        if (pin !== undefined && net !== undefined) return `${pin}→${net}`
+        return Object.entries(value).map(([k, v]) => `${k}: ${asText(v)}`).join('，')
+      }
       return String(value)
     }
 
@@ -604,7 +610,12 @@ window.__ModuleLoader__.load({
         name: itf.name,
         voltage: itf.voltage,
         constraints: itf.constraints ?? [],
-        pins: (itf.pins ?? []).map(pin => ({ name: pin, kind: pinKind(pin) })),
+        // pins 可能是字符串，也可能是 {pin, net} —— 两种都转成可显示的文本，
+        // 否则 React 会直接渲染对象并抛 error #31。
+        pins: (itf.pins ?? []).map(raw => {
+          const name = asText(raw)
+          return { name, kind: pinKind(name) }
+        }),
       }))
     }
 
@@ -1654,11 +1665,26 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** 把渲染错误显示出来，而不是被 dsh 的错误边界静默吞掉。 */
+    class MgBoundary extends react.Component {
+      constructor(props) { super(props); this.state = { err: null } }
+      static getDerivedStateFromError(err) { return { err } }
+      render() {
+        if (this.state.err) {
+          return h('div', { style: { padding: 20, color: '#dc2626', fontFamily: 'monospace', fontSize: 12, whiteSpace: 'pre-wrap' } },
+            'EDA画板渲染出错：\n' + String(this.state.err && (this.state.err.stack || this.state.err.message)))
+        }
+        return this.props.children
+      }
+    }
+
     function StagePanel({ ctx, variant = 'page', sessionId: sessionIdProp = null }) {
       // The conversation belongs to the user: read whichever one the shell has
       // open. `uiWorkspace.selection` is the shell's own record of that (it is
       // persisted as dsh.sessions.current), so the panel follows navigation.
       // No fallback id — an empty panel is honest, a made-up one is not.
+      // sessionId 优先用调用方传进来的（视图插槽会直接给）；
+      // 只有没传时才去 uiWorkspace 兜底——那在视图里可能拿不到。
       const selection = ctx?.get ? ctx.get('uiWorkspace')?.selection ?? null : null
       const saved = selection === null
         ? null
@@ -1986,8 +2012,8 @@ window.__ModuleLoader__.load({
           )
         }
         return h('div', { ref: pageRef, style: CSS.page },
-          h('div', { style: CSS.head }, h('span', { style: CSS.title }, '方案确定（S0–S2）')),
-          h('div', { style: { ...CSS.hint, marginTop: 24 } }, '先在左侧打开一个会话。方案属于工作区，一个工作区一块板。'),
+          h('div', { style: CSS.head }, h('span', { style: CSS.title }, 'EDA画板')),
+          h('div', { style: { ...CSS.hint, marginTop: 24 } }, '先打开一个会话。方案属于工作区，一个工作区一块板。'),
         )
       }
 
@@ -2572,33 +2598,18 @@ window.__ModuleLoader__.load({
     }
 
     function apply(ctx) {
-      ctx.inject(['sidebarRightTabs'], child => {
-        child.effect(() => child.sidebarRightTabs.register({
-          id: 'marginguard-plan',
-          kind: 'marginguard-plan',
-          priority: 'builtin',
-          title: () => '方案',
-          icon: StageIcon,
-          multiple: false,
-          keepMounted: true,
-          guide: [{
-            id: 'marginguard-plan',
-            kind: 'marginguard-plan',
-            title: () => '方案',
-            description: () => '实时查看和修改当前方案',
-          }],
-        }), 'marginguard: right sidebar plan tab')
-      })
-      ctx.slots.inject('sidebar.right.pane.tab', () =>
-        ctx.slots.register(
-          {
-            name: 'sidebar.right.pane.tab',
-            key: 'marginguard-plan',
-            inject: sessionId => ({ sessionId }),
-          },
-          props => StagePanel({ ctx, variant: 'card', sessionId: props?.sessionId ?? null }),
-        ),
-      )
+      // 「EDA画板」是会话顶部的一个视图标签，与「对话」「轨迹」并列。
+      // 点它切到方案页；侧栏方案卡与独立全屏页都已移除——只有一个入口。
+      ctx.slots.inject('conversation.view', () => ctx.slots.register(
+        { name: 'conversation.view', id: 'marginguard-board', order: 50, label: () => 'EDA画板' },
+        // 必须用 h() 创建元素而不是直接调用函数：直接调用会绕过 React 的
+        // hooks 调度，组件里所有 useState 都会失效。
+        // 视图的 props 里直接带 sessionId（见 dsh 的 ChatView：它也从同一处拿）。
+        // 不要退回 ctx.get('uiWorkspace')——那在视图插槽里拿不到当前会话。
+        props => h(MgBoundary, null,
+          h(StagePanel, { ctx, variant: 'page', sessionId: props?.sessionId ?? null })),
+
+      ))
     }
 
     exports.apply = apply

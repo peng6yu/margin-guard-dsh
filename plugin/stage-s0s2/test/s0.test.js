@@ -523,3 +523,68 @@ test('source can be written as a sibling path inside constraints', async () => {
   assert.equal(checkPatchShape('constraints.board.source', 'user_stated').ok, true)
   assert.equal(checkPatchShape('constraints.board.source', { type: 'user_stated' }).ok, true)
 })
+
+// ── 阶段推进 S0 → S1（2026-12-11）──────────────────────────────────────
+
+async function readySpec() {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft } = await import('../lib/domain/store.js')
+  const root = await mkdtemp(join(tmpdir(), 'mg-adv-'))
+  await attach(root, { title: 't', goalRaw: '测温度' })
+  await patchDraft(root, { path: 'goal.structured.scene', value: '室内' })
+  await patchDraft(root, { path: 'constraints.board', value: { width_max: 30, source: 'user_stated' } })
+  await patchDraft(root, { path: 'acceptance', value: {
+    G1: { required: true, decided_by: 'user', items: [{ id: 'G1.1', check: 'c', method: 'm', fail_if: 'f', executor: 'auto' }] },
+    G2: { required: true, derating: 0.8, decided_by: 'user', items: [{ id: 'G2.1', check: 'c', method: 'm', fail_if: 'f', executor: 'auto' }] },
+    G3: { required: false }, G4: { required: false }, G5: { required: false }, G6: { required: false },
+  } })
+  await patchDraft(root, { path: 'exclusions', value: ['SI'] })
+  return root
+}
+
+test('advanceStage refuses when intent is incomplete, and names what is missing', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, advanceStage } = await import('../lib/domain/store.js')
+  const root = await mkdtemp(join(tmpdir(), 'mg-adv-bare-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  await assert.rejects(() => advanceStage(root, { to: 'S1', by: 'user' }), err => {
+    assert.equal(err.code, 'INTENT_INCOMPLETE')
+    assert.ok(Array.isArray(err.details) && err.details.length > 0)
+    return true
+  })
+})
+
+test('advanceStage refuses a caller that is not the user', async () => {
+  const root = await readySpec()
+  const { advanceStage } = await import('../lib/domain/store.js')
+  await assert.rejects(() => advanceStage(root, { to: 'S1', by: 'model' }), err => {
+    assert.equal(err.code, 'STAGE_USER_ONLY')
+    return true
+  })
+})
+
+test('advanceStage refuses skipping straight to S2', async () => {
+  const root = await readySpec()
+  const { advanceStage } = await import('../lib/domain/store.js')
+  await assert.rejects(() => advanceStage(root, { to: 'S2', by: 'user' }), err => {
+    assert.equal(err.code, 'STAGE_SKIP')
+    return true
+  })
+})
+
+test('advanceStage moves S0 to S1 and unlocks functions', async () => {
+  const root = await readySpec()
+  const { advanceStage, patchDraft, readState } = await import('../lib/domain/store.js')
+  assert.equal((await readState(root)).stage, 'S0')
+  const before = await patchDraft(root, { path: 'functions', value: [{ id: 'F1' }] })
+  assert.equal(before.code, 'STAGE_GATE', 'S0 时 functions 应被拦')
+
+  const r = await advanceStage(root, { to: 'S1', by: 'user' })
+  assert.equal(r.ok, true)
+  assert.equal((await readState(root)).stage, 'S1')
+  assert.equal((await patchDraft(root, { path: 'functions', value: [{ id: 'F1' }] })).ok, true)
+})

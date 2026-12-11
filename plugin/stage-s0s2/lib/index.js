@@ -34,6 +34,7 @@ import { intentStatus, qualityMetrics, validateDraft, validateLock } from './dom
 import {
   LockBlocked,
   LockRefused,
+  advanceStage,
   attach,
   auditWorkspace,
   confirmLock,
@@ -310,6 +311,12 @@ export function apply(ctx, config = {}) {
       message: result.message ?? null,
       next: result.next ?? null,
     }
+  }
+
+  async function advanceToStage({ workspace, to, by }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    return advanceStage(ws, { to, by })
   }
 
   async function lockCheck({ workspace }, exec) {
@@ -722,6 +729,18 @@ export function apply(ctx, config = {}) {
             if (req.method === 'POST' && route === '/patch') return send(res, await patch({ workspace, path: body.path, value: body.value }))
             if (req.method === 'POST' && route === '/lock-request') {
               return send(res, await requestLock(workspace, { requestedBy: body.requested_by ?? 'user', note: body.note ?? '' }))
+            }
+            if (req.method === 'POST' && route === '/advance-stage') {
+              // 和锁定同级：只能由面板发起。模型推不了阶段，
+              // 否则它能自己跳过 S0 的门去写设计数据。
+              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+                return send(res, {
+                  ok: false,
+                  code: 'PANEL_TOKEN_REQUIRED',
+                  error: '阶段推进必须由方案面板发起；模型不得自行推进。',
+                }, 403)
+              }
+              return send(res, await advanceToStage({ workspace, to: body.to, by: 'user' }))
             }
             if (req.method === 'POST' && route === '/lock') {
               // The panel token is what makes `confirmed_by: "user"` more than
