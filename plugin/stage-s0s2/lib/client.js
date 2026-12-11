@@ -74,6 +74,78 @@ window.__ModuleLoader__.load({
       editInput: { width: '100%', minWidth: 0, boxSizing: 'border-box', height: 26, padding: '0 6px', borderRadius: 5, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit', fontSize: 12 },
       checkRow: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', fontSize: 11, lineHeight: 1.6, minWidth: 0 },
       stack: { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 },
+      // ── 方案页：深色主题下的一套克制样式 ────────────────────────
+      pgHead: { display: 'flex', alignItems: 'center', gap: 20, marginBottom: 6, flexWrap: 'wrap' },
+      pgTitleBtn: { display: 'inline-flex', alignItems: 'baseline', gap: 8, padding: 0, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit' },
+      pgTitle: { fontSize: 20, fontWeight: 650, letterSpacing: '0.01em' },
+      pgBack: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)', opacity: 0.75 },
+      pgSub: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' },
+      pgStages: { display: 'flex', alignItems: 'center', gap: 4 },
+      pgStageWrap: { display: 'inline-flex', alignItems: 'center', gap: 6 },
+      pgDot: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 19, height: 19, borderRadius: 10, fontSize: 10.5, fontWeight: 600, border: '1px solid var(--dsw-alias-border-l2)', color: 'var(--dsw-alias-label-secondary)', background: 'transparent' },
+      pgDotOn: { background: 'var(--dsw-alias-state-info-primary, #3b82f6)', borderColor: 'transparent', color: '#fff' },
+      pgDotDone: { background: 'rgba(52,211,153,.16)', borderColor: 'rgba(52,211,153,.45)', color: '#34d399' },
+      pgStageName: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' },
+      pgStageNameOn: { color: 'inherit', fontWeight: 600 },
+      pgStageLine: { width: 18, height: 1, background: 'var(--dsw-alias-border-l2)', margin: '0 2px' },
+      pgStageLineDone: { background: 'rgba(52,211,153,.45)' },
+      pgChip: { fontSize: 11, padding: '2px 9px', borderRadius: 10, border: '1px solid var(--dsw-alias-border-l2)', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' },
+      pgBar: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '14px 0 18px', paddingBottom: 12, borderBottom: '1px solid var(--dsw-alias-border-l1)' },
+      pgPath: { fontSize: 11.5, color: 'var(--dsw-alias-label-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
+      pgBtn: { height: 28, padding: '0 11px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 12.5 },
+      pgPrimary: { height: 32, padding: '0 14px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-info-primary, #3b82f6)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 },
+      pgPrimaryLg: { height: 32, padding: '0 14px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-info-primary, #3b82f6)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 },
+      pgBody: { display: 'flex', flexDirection: 'column', gap: 14 },
+      pgCard: { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 10, padding: '14px 16px', background: 'var(--dsw-alias-bg-secondary)' },
+      pgCardHead: { display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 10 },
+      pgCardTitle: { fontSize: 13, fontWeight: 600, letterSpacing: '0.02em' },
+      pgCardCount: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' },
+      pgProgressTrack: { width: 90, height: 4, borderRadius: 2, background: 'var(--dsw-alias-border-l2)', overflow: 'hidden' },
+      pgProgressFill: { height: '100%', background: '#34d399', borderRadius: 2, transition: 'width .3s ease' },
+      pgIntentRow: { display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 10 },
+      pgIntentTile: { display: 'flex', flexDirection: 'column', gap: 6, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-base)', color: 'inherit', cursor: 'pointer', textAlign: 'left', font: 'inherit', transition: 'border-color .15s, background .15s' },
+      pgIntentTileOk: { borderColor: 'rgba(52,211,153,.28)' },
+      pgIntentTileOff: { borderColor: 'rgba(248,113,113,.3)' },
+      pgIntentTileOpen: { background: 'var(--dsw-alias-bg-secondary)' },
+      pgIntentTileTop: { display: 'flex', alignItems: 'center', gap: 7 },
+      pgIntentDot: { width: 7, height: 7, borderRadius: 4, flex: '0 0 auto' },
+      pgIntentTileName: { fontSize: 12.5, fontWeight: 600 },
+      pgIntentTileMetric: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums' },
+      pgIntentTileBody: { fontSize: 11, lineHeight: 1.6, color: 'var(--dsw-alias-label-secondary)', paddingTop: 6, borderTop: '1px solid var(--dsw-alias-border-l1)', maxHeight: 120, overflowY: 'auto', overflowWrap: 'anywhere' },
+      pgIntentGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 },
+      pgIntent: { display: 'flex', gap: 9, alignItems: 'flex-start', padding: '9px 11px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-base)' },
+      pgIntentOk: { borderColor: 'rgba(52,211,153,.3)', background: 'rgba(52,211,153,.06)' },
+      pgIntentMark: { fontSize: 13, lineHeight: '17px', flex: '0 0 auto' },
+      pgIntentName: { fontSize: 12.5, fontWeight: 600, marginBottom: 2 },
+      pgIntentDesc: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.45 },
+      pgFoot: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--dsw-alias-border-l1)' },
+      pgHint: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.6, flex: 1 },
+      pgList: { display: 'flex', flexDirection: 'column', gap: 6 },
+      pgStatRow: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 },
+      pgStat: { display: 'flex', flexDirection: 'column', gap: 9, minWidth: 0, padding: '12px 14px', borderRadius: 9, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-secondary)' },
+      pgStatTop: { display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 0 },
+      pgStatValue: { fontSize: 19, fontWeight: 600, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' },
+      pgStatValueWarn: { color: '#fbbf24' },
+      pgStatValueBad: { color: '#f87171' },
+      pgStatLabel: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)', minWidth: 0, overflowWrap: 'anywhere' },
+      pgStatNote: { fontSize: 10.5, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.4 },
+      pgDots: { display: 'flex', gap: 4, alignItems: 'center' },
+      pgDot: { width: 9, height: 9, borderRadius: '50%', border: '1px solid var(--dsw-alias-border-l2)' },
+      pgQuote: { display: 'flex', gap: 8, padding: '10px 14px', borderRadius: 9, borderLeft: '3px solid var(--dsw-alias-state-info-primary, #3b82f6)', background: 'var(--dsw-alias-bg-secondary)' },
+      pgQuoteMark: { fontSize: 20, lineHeight: 1, color: 'var(--dsw-alias-label-secondary)', opacity: 0.5, flex: '0 0 auto' },
+      pgQuoteText: { fontSize: 12.5, lineHeight: 1.7, color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' },
+      pgListItem: { display: 'flex', gap: 10, fontSize: 12.5, lineHeight: 1.6, alignItems: 'baseline' },
+      pgListLabel: { flex: '0 0 auto', minWidth: 68, fontSize: 11.5, color: 'var(--dsw-alias-label-secondary)' },
+      pgListValue: { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
+      pgQualityGrid: { display: 'flex', alignItems: 'center', gap: 28, flexWrap: 'wrap' },
+      pgQualityNum: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 },
+      pgQualityBig: { fontSize: 26, fontWeight: 600, lineHeight: 1.1 },
+      pgQualityCap: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' },
+      pgRow: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 },
+      pgInput: { height: 30, padding: '0 9px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-base)', color: 'inherit', fontSize: 12.5 },
+      pgError: { fontSize: 13, color: '#f87171', marginBottom: 12 },
+      pgEmpty: { textAlign: 'center', padding: '64px 20px', border: '1px dashed var(--dsw-alias-border-l2)', borderRadius: 10 },
+      pgEmptyTitle: { fontSize: 16, fontWeight: 600, marginBottom: 6 },
       pageBar: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16, position: 'sticky', top: 0, zIndex: 2, background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(6px)', padding: '4px 0' },
       dash: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14, alignItems: 'start', marginTop: 16 },
       dashCard: { minWidth: 0, padding: 14, borderRadius: 10, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-base)' },
@@ -1989,19 +2061,6 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const openRightCard = () => {
-        const layout = ctx?.get ? ctx.get('layout') : null
-        if (layout?.selectPanel) layout.selectPanel(null)
-        const service = ctx?.get ? ctx.get('sidebarRight') : null
-        if (service?.openTab) service.openTab('marginguard-plan', { revealIfOpened: true })
-      }
-
-      const closeFullPage = () => {
-        const layout = ctx?.get ? ctx.get('layout') : null
-        if (layout?.selectPanel) layout.selectPanel(null)
-        if (layout?.closeRightbar) layout.closeRightbar()
-      }
-
       if (!workspace) {
         if (variant === 'card') {
           return h('div', { style: CSS.card },
@@ -2019,6 +2078,25 @@ window.__ModuleLoader__.load({
 
       const seven = state?.intent_items ?? state?.seven_questions ?? {}
       const checks = report?.checks ?? []
+      // 项数不写死：检查条数会随版本变化，写死就会像"18 项"那样过期。
+      const checkLabel = checks.length > 0 ? `重跑 ${checks.length} 项校验` : '跑锁定校验'
+      // 意图五项全绿才允许推进：这是阶段门的判据，面板只是提前告诉用户。
+      const intentAllGreen = Object.keys(seven).length > 0 && Object.values(seven).every(Boolean)
+
+      // S0 → S1：只能由用户点。走面板令牌接口，模型无法自行推进。
+      const advanceBoard = async () => {
+        if (!workspace) return
+        setBusy(true)
+        setError(null)
+        try {
+          await call('/marginguard/advance-stage', { workspace, to: 'S1' })
+          await refresh(workspace)
+        } catch (failure) {
+          setError(String(failure.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
       const lock = state?.lock ?? null
       const reverseCheck = state?.reverse_check ?? null
       const unconfirmedCount = (state?.draft?.architecture ?? []).filter(node =>
@@ -2422,7 +2500,7 @@ window.__ModuleLoader__.load({
                     h('div', { style: CSS.cardMeta }, '先跑校验，再由你发起锁定请求并确认三点。'),
                     h(LockFailurePanel, { report, error }),
                     h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-                      h('button', { style: CSS.button, disabled: busy, onClick: check }, '跑 18 项校验'),
+                      h('button', { style: CSS.button, disabled: busy, onClick: check }, checkLabel),
                       unconfirmedCount > 0
                         ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllSystemValues }, `确认 ${unconfirmedCount} 个系统建议值`)
                         : null,
@@ -2433,155 +2511,370 @@ window.__ModuleLoader__.load({
         )
       }
 
-      return h('div', { style: CSS.page },
-        h('div', { style: CSS.head },
-          h('span', { style: CSS.title }, '方案确定（S0–S2）'),
-          h('span', { style: CSS.stage }, state?.stage ?? '未开始'),
-          lock?.status === 'locked'
-            ? h('span', { style: CSS.stage }, `${lock.version} · ${lock.hash}`)
-            : lock?.base_version
-              ? h('span', { style: { ...CSS.stage, ...CSS.bad } }, `基于 ${lock.base_version} 修改中 · 未锁定`)
-              : null,
-        ),
-        h('div', { style: CSS.hint }, '需求对话 → 方案草案 → 18 项锁定校验。锁定只能由你确认；锁定的版本只读，改动先解锁、再按阶段重走、重新锁定为新版本。'),
-        h('div', { style: CSS.pageBar },
-          h('span', { style: { ...CSS.hint, marginBottom: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, workspace),
-          h('button', { style: CSS.button, disabled: busy, onClick: closeFullPage }, '← 返回对话'),
-          h('button', { style: CSS.button, disabled: busy, onClick: () => refresh(workspace) }, busy ? '读取中…' : '刷新'),
-          h('button', { style: CSS.button, disabled: busy || state === null, onClick: check }, '跑 18 项校验'),
-          h('button', { style: CSS.button, disabled: busy || state === null, onClick: runAudit }, '审计链'),
-          h('button', { style: CSS.button, disabled: busy || state === null, onClick: openRightCard }, '右侧常驻'),
-        ),
-        error ? h('div', { style: { ...CSS.bad, marginBottom: 14, fontSize: 13 } }, error) : null,
-        h(AuditPanel, { audit, onDismiss: () => setAudit(null) }),
+      // 方案分区：page 分支自己算一份（card 分支那份在它自己的作用域里）。
+      // 所有显示都从这里生成，不由模型写展示文字。
+      const sections = buildPlanSections(state?.draft ?? null)
+      // 反向检查是一份独立产物（.marginguard/reverse-check.json），补成一个分区。
+      if (reverseCheck) {
+        sections.push({
+          id: 'reverse-check',
+          title: '反向检查',
+          items: [
+            ['failure_mode', '失效路径'],
+            ['unverified_assumptions', '未验证假设'],
+            ['tradeoffs', '取舍代价'],
+            ['boundary', '边界条件'],
+          ].map(([key, label]) => ({
+            key: `reverse-${key}`,
+            label,
+            value: reverseCheck.questions?.[key]?.answer ?? '（缺）',
+            note: `依据：${reverseCheck.questions?.[key]?.basis ?? '（缺）'}`,
+          })),
+        })
+      }
 
-        lock?.status === 'locked'
-          ? h('div', { style: { ...CSS.warn, marginBottom: 16 } },
-              h('div', { style: { fontWeight: 600, marginBottom: 6 } }, `已锁定 ${lock.version} · ${lock.hash}`),
-              h('div', { style: CSS.small }, `由 ${lock.locked_by ?? 'user'} 确认；${lock.version} 只读。发现前面的缺陷时解锁，回到选定阶段重走，再锁定会生成新版本，${lock.version} 保留且哈希仍可验。`),
-              h('div', { style: { ...CSS.row, marginTop: 10, marginBottom: 0 } },
-                h('input', {
-                  style: CSS.input,
-                  placeholder: '解锁原因（必填）',
-                  value: unlockReason,
-                  onChange: event => setUnlockReason(event.target.value),
-                }),
-                h('select', {
-                  style: CSS.input,
-                  value: reentryStage,
-                  onChange: event => setReentryStage(event.target.value),
-                }, ['S1', 'S2', 'S0'].map(stage => h('option', { key: stage, value: stage }, `回到 ${stage}`))),
-                h('button', { style: CSS.button, disabled: busy, onClick: unlockBoard }, '解锁'),
-              ),
-            )
-          : lock?.status === 'lock_requested'
-            ? h('div', { style: { ...CSS.warn, marginBottom: 16 } },
-                h('div', { style: { fontWeight: 600, marginBottom: 6 } }, '模型请求锁定，等待你确认'),
-                h('div', { style: CSS.small }, `request ${lock.request_id} · 由 ${lock.requested_by} 发起`),
-                h(LockFailurePanel, { report, error }),
-                unconfirmedCount > 0
-                  ? h('button', { style: { ...CSS.button, marginTop: 8 }, disabled: busy, onClick: confirmAllSystemValues }, `确认 ${unconfirmedCount} 个系统建议值`)
-                  : null,
-                h('div', { style: { ...CSS.row, marginTop: 10, marginBottom: 6, flexWrap: 'wrap' } },
-                  checkbox('function_matches', '功能与需求一致'),
-                  checkbox('constraints_accepted', '尺寸/成本/工期可接受'),
-                  checkbox('risks_accepted', '已阅读并接受风险'),
-                ),
-                h('button', { style: CSS.primary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(false) }, '确认锁定'),
-              )
-            : h('div', { style: { ...CSS.warn, marginBottom: 16 } },
-                h('div', { style: { fontWeight: 600, marginBottom: 6 } },
-                  lock?.base_version ? `基于 ${lock.base_version} 修改中 · 未锁定` : '尚未锁定'),
-                h('div', { style: CSS.small },
-                  lock?.base_version
-                    ? `回退阶段 ${lock.reentry_stage ?? 'S1'}；改完重新跑校验、重新锁定，新版本会保留 ${lock.base_version}。`
-                    : '先跑校验，再由你发起锁定请求并确认三点。'),
-                h(LockFailurePanel, { report, error }),
-                unconfirmedCount > 0
-                  ? h('button', { style: { ...CSS.button, marginTop: 10 }, disabled: busy, onClick: confirmAllSystemValues }, `确认 ${unconfirmedCount} 个系统建议值`)
-                  : null,
-                h('button', { style: { ...CSS.primary, marginTop: 10 }, disabled: busy, onClick: requestLockForUser }, '请求锁定'),
-              ),
+      // ── 阶段：只显示当前阶段该看的东西 ──────────────────────────
+      const stage = state?.stage ?? 'S0'
+      const STAGE_ORDER = ['S0', 'S1', 'S2']
+      const STAGE_NAME = { S0: '需求', S1: '方案', S2: '锁定' }
 
-        // Structure is checked by the host, not by the model: the panel shows
-        // exactly what a tool call would see.
-        structure && !structure.initialized
-          ? h('div', { style: { ...CSS.warn, marginBottom: 16 } },
-              h('div', { style: { marginBottom: 6 } }, '这个工作区还不是 MarginGuard 项目'),
-              structure.missing?.length ? h('div', { style: CSS.small }, `待建：${structure.missing.join('、')}`) : null,
-              structure.unexpected?.length
-                ? h('div', { style: { ...CSS.small, ...CSS.bad } },
-                    `不合规（不会自动处理）：${structure.unexpected.join('、')}`,
-                  )
-                : null,
-              !structure.unexpected?.length
-                ? h('button', { style: { ...CSS.primary, marginTop: 8 }, disabled: busy, onClick: setup },
-                    '建立目录结构（只增不改）',
-                  )
+      const lockChip = (() => {
+        if (lock?.status === 'locked') return h('span', { style: { ...CSS.pgChip, color: '#34d399', borderColor: 'rgba(52,211,153,.4)' } }, `${lock.version} · 已锁定`)
+        if (lock?.status === 'lock_requested') return h('span', { style: { ...CSS.pgChip, color: '#fbbf24', borderColor: 'rgba(251,191,36,.4)' } }, '待你确认锁定')
+        if (lock?.base_version) return h('span', { style: CSS.pgChip }, `基于 ${lock.base_version} 修改中`)
+        return h('span', { style: CSS.pgChip }, '未锁定')
+      })()
+
+      // 点标题回到对话：方案是在对话里谈出来的，这里只是看和确认。
+      const goTalk = () => {
+        const svc = ctx?.get ? ctx.get('layout') : null
+        if (svc?.selectPanel) svc.selectPanel(null)
+      }
+
+      // ── 页头 ────────────────────────────────────────────
+      const header = h('div', { style: CSS.pgHead },
+        h('span', { style: CSS.pgTitle }, '方案确定'),
+        h('div', { style: CSS.pgStages },
+          STAGE_ORDER.map((st, i) => {
+            const done = STAGE_ORDER.indexOf(stage) > i
+            const on = stage === st
+            return h('span', { key: st, style: CSS.pgStageWrap },
+              h('span', { style: { ...CSS.pgDot, ...(on ? CSS.pgDotOn : done ? CSS.pgDotDone : {}) } },
+                done ? '✓' : String(i + 1)),
+              h('span', { style: { ...CSS.pgStageName, ...(on ? CSS.pgStageNameOn : {}) } }, STAGE_NAME[st]),
+              i < STAGE_ORDER.length - 1
+                ? h('span', { style: { ...CSS.pgStageLine, ...(done ? CSS.pgStageLineDone : {}) } })
                 : null,
             )
-          : null,
+          }),
+        ),
+        h('span', { style: { flex: 1 } }),
+        lockChip,
+      )
 
-        h(PlanDashboard, { state, report, reverseCheck, pageLayout }),
+      const bar = h('div', { style: CSS.pgBar },
+        h('span', { style: CSS.pgPath }, workspace),
+        h('button', { style: CSS.pgBtn, disabled: busy, onClick: () => refresh(workspace) }, busy ? '读取中…' : '刷新'),
+        h('button', { style: CSS.pgBtn, disabled: busy || state === null, onClick: check }, checkLabel),
+        h('button', { style: CSS.pgBtn, disabled: busy || state === null, onClick: runAudit }, '审计链'),
+      )
 
-        h('details', { style: { marginTop: 16 } },
-          h('summary', { style: { cursor: 'pointer', fontSize: 12, color: 'var(--dsw-alias-label-secondary)' } }, '详细字段 / 原始 spec'),
-          h('div', { style: CSS.grid },
-            Object.entries(seven).map(([key, done]) =>
-              h('div', { key, style: CSS.chip },
-                h('span', { style: done ? CSS.ok : CSS.bad }, done ? '✓ ' : '○ '),
-                key,
-              ),
-            ),
+      // ── 意图五项：S0 的主角 ──────────────────────────────
+      const INTENT_LABEL = { goal: '目标', constraints: '约束', acceptance: '验收', exclusions: '不做', unresolved: '待定' }
+      const draftSpec = state?.draft ?? {}
+      /** 把任意结构压成一行可读文本。所有内容来自 spec 字段，不写展���文字。 */
+      const flat = value => {
+        if (value === null || value === undefined || value === '') return ''
+        if (Array.isArray(value)) return value.map(flat).filter(Boolean).join('；')
+        if (typeof value === 'object') {
+          if (value.value !== undefined) return flat(value.value)
+          if (value.check !== undefined) return flat(value.check)
+          if (value.item !== undefined) return flat(value.item)
+          if (value.if !== undefined) return `${value.if} → ${flat(value.effect)}`
+          if (value.name !== undefined) return `${value.name}（${flat(value.effect) ?? ''}）`
+          return Object.values(value).map(flat).filter(Boolean).join('；')
+        }
+        return String(value)
+      }
+      /** 每项的具体内容：读 spec 里对应的字段。 */
+      const INTENT_CONTENT = {
+        goal: () => flat(draftSpec.goal?.raw),
+        constraints: () => [draftSpec.constraints?.board, draftSpec.constraints?.cost, draftSpec.constraints?.environment]
+          .map(flat).filter(Boolean).join('；'),
+        acceptance: () => Object.entries(draftSpec.acceptance ?? {})
+          .filter(([, v]) => v && v.required)
+          .map(([gate, v]) => `${gate}：${(v.items ?? []).map(i => flat(i.check ?? i)).filter(Boolean).join('、') || '已声明'}`)
+          .join('；'),
+        exclusions: () => flat(draftSpec.exclusions),
+        unresolved: () => (draftSpec.unresolved ?? [])
+          .map(u => `${flat(u.item ?? u.path ?? '待定')}（${(u.branches ?? []).length} 个备选）`)
+          .join('；'),
+      }
+      const intentEntries = Object.entries(seven)
+      const missingIntent = intentEntries.filter(([, ok]) => !ok)
+
+      // ── 意图：五张小卡，每张只有状态 + 一个数字，详细内容折叠 ──────
+      // 文字堆在一起没人看。这里先给"够不够"的一眼判断，需要细节再展开。
+      const INTENT_METRIC = {
+        goal: () => {
+          const raw = String(draftSpec.goal?.raw ?? '').trim()
+          return raw ? `${raw.length} 字` : '未填'
+        },
+        constraints: () => {
+          const c = draftSpec.constraints ?? {}
+          const n = [c.board, c.cost, c.environment].filter(v => v != null).length
+          return n > 0 ? `${n} / 3 类` : '未填'
+        },
+        acceptance: () => {
+          const gates = Object.entries(draftSpec.acceptance ?? {}).filter(([, v]) => v?.required)
+          const items = gates.reduce((sum, [, v]) => sum + (v.items?.length ?? 0), 0)
+          return gates.length > 0 ? `${gates.length} 门 · ${items} 条` : '未填'
+        },
+        exclusions: () => `${(draftSpec.exclusions ?? []).length} 条`,
+        unresolved: () => {
+          const list = draftSpec.unresolved ?? []
+          if (list.length === 0) return '无待定'
+          const branches = list.reduce((sum, u) => sum + (u.branches?.length ?? 0), 0)
+          return `${list.length} 项 · ${branches} 备选`
+        },
+      }
+
+      const intentCard = h('div', { style: CSS.pgCard },
+        h('div', { style: CSS.pgCardHead },
+          h('span', { style: CSS.pgCardTitle }, '意图'),
+          h('span', { style: CSS.pgCardCount }, `${intentEntries.length - missingIntent.length} / ${intentEntries.length}`),
+          h('span', { style: { flex: 1 } }),
+          // 进度条：比数字更快看出差距
+          h('div', { style: CSS.pgProgressTrack },
+            h('div', {
+              style: {
+                ...CSS.pgProgressFill,
+                width: `${(intentEntries.length - missingIntent.length) / Math.max(1, intentEntries.length) * 100}%`,
+              },
+            }),
           ),
-
-          state?.quality
-            ? h('div', { style: CSS.hint },
-                `完整度 ${(state.quality.completeness * 100).toFixed(0)}% · 可追溯 ${(state.quality.traceability * 100).toFixed(0)}% · 风险 ${state.quality.assumptions_exposed} 条`)
-            : null,
-
-          checks.length
-            ? h('div', null,
-                h('div', { style: { ...CSS.title, fontSize: 14, marginBottom: 8 } },
-                  report.can_lock ? '可以锁定' : report.summary,
-                ),
-                report.soft_failures.length
-                  ? h('div', { style: { ...CSS.row, marginTop: 4 } },
-                      h('span', { style: { ...CSS.hint, marginBottom: 0 } }, `建议项未过：${report.soft_failures.join('、')}`),
-                      h('button', { style: CSS.button, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(true) }, '接受建议项并确认锁定'),
-                    )
-                  : null,
-                h('ul', { style: CSS.list },
-                  checks.map(item =>
-                    h('li', { key: item.id, style: item.ok ? CSS.ok : CSS.bad },
-                      `${item.ok ? '✓' : '✗'} ${item.id} · ${item.message}`,
-                      item.details?.length ? h('div', { style: { ...CSS.hint, marginBottom: 0 } }, item.details.join('；')) : null,
-                    ),
-                  ),
-                ),
-              )
-            : null,
-
-          h('div', { style: { ...CSS.title, fontSize: 14, margin: '18px 0 8px' } }, '草案'),
-          h('pre', { style: CSS.pre }, state?.draft ? JSON.stringify(state.draft, null, 2) : '（还没有草案）'),
         ),
-
-        versions.length
-          ? h('div', null,
-              h('div', { style: { ...CSS.title, fontSize: 14, margin: '18px 0 8px' } }, '版本历史'),
-              h('ul', { style: CSS.list },
-                versions.map(entry =>
-                  h('li', { key: entry.version, style: entry.intact ? CSS.ok : CSS.bad },
-                    `v${entry.version} · ${entry.hash ?? '无 manifest'}${entry.intact ? '' : '（哈希不符，文件被改过）'}`,
-                    entry.locked_at ? h('span', { style: CSS.hint }, ` · ${entry.locked_at}`) : null,
-                    entry.intact && entry.version !== (state?.spec_version ?? '').replace('v', '')
-                      ? h('button', { style: { ...CSS.button, height: 22, marginLeft: 8, fontSize: 12 }, disabled: busy, onClick: () => rollbackTo(entry.version) }, '回退到此')
-                      : null,
-                  ),
-                ),
+        h('div', { style: CSS.pgIntentRow },
+          intentEntries.map(([key, ok]) => {
+            const [open, setOpen] = [expanded[`intent-${key}`], v => setExpanded(e => ({ ...e, [`intent-${key}`]: v }))]
+            return h('button', {
+              key,
+              style: { ...CSS.pgIntentTile, ...(ok ? CSS.pgIntentTileOk : CSS.pgIntentTileOff), ...(open ? CSS.pgIntentTileOpen : {}) },
+              onClick: () => setOpen(!open),
+              title: ok ? '点击展开内容' : '这一项还没谈清',
+            },
+              h('div', { style: CSS.pgIntentTileTop },
+                h('span', { style: { ...CSS.pgIntentDot, background: ok ? '#34d399' : '#f87171' } }),
+                h('span', { style: CSS.pgIntentTileName }, INTENT_LABEL[key] ?? key),
               ),
+              h('div', { style: CSS.pgIntentTileMetric }, INTENT_METRIC[key]?.() ?? ''),
+              open
+                ? h('div', { style: CSS.pgIntentTileBody }, INTENT_CONTENT[key]?.() || '（未谈）')
+                : null,
             )
-          : null,
+          }),
+        ),
+        h('div', { style: CSS.pgFoot },
+          h('span', { style: CSS.pgHint },
+            intentAllGreen ? '需求已谈清' : `还差 ${missingIntent.length} 项：${missingIntent.map(([k]) => INTENT_LABEL[k]).join('、')}`),
+          h('button', {
+            style: intentAllGreen ? CSS.pgPrimary : { ...CSS.pgBtn, opacity: 0.45, cursor: 'not-allowed' },
+            disabled: busy || !intentAllGreen,
+            onClick: advanceBoard,
+            title: intentAllGreen ? '进入 S1，开始写功能与电源树' : '意图五项谈完才能进入下一阶段',
+          }, `进入${STAGE_NAME.S1}阶段 →`),
+        ),
+      )
+
+      // ── 目标与质量：S0 的辅助信息 ─────────────────────────
+      // 原始愿望：用户的原话，一行窄条，不占大块版面。
+      const goalCard = draftSpec.goal?.raw
+        ? h('div', { style: CSS.pgQuote },
+            h('span', { style: CSS.pgQuoteMark }, '“'),
+            h('span', { style: CSS.pgQuoteText }, draftSpec.goal.raw),
+          )
+        : null
+
+      // ── 方案体检：三格，每格一个图形 + 一句话，不堆数字 ──────
+      // 注意：前两格用决策账本（累计历史），第三格必须用**当前草案**的
+      // 校验结果，不能用账本计数。账本里同一个路径可能先无来源写入、后被
+      // 带来源改写，旧那条还留着——190 条历史不等于 190 个现存问题。
+      const counts = state?.decision_counts ?? {}
+      const writeCount = (counts.user ?? 0) + (counts.model_confirmed ?? 0)
+        + (counts.model_unconfirmed ?? 0) + (counts.none ?? 0)
+      const sourceCheck = (state?.draft_validation ?? []).find(c => c.id === 'draft.source_present')
+      const missingSource = sourceCheck && !sourceCheck.ok ? (sourceCheck.details ?? []).length : 0
+      const intentDone = intentEntries.length - missingIntent.length
+      const qualityCard = h('div', { style: CSS.pgStatRow },
+        // ① 意图：5 点阵，缺的点是空心
+        h('div', { style: CSS.pgStat },
+          h('div', { style: CSS.pgStatTop },
+            h('span', { style: CSS.pgStatValue }, `${intentDone}/${intentEntries.length}`),
+            h('span', { style: CSS.pgStatLabel }, '意图已谈清'),
+          ),
+          h('div', { style: CSS.pgDots, title: intentEntries.map(([k, ok]) => `${INTENT_LABEL[k]} ${ok ? '✓' : '×'}`).join(' · ') },
+            intentEntries.map(([key, ok]) => h('span', {
+              key,
+              style: { ...CSS.pgDot, background: ok ? '#34d399' : 'transparent' },
+            })),
+          ),
+          h('div', { style: CSS.pgStatNote },
+            missingIntent.length === 0 ? '五项都有答案' : `缺 ${missingIntent.map(([k]) => INTENT_LABEL[k]).join('、')}`),
+        ),
+        // ② 来源：堆叠条，四类各一段（历史累计，标题写明）
+        h('div', { style: CSS.pgStat },
+          h('div', { style: CSS.pgStatTop },
+            h('span', { style: CSS.pgStatValue }, `${writeCount}`),
+            h('span', { style: CSS.pgStatLabel }, '次写入留痕'),
+          ),
+          writeCount === 0
+            ? h('div', { style: { ...CSS.pgStatNote } }, '还没有任何写入')
+            : h('div', { style: { ...CSS.segBar, height: 9 } },
+                [
+                  ['user', '#34d399', '用户定'],
+                  ['model_confirmed', '#60a5fa', 'AI·已确认'],
+                  ['model_unconfirmed', '#fbbf24', 'AI·待确认'],
+                  ['none', '#f87171', '无来源'],
+                ].map(([kind, color, label]) => {
+                  const n = counts[kind] ?? 0
+                  return n === 0 ? null : h('div', {
+                    key: kind,
+                    title: `${label} ${n}`,
+                    style: { ...CSS.seg, width: `${(n / writeCount) * 100}%`, background: color },
+                  })
+                }),
+              ),
+          h('div', { style: CSS.pgStatNote },
+            writeCount === 0 ? '—' : `用户 ${counts.user ?? 0} · AI 已确认 ${counts.model_confirmed ?? 0}`),
+        ),
+        // ③ 现存问题：读当前草案的校验结果，不是账本
+        h('div', { style: CSS.pgStat },
+          h('div', { style: CSS.pgStatTop },
+            h('span', {
+              style: { ...CSS.pgStatValue, ...(missingSource > 0 ? CSS.pgStatValueWarn : {}) },
+            }, String(missingSource)),
+            h('span', { style: CSS.pgStatLabel }, '处缺来源'),
+          ),
+          h('div', { style: CSS.pgStatNote },
+            missingSource === 0
+              ? '当前草案每个值都说得清来源'
+              : (() => {
+                  const gates = (sourceCheck?.details ?? []).filter(d => String(d).startsWith('acceptance.')).length
+                  const rest = missingSource - gates
+                  return [gates ? `验收判据 ${gates} 条` : null, rest > 0 ? `其他 ${rest} 处` : null]
+                    .filter(Boolean).join(' · ') + '待补'
+                })()),
+        ),
+      )
+
+      // ── 锁定面板：只在 S2 出现 ───────────────────────────
+      const lockPanel = lock?.status === 'locked'
+        ? h('div', { style: CSS.pgCard },
+            h('div', { style: CSS.pgCardHead },
+              h('span', { style: CSS.pgCardTitle }, '已锁定'),
+              h('span', { style: CSS.pgCardCount }, `${lock.version} · ${lock.hash}`),
+            ),
+            h('div', { style: CSS.pgHint },
+              `由 ${lock.locked_by ?? 'user'} 确认；${lock.version} 只读。要改方案必须先解锁，重走阶段后锁定会生成新版本，旧版本保留且哈希仍可验。`),
+            h('div', { style: CSS.pgRow },
+              h('input', { style: CSS.pgInput, placeholder: '解锁原因（必填）', value: unlockReason, onChange: e => setUnlockReason(e.target.value) }),
+              h('select', { style: CSS.pgInput, value: reentryStage, onChange: e => setReentryStage(e.target.value) },
+                STAGE_ORDER.slice().reverse().map(st => h('option', { key: st, value: st }, `回到 ${st}`))),
+              h('button', { style: CSS.pgBtn, disabled: busy, onClick: unlockBoard }, '解锁'),
+            ),
+          )
+        : lock?.status === 'lock_requested'
+          ? h('div', { style: CSS.pgCard },
+              h('div', { style: CSS.pgCardHead },
+                h('span', { style: CSS.pgCardTitle }, '模型请求锁定'),
+                h('span', { style: CSS.pgCardCount }, `request ${String(lock.request_id ?? '').slice(0, 8)}…`),
+              ),
+              h('div', { style: CSS.pgHint }, '确认这三件事后才会锁定。锁定后方案只读，改动需解锁重走。'),
+              h(LockFailurePanel, { report, error }),
+              unconfirmedCount > 0
+                ? h('button', { style: { ...CSS.pgBtn, marginTop: 8 }, disabled: busy, onClick: confirmAllSystemValues },
+                    `确认 ${unconfirmedCount} 个系统建议值`)
+                : null,
+              h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
+                checkbox('function_matches', '功能与需求一致'),
+                checkbox('constraints_accepted', '尺寸 / 成本 / 工期可接受'),
+                checkbox('risks_accepted', '已阅读并接受风险'),
+              ),
+              h('button', { style: CSS.pgPrimary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(false) },
+                confirmationReady ? '确认锁定' : '请先勾选以上三项'),
+            )
+          : h('div', { style: CSS.pgCard },
+              h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '锁定')),
+              h('div', { style: CSS.pgHint },
+                lock?.base_version
+                  ? `基于 ${lock.base_version} 修改中（回退阶段 ${lock.reentry_stage ?? 'S1'}）。改完重新跑校验并锁定，会生成保留 ${lock.base_version} 的新版本。`
+                  : '先跑校验，再由你在面板发起锁定并确认三点。模型不能自锁。'),
+              h(LockFailurePanel, { report, error }),
+              unconfirmedCount > 0
+                ? h('button', { style: { ...CSS.pgBtn, marginTop: 10 }, disabled: busy, onClick: confirmAllSystemValues },
+                    `确认 ${unconfirmedCount} 个系统建议值`)
+                : null,
+              h('button', { style: { ...CSS.pgPrimary, marginTop: 10 }, disabled: busy, onClick: requestLockForUser }, '请求锁定'),
+            )
+
+      // ── 未初始化工作区 ──────────────────────────────────
+      const setupCard = structure && !structure.initialized
+        ? h('div', { style: CSS.pgCard },
+            h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '工作区还没初始化')),
+            h('div', { style: CSS.pgHint },
+              structure.missing?.length ? `待建：${structure.missing.join('、')}` : '目录结构不完整'),
+            structure.unexpected?.length
+              ? h('div', { style: { ...CSS.pgHint, color: '#f87171' } }, `不合规（不会自动处理）：${structure.unexpected.join('、')}`)
+              : null,
+            !structure.unexpected?.length
+              ? h('button', { style: { ...CSS.pgPrimary, marginTop: 10 }, disabled: busy, onClick: setup }, '建立目录结构（只增不改）')
+              : null,
+          )
+        : null
+
+      // ── S0：只有意图、目标、质量 ────────────────────────
+      const s0Body = state?.draft
+        ? h('div', { style: CSS.pgBody }, intentCard, goalCard, qualityCard, setupCard)
+        : h('div', { style: CSS.pgBody },
+            setupCard,
+            h('div', { style: CSS.pgEmpty },
+              h('div', { style: CSS.pgEmptyTitle }, '还没有方案'),
+              h('div', { style: CSS.pgHint }, '方案是在对话里谈出来的。回到对话，告诉 AI 你想做什么板子。'),
+              h('button', { style: { ...CSS.pgPrimary, marginTop: 16 }, onClick: goTalk }, '回到对话'),
+            ),
+          )
+
+      // ── S1 起：完整分区 + 该阶段的收尾动作 ───────────────
+      // 简化渲染：只显示每项的 label / value / note。card 分支里那套
+      // 内联编辑、折叠、图表是给窄侧栏设计的，page 视图不需要。
+      const renderSimpleSection = section => h('div', { key: section.id, style: CSS.pgCard },
+        h('div', { style: CSS.pgCardHead },
+          h('span', { style: CSS.pgCardTitle }, section.title),
+          h('span', { style: CSS.pgCardCount }, `${section.items.length} 条`),
+        ),
+        h('div', { style: CSS.pgList },
+          section.items.map(item => h('div', { key: item.key, style: CSS.pgListItem },
+            h('span', { style: CSS.pgListLabel }, item.label ?? ''),
+            h('div', { style: { flex: 1, minWidth: 0 } },
+              h('div', { style: CSS.pgListValue }, item.value ?? ''),
+              item.note ? h('div', { style: CSS.pgItemNote }, item.note) : null,
+            ),
+          )),
+        ),
+      )
+
+      const detailBody = h('div', { style: CSS.pgBody },
+        sections.filter(s => s.id !== 'goal').map(renderSimpleSection),
+        stage === 'S2' ? lockPanel : null,
+        setupCard,
+      )
+
+      return h('div', { style: CSS.page },
+        header,
+        bar,
+        error ? h('div', { style: { ...CSS.bad, marginBottom: 12, fontSize: 13 } }, error) : null,
+        h(AuditPanel, { audit, onDismiss: () => setAudit(null) }),
+        stage === 'S0' ? s0Body : detailBody,
       )
     }
 
