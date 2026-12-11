@@ -53,6 +53,11 @@ const CONTAINER_RULES = [
   { pattern: /^design_estimates$/, allow: ['object', 'null'], note: 'design_estimates 是对象' },
   { pattern: /^thermal$/, allow: ['object', 'null'], note: 'thermal 是对象' },
   { pattern: /^constraints$/, allow: ['object', 'null'], note: 'constraints 是对象' },
+  // 2026-12-12：`constraints.board = 123` 被接受了。顶层 rule 只管
+  // `constraints` 本身，子键没有任何类型约束，于是一个数字覆盖掉了整条
+  // 约束（并把来源一起抹掉）。契约允许两种写法：`{value, source}` 对象，
+  // 或字符串数组；其他一律拒绝。
+  { pattern: /^constraints\.(?:board|cost|environment)$/, allow: ['object', 'array', 'null'], note: '约束是对象 {value, source} 或字符串数组' },
   { pattern: /^quality$/, allow: ['object', 'null'], note: 'quality 是对象' },
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.id$/, allow: ['string'] },
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.kind$/, allow: ['string'] },

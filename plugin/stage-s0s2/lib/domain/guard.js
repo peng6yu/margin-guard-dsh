@@ -140,8 +140,18 @@ function scriptCandidates(command) {
   return candidates
 }
 
-/** Anything that could reach the user-only lock API. `lock-check` is read-only and allowed. */
-const LOCK_REACH = /marginguard\/(?:lock|unlock|rollback)(?![\w-])/
+/**
+ * Anything that reaches a user-only endpoint — including the token that
+ * unlocks them.
+ *
+ * `advance-stage` was missing: 2026-12-12 a test showed
+ * `curl -X POST -H "X-MG-Panel: $(cat /tmp/tok.txt)" .../advance-stage` went
+ * through, because the old pattern only knew lock/unlock/rollback. And
+ * `/token` itself must be denied too: it is a plain GET with no auth, so a
+ * model that can fetch it and then present it defeats the whole "only the
+ * panel can lock" rule in two commands.
+ */
+const LOCK_REACH = /marginguard\/(?:lock|unlock|rollback|advance-stage|token)(?![\w-])/
 
 function pathsInCommand(command) {
   if (typeof command !== 'string') return []
@@ -149,7 +159,62 @@ function pathsInCommand(command) {
   for (const match of command.matchAll(/(?:^|[\s=])((?:\.{0,2}\/)?[\w./@-]*board[\w./@-]*)/g)) {
     found.push(match[1])
   }
+  // `cd board && echo x > spec/v1.json`: the target carries no "board" of its
+  // own, so the pattern above misses it. Resolve `cd` prefixes and every write
+  // operand relative to wherever the shell would be standing. `.marginguard`
+  // is resolved the same way — it has no "board" either.
+  let cwd = ''
+  const segments = String(command).split(/&&|\|\||;|\n/)
+  for (const segment of segments) {
+    const cd = segment.match(/\bcd\s+(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))/)
+    if (cd) {
+      const target = cd[1] ?? cd[2] ?? cd[3]
+      if (target && !target.startsWith('-')) {
+        cwd = target.startsWith('/') ? target : normalizeRel(cwd, target)
+        if (!found.includes(cwd)) found.push(cwd)
+      }
+    }
+    for (const redir of segment.matchAll(/(?:>>?|(?<![<>])\btee\s+(?:-a\s+)?)\s*(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))/g)) {
+      const target = redir[1] ?? redir[2] ?? redir[3]
+      if (!target || target.includes('$') || target === '/dev/null') continue
+      const resolved = normalizeRel(cwd, target)
+      if (!found.includes(resolved)) found.push(resolved)
+    }
+    // `rm`/`mv`/`cp` name their operand as a bare argument, no redirection.
+    for (const fileOp of segment.matchAll(/\b(?:rm|mv|cp|chmod|chown|truncate|unlink)\s+(?:-\S+\s+)*(.+)$/g)) {
+      const rest = fileOp[1]
+      for (const token of rest.matchAll(/(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))/g)) {
+        const target = token[1] ?? token[2] ?? token[3]
+        if (!target || target.startsWith('-') || target.includes('$')) continue
+        const resolved = normalizeRel(cwd, target)
+        if (!found.includes(resolved)) found.push(resolved)
+      }
+    }
+    // A write hides inside `cd x && ...` only when the segment *changes* files.
+    // A pure `ls board && cat board/spec/v1.json` must stay readable: reads are
+    // never denied. So the resolved `cd`/operand paths above are only fed to the
+    // write check when the command actually mutates (redirect or file op).
+  }
   return found
+}
+
+/** Does this command write or delete anything at all? */
+function mutatesAnything(command) {
+  if (typeof command !== 'string') return false
+  return /(?:>>?|\btee\s|\brm\b|\bmv\b|\bcp\b|\bchmod\b|\bchown\b|\btruncate\b|\bunlink\b)/.test(command)
+}
+
+/** Join a relative target onto a relative cwd, then normalise `.` / `..`. */
+function normalizeRel(cwd, target) {
+  const base = target.startsWith('/') ? [] : (cwd ? cwd.split('/').filter(Boolean) : [])
+  const parts = target.split('/').filter(Boolean)
+  const out = base.slice()
+  for (const part of parts) {
+    if (part === '.') continue
+    if (part === '..') out.pop()
+    else out.push(part)
+  }
+  return out.join('/')
 }
 
 /** Build the guard for one workspace root. */
@@ -193,7 +258,11 @@ export function boardGuard(workspaceOf) {
         const rel = relativeTo(workspace, candidate)
         if (rel === null) continue
         const dir = ownedDir(rel)
-        if (dir !== null && PRODUCT_OWNED.has(dir)) {
+        if (dir === null || !mutatesAnything(command)) continue
+        // Product-owned dirs are never hand-written; `.marginguard` is too
+        // (it holds the lock/event state), even though it is not in
+        // PRODUCT_OWNED — that set only names the two *rendered* ones.
+        if (PRODUCT_OWNED.has(dir) || dir === '.marginguard') {
           return (
             `${dir} 只能由工具写入，bash 不能碰：${rel}。` +
             '定时任务/脚本要改方案，请调 mg_lock 或 mg_spec_patch。'

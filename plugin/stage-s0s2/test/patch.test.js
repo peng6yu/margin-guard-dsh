@@ -51,3 +51,17 @@ test('合法的叶子写入仍被允许', () => {
   assert.equal(checkPatchShape('acceptance.G2.derating', 0.8).ok, true)
   assert.equal(checkPatchShape('power_tree.rails.3v3', { kind: 'ldo', vout: 3.3 }).ok, true)
 })
+
+// ── 2026-12-12：constraints 子键没有类型约束 ────────────────────────
+// 实测 `constraints.board = 123` 被接受，把整条约束连同它的 source 一起
+// 覆盖成一个数字。顶层 `constraints` 的规则管不到子键。
+
+test('constraints 子键不许写成标量', () => {
+  assert.equal(checkPatchShape('constraints.board', 123).ok, false)
+  assert.equal(checkPatchShape('constraints.cost', true).ok, false)
+})
+
+test('constraints 子键的两种合法写法都放行', () => {
+  assert.equal(checkPatchShape('constraints.board', ['板框 25mm']).ok, true)
+  assert.equal(checkPatchShape('constraints.board', { value: ['板框 25mm'], source: 'user_stated' }).ok, true)
+})
