@@ -105,7 +105,7 @@ export const MARGINGUARD_S0S2_GUIDANCE = `# MarginGuard S0–S2 工作规范
    | 「architecture」 | 数组，每项 「{path, state, blocking, choice?, reason?, decided_by?, confirmed_at?}」 |
    | 「power_tree.rails.<名>.vout」 / 「vin」 / 「vmin」 / 「vmax」 | 数字 |
    | 「power_tree.rails.<名>.source」 | 对象 「{type, derivation?, confirmed_at?}」，**和数值同级单独写** |
-   | 「constraints.board」 / 「.cost」 / 「.environment」 | 数组（字符串数组或对象数组均可） |
+   | 「constraints.board」 / 「.cost」 / 「.environment」 | 对象 「{value, source}」，**必须带 source**；裸数组/字符串不合规 |
    | 「interfaces」 | 数组，每项 「{name, pins, voltage?, constraints?, sheets?}」 |
    | 「parts」 | 数组，每项 「{desig, requirement, part_number?, lcsc?, params?, pins?}」 |
    | 「blocks.definitions.<名>」 | 对象 「{version, ports, parts[], ...}」 |
@@ -122,6 +122,8 @@ export const MARGINGUARD_S0S2_GUIDANCE = `# MarginGuard S0–S2 工作规范
 
    **数值必须有来源**：写了一个没有 source 的裸数字，「mg_state」 会把它列为
    "未标来源"，用户看到的就是一条说不清谁定的值。
+   - **约束层（constraints.board/cost/environment）一律写成 {value, source}**：
+     裸字符串数组能说清内容、说不清是谁定的，S0 会报缺来源、锁定时 5b 硬挡。
    - model_derived 值必须有 derivation，锁定前必须有 confirmed_at；
    - 器件事实必须 datasheet / cli_library + 四要素 + snapshot；
    - 价格/库存必须 cli_library + snapshot + fetched_at。

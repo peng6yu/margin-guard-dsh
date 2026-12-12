@@ -635,3 +635,50 @@ test('advanceStage moves S0 to S1 and unlocks functions', async () => {
   assert.equal((await readState(root)).stage, 'S1')
   assert.equal((await patchDraft(root, { path: 'functions', value: [{ id: 'F1' }] })).ok, true)
 })
+
+// ── 2026-12-12：用户裁定「约束层必须带来源」 ──────────────────────────
+// 裸字符串数组能说清内容、说不清是谁定的。对象 {value, source} 才合法。
+
+test('source_present requires a source on bare-array constraints', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  spec.constraints.cost = ['BOM ≤20 元']
+  const r = validateDraft(spec).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, false, '裸数组约束必须被报出来')
+  assert.ok(r.details.some(d => d.includes('constraints.cost')), JSON.stringify(r.details))
+})
+
+test('source_present passes an object-constraint that carries its source', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  spec.constraints.cost = { value: ['BOM ≤20 元'], source: 'user_stated' }
+  const r = validateDraft(spec).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, true, JSON.stringify(r.details))
+})
+
+test('source_present still rejects an object-constraint with no source', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  spec.constraints.environment = { value: ['0–70℃'] }
+  const r = validateDraft(spec).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, false)
+  assert.ok(r.details.some(d => d.includes('constraints.environment')))
+})
+
+test('lock check 5b rejects unsourced constraints even when the draft check is soft', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateLock } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  spec.constraints.cost = ['BOM ≤20 元']
+  const report = validateLock(spec, { pinned: { snapshots: [] } }, null)
+  const gate = report.checks.find(c => c.id === '5b.constraint_source')
+  assert.equal(gate.ok, false)
+  assert.equal(gate.hard, true, '锁定时这条必须是硬项')
+})

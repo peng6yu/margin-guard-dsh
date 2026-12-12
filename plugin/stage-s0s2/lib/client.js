@@ -2759,10 +2759,23 @@ window.__ModuleLoader__.load({
             missingSource === 0
               ? '当前草案每个值都说得清来源'
               : (() => {
-                  const gates = (sourceCheck?.details ?? []).filter(d => String(d).startsWith('acceptance.')).length
-                  const rest = missingSource - gates
-                  return [gates ? `验收判据 ${gates} 条` : null, rest > 0 ? `其他 ${rest} 处` : null]
-                    .filter(Boolean).join(' · ') + '待补'
+                  const details = (sourceCheck?.details ?? []).map(String)
+                  const buckets = [
+                    ['constraints.', '约束'],
+                    ['acceptance.', '验收判据'],
+                    ['design_estimates.', '设计估算'],
+                    ['power_tree.', '电源'],
+                    ['parts.', '器件'],
+                  ]
+                  const parts = []
+                  let counted = 0
+                  for (const [prefix, label] of buckets) {
+                    const n = details.filter(d => d.startsWith(prefix)).length
+                    if (n > 0) { parts.push(`${label} ${n}`); counted += n }
+                  }
+                  const rest = missingSource - counted
+                  if (rest > 0) parts.push(`其他 ${rest}`)
+                  return `${parts.join(' · ')} 待补来源`
                 })()),
         ),
       )

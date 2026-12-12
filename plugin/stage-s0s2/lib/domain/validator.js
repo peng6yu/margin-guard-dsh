@@ -113,7 +113,20 @@ export function validateDraft(maybeSpec) {
   // 账本里全是 none，用户看不出谁定的。
   const missingSource = []
   for (const { kind, path, value } of iterStructuredValues(spec)) {
-    if (kind !== 'design' || value == null || typeof value !== 'object' || Array.isArray(value)) continue
+    if (kind !== 'design' || value == null) continue
+    // 约束层：只有 `{value, source}` 带来源。裸数组 / 字符串能说清内容，
+    // 说不清是谁定的。2026-12-12 用户裁定必须带来源。
+    if (path.startsWith('constraints.')) {
+      const isObject = typeof value === 'object' && !Array.isArray(value)
+      const sourced = isObject && (value.source !== undefined || value.decided_by !== undefined)
+      if (!sourced) {
+        missingSource.push(`${path}: ${Array.isArray(value) || typeof value === 'string'
+          ? '约束写成数组/字符串，没有来源；改成 {value, source} 并写明谁定的'
+          : '有数值但缺 source'}`)
+      }
+      continue
+    }
+    if (typeof value !== 'object' || Array.isArray(value)) continue
     // `source` 是来源本身，不是"需要来源的值"。原来把它当独立条目查，
     // 于是带完整推导的 design_estimates 被报"缺 source"——它自己就是 source。
     if (value.source !== undefined || value.decided_by !== undefined) continue
@@ -263,11 +276,12 @@ export function* iterStructuredValues(spec) {
   if (spec.bom?.total) yield { kind: 'design', path: 'bom.total', value: spec.bom.total }
   // S0 的意图字段也算"有数值的值"，同样必须能说出谁定的。
   //
-  // 但 `constraints.board / cost / environment` 允许两种写法：对象
-  // `{value, source}`（来源挂在自己身上），或直接一个字符串数组（来源挂在
-  // 兄弟节点 `constraints.<key>.source`，或整个 `constraints.source`）。
-  // 数组本身的"来源"不是数组内部一个个字符串能回答的，检查时按 payload
-  // 类型分流——见 validateDraft 的 source_present。
+  // `constraints.board / cost / environment` 只有一种带来源的写法：
+  // 对象 `{value, source}`。裸字符串数组（`["BOM ≤20 元"]`）说得出内容、
+  // 说不出是谁定的——2026-12-12 用户裁定：约束层必须带来源。所以这里把
+  // 数组和字符串也产出来，让 source_present 按"没有 source"处理。
+  // 判据分流在 validateDraft 里，因为"数组缺来源"和"对象缺 source"
+  // 要报不同的下一句。
   for (const key of ['board', 'cost', 'environment']) {
     if (spec.constraints?.[key] != null) {
       yield { kind: 'design', path: `constraints.${key}`, value: spec.constraints[key] }
@@ -487,6 +501,21 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
     }
   }
   checks.push(result('5.device_fact_source', illegal.length === 0, illegal.length ? `${illegal.length} 个器件事实来源非法` : '器件事实来源合法', illegal))
+
+  // 约束层必须带来源（2026-12-12 用户裁定）。草稿期 draft.source_present
+  // 会报它，但那条是软项；锁定这一关要独立判一次——否则一份裸数组约束
+  // 能锁进 vN，之后再没人问"这是谁定的"。
+  const unsourcedConstraints = []
+  for (const key of ['board', 'cost', 'environment']) {
+    const value = spec.constraints?.[key]
+    if (value == null) continue
+    const isObject = typeof value === 'object' && !Array.isArray(value)
+    if (isObject && (value.source !== undefined || value.decided_by !== undefined)) continue
+    unsourcedConstraints.push(`constraints.${key}: ${isObject ? '缺 source' : '写成数组/字符串，没有来源'}`)
+  }
+  checks.push(result('5b.constraint_source', unsourcedConstraints.length === 0,
+    unsourcedConstraints.length ? `${unsourcedConstraints.length} 条约束没有来源` : '约束都带来源',
+    unsourcedConstraints))
 
   const lacking = []
   for (const { kind, path, value } of iterStructuredValues(spec)) {
