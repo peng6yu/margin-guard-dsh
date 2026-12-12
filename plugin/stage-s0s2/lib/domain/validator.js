@@ -304,22 +304,28 @@ export function* iterStructuredValues(spec) {
  */
 function collectModelDerived(spec) {
   const found = []
+  const seen = new Set()
+  const add = key => { if (!seen.has(key)) { seen.add(key); found.push(key) } }
   const walk = (node, path) => {
     if (node === null || typeof node !== 'object') return
     if (Array.isArray(node)) {
       node.forEach((value, index) => walk(value, `${path}.${index}`))
       return
     }
-    const unconfirmed = !String(node.confirmed_at ?? '').trim()
+    // `confirmed_at` 有两种位置：父对象上，或 `source` 对象里。真实 spec 两种
+    // 都出现过；只看父级会把"已经确认过"的值一直报成未确认。
+    const sourceObj = typeof node.source === 'object' && node.source !== null ? node.source : null
+    const confirmedAt = node.confirmed_at ?? sourceObj?.confirmed_at
+    const unconfirmed = !String(confirmedAt ?? '').trim()
     // `source` 也可能是对象（{type:'model_derived'}），两种写法都要认。
-    const src = typeof node.source === 'object' && node.source !== null
-      ? node.source.type ?? node.source.source
-      : node.source
+    const src = sourceObj ? (sourceObj.type ?? sourceObj.source) : node.source
+    // 同一个对象常常同时满足"source 是 model_derived"和"decided_by 不是 user"，
+    // 原来会各报一条，于是清单里同一个路径出现两次。这里按路径去重。
     if (unconfirmed && src === 'model_derived') {
-      found.push(node.name ? `${path}（${node.name}）` : (path || '*'))
+      add(node.name ? `${path}（${node.name}）` : (path || '*'))
     }
     if (unconfirmed && node.decided_by && !USER_SOURCES.has(node.decided_by)) {
-      found.push(node.path ?? path ?? '*')
+      add(node.path ?? path ?? '*')
     }
     for (const [key, value] of Object.entries(node)) {
       if (key === 'source' || key === 'confirmed_at') continue

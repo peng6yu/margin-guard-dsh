@@ -682,3 +682,39 @@ test('lock check 5b rejects unsourced constraints even when the draft check is s
   assert.equal(gate.ok, false)
   assert.equal(gate.hard, true, '锁定时这条必须是硬项')
 })
+
+// ── 2026-12-12：collectModelDerived 两处缺陷 ──────────────────────────
+// 实测真实工作区：constraints.environment 在 4.model_derived_confirmed 里
+// 出现两次，而且它已经 confirmed 了却还在报。
+
+test('a model_derived value confirmed via source.confirmed_at is not reported', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateLock } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  spec.constraints.environment = {
+    value: ['0–70℃'],
+    source: { type: 'model_derived', derivation: 'd', confirmed_at: '2026-12-12T00:25:06Z' },
+    decided_by: 'model',
+  }
+  const report = validateLock(spec, { pinned: { snapshots: [] } }, null)
+  const c4 = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  assert.equal(c4.ok, true, `已确认的值不该再报：${JSON.stringify(c4.details)}`)
+})
+
+test('the same path is reported only once even if it matches two rules', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateLock } = await import('../lib/domain/validator.js')
+
+  const spec = emptySpec('x')
+  // 同时命中 "source 是 model_derived" 和 "decided_by 不是 user" 两条。
+  spec.constraints.environment = {
+    value: ['0–70℃'],
+    source: { type: 'model_derived', derivation: 'd' },
+    decided_by: 'model',
+  }
+  const report = validateLock(spec, { pinned: { snapshots: [] } }, null)
+  const c4 = report.checks.find(c => c.id === '4.model_derived_confirmed')
+  const hits = (c4.details ?? []).filter(d => d === 'constraints.environment')
+  assert.equal(hits.length, 1, `同一路径只该报一次：${JSON.stringify(c4.details)}`)
+})
