@@ -504,7 +504,15 @@ export async function recordLockCheck(root, { by = 'model' } = {}) {
  * Edit the draft. Locked specs are immutable, so an edit before unlocking is
  * refused; any edit after a reverse check invalidates that check.
  */
-export async function patchDraft(root, { path, value }) {
+/**
+ * @param {object} opts
+ * @param {'model'|'user'} [opts.actor] who is writing. Defaults to 'model' so
+ *   every existing caller (the `mg_spec_patch` tool) keeps its meaning. The
+ *   panel route (`POST /marginguard/patch`, which requires the panel token)
+ *   passes 'user' — otherwise a value the user typed in the panel was recorded
+ *   as "the model decided", which is the opposite of what the ledger is for.
+ */
+export async function patchDraft(root, { path, value, actor = 'model' }) {
   const state = await readState(root)
   if (state.lock.status === 'locked') {
     return {
@@ -564,7 +572,7 @@ export async function patchDraft(root, { path, value }) {
   // `source` 写成同级的单独一条（`rails.vbat.source`），只看到 `vout: 3`
   // 会把它误判成"没标来源"。传容器让分类能看到来源。
   const container = pathGet(next, parentPathOf(path))
-  const decision = makeDecision({ path, value, before, container, actor: 'model' })
+  const decision = makeDecision({ path, value, before, container, actor })
   const current = await readState(root)
   await writeState(root, appendDecision(current, decision))
 

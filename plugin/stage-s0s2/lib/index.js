@@ -258,10 +258,10 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  async function patch({ workspace, path, value }, exec) {
+  async function patch({ workspace, path, value, actor = 'model' }, exec) {
     const ws = workspaceOf({ workspace }, exec)
     await ensured(ws)
-    return patchDraft(ws, { path, value })
+    return patchDraft(ws, { path, value, actor })
   }
 
   /**
@@ -726,7 +726,12 @@ export function apply(ctx, config = {}) {
             }
             if (req.method === 'GET' && route === '/part') return send(res, await partLookup({ lcsc: url.searchParams.get('lcsc') }))
             if (req.method === 'POST' && route === '/setup') return send(res, await setup({ workspace, title: body.title }))
-            if (req.method === 'POST' && route === '/patch') return send(res, await patch({ workspace, path: body.path, value: body.value }))
+            if (req.method === 'POST' && route === '/patch') {
+              // 面板带令牌 → 是用户自己改的，账本记 actor='user'；
+              // 不带令牌的（模型经工具走的是 patch() 而非这条路由）保守记 'model'。
+              const actor = panelTokenOk(req.headers['x-mg-panel']) ? 'user' : 'model'
+              return send(res, await patch({ workspace, path: body.path, value: body.value, actor }))
+            }
             if (req.method === 'POST' && route === '/lock-request') {
               return send(res, await requestLock(workspace, { requestedBy: body.requested_by ?? 'user', note: body.note ?? '' }))
             }
