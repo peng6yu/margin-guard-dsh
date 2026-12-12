@@ -197,6 +197,40 @@ export function apply(ctx, config = {}) {
   const panelTokenOk = header => typeof header === 'string' && header.length === panelToken.length
     && timingSafeEqual(Buffer.from(header), Buffer.from(panelToken))
 
+  /**
+   * 这个请求是不是浏览器面板发出的？
+   *
+   * 令牌本身挡不住同机进程：它是无鉴权 GET，`curl` 一条命令就取得到。
+   * 实测 2026-12-12：模型用 bash 拼字符串绕过 guard 的路径匹配，取到 token
+   * 后 `POST /advance-stage` 与 `POST /lock` 全部成功（自推进 + 自锁）。
+   *
+   * 协议层挡不住"蓄意模仿"，但能挡住"顺手一试"，并把蓄意模仿变成**可查证**的
+   * 事件：浏览器 fetch 一定带 `Sec-Fetch-Site` 与同源 `Origin`，curl / node 默认
+   * 两个都不带。缺这两样的一律不认。
+   *
+   * `Sec-Fetch-Site: same-origin` 是浏览器无法被脚本伪造的（由浏览器自己填）；
+   * 非浏览器客户端要过这道门，得手工伪造两个头，那就是刻意欺诈，写进事件留给审计。
+   */
+  function isBrowserPanel(req) {
+    const site = req.headers['sec-fetch-site']
+    if (site === 'same-origin' || site === 'none') return true
+    const origin = req.headers['origin']
+    const host = req.headers.host
+    if (typeof origin === 'string' && typeof host === 'string') {
+      try { return new URL(origin).host === host } catch { return false }
+    }
+    return false
+  }
+
+  /** 记进事件的客户端证据：谁发起的这次用户动作。事后能回答"是不是人点的"。 */
+  function clientEvidence(req) {
+    return {
+      user_agent: String(req.headers['user-agent'] ?? '').slice(0, 120),
+      sec_fetch_site: String(req.headers['sec-fetch-site'] ?? '') || null,
+      origin: String(req.headers['origin'] ?? '') || null,
+    }
+  }
+
 
   /**
    * The workspace a call belongs to. dsh owns both the workspace and the
@@ -665,7 +699,24 @@ export function apply(ctx, config = {}) {
   // dsh's own write/edit/apply_patch/bash tools do not know this layout, so the
   // board's protected directories are guarded at dispatch instead of trusted to
   // a prompt. See domain/guard.js for the exact rule.
-  ctx.effect(() => ctx.tools.guard(boardGuard(exec => exec?.agent?.session?.header?.cwd)))
+  //
+  // 工作区必须取**实时**目录，不能只用 `header.cwd`：dsh 的 `working_directory`
+  // 工具能在会话中途换目录（事件 `working-directory/change`），而 fs 那边
+  // 用的是换后的目录解析相对路径。只认创建时的 cwd，guard 判的就不是
+  // 文件真正会落到的地方——换个目录再写 `data/parts/x` 就绕过去了。
+  // guard 是同步函数，读不到异步的 ensure()，所以直接取事件流里最后一条。
+  const liveCwdOf = exec => {
+    const session = exec?.agent?.session
+    const events = session?.events
+    if (Array.isArray(events)) {
+      for (let i = events.length - 1; i >= 0; i -= 1) {
+        const event = events[i]
+        if (event?.type === 'working-directory/change' && event.data?.cwd) return event.data.cwd
+      }
+    }
+    return session?.header?.cwd
+  }
+  ctx.effect(() => ctx.tools.guard(boardGuard(liveCwdOf)))
 
   // ---- same-origin API for the stage panel ---------------------------------
   // A `handler` route (not `resource`): the panel needs POST, and only a
@@ -680,6 +731,8 @@ export function apply(ctx, config = {}) {
         ?? context?.agent?.session?.cwd
         ?? context?.cwd,
       ),
+      // 每步重新求值：dsh 只在渲染文本变化时替换，所以 S0→S1 推进后
+      // 下一轮自动换成 S1 那份规范，不需要重启。
     }), 'marginguard: S0-S2 guidance')
   })
 
@@ -715,7 +768,18 @@ export function apply(ctx, config = {}) {
           try {
             const body = req.method === 'POST' ? await readBody(req) : {}
             const workspace = body.workspace ?? url.searchParams.get('workspace') ?? undefined
-            if (req.method === 'GET' && route === '/token') return send(res, { token: panelToken })
+            // token 只发给浏览器面板。无鉴权 GET 发给任何客户端，等于把锁的门钥匙
+            // 挂在门口——实测 2026-12-12 模型用 bash 取到它就自锁了。
+            if (req.method === 'GET' && route === '/token') {
+              if (!isBrowserPanel(req)) {
+                return send(res, {
+                  ok: false,
+                  code: 'PANEL_ONLY',
+                  error: '面板令牌只发给浏览器面板；命令行客户端取不到它。',
+                }, 403)
+              }
+              return send(res, { token: panelToken })
+            }
             if (req.method === 'GET' && route === '/state') return send(res, await stateView({ workspace }))
             if (req.method === 'GET' && route === '/structure') return send(res, await structure({ workspace }))
             if (req.method === 'GET' && route === '/lock-check') return send(res, await lockCheck({ workspace }))
@@ -738,7 +802,7 @@ export function apply(ctx, config = {}) {
             if (req.method === 'POST' && route === '/advance-stage') {
               // 和锁定同级：只能由面板发起。模型推不了阶段，
               // 否则它能自己跳过 S0 的门去写设计数据。
-              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
                 return send(res, {
                   ok: false,
                   code: 'PANEL_TOKEN_REQUIRED',
@@ -751,7 +815,7 @@ export function apply(ctx, config = {}) {
               // The panel token is what makes `confirmed_by: "user"` more than
               // a self-declared string. Without it, a script that finds the
               // lock URL can lock on the model's behalf.
-              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
                 return send(res, {
                   ok: false,
                   code: 'PANEL_TOKEN_REQUIRED',
@@ -764,10 +828,11 @@ export function apply(ctx, config = {}) {
                 confirmed_by: body.confirmed_by ?? null,
                 confirmation: body.confirmation ?? null,
                 accept_soft: body.accept_soft === true,
+                client: clientEvidence(req),
               }))
             }
             if (req.method === 'POST' && route === '/unlock') {
-              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
                 return send(res, { ok: false, code: 'PANEL_TOKEN_REQUIRED', error: '解锁必须由方案面板发起。' }, 403)
               }
               return send(res, await unlockVersion({
@@ -778,7 +843,7 @@ export function apply(ctx, config = {}) {
               }))
             }
             if (req.method === 'POST' && route === '/rollback') {
-              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
                 return send(res, { ok: false, code: 'PANEL_TOKEN_REQUIRED', error: '回退必须由方案面板发起。' }, 403)
               }
               return send(res, await goBack({

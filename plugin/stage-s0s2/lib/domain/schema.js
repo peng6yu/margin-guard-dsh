@@ -80,17 +80,44 @@ export function getPath(object, path) {
   return node
 }
 
+/** 绝不能作为路径段的键：写它们等于改本进程所有对象的原型。 */
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/** 路径里有没有危险段。`setPath` 与形状门共用这一判定。 */
+export function hasForbiddenKey(path) {
+  return String(path).split('.').some(key => FORBIDDEN_KEYS.has(key))
+}
+
 /**
  * Write a dotted path, creating plain objects along the way.
  * Arrays are addressed by numeric segment. Returns the mutated root.
+ *
+ * 两个"静默破坏"曾在这里发生（2026-12-12 实测复现）：
+ *   ① `goal.__proto__.polluted` 改到了进程级 `Object.prototype`，
+ *      之后每个对象都继承它——整条校验链都不可信；
+ *   ② `goal.raw.parts` 遇到标量父节点时，把 `goal.raw` 的字符串
+ *      替换成 `{}` 再写，原始需求被无声抹掉，且草案检查全绿不报。
+ * 所以：危险段直接抛（由调用方转成拒绝），标量父节点也抛，不替它改类型。
  */
 export function setPath(object, path, value) {
-  const keys = path.split('.')
+  const keys = String(path).split('.')
+  if (hasForbiddenKey(path)) {
+    const bad = keys.find(key => FORBIDDEN_KEYS.has(key))
+    const error = new Error(`路径里不允许出现 ${bad}（会污染对象原型）。`)
+    error.code = 'FORBIDDEN_PATH'
+    throw error
+  }
   let node = object
   for (let i = 0; i < keys.length - 1; i += 1) {
     const key = keys[i]
-    if (node[key] === undefined || node[key] === null || typeof node[key] !== 'object') {
+    const current = node[key]
+    if (current === undefined || current === null) {
       node[key] = /^\d+$/.test(keys[i + 1]) ? [] : {}
+    } else if (typeof current !== 'object') {
+      // 父节点是已有标量：拒绝，而不是静默换成对象把原值抹掉。
+      const error = new Error(`${keys.slice(0, i + 1).join('.')} 已经是标量，不能再往下写 ${path}。`)
+      error.code = 'PATH_THROUGH_SCALAR'
+      throw error
     }
     node = node[key]
   }

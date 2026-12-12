@@ -319,12 +319,35 @@ test('S0 阶段门：S0 不许写板子数据', async () => {
   const root = await mkdtemp(join(tmpdir(), 'mg-s0-gate-'))
   await attach(root, { title: 't', goalRaw: 'x' })
 
-  for (const path of ['power_tree.rails.vbat.vout', 'parts', 'blocks.instances', 'interfaces']) {
-    const r = await patchDraft(root, { path, value: [] })
+  for (const [path, value] of [
+    ['power_tree.rails.vbat.vout', 3],
+    ['parts', [{ desig: 'U1' }]],
+    ['blocks.instances', [{ block: 'b', desig: 'X1' }]],
+    ['interfaces', [{ name: 'J1' }]],
+  ]) {
+    const r = await patchDraft(root, { path, value })
     assert.equal(r.ok, false, path + ' 在 S0 应被拦')
     assert.equal(r.code, 'STAGE_GATE', path)
     assert.ok(r.next, path + ' 的拒绝必须给 next')
   }
+})
+
+test('S0 阶段门：清空越界字段是放行的（否则清不掉越界数据）', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft, readDraft } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-s0-clear-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+
+  for (const [path, value] of [['parts', null], ['interfaces', []], ['design_estimates', {}], ['bom', null]]) {
+    const r = await patchDraft(root, { path, value })
+    assert.equal(r.ok, true, `${path} = ${JSON.stringify(value)} 是清空，应放行：${JSON.stringify(r)}`)
+  }
+  const draft = await readDraft(root)
+  assert.equal(draft.parts, null)
+  assert.deepEqual(draft.interfaces, [])
 })
 
 test('S0 阶段门：S0 允许写意图（goal / unresolved / exclusions 等）', async () => {
@@ -348,8 +371,27 @@ test('S1 阶段门放开：推到 S1 后可以写板子数据', async () => {
   const root = await mkdtemp(join(tmpdir(), 'mg-s1-open-'))
   await attach(root, { title: 't', goalRaw: 'x' })
   await writeState(root, { ...(await readState(root)), stage: 'S1' })
-  const r = await patchDraft(root, { path: 'interfaces', value: [] })
+  // 用非空值验证阶段门真的开了——空数组现在无论 S0/S1 都放行（清空语义）。
+  const r = await patchDraft(root, { path: 'interfaces', value: [{ name: 'J1 输入' }] })
   assert.equal(r.ok, true, JSON.stringify(r))
+})
+
+test('阶段不可被旧 state 静默回退', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, readState, writeState } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-stage-no-rewind-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  const current = await readState(root)
+  await writeState(root, { ...current, stage: 'S1' })
+  assert.equal((await readState(root)).stage, 'S1')
+
+  // 一份早先读到的、stage 还是 S0 的 state（并发面板请求 / 旧快照）
+  const stale = { stage: 'S0', decisions: [], asking: {}, revisions: [], created_at: 'x', lock: current.lock }
+  await writeState(root, stale)
+  assert.equal((await readState(root)).stage, 'S1', '已推进的阶段不能被旧 state 写回 S0')
 })
 
 // ── 阻断（2026-12-10 修：只报 verdict 不拦，模型会当耳旁风）──────────────
@@ -717,4 +759,32 @@ test('the same path is reported only once even if it matches two rules', async (
   const c4 = report.checks.find(c => c.id === '4.model_derived_confirmed')
   const hits = (c4.details ?? []).filter(d => d === 'constraints.environment')
   assert.equal(hits.length, 1, `同一路径只该报一次：${JSON.stringify(c4.details)}`)
+})
+
+// ── 2026-12-12 修：拒绝不留痕，台账只看得到成功的写入 ──────────────────
+
+test('被阶段门拒绝的写入也必须留审计记录', async () => {
+  const { mkdtemp } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { attach, patchDraft, readEvents } = await import('../lib/domain/store.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'mg-refused-audit-'))
+  await attach(root, { title: 't', goalRaw: 'x' })
+  // 先写一次合法值，让审计链先建起来；否则首次 append 会顺带写 audit_chain_start，
+  // 让"多了一条"混淆成链初始化。
+  await patchDraft(root, { path: 'exclusions', value: ['不做电池'], actor: 'user' })
+  const before = (await readEvents(root)).length
+
+  const r = await patchDraft(root, { path: 'parts', value: [{ desig: 'U1' }], actor: 'model' })
+  assert.equal(r.code, 'STAGE_GATE')
+
+  const events = await readEvents(root)
+  assert.equal(events.length, before + 1, '拒绝必须追加一条事件，否则台账看不见越界尝试')
+  const last = events[events.length - 1]
+  assert.equal(last.type, 'patch_refused')
+  assert.equal(last.path, 'parts')
+  assert.equal(last.code, 'STAGE_GATE')
+  assert.equal(last.actor, 'model')
+  assert.equal(last.stage, 'S0')
 })

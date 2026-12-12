@@ -57,8 +57,7 @@ const CONTAINER_RULES = [
   // `constraints` 本身，子键没有任何类型约束，于是一个数字覆盖掉了整条
   // 约束（并把来源一起抹掉）。契约允许两种写法：`{value, source}` 对象，
   // 或字符串数组；其他一律拒绝。
-  { pattern: /^constraints\.(?:board|cost|environment)$/, allow: ['object', 'array', 'null'], note: '约束是对象 {value, source} 或字符串数组' },
-  { pattern: /^quality$/, allow: ['object', 'null'], note: 'quality 是对象' },
+  { pattern: /^constraints\.(?:board|cost|environment)$/, allow: ['object', 'array', 'null'], note: '约束是对象 {value, source} 或字符串数组' },  { pattern: /^quality$/, allow: ['object', 'null'], note: 'quality 是对象' },
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.id$/, allow: ['string'] },
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.kind$/, allow: ['string'] },
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.requirement$/, allow: ['string', 'null'] },
@@ -168,6 +167,17 @@ export function checkPatchShape(path, value) {
         code: 'TYPE_MISMATCH',
         message: `${path} 的值类型不允许：${kind}${rule.note ? `（${rule.note}）` : ''}。`,
         next: `改用 ${rule.allow.filter(k => k !== 'null').join(' 或 ')}${rule.note ? `；${rule.note}` : ''}。`,
+      }
+    }
+    // 空对象不是"清空"：`constraints.board = {}` 落盘后是"有约束但没来源"，
+    // 会把一条带 source 的约束降级（5b 从 pass 变 fail）却不报错。
+    // 实测 2026-12-12：`{}` 曾这样悄悄吃掉一条用户定的约束。
+    if (kind === 'object' && Object.keys(value).length === 0 && /^constraints\./.test(path)) {
+      return {
+        ok: false,
+        code: 'TYPE_MISMATCH',
+        message: `${path} 不能写成空对象。清空请写 null。`,
+        next: '要删掉这条约束用 null；要保留就把 {value, source} 写全。',
       }
     }
     return { ok: true }

@@ -214,11 +214,15 @@ export async function readState(root) {
     : null
   const lock = await reconcileLockState(root)
   const base = working ?? defaultState()
+  // 阶段推进是事件日志里的既成事实。文件里的 `state.stage` 可能被一次
+  // 旧值写入盖掉（2026-12-12 实测：S1 被写回 S0，事件 138 还留着）。
+  // 所以以事件为准，文件只作兜底——历史不能被一次写状态改写。
+  const advanced = await lastAdvancedStage(root)
   const stage = lock.status === 'locked'
     ? 'S2'
     : lock.base_version
       ? lock.reentry_stage ?? 'S1'
-      : base.stage ?? 'S0'
+      : furthestStage(base.stage ?? 'S0', advanced)
   return {
     ...defaultState(),
     ...base,
@@ -228,6 +232,16 @@ export async function readState(root) {
     spec_hash: lock.status === 'locked' ? lock.hash : null,
     locked_at: lock.status === 'locked' ? lock.locked_at : base.locked_at ?? null,
   }
+}
+
+/** 事件日志里最后一次阶段推进的目标。没有推进过返回 null。 */
+async function lastAdvancedStage(root) {
+  const events = await readEvents(root)
+  for (let i = events.length - 1; i >= 0; i -= 1) {
+    const event = events[i]
+    if (event?.type === 'stage_advanced' && event.to) return event.to
+  }
+  return null
 }
 
 /** The draft spec. Kept in the same file as state so one write cannot split them. */
@@ -253,20 +267,39 @@ export async function writeDraft(root, spec) {
 export async function writeState(root, state) {
   const spec = (await readDraft(root)) ?? emptySpec()
   const lock = state.lock ?? (await reconcileLockState(root))
+  // 阶段只能前进：`writeState` 的调用方拿的多半是早先读到的 state，
+  // 直接采信 `state.stage` 会把已经推进的阶段静默倒回 S0。
+  // 实测 2026-12-12：12-11 用户把 S0 推到 S1（事件 138），之后任何一次
+  // 带旧 state 的写入都把 stage 写回了 S0，而事件日志里还留着那次推进。
+  const lockedNow = lock.status === 'locked' || lock.base_version
+  const previous = lockedNow ? null : await readState(root)
+  const stage = lock.status === 'locked'
+    ? 'S2'
+    : lock.base_version
+      ? lock.reentry_stage ?? 'S1'
+      : furthestStage(previous?.stage, state.stage)
   const normal = {
     ...state,
     lock,
-    stage: lock.status === 'locked'
-      ? 'S2'
-      : lock.base_version
-        ? lock.reentry_stage ?? 'S1'
-        : state.stage ?? 'S0',
+    stage,
     spec_version: lock.status === 'locked' ? lock.version : null,
     spec_hash: lock.status === 'locked' ? lock.hash : null,
   }
   await writeEnvelope(root, normal, spec)
   await writeLockSnapshot(root, lock)
   return normal
+}
+
+const STAGE_RANK = { S0: 0, S1: 1, S2: 2 }
+
+/** 阶段不能倒退：取两者里更靠后的那个。 */
+function furthestStage(...stages) {
+  let best = 'S0'
+  for (const stage of stages) {
+    if (!(stage in STAGE_RANK)) continue
+    if (STAGE_RANK[stage] > STAGE_RANK[best]) best = stage
+  }
+  return best
 }
 
 function defaultState() {
@@ -515,6 +548,7 @@ export async function recordLockCheck(root, { by = 'model' } = {}) {
 export async function patchDraft(root, { path, value, actor = 'model' }) {
   const state = await readState(root)
   if (state.lock.status === 'locked') {
+    await recordRefused(root, { path, actor, code: 'LOCKED' })
     return {
       ok: false, blocked: true, code: 'LOCKED', message: '已锁定，先解锁再改方案。',
       next: `当前是 ${state.lock.version}，已锁定。请在方案面板解锁（会生成变更请求），再改 ${path}；模型不能自行解锁。`,
@@ -524,18 +558,35 @@ export async function patchDraft(root, { path, value, actor = 'model' }) {
   // rejected here, not stored and then quietly ignored by every check.
   const shape = checkPatchShape(path, value)
   if (!shape.ok) {
+    await recordRefused(root, { path, actor, code: `SHAPE_${shape.code}` })
     return { ok: false, blocked: true, code: `SHAPE_${shape.code}`, path, message: shape.message, next: shape.next }
   }
   // S0 的阶段门：S0 只谈意图，不写板子数据。
   // 设计写明"S0 不写 functions / sheets / parts / nets"，但原先没有代码拦。
   // 实测 2026-12-10 发现模型在 S0 就开始写 parts，没人挡。
-  const gate = stageGateFor(state, path)
-  if (gate) return gate
+  const gate = stageGateFor(state, path, value)
+  if (gate) {
+    await recordRefused(root, { path, actor, code: gate.code })
+    return gate
+  }
 
   const draft = (await readDraft(root)) ?? emptySpec()
   const beforeHash = specContentHash(draft)
   const next = JSON.parse(JSON.stringify(draft))
-  setPath(next, path, value)
+  try {
+    setPath(next, path, value)
+  } catch (error) {
+    // 危险段（原型污染）或穿过标量（会把原值抹掉）：都是拒绝，不是崩溃。
+    await recordRefused(root, { path, actor, code: `SHAPE_${error.code ?? 'PATH'}` })
+    return {
+      ok: false, blocked: true, path,
+      code: `SHAPE_${error.code ?? 'PATH'}`,
+      message: String(error.message ?? error),
+      next: error.code === 'FORBIDDEN_PATH'
+        ? '路径里不能有 __proto__ / constructor / prototype。改用 schema.js 里定义的字段路径。'
+        : '父节点已经是标量，不能在它下面再写子键。要改它本身就是直接写那个路径。',
+    }
+  }
   const checks = validateDraft(next)
   const blocking = checks.filter(check => check.hard && !check.ok)
   if (blocking.length > 0) {
@@ -616,19 +667,76 @@ const S0_ALLOWED_ROOTS = new Set([
   'schema_version', 'spec', 'origin',
 ])
 
-function stageGateFor(state, path) {
+// 板子数据的字段名。S0 的 root 虽然放行，但它的子路径也不能拿去装这些——
+// 2026-12-12 实测：`architecture.0.parts = [...]` 走的是"architecture 在白名单"
+// 这个口子，把 parts 塞进了架构条目；`risks.0.board_data` 同理。
+// 门判断的是"这段路径是不是在设计板子"，不是"第一个 key 叫不叫 parts"。
+const BOARD_DATA_KEYS = new Set([
+  'parts', 'power_tree', 'blocks', 'interfaces', 'nets', 'sheets',
+  'design_estimates', 'bom', 'thermal', 'functions',
+])
+
+function stageGateFor(state, path, value) {
   if (state?.stage !== 'S0') return null
-  const root = String(path).split('.')[0]
-  if (S0_ALLOWED_ROOTS.has(root)) return null
+  const segments = String(path).split('.')
+  const root = segments[0]
+  const nestedBoardKey = segments.slice(1).find(segment => BOARD_DATA_KEYS.has(segment))
+  // 清空是放行的：把后续阶段的数据置 null / 空数组，是从"被越界写过"
+  // 恢复成"干净 S0"的唯一办法。拦掉它，就只能靠改文件——那正是 guard 禁止的。
+  // 只放行"清空"，不放行"写入"：`parts = null` 可以，`parts = [...]` 不行。
+  if (nestedBoardKey === undefined && (S0_ALLOWED_ROOTS.has(root) || isEmptyValue(value, path))) return null
+  const offending = nestedBoardKey !== undefined ? `${root} 下的 ${nestedBoardKey}` : root
   return {
     ok: false,
     blocked: true,
     code: 'STAGE_GATE',
     path,
-    message: `S0 只谈意图，不写板子数据；${root} 属于后续阶段。`,
-    next: `S0 先把 意图五项 谈清楚：goal / constraints / acceptance /`
-      + ` exclusions / unresolved。要写 ${root} 请先让方案进入 S1（面板上切阶段）。`,
+    message: `S0 只谈意图，不写板子数据；${offending} 属于后续阶段。`,
+    next: nestedBoardKey !== undefined
+      ? `${root} 在 S0 里也只能写意图（说明/理由/取舍），不能挂板子数据 ${nestedBoardKey}。`
+        + ` 要写 ${nestedBoardKey} 请先让方案进入 S1。`
+      : `S0 先把 意图五项 谈清楚：goal / constraints / acceptance /`
+        + ` exclusions / unresolved。要写 ${root} 请先让方案进入 S1（面板上切阶段）。`,
   }
+}
+
+/**
+ * 记录一次被拒绝的写入。
+ *
+ * 拒绝不留痕，台账就只能看见"成功的写入"——用户无法回答"它有没有试过越界"。
+ * 实测 2026-12-12：被档的写入完全不进事件日志，事件数不变。
+ * 「试图做什么、被什么挡下」本身是可控性的一部分，必须留档。
+ */
+async function recordRefused(root, { path, actor, code }) {
+  await appendEvent(root, {
+    type: 'patch_refused',
+    path,
+    actor,
+    code,
+    stage: (await readState(root)).stage,
+  })
+}
+
+/**
+ * 一个值算不算"清空"。
+ *
+ * `null` 与空数组一律算。
+ *
+ * 空对象分两种，不能一刀切（2026-12-12 实测踩过）：
+ *   - `constraints.board = {}` 会把"带来源的约束"降级成"有约束没来源"，
+ *     5b 从 pass 变 fail 却不报错 —— 这是破坏，不算清空；
+ *   - `design_estimates = {}` 正是 emptySpec 里它的空态 —— 这是恢复，算清空。
+ * 区别在目标位置天然的默认值是不是空对象：是，则 `{}` 即清空。
+ */
+const EMPTY_OBJECT_ROOTS = new Set(['design_estimates', 'thermal'])
+
+function isEmptyValue(value, path = '') {
+  if (value === null || value === undefined) return true
+  if (Array.isArray(value)) return value.length === 0
+  if (typeof value === 'object' && Object.keys(value).length === 0) {
+    return EMPTY_OBJECT_ROOTS.has(String(path).split('.')[0])
+  }
+  return false
 }
 
 /** 一个点分路径的父路径；顶层字段返回 null。 */
@@ -723,6 +831,9 @@ export async function lockDraft(root, options = {}) {
     pinned = {},
     reverseCheck = null,
     library = null,
+    // 发起这次锁定的客户端证据。协议层挡不住蓄意伪造，但写进事件后
+    // 就能回答"这次锁定到底是谁点的"：浏览器是 Mozilla/...，curl 是 curl/8.x。
+    client = null,
   } = options
   await requireProject(root)
   const draft = await readDraft(root)
@@ -783,7 +894,10 @@ export async function lockDraft(root, options = {}) {
   if (existsSync(file)) throw new Error(`v${version} already exists`)
   await writeFile(file, `${JSON.stringify(locked, null, 2)}\n`)
   await chmod(file, 0o444)
-  await writeFile(manifestPath(root, version), `${JSON.stringify(manifest, null, 2)}\n`)
+  // K11：manifest 自己也要能被验。算好指纹再落盘，同一份指纹写进事件链，
+  // 之后任何一次改 manifest 都会与链上的锚点对不上。
+  const sealedManifest = finalizedManifest(manifest)
+  await writeFile(manifestPath(root, version), `${JSON.stringify(sealedManifest, null, 2)}\n`)
 
   const lock = {
     ...defaultLockState(),
@@ -800,6 +914,7 @@ export async function lockDraft(root, options = {}) {
     type: 'spec_locked',
     version,
     hash: manifest.hash,
+    manifest_hash: sealedManifest.manifest_hash,
     accept_soft: acceptSoft,
     locked_by: lockedBy,
     confirmed_by: lockedBy,
@@ -807,10 +922,11 @@ export async function lockDraft(root, options = {}) {
     request_id: requestId,
     base_version: baseVersion,
     draft_hash: specContentHash(draft),
+    client,
   })
   await writeState(root, { ...state, lock })
 
-  return { version, hash: manifest.hash, manifest, spec: locked, lock }
+  return { version, hash: manifest.hash, manifest: sealedManifest, spec: locked, lock }
 }
 
 /**
@@ -860,6 +976,7 @@ export async function confirmLock(root, {
   pinned = {},
   acceptSoft = false,
   library = null,
+  client = null,
 } = {}) {
   if (confirmedBy !== 'user') {
     throw new LockRefused('LOCK_NOT_BY_USER', '锁定只能由用户确认，模型只能发起锁定请求。')
@@ -872,6 +989,7 @@ export async function confirmLock(root, {
     pinned,
     acceptSoft,
     library,
+    client,
   })
 }
 
@@ -983,17 +1101,102 @@ export async function unlock(root, {
   }
 }
 
-/** Re-hash a locked spec to catch tampering (files are read-only, not immutable). */
+/**
+ * 清单自身的指纹（K11）。
+ *
+ * `manifest.hash` 只覆盖 spec 正文，manifest 自己没人管——实测 2026-12-12：
+ * 把 `confirmation` 从 true 改成 false、`confirmed_by` 从 user 改成 model、
+ * `pinned.snapshots` 换成伪造值，`verifyLocked` 仍然返回 `intact: true`。
+ * "用户确认过什么""当时用了哪版手册"这两件最该钉死的事反而可改。
+ *
+ * 所以给 manifest 也算一个哈希，并把它写进事件链（`spec_locked` 事件的
+ * `manifest_hash` 字段本身就在链上）。校验时两边一碰就知道被动过。
+ *
+ * 算哪些字段：整个 manifest 去掉 `manifest_hash` 自己，再走 canonicalJson——
+ * 键序稳定，任何一个字节变了都会变。
+ */
+export function manifestHash(manifest) {
+  const { manifest_hash: _ignored, ...rest } = manifest ?? {}
+  return sha256Hex(canonicalJson(rest))
+}
+
+/** 只增不减。缺 `manifest_hash` 的事件对不上，`verifyLocked` 归为 unknown。 */
+function manifestHashProblem(manifest) {
+  const actual = manifestHash(manifest)
+  const declared = manifest?.manifest_hash ?? null
+  return { declared, actual, intact: declared !== null && declared === actual }
+}
+
+/**
+ * The report the panel renders at lock time, minus the manifest's own fingerprint.
+ *
+ * `manifest_hash` 不能覆盖自己，所以写盘时先算不带它的版本、把哈希算出来、
+ * 再补上这个字段。任何写 manifest 的地方都必须走这里。
+ */
+export function finalizedManifest(manifest) {
+  const base = { ...manifest }
+  delete base.manifest_hash
+  return { ...base, manifest_hash: manifestHash(base) }
+}
+
+/**
+ * Re-hash a locked spec to catch tampering (files are read-only, not immutable).
+ *
+ * 两件事分开报，因为它们的处置不同：
+ *   - `spec_intact`  ：正文与 manifest 记的 `hash` 对得上；
+ *   - `manifest_intact`：manifest 与事件链里记的 `manifest_hash` 对得上。
+ * `intact` 是二者的合取——只报一个 true 会让人以为都验过了（旧版就是这样）。
+ */
 export async function verifyLocked(root, version) {
   const spec = JSON.parse(await readFile(specPath(root, version), 'utf8'))
   const manifest = JSON.parse(await readFile(manifestPath(root, version), 'utf8'))
   const actual = `sha256:${specHash(spec)}`
-  return { version, expected: manifest.hash, actual, intact: actual === manifest.hash }
+  const specIntact = actual === manifest.hash
+  const manifestCheck = manifestHashProblem(manifest)
+  // 事件链是 manifest_hash 的权威来源；文件里的值只是它的副本。
+  const expected = await manifestHashFromEvents(root, version)
+  const manifestIntact = expected === null
+    ? manifestCheck.intact           // 老版本没有这行事件：只能自洽校验
+    : expected === manifestHash(manifest)
+  return {
+    version,
+    expected: manifest.hash,
+    actual,
+    intact: specIntact && manifestIntact,
+    spec_intact: specIntact,
+    manifest_intact: manifestIntact,
+    manifest_hash: {
+      declared: manifestCheck.declared,
+      actual: manifestCheck.actual,
+      // null 表示这一版锁定于 K11 之前，事件里没有可比的锚点。
+      expected,
+    },
+  }
+}
+
+/** 事件链里这一版记录的 manifest 指纹，或 null（旧版本没有）。 */
+async function manifestHashFromEvents(root, version) {
+  return manifestHashFrom(await readEvents(root), version)
+}
+
+/**
+ * 从已读出的事件数组里取锚点。
+ *
+ * `history()` 有多版时要逐版比，一版一次 `readEvents` 会把 O(事件)
+ * 放大成 O(版本 × 事件)；读一次、复用同一份数组。
+ */
+function manifestHashFrom(events, version) {
+  const wanted = Number(version)
+  const row = [...events].reverse().find(event =>
+    event?.type === 'spec_locked' && Number(event.version) === wanted && event.manifest_hash)
+  return row?.manifest_hash ?? null
 }
 
 /** Version list with integrity, mirroring `git log` for this board. */
 export async function history(root) {
   const rows = []
+  // 一次读出事件，逐版复用；否则版本多了会变成 O(版本 × 事件)。
+  const events = await readEvents(root)
   for (const entry of await listVersions(root)) {
     if (!entry.hasManifest) {
       rows.push({ version: entry.version, hash: null, intact: false, reason: 'manifest missing' })
@@ -1001,12 +1204,22 @@ export async function history(root) {
     }
     const manifest = JSON.parse(await readFile(entry.manifest, 'utf8'))
     const spec = JSON.parse(await readFile(entry.spec, 'utf8'))
+    const specIntact = `sha256:${specHash(spec)}` === manifest.hash
+    const expectedManifestHash = manifestHashFrom(events, entry.version)
+    const manifestIntact = expectedManifestHash === null
+      ? manifestHashProblem(manifest).intact
+      : expectedManifestHash === manifestHash(manifest)
     rows.push({
       version: entry.version,
       hash: manifest.hash,
       locked_at: manifest.locked_at,
       locked_by: manifest.locked_by,
-      intact: `sha256:${specHash(spec)}` === manifest.hash,
+      intact: specIntact && manifestIntact,
+      spec_intact: specIntact,
+      manifest_intact: manifestIntact,
+      reason: specIntact && manifestIntact ? null
+        : !specIntact ? 'spec 与清单哈希不符'
+        : '清单自身与事件链不符',
     })
   }
   return rows

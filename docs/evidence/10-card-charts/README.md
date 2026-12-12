@@ -20,7 +20,7 @@
 | 接口 | pinout 色块（电源/地/信号/测试点按引脚名推断） | `interfaces[].pins` |
 | 验收 | G2/G5 环、G1–G6 必需/可选 chips、G2 裕量条（实际 / 降额限值 / 绝对最大） | `acceptance.G2.derating`、`G5.min_routability`、`G2.items`、器件 `params` |
 | 风险 | 缓解覆盖条 + 按 `kind` 的条形 | `risks[]` |
-| 约束 | 板框比例、温度范围条；有数据时再画效率/损耗/结温环、BOM 成本条 | `constraints.board/environment/cost`、`design_estimates`、`thermal`、`bom` |
+| 约束 | 板框比例、温度范围条；有数据时再画效率/损耗/结温环、BOM 成本条 | `constraints.board` / `.cost` / `.environment`、`design_estimates`、`thermal`、`bom` |
 | 正文底部 | 校验进度环 + 分类条形 + 失败项 chips | `report.checks`，没有 report 时退回 `state.draft_validation` |
 
 **校验标签分开**：点过“跑 15 项校验”后写“锁定校验”，否则写“草案校验”。
