@@ -52,6 +52,7 @@ npm start
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
 | `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]` | S7 自证/回归：两侧各跑一遍六道闸门 + S4 A1–A10 + S5 指标 + 连通性/成本/精度对比（不调 LLM；写 `<afterDir>/board/checks/selfprove.json`；退出码 0 仅 `ok===true`（无回归、无新未定且改后六道全过）/ 1 其他 / 2 用法或致命错误） |
+| `node scripts/import.mjs <eprj3> <out-workspace> [--name name] [--rails '5V=5.0,3V3=3.3'] [--extract-dir dir] [--recheck] [--force] [--json]` | 外部 .eprj3 导入（lceda-pro 抽取网表/BOM → review-mode 草稿工作区；`--recheck` 往返/跨格式/BOM/重导出核对；证据落 `<out>/board/source/import/`；退出码 0 成功 / 2 用法 / 3 抽取 / 4 核对；4 条复跑命令见 `tests/imported/README.md`） |
 | `node eval/run.mjs` | 缺陷注入评测（`eval/fixtures/build-fixtures.mjs` 重建 2 块合成夹具 → 注入 A8/B6/C6 + clean baseline + golden fix 复算；结果写入 `eval/results/w4-results.{md,json}`） |
 | `node bench/run.mjs --case tests/cases/<例> --all --run-id <id>` | 多厂商横评（同版本×同案例×同提示；每厂商存 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256） |
 
@@ -132,16 +133,16 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 
 | 编号 | 承诺 | 状态 | 证据/备注 |
 | --- | --- | --- | --- |
-| L1 | 网表/BOM/电源树抽取，网表一致率 100% | 部分 | 内部 spec→.eprj3：A5 网表 21 网/89 引脚键一致（`docs/evidence/2026-12-18-p5-route-fix.md`）；外部 .eprj3 抽取 W7 落盘中 |
-| L2 | 规则 A 电压域/绝对最大额定 召回≥80% 误报≤10% | 部分 | S6 G2 规则 A 已实现；注入 A 8/8=100%、clean 误报 0/2=0%（`eval/results/w4-results.md`）；仅 2 块合成夹具；外部案例 C1/C2 已落盘（W3），公开 .eprj3 待 W7 |
+| L1 | 网表/BOM/电源树抽取，网表一致率 100% | 已达成 | 内部 spec→.eprj3：A5 网表 21 网/89 引脚键一致（`docs/evidence/2026-12-18-p5-route-fix.md`）；外部 .eprj3 导入 4 块公开开源板（openemg 139 器件/476 脚、gps-tracker 35/144、ra6e2 35/173、ethbridge 215/800）**网表一致率 4/4 = 100%、差异 0**，Protel2 跨格式、BOM、重导出 sha256 均一致（`tests/imported/README.md`、各 `extract/verification.json`；`docs/设计/外部导入.md`） |
+| L2 | 规则 A 电压域/绝对最大额定 召回≥80% 误报≤10% | 部分 | S6 G2 规则 A 已实现；注入 A 8/8=100%、clean 误报 0/2=0%（`eval/results/w4-results.md`）；仅 2 块合成夹具；外部案例 C1/C2 已落盘，4 块公开板已导入 tests/imported（注入评测尚未在其上跑） |
 | L3 | 规则 B 有效容值不足 召回≥80% 误报≤10% | 部分 | G2 规则 B（去耦/DC-Bias 插值/耐压降额）；注入 B 6/6=100%、clean 误报 0/2=0%；仅 2 块合成夹具 |
 | L4 | 规则 C 时序/dropout 召回≥80% 误报≤10% | 部分 | G2 规则 C（顺序/EN 门控/LDO 压差/环）；注入 C 6/6=100%、clean 误报 0/2=0%；仅 2 块合成夹具 |
 | L5 | 自动修复并证明改善 成功率≥70% 回归≤10% | 部分 | golden fix 20/20=100%、回归 0、平均 60ms；但只是回滚注入补丁+写 v2+gates 复算，S4/S5 skipped；S7 自证对比已落盘（ui-check2 副本实测 verdict undetermined），公开案例未见 fail→六道全过 |
-| L6 | 缺陷注入评测集（3–4 基底，A8/B6/C6 + clean baseline，held-out） | 部分 | 2 块合成板（21 合成器件，held-out）+ A8/B6/C6 + clean + 4 探针（`eval/results/w4-results.md`）；公开 .eprj3 未纳入；C1/C2 已落盘但 w4-results 尚未复跑纳入（skipped） |
+| L6 | 缺陷注入评测集（3–4 基底，A8/B6/C6 + clean baseline，held-out） | 部分 | 2 块合成板（21 合成器件，held-out）+ A8/B6/C6 + clean + 4 探针（`eval/results/w4-results.md`）；外部 C1/C2 已纳入 `eval/results/w4-results.json` 的 `external` 段（各 0 条 G2 fail item、各 4 条 G2.B undetermined）；4 块公开板已导入（`tests/imported/`，可作基底）但注入评测尚未在其上跑 |
 | L7 | 多厂商 ≥4 家实测通过 | 未达成 | 通道自测 6 模型全被网关 402 拒（blocked、0 通过、网表一致率 n/a；`bench/results/20261221-selftest-blocked/`）；正式横评待充值后重跑，不写通过 |
 | L8 | 闭环五步：扫→定位→改法→写回→重算证明 | 部分 | S4/S5 写回与重跑链路真机实测（p5：S4 10/10、S5 74/74、DRC 0）；S7 自证引擎已落盘（改前/改后对比、21 用例），但公开案例中『fail→改→全过』的完整演示未出现（C1 如实 G3 fail、C2 G2 undetermined） |
 | L9 | 中文 README（安装、命令、案例预期、验收表、话题标签） | 已达成 | 本文件 |
-| L10 | ≥3 个可运行案例覆盖不同板型 | 部分 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject}/README.md`：C1/C2 真实 S0→S5+gerber+S6 实测（gates exit 1，非全绿如实写；C2 为 5/6 过+G2 undetermined）；C3 三例拒绝（A/B 代码级；C 仅 LLM 对话层、无代码级拒绝码，待验证）；第三块不同板型仅以拒绝案例呈现 |
+| L10 | ≥3 个可运行案例覆盖不同板型 | 部分 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject}/README.md`：C1/C2 真实 S0→S5+gerber+S6 实测（gates exit 1，非全绿如实写；C2 为 5/6 过+G2 undetermined）；C3 三例拒绝（A/B 代码级；C 仅 LLM 对话层、无代码级拒绝码，待验证）；另 4 块公开开源板导入为 review-mode（可跑闸门审阅，非完整跑通）；第三块不同板型仅以拒绝案例呈现 |
 | L11 | 公开 GitHub 仓库 | 未达成 | 本仓库无 remote（`git remote -v` 为空），待 lead/infra 推送 |
 | L12 | 5–8 分钟真实录屏 | 未达成 | 脚本已定稿（`docs/验收/演示视频脚本.md`），待录制 |
 | L13 | 统一话题标签 | 部分 | README 并列官方赛事页版与公众号版两版并说明，最终以报名页为准（lead 确认） |
@@ -175,6 +176,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 - **立项 §三 不支持**：SI/PI 电磁分析、环路稳定性、EMI、热仿真、SPICE 仿真。
 - **目标-v2 §五 边界**：不保证自动布局布线到可制造水准（只做 G5 检查与 S5 布线，不做自动布线保证）；不生成功能块库之外的任意拓扑（库外拒绝）；不做 SPICE/时序仿真/环路稳定性；不做 SI/PI 电磁、EMI、热仿真；不自动爬取全部器件手册（手工入库+出处，覆盖不到报无法判定）；不预测成本涨跌（只报抓取当日价）。
 - **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）；爬电距离/电气隔离/保护器件/结温/电池曲线等不在当前自动化范围，相关检查报「无法判定」或不在清单。
+- **外部导入是 review-mode**：`scripts/import.mjs` 把公开 .eprj3 抽成未锁定草稿工作区；多原理图工程只取首张、页归属缺失、器件库外器件报 undetermined；4 块公开板上 G1 因真实悬空脚 fail、G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined，不代表这些板子设计错误（库覆盖有限）。限制与库缺口见 `docs/设计/外部导入.md`、`tests/imported/library-gaps.md`。
 - **C3『不支持此功能块』拒绝目前只有 LLM 对话层**：器件库 26 件无任何功放/音频 IC，但 `domain/refusal.js` 的 `REFUSAL_CODES` 无此拒绝码、S0 无功能域白名单，没有代码级拒绝闸门；agent 级对话实测又被网关 402 阻塞（未验证）。A（参数不足 `INTENT_INCOMPLETE`）/B（24V 直驱 `LOCK_BLOCKED`）是代码级。
 - **DC-Bias 曲线缺口**：库内 5 颗 MLCC 的 datasheet 未给 DC-Bias 曲线、官方页在沙箱外被 TLS 阻断；不编造数据，因此 G2.B 对电容有效容值保持 `undetermined`（C1/C2 均如此）。
 - **合成夹具不是真实案例**：`plugin/stage-s6/test/helpers/fixture.js` 的六道全过基线仅用于单测；真实案例 C1 为 G3 fail+G2 undetermined、C2 为 5/6 过+G2 undetermined。
@@ -206,7 +208,7 @@ margin-guard-dsh/
 ├── data/                      器件库（26 份 json，均带 source）、价格（cny-latest.json）、工艺能力（data/fab/capability.json，2026-12-21 入库）、datasheets
 ├── eval/                      缺陷注入评测（fixtures / inject / run / results）
 ├── bench/                     多厂商横评
-├── tests/                     cases/（C1 C2 C3 真实案例）、case1–3 立项三测、imported/（W7 导入中）
+├── tests/                     cases/（C1 C2 C3 真实案例）、case1–3 立项三测、imported/（4 块公开开源板导入与核对）
 ├── docs/
 │   ├── 设计/                  方案总览、总体设计、流程与阶段、检查清单、能力对账表、执行路线、规则分层、数据契约、版本与留痕、S6六道闸门实现口径
 │   ├── 验收/                  目标验收表、演示视频脚本
@@ -221,7 +223,7 @@ margin-guard-dsh/
 - 当前口径一页纸：[`docs/设计/方案总览.md`](docs/设计/方案总览.md)
 - 验收：[`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)、[`docs/验收/演示视频脚本.md`](docs/验收/演示视频脚本.md)
 - 证据索引：[`docs/evidence/README.md`](docs/evidence/README.md)（最新完整端到端：2026-12-18 `2026-12-18-p5-route-fix.md`，S4 10/10、S5 74/74、DRC 0、Gerber 三件，MG 自跑 seq269–276）
-- 六道闸门实现口径：[`docs/设计/S6六道闸门实现口径.md`](docs/设计/S6六道闸门实现口径.md)（W1 落盘后补）
+- 六道闸门实现口径：[`docs/设计/S6六道闸门实现口径.md`](docs/设计/S6六道闸门实现口径.md)
 
 ## 参赛信息
 
