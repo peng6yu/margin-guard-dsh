@@ -11,6 +11,8 @@
  *   │   ├── spec/v<N>.manifest.json    hash + the inputs the verdict used
  *   │   ├── doc/plan-v<N>.md           rendered from spec, never hand-written
  *   │   ├── change-requests/CR-<3>.json
+ *   │   ├── checks/s6-report.json      S6 六道闸门报告（只由 S6 写）
+ *   │   ├── checks/selfprove.json      S7 自证报告（只由 S7 写）
  *   │   └── source/                    imported engineering files, read-only to us
  *   └── .marginguard/
  *       ├── project.json               schema version + board title
@@ -33,6 +35,7 @@ export const DIRECTORIES = [
   'board/spec',
   'board/doc',
   'board/change-requests',
+  'board/checks',
   'board/source',
   'board/project',
   'board/route',
@@ -46,6 +49,8 @@ const ALLOWED_FILES = {
   'board/spec': [/^v\d+\.json$/, /^v\d+\.manifest\.json$/],
   'board/doc': [/^plan-v\d+\.md$/],
   'board/change-requests': [/^CR-\d{3}\.json$/],
+  // S6/S7 输出（只由 gates / selfprove 写；报告里带全部证据，不手工改）
+  'board/checks': [/^s6-report\.json$/, /^selfprove\.json$/],
   'board/source': null, // anything: imported files keep their own names
   'board/project': null, // S4 输出：.eprj3 工程目录（写入口禁写，见 s4-build）
   'board/route': null, // S5 输出：routes.json / s5-report.json / gerber/（只由 S5 流水线写）

@@ -18,11 +18,15 @@ const TEMP_PPM_C_KEYS = ['tempco_ppm_per_c', 'tempco_ppm', 'temperature_coeffici
 const TEMP_PCT_C_KEYS = ['tempco_pct_per_c', 'temperature_coefficient_pct', 'tempco_pct_per_celsius', 'tempco']
 
 function lookup(ctx, part, lib, keys, parser) {
-  // spec.parts.params first, then library parameters
-  for (const key of keys) {
-    if (part && isObj(part.params) && part.params[key] !== undefined) {
-      const v = parser(part.params[key])
-      if (v !== null && v !== undefined) return { value: v, key, source: 'spec', entry: part.params[key] }
+  // spec.parts.params overrides ALL library keys (two-pass: spec first, then library).
+  // Without the two-pass order, a library pct key (e.g. line_reg_pct) would shadow a
+  // spec mV key (line_regulation_mv) and silently change the measured value.
+  if (part && isObj(part.params)) {
+    for (const key of keys) {
+      if (part.params[key] !== undefined) {
+        const v = parser(part.params[key])
+        if (v !== null && v !== undefined) return { value: v, key, source: 'spec', entry: part.params[key] }
+      }
     }
   }
   const params = lib && lib.record && isObj(lib.record.parameters) ? lib.record.parameters : {}
@@ -42,6 +46,13 @@ function entryEv(ctx, part, lib, found) {
   }
   const e = evidenceFrom(found.entry, ctx.files.spec, null)
   return e.length ? e : [{ file: ctx.files.spec, quote: part.desig + '.' + found.key }]
+}
+// If spec.parts.params declares ANY key of a metric family, the whole family is taken
+// from spec (library values for that family are shadowed), so a spec mV override cannot
+// be mixed with a library pct value (or vice versa).
+function libFor(part, lib, keys) {
+  if (part && isObj(part.params) && keys.some((k) => part.params[k] !== undefined)) return null
+  return lib
 }
 function tempRangeOf(spec) {
   const c = isObj(spec.constraints) ? spec.constraints : {}
@@ -75,6 +86,7 @@ function baseTolerance(ctx, part, lib) {
   // returns {pct, mode:'over_temp'|'initial'|'both', contributors, evidence, notes, missing}
   const notes = []
   const evidence = []
+  lib = libFor(part, lib, [...OVER_TEMP_KEYS, ...INITIAL_KEYS])
   const over = lookup(ctx, part, lib, OVER_TEMP_KEYS, (r) => parsePercent(r))
   const init = lookup(ctx, part, lib, INITIAL_KEYS, (r) => parsePercent(r))
   if (over) {
@@ -93,6 +105,7 @@ function tempDrift(ctx, part, lib, spec) {
   // Only needed when base is initial (or absent). over_temp already includes temperature.
   const notes = []
   const evidence = []
+  lib = libFor(part, lib, [...TEMP_TOTAL_PCT_KEYS, ...TEMP_PPM_C_KEYS, ...TEMP_PCT_C_KEYS, ...OVER_TEMP_KEYS])
   // 1) total % over full temperature range
   const total = lookup(ctx, part, lib, TEMP_TOTAL_PCT_KEYS.filter((k) => k !== 'tempco_pct' && k !== 'tempco'), (r) => parsePercent(r))
   if (total) {
@@ -161,6 +174,7 @@ function tempDrift(ctx, part, lib, spec) {
 function lineTolerance(ctx, part, lib, vout) {
   const notes = []
   const evidence = []
+  lib = libFor(part, lib, [...LINE_PCT_KEYS, ...LINE_V_KEYS, 'line_regulation', 'line_reg'])
   const pctFound = lookup(ctx, part, lib, LINE_PCT_KEYS, (r) => parsePercent(r))
   if (pctFound) {
     evidence.push(...entryEv(ctx, part, lib, pctFound))
@@ -206,6 +220,7 @@ function lineTolerance(ctx, part, lib, vout) {
 function loadTolerance(ctx, part, lib, vout, spec, rail) {
   const notes = []
   const evidence = []
+  lib = libFor(part, lib, [...LOAD_PCT_KEYS, ...LOAD_V_KEYS, ...LOAD_VA_KEYS])
   const pctFound = lookup(ctx, part, lib, LOAD_PCT_KEYS, (r) => parsePercent(r))
   if (pctFound) {
     evidence.push(...entryEv(ctx, part, lib, pctFound))

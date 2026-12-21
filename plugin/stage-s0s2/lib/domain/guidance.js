@@ -321,7 +321,7 @@ S3 只做一件事：**给每个位号定型号、取参数、录引脚**，做�
 6. 都过之后 mg_request_lock 发起锁定；确认仍只能由用户在面板点。
 7. 锁定产 v1；锁定之后 CR 改完生成新版本产 v2，manifest 的 based_on 指向 v1；v1 永远可验。
 
-## 锁定之后：S4–S6 工具链（K14：必须本会话用 mg_* 跑）
+## 锁定之后：S4–S7 工具链（K14：必须本会话用 mg_* 跑）
 
 - **S4 建工程**：mg_build_project 读锁定 vN 生成嘉立创 EDA 工程（.eprj3）→ mg_check_project 跑 A1–A10 十项，
   有 fail / skipped / undetermined 都不算通过；预览图可 mg_project_preview 重出。
@@ -331,7 +331,11 @@ S3 只做一件事：**给每个位号定型号、取参数、录引脚**，做�
   G4 成本 / G5 布线规则 / G6 可制造，并写 board/checks/s6-report.json。返回 ok 只有六道全 pass 才为 true；
   缺数据时该闸门如实报 undetermined，不猜。按未过项的 detail / next 补数据或改方案；锁定后改方案走 CR
   → 用户确认 → 新版本 → 再重跑 mg_gates。
-- 不要用 bash / 脚本代跑 gates（scripts/gates.mjs 是给人和评测用的 CLI）；模型自跑一律用 mg_gates。`
+- **S7 自证**：任何「改好了 / 已修复」的声明，先对改动前的工作区留一份快照（如 <workspace>.before 目录），
+  改完用 mg_selfprove（beforeDir=快照, workspace=当前）逐项对比六道闸门 / S4 / S5 / 连通性 / 成本 / 精度，
+  写 board/checks/selfprove.json。ok 仅在无回归、无新未定且改后六道全过时为 true；regressed 非空即视为改坏。
+- 不要用 bash / 脚本代跑 gates 或 selfprove（scripts/gates.mjs、scripts/selfprove.mjs 是给人和评测用的 CLI）；
+  模型自跑一律用 mg_gates / mg_selfprove。`
 
 /** 阶段 → 该阶段专属的那一段。 */
 const BY_STAGE = { S0: S0_GUIDANCE, S1: S1_GUIDANCE, S2: S2_GUIDANCE, S3: S3_GUIDANCE }

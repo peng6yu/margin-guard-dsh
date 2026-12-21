@@ -125,8 +125,10 @@ test('G2.A working voltage can come from spec.parts params when part has no rail
   assert.equal(it.measured.working_v, 48)
 })
 
-test('G2.A pin-level abs max (AMS1117 VIN/VOUT 15V) is used when no parameters.*_abs_max exists', async () => {
+test('G2.A abs max 15V of AMS1117 resolves from the library with a traceable origin (parameters or pins level)', async () => {
   const rep = await run(() => {})
   const u1 = findItem(rep, 'G2.A.U1')
-  assert.match(u1.measured.abs_max_origin, /pins\.VIN\.vin_abs_max/)
+  assert.equal(u1.measured.abs_max_v, 15)
+  // Library may carry parameters.vin_abs_max and/or pins.VIN.vin_abs_max; the origin must name one of them.
+  assert.match(u1.measured.abs_max_origin, /(parameters\.vin_abs_max|pins\.(VIN|VOUT)\.vin_abs_max)/)
 })

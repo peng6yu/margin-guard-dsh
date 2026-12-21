@@ -34,7 +34,7 @@ import { actorForTool, panelActor } from './domain/attribution.js'
 import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
 import { buildS4, checkS4, previewS4, s4State, projectDirFor, projectZipFile } from './s4.js'
 import { routeS5, fabS5, s5State } from './s5.js'
-import { runGates, GatesError } from './s6.js'
+import { runGates, GatesError, runSelfprove, SelfproveError } from './s6.js'
 import { dirname as dirPath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { schematicSvg, schematicViewerHtml } from './schematic.js'
@@ -836,6 +836,49 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  // S7 自证：比较改动前快照（beforeDir）与当前工作区（afterDir 缺省即 workspace），
+  // 逐项给出六道闸门 / S4 / S5 / 连通性 / 成本 / 精度的变化与回归判定，并写
+  // board/checks/selfprove.json。闸门结论复用 runGates，不另算一套。
+  async function selfproveRun({ workspace, beforeDir, afterDir }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    try {
+      const report = await runSelfprove(beforeDir, afterDir || ws, { write: true })
+      const brief = (items) => (items || []).map(it => ({
+        area: it.area, id: it.id, before: it.before, after: it.after, detail: it.detail,
+        ...(it.evidence ? { evidence: it.evidence } : {}),
+      }))
+      return {
+        ok: report.ok,
+        verdict: report.verdict,
+        summary: report.summary,
+        before: report.before,
+        after: report.after,
+        cost: report.cost,
+        connectivity: { equal: report.connectivity.equal, added: report.connectivity.added, removed: report.connectivity.removed },
+        accuracy: report.accuracy,
+        improved: brief(report.lists.improved),
+        regressed: brief(report.lists.regressed),
+        undetermined: brief(report.lists.undetermined),
+        report_path: report.report_path,
+      }
+    } catch (e) {
+      if (e instanceof SelfproveError || e instanceof GatesError) {
+        return {
+          ok: false,
+          error: {
+            code: e.code,
+            message: e.message,
+            ...(e.declared !== undefined ? { declared: e.declared } : {}),
+            ...(e.actual !== undefined ? { actual: e.actual } : {}),
+            next: 'beforeDir 需是改动前的工作区快照目录（含锁定版本与 board/ 报告）；确认目录存在且锁定版本哈希未被改过，再重跑 mg_selfprove。',
+          },
+        }
+      }
+      throw e
+    }
+  }
+
   const WS = { workspace: str('工作区绝对路径。省略则用当前会话的工作目录。') }
   const tools = [
     tool(
@@ -918,6 +961,16 @@ export function apply(ctx, config = {}) {
       WS,
       [],
       gatesRun,
+    ),
+    tool(
+      'mg_selfprove',
+      'S7 自证：把「改前快照目录」（beforeDir，必填）与当前工作区（after，缺省即 workspace）对比，'
+      + '逐项给出六道闸门 / S4 检查 / S5 布线 / 连通性 / 成本 / 精度的变化，判定 improved / regressed / undetermined / unchanged，'
+      + '并写 board/checks/selfprove.json。ok 仅在无回归、无新未定且改后六道全过时为 true。'
+      + '核验任何「改好了」的声明必须用它（或 mg_gates 前后各跑一次），不能只凭改后一次通过。',
+      { ...WS, beforeDir: str('改动前的工作区快照目录（绝对路径）。先把改动前的工作区复制到工作区之外的目录，例如 <workspace>.before。'), afterDir: str('可选：改动后的工作区目录。省略则用 workspace。') },
+      ['beforeDir'],
+      selfproveRun,
     ),
 
     tool('mg_verify', '重算某个锁定版本的哈希，检测文件是否被改过。', { ...WS, version: { type: 'number' } }, ['version'], verify),

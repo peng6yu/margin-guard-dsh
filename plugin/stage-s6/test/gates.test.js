@@ -168,7 +168,8 @@ test('missing data dirs degrade to undetermined, never pass (G4/G6)', async () =
   const ws = makeWorkspace({ fab: null })
   try {
     // fab missing -> G6 undetermined; prices still from repo -> G4 pass
-    let rep = await runGates(ws, { write: false })
+    // (repo data/fab/capability.json may exist: point --fab at a missing path to simulate absence)
+    let rep = await runGates(ws, { write: false, fab: join(ws, 'no-such-fab.json') })
     assert.equal(gateOf(rep, 'G6').verdict, 'undetermined')
     assert.equal(findItem(rep, 'G6.fab.trace_width').verdict, 'undetermined')
     // explicit dataDir without prices -> G4 undetermined

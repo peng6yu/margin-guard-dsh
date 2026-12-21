@@ -1,5 +1,5 @@
 // G4 成本：BOM 按价格快照最新阶梯计价，Σ(单价×数量) ≤ 验收上限。
-import { isObj, isNum, item, makeGate, round } from '../util.js'
+import { isObj, isNum, item, makeGate, round, idPart } from '../util.js'
 
 function ladderUnitPrice(ladder, qty) {
   if (!Array.isArray(ladder) || !ladder.length) return null

@@ -830,7 +830,7 @@ function classifyEnNet(ctx, net, k, railName, depth = 0) {
   return { verdict: 'undetermined', reason: '无法追溯 EN 网 ' + net + ' 的驱动来源（未接低阶轨/PGOOD/可识别器件）' }
 }
 function findRegulatorPartForRail(spec, railName) {
-  const rail = railOfName(spec, railName)
+  const rail = railOfName(railName, spec)
   if (!rail) return null
   const found = findRegulatorPart(spec, railName, rail)
   return found.part ? found.part.desig : null
@@ -1007,7 +1007,8 @@ function ruleCItems(ctx) {
     const maxDrop = withSource.reduce((a, c) => (c.v > a.v ? c : a), withSource[0])
     const vinName = isNonEmptyString(rail.vin) ? rail.vin : null
     const vinRail = vinName ? railOfName(vinName, spec) : null
-    const vinMin = railMin(vinRail)
+    // dropout margin uses the input rail's guaranteed minimum (vmin); fallback to vout is NOT allowed here
+    const vinMin = isObj(vinRail) ? parseVolts(vinRail.vmin) : null
     const voutMax = parseVolts(rail.vmax)
     if (vinMin === null || voutMax === null) {
       items.push(item(baseId, checkText, 'undetermined',

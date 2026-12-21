@@ -208,9 +208,16 @@ export function runG6(ctx) {
   check('G6.fab.trace_spacing', '最小线距', spacing ? { value: spacing.mil, file: spacing.source && /spec/.test(spacing.source) ? ctx.files.spec : ctx.files.routes, source: spacing.source }
     : { value: null, file: ctx.files.routes, missing: '缺少 routes.json 布线段 / spec.pcb.rules.min_spacing_mil，无法计算最小线距' }, 'min_trace_spacing_mil', 'ge', 'mil')
   const drill = designMinDrillMm(routes, s5)
-  check('G6.fab.min_drill', '最小孔径', drill.noVias ? { value: 0, file: ctx.files.routes, source: 'routes.json vias 为空（无过孔）' }
-    : drill.mm !== null ? { value: drill.mm, file: ctx.files.routes, source: 'routes.json vias[].holeMil 最小值 ' + drill.hole_mil + 'mil' }
+  if (drill.noVias) {
+    // A board with no vias needs no drilling: the fab's minimum drill capability is vacuous here, not violated.
+    items.push(item('G6.fab.min_drill', '最小孔径', 'pass',
+      '设计无过孔（routes.json vias 为空），无钻孔工艺要求，本项不适用',
+      [{ file: ctx.files.routes }], { measured: { actual: null, required: null, unit: 'mm', no_vias: true } }))
+  } else {
+    check('G6.fab.min_drill', '最小孔径', drill.mm !== null
+      ? { value: drill.mm, file: ctx.files.routes, source: 'routes.json vias[].holeMil 最小值 ' + drill.hole_mil + 'mil' }
       : { value: null, file: ctx.files.routes, missing: 'routes.json 无 vias[].holeMil 数据' }, 'min_drill_mm', 'ge', 'mm')
+  }
   const thick = specBoardThicknessMm(spec)
   check('G6.fab.thickness', '板厚', thick ? { value: thick.mm, file: ctx.files.spec, source: thick.source } : { value: null, file: ctx.files.spec, missing: 'spec 未给出板厚（pcb.board.thickness_mm 或 constraints.pcb.thickness_mm）' }, 'min_board_thickness_mm', 'ge', 'mm')
   const layers = specBoardLayers(spec)

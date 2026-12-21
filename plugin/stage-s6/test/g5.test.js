@@ -1,0 +1,189 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { makeWorkspace, cleanup, gateOf, findItem } from './helpers/fixture.js'
+import { runGates } from '../lib/index.js'
+
+async function run(specEdit, opts = {}) {
+  const ws = makeWorkspace({ spec: specEdit, ...opts })
+  try { return await runGates(ws, { write: false }) } finally { cleanup(ws) }
+}
+
+test('G5 baseline: S4 A1-A10 pass, S5/DRC/unrouted pass, IPC-2221 widths pass for 5V/3V3/1V8', async () => {
+  const rep = await run(() => {})
+  assert.equal(gateOf(rep, 'G5').verdict, 'pass')
+  for (const id of ['G5.s4', 'G5.s5', 'G5.drc', 'G5.unrouted']) assert.equal(findItem(rep, id).verdict, 'pass', id)
+  assert.equal(findItem(rep, 'G5.s4').measured.passed, 10)
+  assert.equal(findItem(rep, 'G5.unrouted').measured.unroutedEdges, 0)
+  assert.equal(findItem(rep, 'G5.ipc.GND'), null, 'GND is not a power net to size')
+  const p5 = findItem(rep, 'G5.ipc.5V')
+  assert.equal(p5.verdict, 'pass', p5.detail)
+  assert.equal(p5.measured.current_a, 0.3)
+  assert.equal(p5.measured.dT_c, 10)
+  assert.equal(p5.measured.copper_oz, 1)
+  assert.ok(Math.abs(p5.measured.thickness_mil - 1.378) < 1e-9)
+  assert.ok(Math.abs(p5.measured.required_mil - 2.247) < 0.01, String(p5.measured.required_mil))
+  assert.equal(p5.measured.min_width_mil, 15)
+  assert.equal(p5.measured.external, true)
+  assert.equal(p5.measured.k, 0.048)
+  const p3 = findItem(rep, 'G5.ipc.3V3')
+  assert.equal(p3.verdict, 'pass')
+  assert.ok(Math.abs(p3.measured.required_mil - 1.747) < 0.02, String(p3.measured.required_mil))
+  const p18 = findItem(rep, 'G5.ipc.1V8')
+  assert.equal(p18.verdict, 'pass')
+  assert.ok(Math.abs(p18.measured.required_mil - 0.494) < 0.01, String(p18.measured.required_mil))
+  assert.equal(p18.measured.layer, 2)
+})
+
+test('G5 IPC real defect: 5V segment narrowed to 1 mil -> G5.ipc.5V fail, gate fail, ok false', async () => {
+  const rep = await run(() => {}, { routes: (r) => { r.segments.find((s) => s.net === '5V').widthMil = 1 } })
+  const it = findItem(rep, 'G5.ipc.5V')
+  assert.equal(it.verdict, 'fail', it.detail)
+  assert.match(it.detail, /要求线宽 ≥ 2\.247mil，实际最小 1mil/)
+  assert.equal(it.measured.failed_segments, 1)
+  assert.equal(gateOf(rep, 'G5').verdict, 'fail')
+  assert.equal(rep.ok, false)
+})
+
+test('G5 IPC unknown current: remove 3V3 current_max_a -> G5.ipc.3V3 undetermined, gate undetermined', async () => {
+  const rep = await run((s) => { delete s.power_tree.rails['3V3'].current_max_a })
+  const it = findItem(rep, 'G5.ipc.3V3')
+  assert.equal(it.verdict, 'undetermined', it.detail)
+  assert.match(it.detail, /电流/)
+  assert.equal(gateOf(rep, 'G5').verdict, 'undetermined')
+  assert.equal(rep.ok, false)
+})
+
+test('G5 IPC: power_tree.net_currents overrides rail current and tightens width', async () => {
+  // 0.5A on 5V: required ~ 4.37mil -> still passes at 15mil; 3A needs ~53.8mil -> fails
+  const rep = await run((s) => { s.power_tree.net_currents = { '5V': 0.5 } })
+  const it = findItem(rep, 'G5.ipc.5V')
+  assert.equal(it.measured.current_a, 0.5)
+  assert.equal(it.measured.current_source, 'power_tree.net_currents.5V')
+  assert.ok(it.measured.required_mil > 4.5 && it.measured.required_mil < 4.6, String(it.measured.required_mil))
+  assert.equal(it.verdict, 'pass')
+  const rep2 = await run((s) => { s.power_tree.net_currents = { '5V': 3.0 } })
+  const it2 = findItem(rep2, 'G5.ipc.5V')
+  assert.equal(it2.verdict, 'fail', it2.detail)
+  assert.ok(it2.measured.required_mil > 53 && it2.measured.required_mil < 55, String(it2.measured.required_mil))
+})
+
+test('G5 DRC fail: s5 after.drc failedItems=2 -> G5.drc fail', async () => {
+  const rep = await run(() => {}, { s5: (s) => { s.after.drc = { state: 'failed', failedItems: 2, totalCount: 5, violations: [{ type: 'clearance' }, { type: 'clearance' }] } } })
+  const it = findItem(rep, 'G5.drc')
+  assert.equal(it.verdict, 'fail', it.detail)
+  assert.match(it.detail, /failedItems=2/)
+  assert.equal(gateOf(rep, 'G5').verdict, 'fail')
+})
+
+test('G5 DRC ratlines>0 -> G5.drc fail; missing drc state -> undetermined', async () => {
+  const rep = await run(() => {}, { s5: (s) => { s.after.ratlines = 3 } })
+  assert.equal(findItem(rep, 'G5.drc').verdict, 'fail')
+  const rep2 = await run(() => {}, { s5: (s) => { s.after.drc.state = undefined } })
+  assert.equal(findItem(rep2, 'G5.drc').verdict, 'undetermined')
+  assert.equal(gateOf(rep2, 'G5').verdict, 'undetermined')
+})
+
+test('G5 unrouted edges 2 -> G5.unrouted fail', async () => {
+  const rep = await run(() => {}, { s5: (s) => { s.plan.stats.unroutedEdges = 2 } })
+  const it = findItem(rep, 'G5.unrouted')
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /仍有 2 条未布通边/)
+  assert.equal(gateOf(rep, 'G5').verdict, 'fail')
+})
+
+test('G5 s4 report spec_version mismatch -> G5.s4 undetermined, gate undetermined', async () => {
+  const rep = await run(() => {}, { s4: (s) => { s.spec_version = 'v0' } })
+  const it = findItem(rep, 'G5.s4')
+  assert.equal(it.verdict, 'undetermined')
+  assert.match(it.detail, /不一致/)
+  assert.equal(gateOf(rep, 'G5').verdict, 'undetermined')
+})
+
+test('G5 s4 skipped/failed checks: A5 skipped -> undetermined; A3 fail -> fail', async () => {
+  const repSkip = await run(() => {}, { s4: (s) => { s.checks.find((c) => c.id === 'A5').verdict = 'skipped' } })
+  assert.equal(findItem(repSkip, 'G5.s4').verdict, 'undetermined')
+  assert.match(findItem(repSkip, 'G5.s4').detail, /A5/)
+  const repFail = await run(() => {}, { s4: (s) => { s.checks.find((c) => c.id === 'A3').verdict = 'fail'; s.checks.find((c) => c.id === 'A3').detail = 'pad overlap' } })
+  const it = findItem(repFail, 'G5.s4')
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /A3 pad overlap/)
+  assert.equal(gateOf(repFail, 'G5').verdict, 'fail')
+})
+
+test('G5 missing s4 report -> G5.s4 undetermined; missing s5 report -> s5/drc/unrouted undetermined', async () => {
+  const ws = makeWorkspace({})
+  try {
+    rmSync(join(ws, 'board', 'project', 's4-report.json'))
+    rmSync(join(ws, 'board', 'route', 's5-report.json'))
+    const rep = await runGates(ws, { write: false })
+    assert.equal(findItem(rep, 'G5.s4').verdict, 'undetermined')
+    assert.equal(findItem(rep, 'G5.s5').verdict, 'undetermined')
+    assert.equal(findItem(rep, 'G5.drc').verdict, 'undetermined')
+    assert.equal(findItem(rep, 'G5.unrouted').verdict, 'undetermined')
+    assert.equal(gateOf(rep, 'G5').verdict, 'undetermined')
+  } finally { cleanup(ws) }
+})
+
+test('G5 B8 fabrication output: only 2 files written -> G5.s5 undetermined (B8 incomplete)', async () => {
+  const rep = await run(() => {}, { s5: (s) => { s.fabrication.written = s.fabrication.written.slice(0, 2) } })
+  const it = findItem(rep, 'G5.s5')
+  assert.equal(it.verdict, 'undetermined')
+  assert.match(it.detail, /B8/)
+  assert.equal(gateOf(rep, 'G5').verdict, 'undetermined')
+})
+
+test('G5 s5 ok=false -> G5.s5 fail', async () => {
+  const rep = await run(() => {}, { s5: (s) => { s.ok = false } })
+  assert.equal(findItem(rep, 'G5.s5').verdict, 'fail')
+  assert.equal(gateOf(rep, 'G5').verdict, 'fail')
+})
+
+test('G5 routes.json missing -> every power net IPC item undetermined', async () => {
+  const ws = makeWorkspace({})
+  try {
+    rmSync(join(ws, 'board', 'route', 'routes.json'))
+    const rep = await runGates(ws, { write: false })
+    for (const n of ['5V', '3V3', '1V8']) {
+      const it = findItem(rep, 'G5.ipc.' + n)
+      assert.ok(it, 'missing G5.ipc.' + n)
+      assert.equal(it.verdict, 'undetermined', it.detail)
+      assert.match(it.detail, /routes\.json/)
+    }
+    assert.equal(gateOf(rep, 'G5').verdict, 'undetermined')
+  } finally { cleanup(ws) }
+})
+
+test('G5 thermal override: max_temp_rise_c 30 shrinks required width; copper 2oz halves it', async () => {
+  const rep = await run((s) => { s.constraints.thermal.value.max_temp_rise_c = 30 })
+  const it = findItem(rep, 'G5.ipc.5V')
+  assert.equal(it.measured.dT_c, 30)
+  assert.equal(it.measured.dT_source, 'constraints.thermal.max_temp_rise_c')
+  assert.ok(it.measured.required_mil > 1.1 && it.measured.required_mil < 1.2, String(it.measured.required_mil))
+  assert.equal(it.verdict, 'pass')
+  const rep2 = await run((s) => { s.constraints.thermal.value.copper_weight_oz = 2 })
+  const it2 = findItem(rep2, 'G5.ipc.5V')
+  assert.equal(it2.measured.copper_oz, 2)
+  assert.ok(Math.abs(it2.measured.thickness_mil - 2.756) < 1e-9)
+  assert.ok(it2.measured.required_mil < 1.2, String(it2.measured.required_mil))
+})
+
+test('G5 non-rail power net (power pin net without rail entry) uses net current or is undetermined', async () => {
+  // Move U3.V3 to a net AUX_PWR that has no rail entry and no rail-name prefix -> unknown current -> undetermined; with nets[].current_max_a -> pass
+  const mk = (s) => {
+    const n3 = s.nets.find((n) => n.name === '3V3')
+    n3.members = n3.members.filter((m) => !(m.desig === 'U3' && m.pin === 'V3'))
+    s.nets.push({ name: 'AUX_PWR', members: [{ desig: 'U3', pin: 'V3' }, { desig: 'C2', pin: '1' }] })
+    n3.members = n3.members.filter((m) => !(m.desig === 'C2' && m.pin === '1'))
+  }
+  const addSeg = (r) => { r.segments.push({ net: 'AUX_PWR', layer: 1, x1: 0, y1: 100, x2: 500, y2: 100, widthMil: 15 }) }
+  const rep = await run(mk, { routes: addSeg })
+  const it = findItem(rep, 'G5.ipc.AUX_PWR')
+  assert.ok(it, 'power-pin net should get an IPC check')
+  assert.equal(it.verdict, 'undetermined', it.detail)
+  const rep2 = await run((s) => { mk(s); s.nets.find((n) => n.name === 'AUX_PWR').current_max_a = 0.05 }, { routes: addSeg })
+  const it2 = findItem(rep2, 'G5.ipc.AUX_PWR')
+  assert.equal(it2.verdict, 'pass', it2.detail)
+  assert.equal(it2.measured.current_source, 'nets[AUX_PWR].current_max_a')
+})
