@@ -46,6 +46,64 @@
         "table": "Temperature Coefficient",
         "excerpt": "X7R"
       }
+    },
+    "dc_bias_curve": {
+      "value": [
+        {
+          "v_bias_v": 0.0,
+          "cap_ratio": 1.0
+        },
+        {
+          "v_bias_v": 5.0,
+          "cap_ratio": 1.0
+        },
+        {
+          "v_bias_v": 10.0,
+          "cap_ratio": 0.999819
+        },
+        {
+          "v_bias_v": 15.0,
+          "cap_ratio": 0.981642
+        },
+        {
+          "v_bias_v": 20.0,
+          "cap_ratio": 0.955048
+        },
+        {
+          "v_bias_v": 25.0,
+          "cap_ratio": 0.921684
+        },
+        {
+          "v_bias_v": 30.0,
+          "cap_ratio": 0.882385
+        },
+        {
+          "v_bias_v": 35.0,
+          "cap_ratio": 0.837839
+        },
+        {
+          "v_bias_v": 40.0,
+          "cap_ratio": 0.788965
+        },
+        {
+          "v_bias_v": 45.0,
+          "cap_ratio": 0.737236
+        },
+        {
+          "v_bias_v": 50.0,
+          "cap_ratio": 0.684551
+        }
+      ],
+      "source": {
+        "doc": "Yageo Group 官方 K-SIM 仿真工具 sim/plot 数据（CC0603KRX7R9BB103，Yageo 官方域名 yageogroup.com，数据同时由 KEMET search.kemet.com/sim/plot/CC0603KRX7R9BB103 返回）",
+        "page": null,
+        "table": "vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C）",
+        "excerpt": "vbias_values: 0V +0.0000%; 5V +0.5328%; 10V -0.0181%; 15V -1.8358%; 20V -4.4952%; 25V -7.8316%; 30V -11.7615%; 35V -16.2161%; 40V -21.1035%; 45V -26.2764%; 50V -31.5449%",
+        "url": "https://yageogroup.com/search/simulation/sim/plot/CC0603KRX7R9BB103",
+        "mirror_url": "https://search.kemet.com/sim/plot/CC0603KRX7R9BB103",
+        "fetched_at": "2026-12-21T06:42:00Z",
+        "note": "cap_ratio = 1 + ΔC%/100，共 11 点（0V 至额定电压）。原始 5V 点 ΔC=+0.5328%（cap_ratio=1.005328 > 1）因 parseDcBiasCurve 只接受 cap_ratio≤1，按物理上限 1.0 记录（归一化约 0.5328%），原始值见 excerpt；其余点未改动。 原始 JSON 见 evidence/yageo_plot_CC0603KRX7R9BB103.json。"
+      }
     }
   },
   "pins": {
@@ -92,7 +150,8 @@
     ]
   },
   "notes": [
-    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。",
+    "DC-Bias 曲线已补：2026-12-21 取自 Yageo 官方 K-SIM sim/plot 接口（CC0603KRX7R9BB103），11 点 0~50V，见 parameters.dc_bias_curve。"
   ],
   "source": {
     "origin": "lceda-official-library",

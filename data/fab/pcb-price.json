@@ -1,0 +1,25 @@
+{
+  "vendor": "嘉立创 (JLC / JLCPCB)",
+  "currency": "CNY",
+  "fetched_at": "2026-12-21",
+  "unit": "cny_per_cm2",
+  "price_cny_per_cm2": 0.04,
+  "source": {
+    "url": "https://www.jlc.com/",
+    "quote": "1-4层PCB FR-4 免费打样 使用真A级板材 ¥ 20.00 / 5片起 立即下单",
+    "fetched_at": "2026-12-21",
+    "note": "嘉立创中文官网首页（2026-12-21 用 curl 抓取 HTML，页面 SSR 文本）公开标价：FR-4 1-4 层 PCB 打样 ¥20.00 / 5 片起。"
+  },
+  "alt_source": {
+    "url": "https://jlcpcb.com/",
+    "quote": "FR-4 PCBs 1 - 32 layers ... From $2.00 / 5 pcs Build Time: 24 hours Quote Now",
+    "fetched_at": "2026-12-21",
+    "note": "JLCPCB 英文官网首页（2026-12-21 抓取）FR-4 打样标价 From $2.00 / 5 pcs；与中文站 ¥20/5 片同档（仅作交叉参考，本文件计价用人民币中文站标价）。"
+  },
+  "derivation": "¥20.00 ÷ 5 片 = ¥4.00/片（FR-4 1-4 层打样起步价）；按打样计价面积上限 100mm × 100mm = 100 cm² 折算：¥4.00 ÷ 100 cm² = 0.04 CNY/cm²。",
+  "assumptions": [
+    "¥20.00 / 5 片是嘉立创官网公开的起步价（5 片起），未含运费与特殊工艺加价。",
+    "折算单价时取 100mm × 100mm（100 cm²）为打样常规计价面积上限；若实际下单尺寸/层数/工艺不同，价格以嘉立创在线计价（https://pcb.jlc.com/newOrder/）为准。",
+    "该单价只用于 1-4 层 FR-4 打样的板面积成本估算，不代表多层板/特殊工艺报价。"
+  ]
+}

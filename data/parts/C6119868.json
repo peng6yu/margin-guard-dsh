@@ -102,7 +102,8 @@
     ]
   },
   "notes": [
-    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。",
+    "DC-Bias 曲线未补（2026-12-21 核实）：官方厂商为 HRE(芯声)（立创商城/立创EDA 品牌与制造商字段为 HRE(芯声)，非 TDK）；其承认书（data/datasheets/C6119868.pdf，15 页）只有温度/耐压/容值等规格，无 DC-Bias 曲线。已尝试 HRE 官网 www.hretech.cn 产品检索（其 os-web 接口 /os-java/overt/mlcc/list 需认证，返回 401 认证失败，POST 返回 405）与 TDK product.tdk.com（403 Access Denied，且料号/品牌不对应），均未取得官方 DC-Bias 数据。按“不编造/不估算冒充数据”原则留空，详见 .scratch/curves/report.md。"
   ],
   "source": {
     "origin": "lceda-official-library",
