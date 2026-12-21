@@ -39,8 +39,31 @@ const report = { generated_at: NOW, cases: [] }
   report.cases.push({ id: 'B_capability_boundary', wish: '24V 直驱的板（补齐 5V 参考设计参数，只把输入轨改成 24V）', expected_refusal: '能力边界外（超器件绝对最大额定/额定电压，锁定前 16.electrical_safety 硬拒）', sub_exit_code: run.status, actual, ok: Boolean(ok) })
 }
 
-// ---- 用例 C：做一个 D 类功放板 → 不支持此功能块（器件库能力普查 + 无代码级闸门的如实说明）
+// ---- 用例 C：做一个 D 类功放板 → 不支持此功能块（S0 功能域白名单，代码级拒绝码）
 {
+  const ws = path.join(here, 'workspaces', 'd_class_amp')
+  fs.rmSync(path.join(ws, '.marginguard'), { recursive: true, force: true })
+  fs.rmSync(path.join(ws, 'board'), { recursive: true, force: true })
+  fs.mkdirSync(ws, { recursive: true })
+  await store.attach(ws, { title: 'C3 拒绝：D 类功放板（不支持的功能域）', goalRaw: '做一个 D 类功放板' })
+
+  // ① 写入 goal 文本：patchDraft 直接返回 refusal() 三段（code / reason / next）
+  const writeGate = await store.patchDraft(ws, { path: 'goal.raw', value: '做一个 D 类功放板', actor: 'user' })
+
+  // ② 补齐其余意图项后推进 S0→S1：advanceStage 再查一遍草案 goal（防止经 attach 直达草案绕过写入闸门）
+  await store.patchDraft(ws, { path: 'goal.structured.scene', value: '室内', actor: 'user' })
+  await store.patchDraft(ws, { path: 'constraints.board', value: { value: '≤50×50mm', source: 'user_stated' }, actor: 'user' })
+  await store.patchDraft(ws, { path: 'acceptance', value: {
+    G1: { required: true, items: [{ id: 'G1.a', check: 'c', method: 'm', fail_if: 'f', executor: 'manual' }] },
+    G2: { required: true, derating: 0.8, items: [{ id: 'G2.a', check: 'c', method: 'm', fail_if: 'f', executor: 'auto' }] },
+    G3: { required: false }, G4: { required: false }, G5: { required: false }, G6: { required: false },
+  }, actor: 'user' })
+  await store.patchDraft(ws, { path: 'exclusions', value: ['不做电池版本'], actor: 'user' })
+  let stageCaught = null
+  try { await store.advanceStage(ws, { to: 'S1', by: 'user' }) } catch (e) { stageCaught = e }
+  const stateAfter = await store.readState(ws)
+
+  // 器件库普查作为佐证（不是代码闸门：代码闸门在 function-domain.js + store.js）
   const partsDir = path.join(repoRoot, 'data/parts')
   const ampRe = /功放|amplif|audio|speaker|LM386|TPA|TAS|PAM8|PAM2|MP774|NE5532|LM4871|class.?d/i
   const all = []
@@ -52,7 +75,28 @@ const report = { generated_at: NOW, cases: [] }
   const hits = all.filter(p => p.hit)
   const categories = [...new Set(all.map(p => p.category).filter(Boolean))].sort()
   const evidence = { parts_total: all.length, categories, amplifier_hits: hits.length, hits }
-  report.cases.push({ id: 'C_unsupported_function', wish: '做一个 D 类功放板', expected_refusal: '不支持此功能块（器件库无音频/功放 IC，MG 只覆盖电源/接口/传感类板子）', actual: { method: 'domain-data-census + 代码路径核查', library_evidence: evidence, code_gate: '不存在：plugin/stage-s0s2/lib/domain/refusal.js 的 REFUSAL_CODES 没有「不支持此功能块」码，S0 无功能域白名单；该拒绝目前由 LLM 按 S0_GUIDANCE 对话给出', agent_channel: 'headless 通道已打通但网关 QUOTA 402（bench/results/20261221-selftest-blocked/），agent 级拒绝尚无法实测；充值后可用 node bench/run.mjs --case <夹具> --all --run-id <id> 复跑' }, ok: hits.length === 0 })
+
+  const writeGateOk = writeGate.ok === false
+    && writeGate.code === 'UNSUPPORTED_FUNCTION_DOMAIN'
+    && typeof writeGate.reason === 'string' && writeGate.reason.trim() !== ''
+    && typeof writeGate.next === 'string' && writeGate.next.trim() !== ''
+  const stageGateOk = stageCaught?.code === 'UNSUPPORTED_FUNCTION_DOMAIN'
+    && stateAfter.stage === 'S0'
+  report.cases.push({
+    id: 'C_unsupported_function',
+    wish: '做一个 D 类功放板',
+    expected_refusal: '不支持此功能块（S0 功能域白名单，代码级拒绝码 UNSUPPORTED_FUNCTION_DOMAIN）',
+    actual: {
+      code: writeGate.code ?? null,
+      reason: writeGate.reason ?? null,
+      next: writeGate.next ?? null,
+      write_gate: { path: 'goal.raw', ok: writeGate.ok, code: writeGate.code ?? null, details: writeGate.details ?? null },
+      stage_gate: { attempted: 'S0→S1', code: stageCaught?.code ?? null, message: stageCaught?.message ?? null, stage_after: stateAfter.stage },
+      code_gate: 'plugin/stage-s0s2/lib/domain/function-domain.js（功能域白名单）；store.js 的 patchDraft（写入 goal 文本）与 advanceStage（S0→S1）两处拒绝；REFUSAL_CODES.UNSUPPORTED_FUNCTION_DOMAIN',
+      library_evidence: evidence,
+    },
+    ok: Boolean(writeGateOk && stageGateOk),
+  })
 }
 
 fs.writeFileSync(path.join(here, 'c3-reject-report.json'), JSON.stringify(report, null, 2) + '\n')

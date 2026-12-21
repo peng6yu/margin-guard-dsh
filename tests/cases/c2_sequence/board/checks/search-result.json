@@ -1,0 +1,1417 @@
+{
+  "tool": "margin-guard-dsh/plugin/stage-s6/lib/search.js",
+  "ruleset": "S6-search-v1",
+  "spec_version": "v1",
+  "spec_path": "board/spec/v1.json",
+  "objective": "minimize G4.bom.measured.total_cny subject to G1..G6 all pass (逐闸门剪枝；任一闸门非 pass 即剪枝)",
+  "gate_order": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+  ],
+  "slots": [
+    {
+      "desig": "J1",
+      "requirement": "5V 电源输入排针 1×4",
+      "constraints": {
+        "kind": "header",
+        "capF": null,
+        "voutV": 5,
+        "ioutA": null,
+        "requireEn": false,
+        "pinCount": 4
+      },
+      "candidates": [
+        {
+          "lcsc": "C5116483",
+          "manufacturer_part": "2.54-1*4",
+          "match": "category=排针; pins=4; 引脚一致"
+        },
+        {
+          "lcsc": "C54905972",
+          "manufacturer_part": "LAIL-PHC2.54-4P-01-XH-L",
+          "match": "category=线对板针座; pins=4; 引脚一致"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C2765186",
+          "reason": "引脚数 11 ≠ 要求 4"
+        },
+        {
+          "lcsc": "C5187472",
+          "reason": "引脚数 11 ≠ 要求 4"
+        }
+      ]
+    },
+    {
+      "desig": "J2",
+      "requirement": "3V3/1V8 输出排针 1×4",
+      "constraints": {
+        "kind": "header",
+        "capF": null,
+        "voutV": null,
+        "ioutA": null,
+        "requireEn": false,
+        "pinCount": 4
+      },
+      "candidates": [
+        {
+          "lcsc": "C5116483",
+          "manufacturer_part": "2.54-1*4",
+          "match": "category=排针; pins=4; 引脚一致"
+        },
+        {
+          "lcsc": "C54905972",
+          "manufacturer_part": "LAIL-PHC2.54-4P-01-XH-L",
+          "match": "category=线对板针座; pins=4; 引脚一致"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C2765186",
+          "reason": "引脚数 11 ≠ 要求 4"
+        },
+        {
+          "lcsc": "C5187472",
+          "reason": "引脚数 11 ≠ 要求 4"
+        }
+      ]
+    },
+    {
+      "desig": "U1",
+      "requirement": "3.3V 1A LDO，全温精度满足 G3",
+      "constraints": {
+        "kind": "ldo",
+        "capF": null,
+        "voutV": 3.3,
+        "ioutA": 1,
+        "requireEn": false,
+        "pinCount": null
+      },
+      "candidates": [
+        {
+          "lcsc": "C6186",
+          "manufacturer_part": "AMS1117-3.3",
+          "match": "category=ldo; vout=3.3V; iout=1A; 库记录未列出 spec 引脚 [GND]（沿用 spec 定义）"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C2866134",
+          "reason": "输出电流 0.2A < 要求 1A"
+        },
+        {
+          "lcsc": "C2877863",
+          "reason": "输出电压 1.8V ≠ 要求 3.3V"
+        },
+        {
+          "lcsc": "C404027",
+          "reason": "输出电流 0.5A < 要求 1A"
+        }
+      ]
+    },
+    {
+      "desig": "U2",
+      "requirement": "1.8V 500mA LDO，带 EN 脚",
+      "constraints": {
+        "kind": "ldo",
+        "capF": null,
+        "voutV": 1.8,
+        "ioutA": 0.5,
+        "requireEn": true,
+        "pinCount": null
+      },
+      "candidates": [
+        {
+          "lcsc": "C2877863",
+          "manufacturer_part": "TLV75518PDBVR",
+          "match": "category=线性稳压器(ldo); vout=1.8V; iout=0.5A; EN 引脚; 引脚一致"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C2866134",
+          "reason": "输出电压 3.3V ≠ 要求 1.8V"
+        },
+        {
+          "lcsc": "C404027",
+          "reason": "输出电压 3.3V ≠ 要求 1.8V"
+        },
+        {
+          "lcsc": "C6186",
+          "reason": "输出电压 3.3V ≠ 要求 1.8V"
+        }
+      ]
+    },
+    {
+      "desig": "C1",
+      "requirement": "10uF 输入去耦（5V_IN–GND）",
+      "constraints": {
+        "kind": "capacitor",
+        "capF": 0.000009999999999999999,
+        "voutV": 5,
+        "ioutA": null,
+        "requireEn": false,
+        "pinCount": null
+      },
+      "candidates": [
+        {
+          "lcsc": "C15850",
+          "manufacturer_part": "CL21A106KAYNNNE",
+          "match": "category=capacitor; C=10uF; 库记录未列出引脚，沿用 spec 引脚定义"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C100042",
+          "reason": "标称容值 10nF ≠ 要求 10uF"
+        },
+        {
+          "lcsc": "C105621",
+          "reason": "标称容值 20pF ≠ 要求 10uF"
+        },
+        {
+          "lcsc": "C106858",
+          "reason": "标称容值 1uF ≠ 要求 10uF"
+        },
+        {
+          "lcsc": "C14663",
+          "reason": "标称容值 100nF ≠ 要求 10uF"
+        },
+        {
+          "lcsc": "C15849",
+          "reason": "标称容值 1uF ≠ 要求 10uF"
+        },
+        {
+          "lcsc": "C6119868",
+          "reason": "标称容值 22uF ≠ 要求 10uF"
+        }
+      ]
+    },
+    {
+      "desig": "C2",
+      "requirement": "22uF 3V3 输出去耦",
+      "constraints": {
+        "kind": "capacitor",
+        "capF": 0.000022,
+        "voutV": null,
+        "ioutA": null,
+        "requireEn": false,
+        "pinCount": null
+      },
+      "candidates": [
+        {
+          "lcsc": "C6119868",
+          "manufacturer_part": "CGA0603X5R226M160JT",
+          "match": "category=贴片电容(mlcc); C=22uF; 引脚一致"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C100042",
+          "reason": "标称容值 10nF ≠ 要求 22uF"
+        },
+        {
+          "lcsc": "C105621",
+          "reason": "标称容值 20pF ≠ 要求 22uF"
+        },
+        {
+          "lcsc": "C106858",
+          "reason": "标称容值 1uF ≠ 要求 22uF"
+        },
+        {
+          "lcsc": "C14663",
+          "reason": "标称容值 100nF ≠ 要求 22uF"
+        },
+        {
+          "lcsc": "C15849",
+          "reason": "标称容值 1uF ≠ 要求 22uF"
+        },
+        {
+          "lcsc": "C15850",
+          "reason": "标称容值 10uF ≠ 要求 22uF"
+        }
+      ]
+    },
+    {
+      "desig": "C3",
+      "requirement": "1uF 1V8 输出去耦",
+      "constraints": {
+        "kind": "capacitor",
+        "capF": 0.000001,
+        "voutV": null,
+        "ioutA": null,
+        "requireEn": false,
+        "pinCount": null
+      },
+      "candidates": [
+        {
+          "lcsc": "C106858",
+          "manufacturer_part": "CC0603KRX7R8BB105",
+          "match": "category=贴片电容(mlcc); C=1uF; 引脚一致"
+        },
+        {
+          "lcsc": "C15849",
+          "manufacturer_part": "CL10A105KB8NNNC",
+          "match": "category=贴片电容(mlcc); C=1uF; 引脚一致"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C100042",
+          "reason": "标称容值 10nF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C105621",
+          "reason": "标称容值 20pF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C14663",
+          "reason": "标称容值 100nF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C15850",
+          "reason": "标称容值 10uF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C6119868",
+          "reason": "标称容值 22uF ≠ 要求 1uF"
+        }
+      ]
+    },
+    {
+      "desig": "C4",
+      "requirement": "1uF 3V3 去耦（1V8 LDO 输入旁路）",
+      "constraints": {
+        "kind": "capacitor",
+        "capF": 0.000001,
+        "voutV": null,
+        "ioutA": null,
+        "requireEn": false,
+        "pinCount": null
+      },
+      "candidates": [
+        {
+          "lcsc": "C106858",
+          "manufacturer_part": "CC0603KRX7R8BB105",
+          "match": "category=贴片电容(mlcc); C=1uF; 引脚一致"
+        },
+        {
+          "lcsc": "C15849",
+          "manufacturer_part": "CL10A105KB8NNNC",
+          "match": "category=贴片电容(mlcc); C=1uF; 引脚一致"
+        }
+      ],
+      "rejected": [
+        {
+          "lcsc": "C100042",
+          "reason": "标称容值 10nF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C105621",
+          "reason": "标称容值 20pF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C14663",
+          "reason": "标称容值 100nF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C15850",
+          "reason": "标称容值 10uF ≠ 要求 1uF"
+        },
+        {
+          "lcsc": "C6119868",
+          "reason": "标称容值 22uF ≠ 要求 1uF"
+        }
+      ]
+    }
+  ],
+  "combinations": {
+    "total": 16,
+    "evaluated": 16,
+    "limit": 2000,
+    "truncated": false
+  },
+  "pruning": {
+    "total": 12,
+    "by_gate": {
+      "G1": 0,
+      "G2": 12,
+      "G3": 0,
+      "G4": 0,
+      "G5": 0,
+      "G6": 0
+    },
+    "details": [
+      {
+        "assignment": {
+          "J1": "C5116483",
+          "J2": "C5116483",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C106858",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C5116483;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C5116483",
+          "J2": "C5116483",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C106858"
+        },
+        "assignment_key": "J1=C5116483;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C106858",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C5116483",
+          "J2": "C5116483",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C5116483;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C5116483",
+          "J2": "C54905972",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C106858",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C5116483;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C5116483",
+          "J2": "C54905972",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C106858"
+        },
+        "assignment_key": "J1=C5116483;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C106858",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C5116483",
+          "J2": "C54905972",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C5116483;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C54905972",
+          "J2": "C5116483",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C106858",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C54905972;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C54905972",
+          "J2": "C5116483",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C106858"
+        },
+        "assignment_key": "J1=C54905972;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C106858",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C54905972",
+          "J2": "C5116483",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C54905972;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C54905972",
+          "J2": "C54905972",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C106858",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C54905972;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C54905972",
+          "J2": "C54905972",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C106858"
+        },
+        "assignment_key": "J1=C54905972;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C106858",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "J1": "C54905972",
+          "J2": "C54905972",
+          "U1": "C6186",
+          "U2": "C2877863",
+          "C1": "C15850",
+          "C2": "C6119868",
+          "C3": "C15849",
+          "C4": "C15849"
+        },
+        "assignment_key": "J1=C54905972;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C15849;C4=C15849",
+        "gate": "G2",
+        "items": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "verdict": "undetermined",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.IN",
+            "verdict": "undetermined",
+            "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "3V3",
+              "caps": [
+                {
+                  "cap": "C2",
+                  "nominal_f": 0.000022,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C2 缺 dc_bias_curve"
+                },
+                {
+                  "cap": "C4",
+                  "nominal_f": 0.000001,
+                  "bias_v": 3.4,
+                  "effective_f": null,
+                  "reason": "C4 缺 dc_bias_curve"
+                }
+              ],
+              "count": 2,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 3.4
+            }
+          },
+          {
+            "id": "G2.B.U2.OUT",
+            "verdict": "undetermined",
+            "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+            "measured": {
+              "net": "1V8",
+              "caps": [
+                {
+                  "cap": "C3",
+                  "nominal_f": 0.000001,
+                  "bias_v": 1.82,
+                  "effective_f": null,
+                  "reason": "C3 缺 dc_bias_curve"
+                }
+              ],
+              "count": 1,
+              "required_count": 1,
+              "known_effective_f": 0,
+              "required_f": 1e-7,
+              "threshold_source": "default",
+              "rail_vmax": 1.82
+            }
+          }
+        ]
+      }
+    ],
+    "details_truncated": false
+  },
+  "survivors": [
+    {
+      "assignment": {
+        "J1": "C5116483",
+        "J2": "C5116483",
+        "U1": "C6186",
+        "U2": "C2877863",
+        "C1": "C15850",
+        "C2": "C6119868",
+        "C3": "C106858",
+        "C4": "C106858"
+      },
+      "assignment_key": "J1=C5116483;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C106858",
+      "cost_cny": 3.8825,
+      "changed_slots": [],
+      "gate_verdicts": {
+        "G1": "pass",
+        "G2": "pass",
+        "G3": "pass",
+        "G4": "pass",
+        "G5": "pass",
+        "G6": "pass"
+      },
+      "g4_bom_measured": {
+        "lines": 6,
+        "bom_cny": 3.387,
+        "area_cm2": 12.387072,
+        "unit_price_cny_per_cm2": 0.04,
+        "area_cost_cny": 0.4955,
+        "total_cny": 3.8825,
+        "bom_total_max": 8,
+        "unpriced": 0,
+        "currency": "CNY",
+        "fetched_at": "2026-12-21T02:43:24.967Z",
+        "area_source": "https://www.jlc.com/"
+      }
+    },
+    {
+      "assignment": {
+        "J1": "C5116483",
+        "J2": "C54905972",
+        "U1": "C6186",
+        "U2": "C2877863",
+        "C1": "C15850",
+        "C2": "C6119868",
+        "C3": "C106858",
+        "C4": "C106858"
+      },
+      "assignment_key": "J1=C5116483;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C106858",
+      "cost_cny": 3.977,
+      "changed_slots": [
+        {
+          "desig": "J2",
+          "from": "C5116483",
+          "to": "C54905972"
+        }
+      ],
+      "gate_verdicts": {
+        "G1": "pass",
+        "G2": "pass",
+        "G3": "pass",
+        "G4": "pass",
+        "G5": "pass",
+        "G6": "pass"
+      },
+      "g4_bom_measured": {
+        "lines": 7,
+        "bom_cny": 3.4815,
+        "area_cm2": 12.387072,
+        "unit_price_cny_per_cm2": 0.04,
+        "area_cost_cny": 0.4955,
+        "total_cny": 3.977,
+        "bom_total_max": 8,
+        "unpriced": 0,
+        "currency": "CNY",
+        "fetched_at": "2026-12-21T02:43:24.967Z",
+        "area_source": "https://www.jlc.com/"
+      }
+    },
+    {
+      "assignment": {
+        "J1": "C54905972",
+        "J2": "C5116483",
+        "U1": "C6186",
+        "U2": "C2877863",
+        "C1": "C15850",
+        "C2": "C6119868",
+        "C3": "C106858",
+        "C4": "C106858"
+      },
+      "assignment_key": "J1=C54905972;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C106858",
+      "cost_cny": 3.977,
+      "changed_slots": [
+        {
+          "desig": "J1",
+          "from": "C5116483",
+          "to": "C54905972"
+        }
+      ],
+      "gate_verdicts": {
+        "G1": "pass",
+        "G2": "pass",
+        "G3": "pass",
+        "G4": "pass",
+        "G5": "pass",
+        "G6": "pass"
+      },
+      "g4_bom_measured": {
+        "lines": 7,
+        "bom_cny": 3.4815,
+        "area_cm2": 12.387072,
+        "unit_price_cny_per_cm2": 0.04,
+        "area_cost_cny": 0.4955,
+        "total_cny": 3.977,
+        "bom_total_max": 8,
+        "unpriced": 0,
+        "currency": "CNY",
+        "fetched_at": "2026-12-21T02:43:24.967Z",
+        "area_source": "https://www.jlc.com/"
+      }
+    },
+    {
+      "assignment": {
+        "J1": "C54905972",
+        "J2": "C54905972",
+        "U1": "C6186",
+        "U2": "C2877863",
+        "C1": "C15850",
+        "C2": "C6119868",
+        "C3": "C106858",
+        "C4": "C106858"
+      },
+      "assignment_key": "J1=C54905972;J2=C54905972;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C106858",
+      "cost_cny": 4.0715,
+      "changed_slots": [
+        {
+          "desig": "J1",
+          "from": "C5116483",
+          "to": "C54905972"
+        },
+        {
+          "desig": "J2",
+          "from": "C5116483",
+          "to": "C54905972"
+        }
+      ],
+      "gate_verdicts": {
+        "G1": "pass",
+        "G2": "pass",
+        "G3": "pass",
+        "G4": "pass",
+        "G5": "pass",
+        "G6": "pass"
+      },
+      "g4_bom_measured": {
+        "lines": 6,
+        "bom_cny": 3.576,
+        "area_cm2": 12.387072,
+        "unit_price_cny_per_cm2": 0.04,
+        "area_cost_cny": 0.4955,
+        "total_cny": 4.0715,
+        "bom_total_max": 8,
+        "unpriced": 0,
+        "currency": "CNY",
+        "fetched_at": "2026-12-21T02:43:24.967Z",
+        "area_source": "https://www.jlc.com/"
+      }
+    }
+  ],
+  "solution": {
+    "assignment": {
+      "J1": "C5116483",
+      "J2": "C5116483",
+      "U1": "C6186",
+      "U2": "C2877863",
+      "C1": "C15850",
+      "C2": "C6119868",
+      "C3": "C106858",
+      "C4": "C106858"
+    },
+    "assignment_key": "J1=C5116483;J2=C5116483;U1=C6186;U2=C2877863;C1=C15850;C2=C6119868;C3=C106858;C4=C106858",
+    "cost_cny": 3.8825,
+    "changed_slots": [],
+    "gate_verdicts": {
+      "G1": "pass",
+      "G2": "pass",
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass",
+      "G6": "pass"
+    },
+    "g4_bom_measured": {
+      "lines": 6,
+      "bom_cny": 3.387,
+      "area_cm2": 12.387072,
+      "unit_price_cny_per_cm2": 0.04,
+      "area_cost_cny": 0.4955,
+      "total_cny": 3.8825,
+      "bom_total_max": 8,
+      "unpriced": 0,
+      "currency": "CNY",
+      "fetched_at": "2026-12-21T02:43:24.967Z",
+      "area_source": "https://www.jlc.com/"
+    }
+  },
+  "solution_count": 4,
+  "status": "solved",
+  "status_reason": null
+}

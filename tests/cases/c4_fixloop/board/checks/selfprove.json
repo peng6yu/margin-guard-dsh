@@ -1,0 +1,341 @@
+{
+  "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
+  "ruleset": "S7-selfprove-v1",
+  "computed_at": "2026-12-21T07:30:20.509Z",
+  "ok": true,
+  "verdict": "improved",
+  "before": {
+    "workspace": "$REPO/.scratch/fixloop/before",
+    "spec_version": "v1",
+    "spec_hash": "sha256:ca537827ccb1e77d",
+    "spec_verified": true,
+    "gates_ok": false,
+    "gates": {
+      "G1": "pass",
+      "G2": "fail",
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass",
+      "G6": "pass"
+    }
+  },
+  "after": {
+    "workspace": "$REPO/.scratch/fixloop/after",
+    "spec_version": "v2",
+    "spec_hash": "sha256:e2531405f3466548",
+    "spec_verified": true,
+    "gates_ok": true,
+    "gates": {
+      "G1": "pass",
+      "G2": "pass",
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass",
+      "G6": "pass"
+    }
+  },
+  "gates": {
+    "before": {
+      "G1": "pass",
+      "G2": "fail",
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass",
+      "G6": "pass"
+    },
+    "after": {
+      "G1": "pass",
+      "G2": "pass",
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass",
+      "G6": "pass"
+    },
+    "improved": [
+      "G2"
+    ],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
+      "G1",
+      "G3",
+      "G4",
+      "G5",
+      "G6"
+    ],
+    "items": {
+      "improved": [
+        "G2.C.en.1V8"
+      ],
+      "regressed": [],
+      "undetermined": [],
+      "unchanged": [
+        "G1.block.PWR",
+        "G1.pin_coverage",
+        "G2.A.C1",
+        "G2.A.C2",
+        "G2.A.C3",
+        "G2.A.C4",
+        "G2.A.J1",
+        "G2.A.J2",
+        "G2.A.U1",
+        "G2.A.U2",
+        "G2.B.U1.VIN",
+        "G2.B.U1.VOUT",
+        "G2.B.U2.IN",
+        "G2.B.U2.OUT",
+        "G2.B.cap.C1",
+        "G2.B.cap.C2",
+        "G2.B.cap.C3",
+        "G2.B.cap.C4",
+        "G2.C.cycles",
+        "G2.C.dropout.1V8",
+        "G2.C.dropout.3V3",
+        "G2.C.en.3V3",
+        "G2.C.order.1V8",
+        "G2.C.order.3V3",
+        "G3.1V8",
+        "G3.3V3",
+        "G3.tolerance",
+        "G4.area",
+        "G4.bom",
+        "G4.budget",
+        "G4.pcb_price",
+        "G4.snapshot",
+        "G5.drc",
+        "G5.ipc.1V8",
+        "G5.ipc.3V3",
+        "G5.ipc.5V_IN",
+        "G5.s4",
+        "G5.s5",
+        "G5.unrouted",
+        "G6.fab.layers",
+        "G6.fab.min_drill",
+        "G6.fab.snapshot",
+        "G6.fab.thickness",
+        "G6.fab.thickness_max",
+        "G6.fab.trace_spacing",
+        "G6.fab.trace_width",
+        "G6.stock.C106858",
+        "G6.stock.C15850",
+        "G6.stock.C2877863",
+        "G6.stock.C5116483",
+        "G6.stock.C6119868",
+        "G6.stock.C6186"
+      ],
+      "added": [],
+      "removed": []
+    }
+  },
+  "s4": {
+    "checks": {
+      "A1": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 1 个图页 / 1 块 PCB"
+      },
+      "A10": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "功能分区可读性通过：1 页、8 个元件全部落在 4 个分区框内，标题/网络标签齐全且无重叠压字"
+      },
+      "A2": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "2 个文件（1 .esch2 / 1 .epcb2）格式校验无 error"
+      },
+      "A3": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "工程已用真编辑器打开（session d5bc20c8-44b2-4f69-9c30-99e93d505875，headless）"
+      },
+      "A4": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "8 个位号全部放置、器件名一致，且工程内没有多余位号（1 个图页）"
+      },
+      "A5": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "网表与 spec.nets 一致：4 个网络 / 24 个引脚键，格式 jlc-json"
+      },
+      "A6": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "BOM 与 spec.parts 一致：8 个位号，器件名一致"
+      },
+      "A7": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "预览图已导出并验过 PNG 魔数：267311 字节"
+      },
+      "A8": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "三方脚号一致：8 个位号、25 个符号脚、25 个焊盘；符号脚号全部可见，无机械脚以外的错配"
+      },
+      "A9": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "几何质量通过：8 个符号无 40×40 占位；8 个封装无 60×30 占位且多脚封装非单行；原理图 8 个元件重叠 0、压线 0"
+      }
+    },
+    "improved": [],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
+      "A1",
+      "A10",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8",
+      "A9"
+    ]
+  },
+  "s5": {
+    "before": {
+      "ok": true,
+      "unrouted_edges": 0,
+      "drc_failed_items": 0,
+      "ratlines": 0,
+      "fabrication_files": 3,
+      "spec_version": "v1"
+    },
+    "after": {
+      "ok": true,
+      "unrouted_edges": 0,
+      "drc_failed_items": 0,
+      "ratlines": 0,
+      "fabrication_files": 3,
+      "spec_version": "v2"
+    },
+    "improved": [],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
+      "ok",
+      "unrouted_edges",
+      "drc_failed_items",
+      "ratlines",
+      "fabrication_files"
+    ]
+  },
+  "connectivity": {
+    "equal": false,
+    "before": {
+      "nets": 4,
+      "members": 23
+    },
+    "after": {
+      "nets": 4,
+      "members": 23
+    },
+    "added": [
+      "3V3:U2:EN"
+    ],
+    "removed": [
+      "1V8:U2:EN"
+    ]
+  },
+  "cost": {
+    "before_total_cny": 3.8825,
+    "after_total_cny": 3.8825,
+    "delta": 0,
+    "currency": "CNY"
+  },
+  "accuracy": {
+    "rails": {
+      "1V8": {
+        "before_worst_pct": 1.7777,
+        "after_worst_pct": 1.7777,
+        "before_verdict": "pass",
+        "after_verdict": "pass",
+        "delta": 0
+      },
+      "3V3": {
+        "before_worst_pct": 4.061,
+        "after_worst_pct": 4.061,
+        "before_verdict": "pass",
+        "after_verdict": "pass",
+        "delta": 0
+      }
+    }
+  },
+  "lists": {
+    "improved": [
+      {
+        "area": "gate",
+        "id": "G2",
+        "before": "fail",
+        "after": "pass",
+        "detail": "G2 由 fail 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "item",
+        "id": "G2.C.en.1V8",
+        "gate": "G2",
+        "rule": "C",
+        "target": "1V8",
+        "before": "fail",
+        "after": "pass",
+        "detail": "U2.EN → 3V3：EN 直接由低阶轨 3V3（order 1 < 2）驱动",
+        "evidence": [
+          {
+            "file": "board/spec/v2.json",
+            "quote": "rail 1V8 regulator=U2 (rail.regulator=U2)"
+          }
+        ]
+      }
+    ],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
+      {
+        "area": "cost",
+        "id": "bom",
+        "before": 3.8825,
+        "after": 3.8825,
+        "detail": "BOM 成本不变：3.8825 CNY",
+        "evidence": []
+      },
+      {
+        "area": "accuracy",
+        "id": "1V8",
+        "before": 1.7777,
+        "after": 1.7777,
+        "detail": "最坏精度不变 1V8：1.7777%",
+        "evidence": []
+      },
+      {
+        "area": "accuracy",
+        "id": "3V3",
+        "before": 4.061,
+        "after": 4.061,
+        "detail": "最坏精度不变 3V3：4.061%",
+        "evidence": []
+      }
+    ]
+  },
+  "summary": {
+    "improved": 2,
+    "regressed": 0,
+    "undetermined": 0,
+    "unchanged": 3
+  },
+  "report_path": "$REPO/.scratch/fixloop/after/board/checks/selfprove.json"
+}

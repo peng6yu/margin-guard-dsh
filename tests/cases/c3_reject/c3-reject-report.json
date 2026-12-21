@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T03:22:43.093Z",
+  "generated_at": "2026-12-21T06:41:16.894Z",
   "cases": [
     {
       "id": "A_insufficient_params",
@@ -43,9 +43,28 @@
     {
       "id": "C_unsupported_function",
       "wish": "做一个 D 类功放板",
-      "expected_refusal": "不支持此功能块（器件库无音频/功放 IC，MG 只覆盖电源/接口/传感类板子）",
+      "expected_refusal": "不支持此功能块（S0 功能域白名单，代码级拒绝码 UNSUPPORTED_FUNCTION_DOMAIN）",
       "actual": {
-        "method": "domain-data-census + 代码路径核查",
+        "code": "UNSUPPORTED_FUNCTION_DOMAIN",
+        "reason": "不支持此功能块：「音频功放」不在 MarginGuard 的功能域白名单内（现支持：电源/供电 / 接口/通信 / 传感/采集 / 控制/MCU/定时 / 保护/无源；器件库没有对应的功能块/器件）。",
+        "next": "不要继续写方案或推进阶段：向用户说明 MarginGuard 不支持「音频功放」这类功能块，建议改用支持的功能域（电源/供电 / 接口/通信 / 传感/采集 / 控制/MCU/定时 / 保护/无源），或停止这个愿望。",
+        "write_gate": {
+          "path": "goal.raw",
+          "ok": false,
+          "code": "UNSUPPORTED_FUNCTION_DOMAIN",
+          "details": {
+            "function_domain": "audio_amplifier",
+            "label": "音频功放",
+            "matched": "功放"
+          }
+        },
+        "stage_gate": {
+          "attempted": "S0→S1",
+          "code": "UNSUPPORTED_FUNCTION_DOMAIN",
+          "message": "不支持此功能块：「音频功放」不在 MarginGuard 的功能域白名单内（现支持：电源/供电 / 接口/通信 / 传感/采集 / 控制/MCU/定时 / 保护/无源；器件库没有对应的功能块/器件）。",
+          "stage_after": "S0"
+        },
+        "code_gate": "plugin/stage-s0s2/lib/domain/function-domain.js（功能域白名单）；store.js 的 patchDraft（写入 goal 文本）与 advanceStage（S0→S1）两处拒绝；REFUSAL_CODES.UNSUPPORTED_FUNCTION_DOMAIN",
         "library_evidence": {
           "parts_total": 26,
           "categories": [
@@ -68,9 +87,7 @@
           ],
           "amplifier_hits": 0,
           "hits": []
-        },
-        "code_gate": "不存在：plugin/stage-s0s2/lib/domain/refusal.js 的 REFUSAL_CODES 没有「不支持此功能块」码，S0 无功能域白名单；该拒绝目前由 LLM 按 S0_GUIDANCE 对话给出",
-        "agent_channel": "headless 通道已打通但网关 QUOTA 402（bench/results/20261221-selftest-blocked/），agent 级拒绝尚无法实测；充值后可用 node bench/run.mjs --case <夹具> --all --run-id <id> 复跑"
+        }
       },
       "ok": true
     }

@@ -1,0 +1,36 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-21T07:28:54.739Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:ca537827ccb1e77d"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v1 的 gates 判 G2.C.EN.1V8 fail：U2.EN 接在 1V8 本轨（order 2 ≥ 2），1V8 建立前 EN 恒低，1V8 永远起不来且不满足 3V3 先于 1V8 的时序"
+  },
+  "scope": [
+    "nets",
+    "blocks",
+    "architecture",
+    "risks"
+  ],
+  "changes": [
+    "网表：U2.EN 从 1V8 挪到 3V3 轨（3V3 增加 U2.EN；1V8 去掉 U2.EN）",
+    "块要求：R5（U2.EN 所在网）1V8 → 3V3；R7（pins_connected）改为 U1.VOUT ↔ U2.EN（EN 与 3V3 轨物理同网）",
+    "架构决策：power.sequencing 改为「EN 直接接 3V3 轨」，理由改为 3V3 轨电压本身门控时序",
+    "risks：去掉已解决的 v1 风险（U2.EN 接 1V8 本轨）"
+  ],
+  "invalidated": [
+    "U2.EN 接 1V8 本轨的 v1 设计与对应 R5/R7 要求"
+  ],
+  "preserved": [
+    "U1 AMS1117-3.3、U2 TLV75518、C1–C4、J1/J2、电源树 rail 取值与所有器件参数不变",
+    "BOM 成本与 3V3/1V8 精度不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-21T07:28:54.741Z",
+  "confirmed_by": "user",
+  "confirm_client": null
+}

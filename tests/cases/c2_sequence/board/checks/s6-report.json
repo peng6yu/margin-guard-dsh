@@ -1,8 +1,8 @@
 {
-  "ok": false,
+  "ok": true,
   "spec_version": "v1",
   "spec_hash": "sha256:18e066fe6120bbb3",
-  "computed_at": "2026-12-21T03:16:09.738Z",
+  "computed_at": "2026-12-21T07:50:59.391Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v1.json",
@@ -117,9 +117,9 @@
   },
   "summary": {
     "gates": 6,
-    "pass": 5,
+    "pass": 6,
     "fail": 0,
-    "undetermined": 1,
+    "undetermined": 0,
     "errors": 0
   },
   "gates": [
@@ -141,6 +141,24 @@
           ],
           "measured": {
             "checked_pins": 23,
+            "problems": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G1.sheet",
+          "check": "跨页归属（器件↔页绑定、跨页网络标 global）",
+          "verdict": "pass",
+          "detail": "已核对 8 个器件归属 1 页（单页板，无跨页网络）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "measured": {
+            "sheets": 1,
+            "parts": 8,
+            "cross_sheet_nets": 0,
             "problems": 0
           },
           "required": true
@@ -175,7 +193,7 @@
       "id": "G2",
       "title": "电气裕量",
       "required": true,
-      "verdict": "undetermined",
+      "verdict": "pass",
       "items": [
         {
           "id": "G2.A.J1",
@@ -420,8 +438,8 @@
         {
           "id": "G2.B.U1.VOUT",
           "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
-          "verdict": "undetermined",
-          "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "verdict": "pass",
+          "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗（C2,C4），有效容值下界 9.452e-7F ≥ 要求 1e-7F（阈值来源 default；另有 1 颗容值未知但只会增加总容值）",
           "evidence": [
             {
               "file": "board/spec/v1.json"
@@ -429,6 +447,10 @@
             {
               "file": "board/spec/v1.json",
               "quote": "rail 3V3 vmax=3.4"
+            },
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
             }
           ],
           "rule": "B",
@@ -447,13 +469,14 @@
                 "cap": "C4",
                 "nominal_f": 0.000001,
                 "bias_v": 3.4,
-                "effective_f": null,
-                "reason": "C4 缺 dc_bias_curve"
+                "ratio": 0.94525,
+                "effective_f": 9.452e-7,
+                "clamped": null
               }
             ],
             "count": 2,
             "required_count": 1,
-            "known_effective_f": 0,
+            "known_effective_f": 9.452e-7,
             "required_f": 1e-7,
             "threshold_source": "default",
             "rail_vmax": 3.4
@@ -463,8 +486,8 @@
         {
           "id": "G2.B.U1.VIN",
           "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
-          "verdict": "undetermined",
-          "detail": "U1:VIN（网 5V_IN，轨电压 5.25V） 去耦电容 1 颗，但有效容值无法完全确定：C1 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "verdict": "pass",
+          "detail": "U1:VIN（网 5V_IN，轨电压 5.25V） 去耦电容 1 颗（C1），有效容值下界 0.00000474F ≥ 要求 1e-7F（阈值来源 default）",
           "evidence": [
             {
               "file": "board/spec/v1.json"
@@ -472,6 +495,10 @@
             {
               "file": "board/spec/v1.json",
               "quote": "rail 5V_IN vmax=5.25"
+            },
+            {
+              "file": "data/parts/C15850.json",
+              "quote": "DCBias ΔC%: 0V 0.0000; 5V -50.3148; 10V -73.3923; 15V -85.0357; 20V -90.6782; 25V -92.7123 (121 points, 0~25V) | table: datasheetData[graphType=DCBias].selectPartsList[0].chartList[0].data（asixYOption=DeltaC，degC=25，dsDcFre=1000 Hz，dsDcSign=1.0） | doc: Samsung Electro-Mechanics 产品页 CL21A106KAYNNN..."
             }
           ],
           "rule": "B",
@@ -483,13 +510,14 @@
                 "cap": "C1",
                 "nominal_f": 0.00001,
                 "bias_v": 5.25,
-                "effective_f": null,
-                "reason": "C1 缺 dc_bias_curve"
+                "ratio": 0.474,
+                "effective_f": 0.00000474,
+                "clamped": null
               }
             ],
             "count": 1,
             "required_count": 1,
-            "known_effective_f": 0,
+            "known_effective_f": 0.00000474,
             "required_f": 1e-7,
             "threshold_source": "default",
             "rail_vmax": 5.25
@@ -499,8 +527,8 @@
         {
           "id": "G2.B.U2.IN",
           "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
-          "verdict": "undetermined",
-          "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C4 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "verdict": "pass",
+          "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗（C2,C4），有效容值下界 9.452e-7F ≥ 要求 1e-7F（阈值来源 default；另有 1 颗容值未知但只会增加总容值）",
           "evidence": [
             {
               "file": "board/spec/v1.json"
@@ -508,6 +536,10 @@
             {
               "file": "board/spec/v1.json",
               "quote": "rail 3V3 vmax=3.4"
+            },
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
             }
           ],
           "rule": "B",
@@ -526,13 +558,14 @@
                 "cap": "C4",
                 "nominal_f": 0.000001,
                 "bias_v": 3.4,
-                "effective_f": null,
-                "reason": "C4 缺 dc_bias_curve"
+                "ratio": 0.94525,
+                "effective_f": 9.452e-7,
+                "clamped": null
               }
             ],
             "count": 2,
             "required_count": 1,
-            "known_effective_f": 0,
+            "known_effective_f": 9.452e-7,
             "required_f": 1e-7,
             "threshold_source": "default",
             "rail_vmax": 3.4
@@ -542,8 +575,8 @@
         {
           "id": "G2.B.U2.OUT",
           "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
-          "verdict": "undetermined",
-          "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "verdict": "pass",
+          "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗（C3），有效容值下界 0.000001F ≥ 要求 1e-7F（阈值来源 default）",
           "evidence": [
             {
               "file": "board/spec/v1.json"
@@ -551,6 +584,10 @@
             {
               "file": "board/spec/v1.json",
               "quote": "rail 1V8 vmax=1.82"
+            },
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
             }
           ],
           "rule": "B",
@@ -562,13 +599,14 @@
                 "cap": "C3",
                 "nominal_f": 0.000001,
                 "bias_v": 1.82,
-                "effective_f": null,
-                "reason": "C3 缺 dc_bias_curve"
+                "ratio": 1,
+                "effective_f": 0.000001,
+                "clamped": null
               }
             ],
             "count": 1,
             "required_count": 1,
-            "known_effective_f": 0,
+            "known_effective_f": 0.000001,
             "required_f": 1e-7,
             "threshold_source": "default",
             "rail_vmax": 1.82
@@ -780,14 +818,19 @@
         },
         {
           "id": "G2.C.dropout.3V3",
-          "check": "规则 C：LDO 输入轨 vmin − 输出轨 vmax ≥ dropout（有来源）",
+          "check": "规则 C：LDO 输入轨 vmin − 输出轨 vmax − Iout×R_drop ≥ dropout（有来源）",
           "verdict": "pass",
-          "detail": "U1：输入 5V_IN vmin 4.75V − 输出 3V3 vmax 3.4V = 1.35V ≥ dropout 1.3V（来源 dropout_max；条件 dropout_condition_iout=0.8）",
+          "detail": "U1：输入 5V_IN vmin 4.75V − 输出 3V3 vmax 3.4V − Iout 0.1A × R_drop 0.025014Ω = 1.3475V ≥ dropout 1.3V（余量 0.0475V；dropout 来源 dropout_max；R_drop 来源 load_reg_pct（load_reg_pct=0.758% → R_drop = 0.758/100 × 3.3V ÷ 1A = 0.025014 Ω）；条件 dropout_condition_iout=0.8）",
           "evidence": [
             {
               "file": "data/parts/C6186.json",
               "page": 6,
               "quote": "Dropout Voltage (VIN - VOUT) AMS1117-1.5/-1.8/-2.5/-2.85/-3.3/-5.0  dVOUT, dVREF = 1%, IOUT = 0.8A (Note 4)  1.1  1.3  V | table: ELECTRICAL CHARACTERISTICS - Dropout Voltage | doc: AMS1117 1A LOW DROPOUT VOLTAGE REGULATOR"
+            },
+            {
+              "file": "data/datasheets/C6186.pdf",
+              "page": 3,
+              "quote": "Load Regulation AMS1117-3.3 VIN = 4.75V, 0 ≤ IOUT ≤ 0.8A 3 typ / 15 max mV and 7 typ / 25 max mV → 25mV / 3.3V = 0.758% | table: ELECTRICAL CHARACTERISTICS - Load Regulation"
             },
             {
               "file": "board/spec/v1.json",
@@ -804,19 +847,32 @@
             "vin_rail": "5V_IN",
             "vin_min_v": 4.75,
             "vout_max_v": 3.4,
-            "margin_v": 1.35
+            "margin_v": 0.0475,
+            "iout_max_a": 0.1,
+            "iout_key": "iout_max",
+            "r_drop_ohm": 0.025014,
+            "r_drop_key": "load_reg_pct",
+            "r_drop_source": "derived:load_reg_pct",
+            "r_drop_derivation": "load_reg_pct=0.758% → R_drop = 0.758/100 × 3.3V ÷ 1A = 0.025014 Ω",
+            "load_drop_v": 0.002501,
+            "margin_before_dropout_v": 1.3475
           },
           "required": true
         },
         {
           "id": "G2.C.dropout.1V8",
-          "check": "规则 C：LDO 输入轨 vmin − 输出轨 vmax ≥ dropout（有来源）",
+          "check": "规则 C：LDO 输入轨 vmin − 输出轨 vmax − Iout×R_drop ≥ dropout（有来源）",
           "verdict": "pass",
-          "detail": "U2：输入 3V3 vmin 3.2V − 输出 1V8 vmax 1.82V = 1.38V ≥ dropout 0.38V（来源 voltage_dropout）",
+          "detail": "U2：输入 3V3 vmin 3.2V − 输出 1V8 vmax 1.82V − Iout 0.05A × R_drop 0.06Ω = 1.377V ≥ dropout 0.38V（余量 0.997V；dropout 来源 voltage_dropout；R_drop 来源 load_regulation_v_per_a（库参数 load_regulation_v_per_a = 0.06 V/A = 0.06 Ω（直接取值）））",
           "evidence": [
             {
               "file": "data/parts/C2877863.json",
               "quote": "380mV@(500mA) | table: Voltage Dropout | doc: 立创EDA官方库 C2877863（TLV75518PDBVR）"
+            },
+            {
+              "file": "data/datasheets/C2877863.pdf",
+              "page": 5,
+              "quote": "Load regulation DBV and DYD packages: 0.060 V/A | table: 5.5 Electrical Characteristics - Load regulation"
             },
             {
               "file": "board/spec/v1.json",
@@ -833,7 +889,15 @@
             "vin_rail": "3V3",
             "vin_min_v": 3.2,
             "vout_max_v": 1.82,
-            "margin_v": 1.38
+            "margin_v": 0.997,
+            "iout_max_a": 0.05,
+            "iout_key": "iout_max",
+            "r_drop_ohm": 0.06,
+            "r_drop_key": "load_regulation_v_per_a",
+            "r_drop_source": "lib:load_regulation_v_per_a",
+            "r_drop_derivation": "库参数 load_regulation_v_per_a = 0.06 V/A = 0.06 Ω（直接取值）",
+            "load_drop_v": 0.003,
+            "margin_before_dropout_v": 1.377
           },
           "required": true
         }
@@ -1003,6 +1067,48 @@
           "required": true
         },
         {
+          "id": "G4.area",
+          "check": "板面积由 spec.pcb.board 换算",
+          "verdict": "pass",
+          "detail": "板面 1600×1200 mil = 40.64×30.48 mm = 12.387072 cm²",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "pcb.board={\"width\":1600,\"height\":1200,\"unit\":\"mil\",\"layers\":2,\"thickness_mm\":1.6}"
+            }
+          ],
+          "measured": {
+            "width_mm": 40.64,
+            "height_mm": 30.48,
+            "area_cm2": 12.387072,
+            "unit": "mil"
+          },
+          "required": true
+        },
+        {
+          "id": "G4.pcb_price",
+          "check": "板面积单价来自公开报价数据",
+          "verdict": "pass",
+          "detail": "单价 0.04 CNY/cm²（嘉立创 (JLC / JLCPCB)，来源 https://www.jlc.com/，fetch 2026-12-21）；推导：¥20.00 ÷ 5 片 = ¥4.00/片（FR-4 1-4 层打样起步价）；按打样计价面积上限 100mm × 100mm = 100 cm² 折算：¥4.00 ÷ 100 cm² = 0.04 CNY/cm²。",
+          "evidence": [
+            {
+              "file": "data/fab/pcb-price.json",
+              "quote": "1-4层PCB FR-4 免费打样 使用真A级板材 ¥ 20.00 / 5片起 立即下单"
+            },
+            {
+              "file": "data/prices/cny-latest.json"
+            }
+          ],
+          "measured": {
+            "price_cny_per_cm2": 0.04,
+            "unit": "cny_per_cm2",
+            "currency": "CNY",
+            "fetched_at": "2026-12-21",
+            "source_url": "https://www.jlc.com/"
+          },
+          "required": true
+        },
+        {
           "id": "G4.snapshot",
           "check": "价格快照带抓取时间",
           "verdict": "pass",
@@ -1020,10 +1126,13 @@
         },
         {
           "id": "G4.bom",
-          "check": "BOM 成本 ≤ 上限",
+          "check": "总成本（BOM + 板面积）≤ 上限",
           "verdict": "pass",
-          "detail": "BOM 共 6 个 lcsc / 8 个器件，按快照 2026-12-21T02:43:24.967Z 阶梯计价合计 3.387 CNY ≤ 上限 8",
+          "detail": "BOM 共 6 个 lcsc / 8 个器件，按快照 2026-12-21T02:43:24.967Z 阶梯计价合计 3.387 CNY + 板面积成本 12.387072 cm² × 0.04 CNY/cm² = 0.4955 CNY，总成本 3.8825 CNY ≤ 上限 8",
           "evidence": [
+            {
+              "file": "data/fab/pcb-price.json"
+            },
             {
               "file": "data/prices/cny-latest.json"
             },
@@ -1033,11 +1142,16 @@
           ],
           "measured": {
             "lines": 6,
-            "total_cny": 3.387,
+            "bom_cny": 3.387,
+            "area_cm2": 12.387072,
+            "unit_price_cny_per_cm2": 0.04,
+            "area_cost_cny": 0.4955,
+            "total_cny": 3.8825,
             "bom_total_max": 8,
             "unpriced": 0,
             "currency": "CNY",
-            "fetched_at": "2026-12-21T02:43:24.967Z"
+            "fetched_at": "2026-12-21T02:43:24.967Z",
+            "area_source": "https://www.jlc.com/"
           },
           "required": true
         }
@@ -1084,7 +1198,7 @@
           ],
           "measured": {
             "spec_version": "v1",
-            "ran_at": "2026-12-21T02:56:45.316Z",
+            "ran_at": "2026-12-21T07:02:38.762Z",
             "ok": true,
             "fabrication_files": [
               "tests/cases/c2_sequence/board/route/gerber/gerber.zip",

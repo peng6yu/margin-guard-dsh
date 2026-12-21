@@ -1,0 +1,184 @@
+{
+  "state": {
+    "stage": "S0",
+    "spec_version": null,
+    "spec_hash": null,
+    "lock": {
+      "status": "unlocked",
+      "version": null,
+      "hash": null,
+      "base_version": null,
+      "base_hash": null,
+      "locked_at": null,
+      "locked_by": null,
+      "unlocked_at": null,
+      "unlocked_by": null,
+      "reentry_stage": null,
+      "change_request": null,
+      "request_id": null,
+      "requested_by": null,
+      "requested_at": null,
+      "updated_at": "2026-12-21T06:41:17.090Z"
+    },
+    "decisions": [
+      {
+        "seq": 1,
+        "at": "2026-12-21T06:41:17.079Z",
+        "path": "goal.structured.scene",
+        "kind": "none",
+        "actor": "user",
+        "source": null,
+        "before": null,
+        "after": "室内"
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-21T06:41:17.083Z",
+        "path": "constraints.board",
+        "kind": "user",
+        "actor": "user",
+        "source": "user_stated",
+        "before": null,
+        "after": {
+          "value": "≤50×50mm",
+          "source": "user_stated"
+        }
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-21T06:41:17.088Z",
+        "path": "acceptance",
+        "kind": "none",
+        "actor": "user",
+        "source": null,
+        "before": {
+          "G1": null,
+          "G2": null,
+          "G3": null,
+          "G4": null,
+          "G5": null,
+          "G6": null
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"G1\":{\"required\":true,\"items\":[{\"id\":\"G1.a\",\"check\":\"c\",\"method\":\"m\",\"fail_if\":\"f\",\"executor\":\"manual\"}]},\"G2\":{\"required\":true,\"derating\":0.8,\"items\":[{\"id\":\"G2.a\",\"check\":\"c\",\"method\":\"m\",\"fail_if\""
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-21T06:41:17.092Z",
+        "path": "exclusions",
+        "kind": "none",
+        "actor": "user",
+        "source": null,
+        "before": [],
+        "after": [
+          "不做电池版本"
+        ]
+      }
+    ],
+    "asking": {
+      "round": 0,
+      "asked_this_round": 0,
+      "stalled_rounds": 0,
+      "last_progress": null,
+      "blocked_by": null
+    },
+    "revisions": [],
+    "created_at": "2026-12-21T06:41:17.074Z",
+    "locked_at": null
+  },
+  "spec": {
+    "schema_version": "1.0",
+    "spec": "draft",
+    "origin": "greenfield",
+    "goal": {
+      "raw": "做一个 D 类功放板",
+      "structured": {
+        "main_function": null,
+        "scene": "室内",
+        "unknowns": []
+      }
+    },
+    "architecture": [],
+    "power_tree": {
+      "rails": {},
+      "constraints": []
+    },
+    "interfaces": [],
+    "blocks": {
+      "definitions": {},
+      "instances": []
+    },
+    "parts": [],
+    "design_estimates": {},
+    "thermal": {},
+    "bom": {
+      "items": [],
+      "total": null
+    },
+    "constraints": {
+      "board": {
+        "value": "≤50×50mm",
+        "source": "user_stated"
+      },
+      "cost": null,
+      "environment": null
+    },
+    "pcb": {
+      "board": null
+    },
+    "acceptance": {
+      "G1": {
+        "required": true,
+        "items": [
+          {
+            "id": "G1.a",
+            "check": "c",
+            "method": "m",
+            "fail_if": "f",
+            "executor": "manual"
+          }
+        ]
+      },
+      "G2": {
+        "required": true,
+        "derating": 0.8,
+        "items": [
+          {
+            "id": "G2.a",
+            "check": "c",
+            "method": "m",
+            "fail_if": "f",
+            "executor": "auto"
+          }
+        ]
+      },
+      "G3": {
+        "required": false
+      },
+      "G4": {
+        "required": false
+      },
+      "G5": {
+        "required": false
+      },
+      "G6": {
+        "required": false
+      }
+    },
+    "unresolved": [],
+    "exclusions": [
+      "不做电池版本"
+    ],
+    "risks": [],
+    "followups": [],
+    "reverse_checked_at": null,
+    "revisions": [],
+    "quality": {
+      "completeness": null,
+      "traceability": null,
+      "assumptions_exposed": null
+    }
+  }
+}

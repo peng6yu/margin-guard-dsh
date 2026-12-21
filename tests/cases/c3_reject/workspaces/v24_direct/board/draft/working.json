@@ -15,15 +15,15 @@
       "unlocked_by": null,
       "reentry_stage": null,
       "change_request": null,
-      "request_id": "02618162-315f-46f9-937e-3bd6706a23a9",
+      "request_id": "8bb0f398-4ec3-48a0-9f33-a11bd171c65b",
       "requested_by": "user",
-      "requested_at": "2026-12-21T03:22:43.290Z",
+      "requested_at": "2026-12-21T06:41:17.054Z",
       "updated_at": null
     },
     "decisions": [
       {
         "seq": 1,
-        "at": "2026-12-21T03:22:43.168Z",
+        "at": "2026-12-21T06:41:16.968Z",
         "path": "goal",
         "kind": "none",
         "actor": "user",
@@ -43,7 +43,7 @@
       },
       {
         "seq": 2,
-        "at": "2026-12-21T03:22:43.174Z",
+        "at": "2026-12-21T06:41:16.973Z",
         "path": "constraints",
         "kind": "user",
         "actor": "user",
@@ -60,7 +60,7 @@
       },
       {
         "seq": 3,
-        "at": "2026-12-21T03:22:43.180Z",
+        "at": "2026-12-21T06:41:16.978Z",
         "path": "acceptance",
         "kind": "none",
         "actor": "user",
@@ -80,7 +80,7 @@
       },
       {
         "seq": 4,
-        "at": "2026-12-21T03:22:43.186Z",
+        "at": "2026-12-21T06:41:16.982Z",
         "path": "exclusions",
         "kind": "none",
         "actor": "user",
@@ -95,7 +95,7 @@
       },
       {
         "seq": 5,
-        "at": "2026-12-21T03:22:43.193Z",
+        "at": "2026-12-21T06:41:16.987Z",
         "path": "risks",
         "kind": "none",
         "actor": "user",
@@ -108,7 +108,7 @@
       },
       {
         "seq": 6,
-        "at": "2026-12-21T03:22:43.198Z",
+        "at": "2026-12-21T06:41:16.991Z",
         "path": "followups",
         "kind": "none",
         "actor": "user",
@@ -118,7 +118,7 @@
       },
       {
         "seq": 7,
-        "at": "2026-12-21T03:22:43.204Z",
+        "at": "2026-12-21T06:41:16.995Z",
         "path": "architecture",
         "kind": "model_confirmed",
         "actor": "user",
@@ -131,7 +131,7 @@
       },
       {
         "seq": 8,
-        "at": "2026-12-21T03:22:43.212Z",
+        "at": "2026-12-21T06:41:16.999Z",
         "path": "unresolved",
         "kind": "none",
         "actor": "user",
@@ -141,7 +141,7 @@
       },
       {
         "seq": 9,
-        "at": "2026-12-21T03:22:43.224Z",
+        "at": "2026-12-21T06:41:17.006Z",
         "path": "parts",
         "kind": "none",
         "actor": "user",
@@ -154,7 +154,7 @@
       },
       {
         "seq": 10,
-        "at": "2026-12-21T03:22:43.231Z",
+        "at": "2026-12-21T06:41:17.010Z",
         "path": "sheets",
         "kind": "none",
         "actor": "user",
@@ -179,7 +179,7 @@
       },
       {
         "seq": 11,
-        "at": "2026-12-21T03:22:43.237Z",
+        "at": "2026-12-21T06:41:17.014Z",
         "path": "pcb",
         "kind": "none",
         "actor": "user",
@@ -199,7 +199,7 @@
       },
       {
         "seq": 12,
-        "at": "2026-12-21T03:22:43.244Z",
+        "at": "2026-12-21T06:41:17.018Z",
         "path": "power_tree",
         "kind": "user",
         "actor": "user",
@@ -215,7 +215,7 @@
       },
       {
         "seq": 13,
-        "at": "2026-12-21T03:22:43.249Z",
+        "at": "2026-12-21T06:41:17.022Z",
         "path": "nets",
         "kind": "none",
         "actor": "user",
@@ -228,7 +228,7 @@
       },
       {
         "seq": 14,
-        "at": "2026-12-21T03:22:43.256Z",
+        "at": "2026-12-21T06:41:17.027Z",
         "path": "blocks",
         "kind": "model_confirmed",
         "actor": "user",
@@ -244,7 +244,7 @@
       },
       {
         "seq": 15,
-        "at": "2026-12-21T03:22:43.271Z",
+        "at": "2026-12-21T06:41:17.039Z",
         "path": "parts",
         "kind": "model_confirmed",
         "actor": "user",
@@ -260,13 +260,13 @@
       },
       {
         "seq": 16,
-        "at": "2026-12-21T03:22:43.279Z",
+        "at": "2026-12-21T06:41:17.045Z",
         "path": "reverse_checked_at",
         "kind": "none",
         "actor": "user",
         "source": null,
         "before": null,
-        "after": "2026-12-21T03:22:43.155Z"
+        "after": "2026-12-21T06:41:16.955Z"
       }
     ],
     "asking": {
@@ -277,7 +277,7 @@
       "blocked_by": null
     },
     "revisions": [],
-    "created_at": "2026-12-21T03:22:43.161Z",
+    "created_at": "2026-12-21T06:41:16.962Z",
     "locked_at": null
   },
   "spec": {
@@ -303,7 +303,7 @@
         "choice": "两级 LDO 串联：24V → AMS1117-3.3（超 abs max 15V） → 3V3；3V3 → TLV75518 → 1V8",
         "reason": "两路压差都不大；LDO 无开关噪声且器件库里有货",
         "decided_by": "model",
-        "confirmed_at": "2026-12-21T03:22:43.155Z"
+        "confirmed_at": "2026-12-21T06:41:16.955Z"
       },
       {
         "path": "power.sequencing",
@@ -312,7 +312,7 @@
         "choice": "1V8 LDO 的 EN 脚直接接 3V3 轨（TLV75518：EN > VHI=1.0V 才使能）",
         "reason": "上电顺序由 3V3 轨电压本身门控：3V3 建立到 EN 阈值以上 1V8 才启动，无额外时序 IC，也无竞争",
         "decided_by": "model",
-        "confirmed_at": "2026-12-21T03:22:43.155Z"
+        "confirmed_at": "2026-12-21T06:41:16.955Z"
       },
       {
         "path": "power.ratings",
@@ -321,7 +321,7 @@
         "choice": "器件库内有货且带完整 datasheet 精度/压差参数的 AMS1117-3.3 + TLV75518；3V3 轨 iout_max 0.1A、1V8 轨 0.05A",
         "reason": "库内唯一 3.3V/1.8V 稳压器；工作电压远低于 abs max（5.25/15=35%，3.4/6=56.7%）；电容额定 ≥10.5V/6.66V 满足 50% 降额",
         "decided_by": "model",
-        "confirmed_at": "2026-12-21T03:22:43.155Z"
+        "confirmed_at": "2026-12-21T06:41:16.955Z"
       }
     ],
     "power_tree": {
@@ -1244,7 +1244,7 @@
         },
         "source": "model_derived",
         "derivation": "两颗 SOT LDO + 4 颗去耦电容 + 2 个 1×4 排针，50×40mm 双层板足够；无板尺寸硬约束，按最小可用板假设",
-        "confirmed_at": "2026-12-21T03:22:43.155Z"
+        "confirmed_at": "2026-12-21T06:41:16.955Z"
       },
       "cost": {
         "value": {
@@ -1262,7 +1262,7 @@
         },
         "source": "model_derived",
         "derivation": "室内台架常规环境 0–40°C 假设（影响 G3 温度范围口径）",
-        "confirmed_at": "2026-12-21T03:22:43.155Z"
+        "confirmed_at": "2026-12-21T06:41:16.955Z"
       }
     },
     "pcb": {
@@ -1381,7 +1381,7 @@
       "去耦电容当前器件库无 DC-Bias 曲线，G2B 有效容值一项如实标 undetermined，不编造曲线"
     ],
     "followups": [],
-    "reverse_checked_at": "2026-12-21T03:22:43.155Z",
+    "reverse_checked_at": "2026-12-21T06:41:16.955Z",
     "revisions": [],
     "quality": {
       "completeness": null,

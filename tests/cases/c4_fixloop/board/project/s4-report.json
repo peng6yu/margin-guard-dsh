@@ -1,0 +1,221 @@
+{
+  "checked_at": "2026-12-21T07:29:26.445Z",
+  "spec_version": "v2",
+  "ok": true,
+  "checks": [
+    {
+      "id": "A1",
+      "verdict": "pass",
+      "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 1 个图页 / 1 块 PCB",
+      "data": {
+        "projectDir": "$REPO/tests/cases/c4_fixloop/board/project/Board",
+        "projectFile": "$REPO/tests/cases/c4_fixloop/board/project/Board/Board.eprj3",
+        "dirName": "Board",
+        "indexName": "Board",
+        "counts": {
+          "schematics": 1,
+          "sheets": 1,
+          "pcbs": 1
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "verdict": "pass",
+      "detail": "2 个文件（1 .esch2 / 1 .epcb2）格式校验无 error",
+      "data": {
+        "files": [
+          {
+            "file": "sch/Schematic1/main.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 50,
+              "byCode": {
+                "REF_UNVERIFIABLE": 50
+              }
+            }
+          }
+        ],
+        "counts": {
+          "esch2": 1,
+          "epcb2": 1
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "verdict": "pass",
+      "detail": "工程已用真编辑器打开（session d5bc20c8-44b2-4f69-9c30-99e93d505875，headless）",
+      "data": {
+        "projectFile": "$REPO/tests/cases/c4_fixloop/board/project/Board/Board.eprj3",
+        "sessionId": "d5bc20c8-44b2-4f69-9c30-99e93d505875",
+        "headless": true,
+        "path": "$REPO/tests/cases/c4_fixloop/board/project/Board/Board.eprj3"
+      }
+    },
+    {
+      "id": "A4",
+      "verdict": "pass",
+      "detail": "8 个位号全部放置、器件名一致，且工程内没有多余位号（1 个图页）",
+      "data": {
+        "specDesignators": [
+          "J1",
+          "J2",
+          "U1",
+          "U2",
+          "C1",
+          "C2",
+          "C3",
+          "C4"
+        ],
+        "pageCount": 1,
+        "found": [
+          "J1",
+          "J2",
+          "U1",
+          "U2",
+          "C1",
+          "C2",
+          "C3",
+          "C4"
+        ],
+        "enumerated": true,
+        "extra": []
+      }
+    },
+    {
+      "id": "A5",
+      "verdict": "pass",
+      "detail": "网表与 spec.nets 一致：4 个网络 / 24 个引脚键，格式 jlc-json",
+      "data": {
+        "expectedNets": 4,
+        "expectedPins": 24,
+        "bytes": 17279,
+        "netlistType": "JLCEDA",
+        "format": "jlc-json",
+        "actualNets": 4,
+        "actualDesignators": 8
+      }
+    },
+    {
+      "id": "A6",
+      "verdict": "pass",
+      "detail": "BOM 与 spec.parts 一致：8 个位号，器件名一致",
+      "data": {
+        "specParts": 8,
+        "encoding": "utf8",
+        "delimiter": "tab",
+        "rows": 8
+      }
+    },
+    {
+      "id": "A7",
+      "verdict": "pass",
+      "detail": "预览图已导出并验过 PNG 魔数：267311 字节",
+      "data": {
+        "path": "$REPO/tests/cases/c4_fixloop/board/project/Board/preview/schematic.png",
+        "writtenPath": "$REPO/tests/cases/c4_fixloop/board/project/Board/preview/schematic.png",
+        "bytes": 267311
+      }
+    },
+    {
+      "id": "A8",
+      "verdict": "pass",
+      "detail": "三方脚号一致：8 个位号、25 个符号脚、25 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "data": {
+        "specParts": 8,
+        "files": [
+          "sch/Schematic1/main.esch2"
+        ],
+        "counts": {
+          "symbols": 8,
+          "footprints": 8,
+          "pages": 1
+        },
+        "pinsChecked": 25,
+        "padsChecked": 25,
+        "missing": [],
+        "symbolFootprintMismatch": [],
+        "specMismatch": [],
+        "symbolPinsErrors": [],
+        "invisibleNumbers": []
+      }
+    },
+    {
+      "id": "A9",
+      "verdict": "pass",
+      "detail": "几何质量通过：8 个符号无 40×40 占位；8 个封装无 60×30 占位且多脚封装非单行；原理图 8 个元件重叠 0、压线 0",
+      "data": {
+        "symbols": 8,
+        "footprints": 8,
+        "placeholderSymbols": [],
+        "placeholderFootprints": [],
+        "singleRowFootprints": [],
+        "schematic": {
+          "placed": 8,
+          "overlaps": 0,
+          "crossings": 0,
+          "overlapPairs": [],
+          "crossingPairs": []
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "verdict": "pass",
+      "detail": "功能分区可读性通过：1 页、8 个元件全部落在 4 个分区框内，标题/网络标签齐全且无重叠压字",
+      "data": {
+        "pages": [
+          {
+            "name": "main",
+            "title": "C2 双轨电源",
+            "components": 8,
+            "frames": 4,
+            "texts": 5,
+            "netLabels": 24,
+            "expectedNets": 4,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 24,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 720
+          }
+        ],
+        "totals": {
+          "frames": 4,
+          "components": 8,
+          "pages": 1
+        }
+      }
+    }
+  ],
+  "summary": {
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "undetermined": 0
+  }
+}

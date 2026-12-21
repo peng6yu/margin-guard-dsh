@@ -1,0 +1,1702 @@
+{
+  "ok": false,
+  "spec_version": "v1",
+  "spec_hash": "sha256:a0e3560954459dc2",
+  "computed_at": "2026-12-21T07:21:28.664Z",
+  "tool": "margin-guard-dsh/plugin/stage-s6",
+  "ruleset": "S6-gates-v1",
+  "spec_path": "board/spec/v1.json",
+  "spec_selection": {
+    "verified": true,
+    "manifest": {
+      "spec": "v1",
+      "hash": "sha256:a0e3560954459dc2",
+      "pinned": {
+        "snapshots": [
+          "parts/C100042",
+          "parts/C105621",
+          "parts/C106858",
+          "parts/C14663",
+          "parts/C15849",
+          "parts/C15850",
+          "parts/C21190",
+          "parts/C2500",
+          "parts/C25804",
+          "parts/C25905",
+          "parts/C2765186",
+          "parts/C2866134",
+          "parts/C2877863",
+          "parts/C2977777",
+          "parts/C37593",
+          "parts/C404027",
+          "parts/C42369219",
+          "parts/C5116483",
+          "parts/C5187472",
+          "parts/C54905972",
+          "parts/C6119868",
+          "parts/C6186",
+          "parts/C724040",
+          "parts/C7593",
+          "parts/C7955",
+          "parts/C83852",
+          "prices/cny@2026-12-21T02:43:24.967Z",
+          "datasheets/C100042@2026-12-16",
+          "datasheets/C105621@2026-12-16",
+          "datasheets/C106858@2026-12-16",
+          "datasheets/C14663@2026-12-04",
+          "datasheets/C15850@2026-12-04",
+          "datasheets/C21190@2026-12-16",
+          "datasheets/C2500@2026-12-16",
+          "datasheets/C25804@2026-12-16",
+          "datasheets/C25905@2026-12-16",
+          "datasheets/C2866134@2026-12-21",
+          "datasheets/C2877863@2026-12-16",
+          "datasheets/C2977777@2026-12-04",
+          "datasheets/C37593@2026-12-16",
+          "datasheets/C404027@2026-12-21",
+          "datasheets/C42369219@2026-12-16",
+          "datasheets/C5116483@2026-12-16",
+          "datasheets/C5187472@2026-12-16",
+          "datasheets/C54905972@2026-12-16",
+          "datasheets/C6119868@2026-12-16",
+          "datasheets/C6186@2026-12-04",
+          "datasheets/C724040@2026-12-16",
+          "datasheets/C7593@2026-12-04",
+          "datasheets/C7955@2026-12-04",
+          "datasheets/C83852@2026-12-16"
+        ]
+      },
+      "locked_at": "2026-12-21T07:20:05.083Z",
+      "locked_by": "user",
+      "confirmed_by": "user",
+      "confirmation": {
+        "function_matches": true,
+        "constraints_accepted": true,
+        "risks_accepted": true
+      },
+      "based_on": null,
+      "reverse_check": {
+        "schema": 1,
+        "checked_at": "2026-12-21T07:20:04.941Z",
+        "checked_by": "user",
+        "questions": {
+          "failure_mode": {
+            "answer": "1V8 永远无法建立：EN 与 1V8 本轨（U2.OUT）同网，EN 需要高电平才使能、而 1V8 未建立时 EN 恒低，形成死锁；且即便建立，上电顺序也不满足 3V3 先于 1V8。改法：EN 改接 3V3 轨",
+            "basis": "网表：1V8 含 U2.EN 与 U2.OUT（v1 网表可见）；TLV755P §6.3.3：EN active high，VEN > VHI 才使能"
+          },
+          "unverified_assumptions": {
+            "answer": "5V 输入 ±5%（4.75–5.25V）为假定；环境 0–40°C 为假定；3V3 负载 0.1A、1V8 负载 0.05A 为估算；未实测上电波形",
+            "basis": "constraints.cost/environment 与架构决策记录；负载估算见 power_tree.rails.*.iout_max"
+          },
+          "tradeoffs": {
+            "answer": "3.3V 用 AMS1117-3.3（15V 耐压，5.25/15=35% 满足 80% 降额，全温 ±3% + 线性/负载调整率最坏 4.06% 在 G3 5% 内）；代价是 dropout 1.3V@0.8A 使 5V_IN 4.75V 时余量仅 50mV，精度不如 TLV75533（±1.5%）",
+            "basis": "AMS1117 datasheet Input Voltage 15V / Output Voltage over temp ±3% / Dropout 1.3V max@0.8A；TLV755P SBVS320D §5.1 绝对最大额定 VIN 6.0V（5.25/6=87.5% > 80% 不可用）"
+          },
+          "boundary": {
+            "answer": "边界：5V_IN 4.75V 时 3V3 headroom 1.35V ≥ 1.3V 余量 50mV；3V3 3.2V 时 1V8 headroom 3.2−1.82=1.38V ≥ 0.38V 有余量；AMS1117 在 3V3 轨电流上限 0.1A 时功耗 (5.25−3.4)×0.1=0.185W",
+            "basis": "power_tree.rails 取值 + G2C 计算"
+          }
+        },
+        "risks": [
+          "v1 把 U2.EN 接在 1V8 本轨（U2.OUT 同网）：1V8 建立前 EN 恒低、1V8 永远起不来，且上电顺序不满足 3V3→1V8；G2.C 的 EN 门控预期 fail（EN 接本轨 order 2 ≥ 2），需改接 3V3 轨",
+          "AMS1117 dropout max 1.3V@0.8A：5V_IN vmin 4.75 − 3V3 vmax 3.4 = 1.35V，余量仅 50mV；若 5V 输入再跌或负载接近 0.8A 会跌出稳压",
+          "TLV75518 的 EN 若由 3V3 上电斜坡驱动（改法后），3V3 爬升过慢时 EN 在 VHI 阈值附近可能缓慢开启（无迟滞要求下的经验风险），需实测上电波形确认",
+          "去耦电容 C6119868（HRE）器件库无 DC-Bias 曲线，G2.B 有效容值一项如实标 undetermined，不编造曲线"
+        ]
+      },
+      "manifest_hash": "b4e7689ec628ca65718e2ccb46e8209621a402273893920d4bf5013e9564bfcd"
+    },
+    "note": null
+  },
+  "data": {
+    "parts_dir": "data/parts",
+    "prices": "data/prices/cny-latest.json",
+    "prices_ok": true,
+    "fab": "data/fab/capability.json",
+    "fab_ok": true
+  },
+  "summary": {
+    "gates": 6,
+    "pass": 5,
+    "fail": 1,
+    "undetermined": 0,
+    "errors": 0
+  },
+  "gates": [
+    {
+      "id": "G1",
+      "title": "功能正确",
+      "required": true,
+      "verdict": "pass",
+      "items": [
+        {
+          "id": "G1.pin_coverage",
+          "check": "非 NC 引脚全部接入网表且单网归属",
+          "verdict": "pass",
+          "detail": "已核对 23 个非 NC 引脚，全部接入且仅接入一个网表",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "measured": {
+            "checked_pins": 23,
+            "problems": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G1.block.PWR",
+          "check": "块 PWR（POWER）的典型应用需求满足",
+          "verdict": "pass",
+          "detail": "通过 10 条（R1,R2,R3,R4,R5,R6,R7,R8,R9,R10）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "doc: TLV755P SBVS320D §8.3 / AMS1117 datasheet Typical Application | LDO 典型应用：输入/输出旁路电容；不用关断功能时 EN 接 IN（TLV755P §6.3.3：If shutdown capability is not required, connect EN to IN）；AMS1117-3.3 无 EN 脚 | datasheet"
+            }
+          ],
+          "measured": {
+            "block": "POWER",
+            "instance": "PWR",
+            "passed": 10,
+            "failed": 0,
+            "unknown": 0,
+            "total": 10
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "title": "电气裕量",
+      "required": true,
+      "verdict": "fail",
+      "items": [
+        {
+          "id": "G2.A.J1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "J1 工作电压 5.25V ≤ 500V × 0.8 = 400V（占比 1.05% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 1,
+              "quote": "Dielectric Withstanding Voltage: 500v Ac Min | doc: 2.54-1*4 承认书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "5V 输入 ±5% | user_stated"
+            }
+          ],
+          "rule": "A",
+          "target": "J1",
+          "measured": {
+            "abs_max_v": 500,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 5.25,
+            "working_source": "rail 5V_IN (5V_IN)",
+            "derating": 0.8,
+            "allowed_v": 400,
+            "ratio_pct": 1.05,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.J2",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "J2 工作电压 3.4V ≤ 500V × 0.8 = 400V（占比 0.68% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 1,
+              "quote": "Dielectric Withstanding Voltage: 500v Ac Min | doc: 2.54-1*4 承认书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            }
+          ],
+          "rule": "A",
+          "target": "J2",
+          "measured": {
+            "abs_max_v": 500,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 400,
+            "ratio_pct": 0.68,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.U1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "U1 工作电压 5.25V ≤ 15V × 0.8 = 12V（占比 35% ≤ 80%，来源 parameters.vin_abs_max）",
+          "evidence": [
+            {
+              "file": "data/datasheets/C6186.pdf",
+              "page": 2,
+              "quote": "Input Voltage 15V | table: ABSOLUTE MAXIMUM RATINGS"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "5V 输入 ±5% | user_stated"
+            }
+          ],
+          "rule": "A",
+          "target": "U1",
+          "measured": {
+            "abs_max_v": 15,
+            "abs_max_origin": "parameters.vin_abs_max",
+            "working_v": 5.25,
+            "working_source": "rail 5V_IN (5V_IN)",
+            "derating": 0.8,
+            "allowed_v": 12,
+            "ratio_pct": 35,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.U2",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "U2 工作电压 3.4V ≤ 6V × 0.8 = 4.8V（占比 56.67% ≤ 80%，来源 parameters.vin_abs_max）",
+          "evidence": [
+            {
+              "file": "data/datasheets/C2877863.pdf",
+              "page": 4,
+              "quote": "Supply voltage, VIN −0.3 … 6.0 V | table: 5.1 Absolute Maximum Ratings"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            }
+          ],
+          "rule": "A",
+          "target": "U2",
+          "measured": {
+            "abs_max_v": 6,
+            "abs_max_origin": "parameters.vin_abs_max",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 4.8,
+            "ratio_pct": 56.67,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "C1 工作电压 5.25V ≤ 25V × 0.8 = 20V（占比 21% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 21,
+              "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "5V 输入 ±5% | user_stated"
+            }
+          ],
+          "rule": "A",
+          "target": "C1",
+          "measured": {
+            "abs_max_v": 25,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 5.25,
+            "working_source": "rail 5V_IN (5V_IN)",
+            "derating": 0.8,
+            "allowed_v": 20,
+            "ratio_pct": 21,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C2",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "C2 工作电压 3.4V ≤ 16V × 0.8 = 12.8V（占比 21.25% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 1,
+              "quote": "额定值 - 额定电压 16Vdc | doc: CGA0603X5R226M160JT 承认书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            }
+          ],
+          "rule": "A",
+          "target": "C2",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 21.25,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C3",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "C3 工作电压 1.82V ≤ 25V × 0.8 = 20V（占比 7.28% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 2,
+              "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 1V8 vmax=1.82"
+            }
+          ],
+          "rule": "A",
+          "target": "C3",
+          "measured": {
+            "abs_max_v": 25,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 1.82,
+            "working_source": "rail 1V8 (1V8)",
+            "derating": 0.8,
+            "allowed_v": 20,
+            "ratio_pct": 7.28,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C4",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "C4 工作电压 3.4V ≤ 25V × 0.8 = 20V（占比 13.6% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 2,
+              "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            }
+          ],
+          "rule": "A",
+          "target": "C4",
+          "measured": {
+            "abs_max_v": 25,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 20,
+            "ratio_pct": 13.6,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U1.VOUT",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "pass",
+          "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 2 颗（C2,C4），有效容值下界 9.452e-7F ≥ 要求 1e-7F（阈值来源 default；另有 1 颗容值未知但只会增加总容值）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            },
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
+            }
+          ],
+          "rule": "B",
+          "target": "U1:VOUT",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000022,
+                "bias_v": 3.4,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 0.000001,
+                "bias_v": 3.4,
+                "ratio": 0.94525,
+                "effective_f": 9.452e-7,
+                "clamped": null
+              }
+            ],
+            "count": 2,
+            "required_count": 1,
+            "known_effective_f": 9.452e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.4
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U1.VIN",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "pass",
+          "detail": "U1:VIN（网 5V_IN，轨电压 5.25V） 去耦电容 1 颗（C1），有效容值下界 0.00000474F ≥ 要求 1e-7F（阈值来源 default）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 5V_IN vmax=5.25"
+            },
+            {
+              "file": "data/parts/C15850.json",
+              "quote": "DCBias ΔC%: 0V 0.0000; 5V -50.3148; 10V -73.3923; 15V -85.0357; 20V -90.6782; 25V -92.7123 (121 points, 0~25V) | table: datasheetData[graphType=DCBias].selectPartsList[0].chartList[0].data（asixYOption=DeltaC，degC=25，dsDcFre=1000 Hz，dsDcSign=1.0） | doc: Samsung Electro-Mechanics 产品页 CL21A106KAYNNN..."
+            }
+          ],
+          "rule": "B",
+          "target": "U1:VIN",
+          "measured": {
+            "net": "5V_IN",
+            "caps": [
+              {
+                "cap": "C1",
+                "nominal_f": 0.00001,
+                "bias_v": 5.25,
+                "ratio": 0.474,
+                "effective_f": 0.00000474,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 0.00000474,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 5.25
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U2.IN",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "pass",
+          "detail": "U2:IN（网 3V3，轨电压 3.4V） 去耦电容 2 颗（C2,C4），有效容值下界 9.452e-7F ≥ 要求 1e-7F（阈值来源 default；另有 1 颗容值未知但只会增加总容值）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            },
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
+            }
+          ],
+          "rule": "B",
+          "target": "U2:IN",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000022,
+                "bias_v": 3.4,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 0.000001,
+                "bias_v": 3.4,
+                "ratio": 0.94525,
+                "effective_f": 9.452e-7,
+                "clamped": null
+              }
+            ],
+            "count": 2,
+            "required_count": 1,
+            "known_effective_f": 9.452e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.4
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U2.OUT",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "pass",
+          "detail": "U2:OUT（网 1V8，轨电压 1.82V） 去耦电容 1 颗（C3），有效容值下界 0.000001F ≥ 要求 1e-7F（阈值来源 default）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 1V8 vmax=1.82"
+            },
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
+            }
+          ],
+          "rule": "B",
+          "target": "U2:OUT",
+          "measured": {
+            "net": "1V8",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 1.82,
+                "ratio": 1,
+                "effective_f": 0.000001,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 0.000001,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 1.82
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C1",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C1 工作电压 5.25V ≤ 额定 25V × 0.5 = 12.5V（占比 21%）",
+          "evidence": [
+            {
+              "file": "data/parts/C15850.json",
+              "quote": "rated 25V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "5V 输入 ±5% | user_stated"
+            }
+          ],
+          "rule": "B",
+          "target": "C1",
+          "measured": {
+            "rated_v": 25,
+            "working_v": 5.25,
+            "working_net": "5V_IN",
+            "derate": 0.5,
+            "allowed_v": 12.5,
+            "ratio_pct": 21
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C2",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C2 工作电压 3.4V ≤ 额定 16V × 0.5 = 8V（占比 21.25%）",
+          "evidence": [
+            {
+              "file": "data/parts/C6119868.json",
+              "quote": "rated 16V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            }
+          ],
+          "rule": "B",
+          "target": "C2",
+          "measured": {
+            "rated_v": 16,
+            "working_v": 3.4,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 8,
+            "ratio_pct": 21.25
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C3",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C3 工作电压 1.82V ≤ 额定 25V × 0.5 = 12.5V（占比 7.28%）",
+          "evidence": [
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "rated 25V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 1V8 vmax=1.82"
+            }
+          ],
+          "rule": "B",
+          "target": "C3",
+          "measured": {
+            "rated_v": 25,
+            "working_v": 1.82,
+            "working_net": "1V8",
+            "derate": 0.5,
+            "allowed_v": 12.5,
+            "ratio_pct": 7.28
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C4",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C4 工作电压 3.4V ≤ 额定 25V × 0.5 = 12.5V（占比 13.6%）",
+          "evidence": [
+            {
+              "file": "data/parts/C106858.json",
+              "quote": "rated 25V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 vmax=3.4"
+            }
+          ],
+          "rule": "B",
+          "target": "C4",
+          "measured": {
+            "rated_v": 25,
+            "working_v": 3.4,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 12.5,
+            "ratio_pct": 13.6
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.order.3V3",
+          "check": "规则 C：稳压轨 order 大于输入轨 order",
+          "verdict": "pass",
+          "detail": "3V3 order 1 > 输入轨 5V_IN order 0",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "C",
+          "target": "3V3",
+          "measured": {
+            "order": 1,
+            "vin": "5V_IN",
+            "vin_order": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.order.1V8",
+          "check": "规则 C：稳压轨 order 大于输入轨 order",
+          "verdict": "pass",
+          "detail": "1V8 order 2 > 输入轨 3V3 order 1",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "C",
+          "target": "1V8",
+          "measured": {
+            "order": 2,
+            "vin": "3V3",
+            "vin_order": 1
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.cycles",
+          "check": "规则 C：电源树无环",
+          "verdict": "pass",
+          "detail": "电源树输入关系无环（3V3, 1V8）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "C",
+          "target": null,
+          "measured": {
+            "cycle": null
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.en.3V3",
+          "check": "规则 C：稳压器 EN 由低阶轨/PGOOD 门控",
+          "verdict": "pass",
+          "detail": "稳压器 U1 无 EN 引脚，上电顺序由输入轨 5V_IN（order 0 < 1）决定",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 regulator=U1 (rail.regulator=U1)"
+            }
+          ],
+          "rule": "C",
+          "target": "3V3",
+          "measured": {
+            "regulator": "U1",
+            "en_pin": null
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.en.1V8",
+          "check": "规则 C：稳压器 EN 由低阶轨/PGOOD 门控",
+          "verdict": "fail",
+          "detail": "U2.EN → 1V8：EN 接 本轨 1V8（order 2 ≥ 2），先于/同时于供电轨建立",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 1V8 regulator=U2 (rail.regulator=U2)"
+            }
+          ],
+          "rule": "C",
+          "target": "1V8",
+          "measured": {
+            "regulator": "U2",
+            "en_pin": "EN",
+            "net": "1V8",
+            "via": null
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.dropout.3V3",
+          "check": "规则 C：LDO 输入轨 vmin − 输出轨 vmax − Iout×R_drop ≥ dropout（有来源）",
+          "verdict": "pass",
+          "detail": "U1：输入 5V_IN vmin 4.75V − 输出 3V3 vmax 3.4V − Iout 0.1A × R_drop 0.025014Ω = 1.3475V ≥ dropout 1.3V（余量 0.0475V；dropout 来源 dropout_max；R_drop 来源 load_reg_pct（load_reg_pct=0.758% → R_drop = 0.758/100 × 3.3V ÷ 1A = 0.025014 Ω）；条件 dropout_condition_iout=0.8）",
+          "evidence": [
+            {
+              "file": "data/parts/C6186.json",
+              "page": 6,
+              "quote": "Dropout Voltage (VIN - VOUT) AMS1117-1.5/-1.8/-2.5/-2.85/-3.3/-5.0  dVOUT, dVREF = 1%, IOUT = 0.8A (Note 4)  1.1  1.3  V | table: ELECTRICAL CHARACTERISTICS - Dropout Voltage | doc: AMS1117 1A LOW DROPOUT VOLTAGE REGULATOR"
+            },
+            {
+              "file": "data/datasheets/C6186.pdf",
+              "page": 3,
+              "quote": "Load Regulation AMS1117-3.3 VIN = 4.75V, 0 ≤ IOUT ≤ 0.8A 3 typ / 15 max mV and 7 typ / 25 max mV → 25mV / 3.3V = 0.758% | table: ELECTRICAL CHARACTERISTICS - Load Regulation"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "power_tree: 5V_IN.vmin=4.75, 3V3.vmax=3.4"
+            }
+          ],
+          "rule": "C",
+          "target": "3V3",
+          "measured": {
+            "regulator": "U1",
+            "dropout_v": 1.3,
+            "dropout_key": "dropout_max",
+            "dropout_condition": "dropout_condition_iout=0.8",
+            "vin_rail": "5V_IN",
+            "vin_min_v": 4.75,
+            "vout_max_v": 3.4,
+            "margin_v": 0.0475,
+            "iout_max_a": 0.1,
+            "iout_key": "iout_max",
+            "r_drop_ohm": 0.025014,
+            "r_drop_key": "load_reg_pct",
+            "r_drop_source": "derived:load_reg_pct",
+            "r_drop_derivation": "load_reg_pct=0.758% → R_drop = 0.758/100 × 3.3V ÷ 1A = 0.025014 Ω",
+            "load_drop_v": 0.002501,
+            "margin_before_dropout_v": 1.3475
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.dropout.1V8",
+          "check": "规则 C：LDO 输入轨 vmin − 输出轨 vmax − Iout×R_drop ≥ dropout（有来源）",
+          "verdict": "pass",
+          "detail": "U2：输入 3V3 vmin 3.2V − 输出 1V8 vmax 1.82V − Iout 0.05A × R_drop 0.06Ω = 1.377V ≥ dropout 0.38V（余量 0.997V；dropout 来源 voltage_dropout；R_drop 来源 load_regulation_v_per_a（库参数 load_regulation_v_per_a = 0.06 V/A = 0.06 Ω（直接取值）））",
+          "evidence": [
+            {
+              "file": "data/parts/C2877863.json",
+              "quote": "380mV@(500mA) | table: Voltage Dropout | doc: 立创EDA官方库 C2877863（TLV75518PDBVR）"
+            },
+            {
+              "file": "data/datasheets/C2877863.pdf",
+              "page": 5,
+              "quote": "Load regulation DBV and DYD packages: 0.060 V/A | table: 5.5 Electrical Characteristics - Load regulation"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "power_tree: 3V3.vmin=3.2, 1V8.vmax=1.82"
+            }
+          ],
+          "rule": "C",
+          "target": "1V8",
+          "measured": {
+            "regulator": "U2",
+            "dropout_v": 0.38,
+            "dropout_key": "voltage_dropout",
+            "dropout_condition": null,
+            "vin_rail": "3V3",
+            "vin_min_v": 3.2,
+            "vout_max_v": 1.82,
+            "margin_v": 0.997,
+            "iout_max_a": 0.05,
+            "iout_key": "iout_max",
+            "r_drop_ohm": 0.06,
+            "r_drop_key": "load_regulation_v_per_a",
+            "r_drop_source": "lib:load_regulation_v_per_a",
+            "r_drop_derivation": "库参数 load_regulation_v_per_a = 0.06 V/A = 0.06 Ω（直接取值）",
+            "load_drop_v": 0.003,
+            "margin_before_dropout_v": 1.377
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "derating": 0.8,
+        "derating_source": "acceptance.G2.derating",
+        "cap_voltage_derating": 0.5,
+        "cap_voltage_derating_source": "default",
+        "default_min_capacitors": 1,
+        "default_min_effective_capacitance_f": 1e-7
+      }
+    },
+    {
+      "id": "G3",
+      "title": "精度",
+      "required": true,
+      "verdict": "pass",
+      "items": [
+        {
+          "id": "G3.tolerance",
+          "check": "验收口径给出输出电压容差",
+          "verdict": "pass",
+          "detail": "容差 5%（来源 acceptance.G3.vout_tolerance_pct）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "acceptance.G3.vout_tolerance_pct=5"
+            }
+          ],
+          "measured": {
+            "tolerance_pct": 5
+          },
+          "required": true
+        },
+        {
+          "id": "G3.3V3",
+          "check": "最坏情况精度 ≤ 容差（RSS 同步报告）",
+          "verdict": "pass",
+          "detail": "U1 最坏情况 4.061% ≤ 容差 5%（RSS 3.1091%）；over_temp=3%（vout_accuracy_over_temp_pct/spec）；initial=1.5%（vout_initial_accuracy_pct/spec）；线性调整率 0.303%（line_reg_pct/spec）；负载调整率 0.758%（load_reg_pct/spec）；未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3V3 tolerance=5%"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "datasheet"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 2,
+              "quote": "AMS1117-3.3 over temperature 3.201/3.300/3.399 → ±3.0% | table: Electrical Characteristics - Output Voltage | doc: AMS1117 1A LDO"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 2,
+              "quote": "AMS1117-3.3 VIN=4.8V 3.251/3.300/3.349 → ±1.5% | table: Electrical Characteristics - Output Voltage | doc: AMS1117 1A LDO"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 2,
+              "quote": "AMS1117-3.3 0.5 typ / 10 max mV → 10mV/3.3V = 0.303% | table: Electrical Characteristics - Line Regulation | doc: AMS1117 1A LDO"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 3,
+              "quote": "AMS1117-3.3 VIN=4.75V 0..0.8A 7 typ / 25 max mV → 25mV/3.3V = 0.758% | table: Electrical Characteristics - Load Regulation | doc: AMS1117 1A LDO"
+            }
+          ],
+          "target": "3V3",
+          "measured": {
+            "regulator": "U1",
+            "vout_v": 3.3,
+            "tolerance_pct": 5,
+            "contributors": {
+              "base_pct": 3,
+              "base_mode": "over_temp",
+              "line_pct": 0.303,
+              "load_pct": 0.758,
+              "temp_pct": 0
+            },
+            "worst_pct": 4.061,
+            "rss_pct": 3.1091,
+            "missing": []
+          },
+          "required": true
+        },
+        {
+          "id": "G3.1V8",
+          "check": "最坏情况精度 ≤ 容差（RSS 同步报告）",
+          "verdict": "pass",
+          "detail": "U2 最坏情况 1.7777% ≤ 容差 5%（RSS 1.5133%）；over_temp=1.5%（vout_accuracy_over_temp_pct/spec）；initial=1%（vout_initial_accuracy_pct/spec）；线性调整率 0.111%（line_reg_pct/spec）；负载调整率 0.06V/A × Iout 0.05A ÷ vout 1.8V = 0.1667%（load_regulation_v_per_a/spec，电流来源 power_tree.rails.iout_max）；未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 1V8 tolerance=5%"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "datasheet"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 5,
+              "quote": "Output accuracy VOUT≥1V: −1.5 / +1.5 % | table: 5.5 Electrical Characteristics | doc: TLV755P SBVS320D"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 5,
+              "quote": "Output accuracy −40°C≤TJ≤+85°C DBV/DRV: −1 / +1 % | table: 5.5 Electrical Characteristics | doc: TLV755P SBVS320D"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 5,
+              "quote": "Line regulation VOUT+0.5V ≤ VIN ≤ 5.5V, VOUT>1.5V: 2 mV typ → 2mV/1.8V=0.111% | table: 5.5 Electrical Characteristics - Line regulation | doc: TLV755P SBVS320D"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "page": 5,
+              "quote": "Load regulation DBV and DYD packages: 0.060 V/A | table: 5.5 Electrical Characteristics - Load regulation | doc: TLV755P SBVS320D"
+            }
+          ],
+          "target": "1V8",
+          "measured": {
+            "regulator": "U2",
+            "vout_v": 1.8,
+            "tolerance_pct": 5,
+            "contributors": {
+              "base_pct": 1.5,
+              "base_mode": "over_temp",
+              "line_pct": 0.111,
+              "load_pct": 0.16666666666666666,
+              "temp_pct": 0
+            },
+            "worst_pct": 1.7777,
+            "rss_pct": 1.5133,
+            "missing": []
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "tolerance_pct": 5
+      }
+    },
+    {
+      "id": "G4",
+      "title": "成本",
+      "required": true,
+      "verdict": "pass",
+      "items": [
+        {
+          "id": "G4.budget",
+          "check": "验收口径给出 BOM 成本上限",
+          "verdict": "pass",
+          "detail": "BOM 成本上限 8（currency=CNY）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "acceptance.G4.bom_total_max=8"
+            }
+          ],
+          "measured": {
+            "bom_total_max": 8
+          },
+          "required": true
+        },
+        {
+          "id": "G4.area",
+          "check": "板面积由 spec.pcb.board 换算",
+          "verdict": "pass",
+          "detail": "板面 1600×1200 mil = 40.64×30.48 mm = 12.387072 cm²",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "pcb.board={\"width\":1600,\"height\":1200,\"unit\":\"mil\",\"layers\":2,\"thickness_mm\":1.6}"
+            }
+          ],
+          "measured": {
+            "width_mm": 40.64,
+            "height_mm": 30.48,
+            "area_cm2": 12.387072,
+            "unit": "mil"
+          },
+          "required": true
+        },
+        {
+          "id": "G4.pcb_price",
+          "check": "板面积单价来自公开报价数据",
+          "verdict": "pass",
+          "detail": "单价 0.04 CNY/cm²（嘉立创 (JLC / JLCPCB)，来源 https://www.jlc.com/，fetch 2026-12-21）；推导：¥20.00 ÷ 5 片 = ¥4.00/片（FR-4 1-4 层打样起步价）；按打样计价面积上限 100mm × 100mm = 100 cm² 折算：¥4.00 ÷ 100 cm² = 0.04 CNY/cm²。",
+          "evidence": [
+            {
+              "file": "data/fab/pcb-price.json",
+              "quote": "1-4层PCB FR-4 免费打样 使用真A级板材 ¥ 20.00 / 5片起 立即下单"
+            },
+            {
+              "file": "data/prices/cny-latest.json"
+            }
+          ],
+          "measured": {
+            "price_cny_per_cm2": 0.04,
+            "unit": "cny_per_cm2",
+            "currency": "CNY",
+            "fetched_at": "2026-12-21",
+            "source_url": "https://www.jlc.com/"
+          },
+          "required": true
+        },
+        {
+          "id": "G4.snapshot",
+          "check": "价格快照带抓取时间",
+          "verdict": "pass",
+          "detail": "价格快照 fetched_at=2026-12-21T02:43:24.967Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "fetched_at=2026-12-21T02:43:24.967Z"
+            }
+          ],
+          "measured": {
+            "fetched_at": "2026-12-21T02:43:24.967Z"
+          },
+          "required": true
+        },
+        {
+          "id": "G4.bom",
+          "check": "总成本（BOM + 板面积）≤ 上限",
+          "verdict": "pass",
+          "detail": "BOM 共 6 个 lcsc / 8 个器件，按快照 2026-12-21T02:43:24.967Z 阶梯计价合计 3.387 CNY + 板面积成本 12.387072 cm² × 0.04 CNY/cm² = 0.4955 CNY，总成本 3.8825 CNY ≤ 上限 8",
+          "evidence": [
+            {
+              "file": "data/fab/pcb-price.json"
+            },
+            {
+              "file": "data/prices/cny-latest.json"
+            },
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "measured": {
+            "lines": 6,
+            "bom_cny": 3.387,
+            "area_cm2": 12.387072,
+            "unit_price_cny_per_cm2": 0.04,
+            "area_cost_cny": 0.4955,
+            "total_cny": 3.8825,
+            "bom_total_max": 8,
+            "unpriced": 0,
+            "currency": "CNY",
+            "fetched_at": "2026-12-21T02:43:24.967Z",
+            "area_source": "https://www.jlc.com/"
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "bom_total_max": 8
+      }
+    },
+    {
+      "id": "G5",
+      "title": "布线规则",
+      "required": true,
+      "verdict": "pass",
+      "items": [
+        {
+          "id": "G5.s4",
+          "check": "S4 布局检查 A1–A10 全过",
+          "verdict": "pass",
+          "detail": "S4 A1–A10 全部 pass（spec_version=v1）",
+          "evidence": [
+            {
+              "file": "board/project/s4-report.json"
+            }
+          ],
+          "measured": {
+            "spec_version": "v1",
+            "expected_spec_version": "v1",
+            "passed": 10,
+            "failed": [],
+            "skipped": [],
+            "missing": []
+          },
+          "required": true
+        },
+        {
+          "id": "G5.s5",
+          "check": "S5 布线/DRC/制造文件检查通过",
+          "verdict": "pass",
+          "detail": "S5 报告 ok=true，制造文件 3 个（B8）",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "measured": {
+            "spec_version": "v1",
+            "ran_at": "2026-12-21T07:21:17.818Z",
+            "ok": true,
+            "fabrication_files": [
+              "tests/cases/c4_fixloop/board/route/gerber/gerber.zip",
+              "tests/cases/c4_fixloop/board/route/gerber/pick-and-place.csv",
+              "tests/cases/c4_fixloop/board/route/gerber/bom.csv"
+            ],
+            "checks": null
+          },
+          "required": true
+        },
+        {
+          "id": "G5.drc",
+          "check": "DRC 0 违例且无未布通飞线",
+          "verdict": "pass",
+          "detail": "DRC state=passed，failedItems=0，violations=0，ratlines=0",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "measured": {
+            "state": "passed",
+            "failedItems": 0,
+            "totalCount": 0,
+            "violations": 0,
+            "ratlines": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G5.unrouted",
+          "check": "所有网络完全布通（unroutedEdges=0）",
+          "verdict": "pass",
+          "detail": "未布通边 0（nets=4, edges=20, routedEdges=20）",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "measured": {
+            "nets": 4,
+            "edges": 20,
+            "routedEdges": 20,
+            "unroutedEdges": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G5.ipc.5V_IN",
+          "check": "IPC-2221 功率网走线宽度满足载流",
+          "verdict": "pass",
+          "detail": "5V_IN 电流 0.15A（power_tree.rails.5V_IN.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.864mil，实际最小 15mil",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            },
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "target": "5V_IN",
+          "measured": {
+            "current_a": 0.15,
+            "current_source": "power_tree.rails.5V_IN.iout_max",
+            "dT_c": 10,
+            "dT_source": "default (10°C)",
+            "copper_oz": 1,
+            "copper_source": "fab capability",
+            "thickness_mil": 1.378,
+            "min_width_mil": 15,
+            "required_mil": 0.864,
+            "external": true,
+            "layer": 1,
+            "k": 0.048,
+            "segments": 10,
+            "failed_segments": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G5.ipc.3V3",
+          "check": "IPC-2221 功率网走线宽度满足载流",
+          "verdict": "pass",
+          "detail": "3V3 电流 0.1A（power_tree.rails.3V3.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.494mil，实际最小 15mil",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            },
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "target": "3V3",
+          "measured": {
+            "current_a": 0.1,
+            "current_source": "power_tree.rails.3V3.iout_max",
+            "dT_c": 10,
+            "dT_source": "default (10°C)",
+            "copper_oz": 1,
+            "copper_source": "fab capability",
+            "thickness_mil": 1.378,
+            "min_width_mil": 15,
+            "required_mil": 0.494,
+            "external": true,
+            "layer": 1,
+            "k": 0.048,
+            "segments": 25,
+            "failed_segments": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G5.ipc.1V8",
+          "check": "IPC-2221 功率网走线宽度满足载流",
+          "verdict": "pass",
+          "detail": "1V8 电流 0.05A（power_tree.rails.1V8.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.19mil，实际最小 15mil",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            },
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "target": "1V8",
+          "measured": {
+            "current_a": 0.05,
+            "current_source": "power_tree.rails.1V8.iout_max",
+            "dT_c": 10,
+            "dT_source": "default (10°C)",
+            "copper_oz": 1,
+            "copper_source": "fab capability",
+            "thickness_mil": 1.378,
+            "min_width_mil": 15,
+            "required_mil": 0.19,
+            "external": true,
+            "layer": 1,
+            "k": 0.048,
+            "segments": 9,
+            "failed_segments": 0
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "ipc2221": {
+          "k_external": 0.048,
+          "k_internal": 0.024,
+          "dT_c": 10,
+          "dT_source": "default (10°C)",
+          "copper_oz": 1,
+          "thickness_mil": 1.378
+        },
+        "s4_expected": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8",
+          "A9",
+          "A10"
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "title": "可制造",
+      "required": true,
+      "verdict": "pass",
+      "items": [
+        {
+          "id": "G6.stock.C5116483",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C5116483（J1,J2）库存 1979（prices.parts.C5116483.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C5116483]"
+            }
+          ],
+          "target": "C5116483",
+          "measured": {
+            "stock": 1979,
+            "stock_source": "prices.parts.C5116483.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": null,
+            "desigs": [
+              "J1",
+              "J2"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C6186",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C6186（U1）库存 97349（prices.parts.C6186.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C6186]"
+            }
+          ],
+          "target": "C6186",
+          "measured": {
+            "stock": 97349,
+            "stock_source": "prices.parts.C6186.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": "2026-12-05",
+            "desigs": [
+              "U1"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C2877863",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C2877863（U2）库存 255（prices.parts.C2877863.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C2877863]"
+            }
+          ],
+          "target": "C2877863",
+          "measured": {
+            "stock": 255,
+            "stock_source": "prices.parts.C2877863.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": null,
+            "desigs": [
+              "U2"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C15850",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C15850（C1）库存 67345（prices.parts.C15850.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C15850]"
+            }
+          ],
+          "target": "C15850",
+          "measured": {
+            "stock": 67345,
+            "stock_source": "prices.parts.C15850.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": "2026-12-05",
+            "desigs": [
+              "C1"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C6119868",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C6119868（C2）库存 29890（prices.parts.C6119868.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C6119868]"
+            }
+          ],
+          "target": "C6119868",
+          "measured": {
+            "stock": 29890,
+            "stock_source": "prices.parts.C6119868.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": null,
+            "desigs": [
+              "C2"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C106858",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C106858（C3,C4）库存 5345（prices.parts.C106858.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C106858]"
+            }
+          ],
+          "target": "C106858",
+          "measured": {
+            "stock": 5345,
+            "stock_source": "prices.parts.C106858.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": null,
+            "desigs": [
+              "C3",
+              "C4"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.snapshot",
+          "check": "板厂工艺能力数据可用",
+          "verdict": "pass",
+          "detail": "板厂能力来自 JLCPCB (嘉立创) 公开工艺能力页，fetched_at=2026-12-21，source=https://jlcpcb.com/capabilities/pcb-capabilities — JLCPCB Rigid PCB Manufacturing Capabilities 页面（2026-12-21 抓取）。页面为 JS 渲染，数值摘自页面内嵌文本：'Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer'、'2-layer: 0.15mm hole size / 0.25mm via diameter'、'Layer count 1-32 Layers'、'JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm'、'Finished Outer Layer Copper 2-layer: 1 oz / 2 oz ...'。",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "fetched_at=2026-12-21"
+            }
+          ],
+          "measured": {
+            "vendor": "JLCPCB (嘉立创) 公开工艺能力页",
+            "fetched_at": "2026-12-21"
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.trace_width",
+          "check": "最小线宽",
+          "verdict": "pass",
+          "detail": "设计最小线宽 15mil ≥ 板厂能力 4mil（min_trace_width_mil，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "min_trace_width_mil=4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)\"}"
+            },
+            {
+              "file": "board/route/routes.json",
+              "quote": "routes.json segments[].widthMil 最小值"
+            }
+          ],
+          "measured": {
+            "actual": 15,
+            "required": 4,
+            "unit": "mil",
+            "source": {
+              "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+              "quote": "Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)"
+            }
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.trace_spacing",
+          "check": "最小线距",
+          "verdict": "pass",
+          "detail": "设计最小线距 12.5mil ≥ 板厂能力 4mil（min_trace_spacing_mil，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "min_trace_spacing_mil=4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)\"}"
+            },
+            {
+              "file": "board/route/routes.json",
+              "quote": "routes.json 同层异网段边到边最小间距"
+            }
+          ],
+          "measured": {
+            "actual": 12.5,
+            "required": 4,
+            "unit": "mil",
+            "source": {
+              "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+              "quote": "Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)"
+            }
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.min_drill",
+          "check": "最小孔径",
+          "verdict": "pass",
+          "detail": "设计最小孔径 0.3048mm ≥ 板厂能力 0.15mm（min_drill_mm，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "min_drill_mm=0.15 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"2-layer: 0.15mm hole size / 0.25mm via diameter (0.1mm hole size / 0.2mm via diameter only available for board thickness ≤1mm)\"}"
+            },
+            {
+              "file": "board/route/routes.json",
+              "quote": "routes.json vias[].holeMil 最小值 12mil"
+            }
+          ],
+          "measured": {
+            "actual": 0.3048,
+            "required": 0.15,
+            "unit": "mm",
+            "source": {
+              "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+              "quote": "2-layer: 0.15mm hole size / 0.25mm via diameter (0.1mm hole size / 0.2mm via diameter only available for board thickness ≤1mm)"
+            }
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.thickness",
+          "check": "板厚",
+          "verdict": "pass",
+          "detail": "设计板厚 1.6mm ≥ 板厂能力 0.4mm（min_board_thickness_mm，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "min_board_thickness_mm=0.4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm.\"}"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "spec.pcb.board.thickness_mm"
+            }
+          ],
+          "measured": {
+            "actual": 1.6,
+            "required": 0.4,
+            "unit": "mm",
+            "source": {
+              "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+              "quote": "JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm."
+            }
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.layers",
+          "check": "层数",
+          "verdict": "pass",
+          "detail": "设计层数 2层 ≤ 板厂能力 32层（max_layers，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "max_layers=32 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Layer count 1-32 Layers\"}"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "spec.pcb.board.layers"
+            }
+          ],
+          "measured": {
+            "actual": 2,
+            "required": 32,
+            "unit": "层",
+            "source": {
+              "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+              "quote": "Layer count 1-32 Layers"
+            }
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.thickness_max",
+          "check": "最大板厚",
+          "verdict": "pass",
+          "detail": "设计板厚 1.6mm ≤ 板厂上限 3.2mm（max_board_thickness_mm）",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "max_board_thickness_mm=3.2"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "spec.pcb.board.thickness_mm"
+            }
+          ],
+          "measured": {
+            "actual": 1.6,
+            "required": 3.2,
+            "unit": "mm"
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "allow_discontinued": false,
+        "fab_capability": {
+          "vendor": "JLCPCB (嘉立创) 公开工艺能力页",
+          "fetched_at": "2026-12-21",
+          "source": "https://jlcpcb.com/capabilities/pcb-capabilities — JLCPCB Rigid PCB Manufacturing Capabilities 页面（2026-12-21 抓取）。页面为 JS 渲染，数值摘自页面内嵌文本：'Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer'、'2-layer: 0.15mm hole size / 0.25mm via diameter'、'Layer count 1-32 Layers'、'JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm'、'Finished Outer Layer Copper 2-layer: 1 oz / 2 oz ...'。",
+          "min_trace_width_mil": 4,
+          "min_trace_spacing_mil": 4,
+          "min_drill_mm": 0.15,
+          "min_board_thickness_mm": 0.4,
+          "max_board_thickness_mm": 3.2,
+          "max_layers": 32
+        }
+      }
+    }
+  ],
+  "report_path": null
+}
