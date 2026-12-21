@@ -34,6 +34,7 @@ import { actorForTool, panelActor } from './domain/attribution.js'
 import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
 import { buildS4, checkS4, previewS4, s4State, projectDirFor, projectZipFile } from './s4.js'
 import { routeS5, fabS5, s5State } from './s5.js'
+import { runGates, GatesError } from './s6.js'
 import { dirname as dirPath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { schematicSvg, schematicViewerHtml } from './schematic.js'
@@ -791,6 +792,50 @@ export function apply(ctx, config = {}) {
     return s5State(ws)
   }
 
+  // S6 六道闸门：确定性重算并写 board/checks/s6-report.json。只报结论与未过项，
+  // 全量 items 留在报告里（证据可回查），避免把整份报告塞回上下文。
+  async function gatesRun({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    try {
+      const report = await runGates(ws, { write: true })
+      return {
+        ok: report.ok,
+        spec_version: report.spec_version,
+        summary: report.summary,
+        gates: (report.gates || []).map(g => ({
+          id: g.id,
+          title: g.title,
+          required: g.required,
+          verdict: g.verdict,
+          ...(g.error ? { error: g.error } : {}),
+          items: (g.items || []).filter(it => it.verdict !== 'pass').map(it => ({
+            id: it.id,
+            verdict: it.verdict,
+            detail: it.detail,
+            ...(it.evidence ? { evidence: it.evidence } : {}),
+            ...(it.next ? { next: it.next } : {}),
+          })),
+        })),
+        report_path: report.report_path,
+      }
+    } catch (e) {
+      if (e instanceof GatesError) {
+        return {
+          ok: false,
+          error: {
+            code: e.code,
+            message: e.message,
+            ...(e.declared !== undefined ? { declared: e.declared } : {}),
+            ...(e.actual !== undefined ? { actual: e.actual } : {}),
+            next: '先按错误处理规格/数据缺口（如锁定版本、校验哈希、data/fab/capability.json），再重跑 mg_gates。',
+          },
+        }
+      }
+      throw e
+    }
+  }
+
   const WS = { workspace: str('工作区绝对路径。省略则用当前会话的工作目录。') }
   const tools = [
     tool(
@@ -865,6 +910,15 @@ export function apply(ctx, config = {}) {
       s5Route,
     ),
     tool('mg_export_fab', 'S5 出图：只导出制版文件（Gerber zip / 坐标文件 / BOM）到 board/route/gerber/，不动走线。', WS, [], s5Fab),
+    tool(
+      'mg_gates',
+      'S6 六道闸门：对最高锁定版本（无锁定时为草稿）确定性重算 G1 功能正确 / G2 电气裕量 / G3 精度 / G4 成本 / G5 布线规则 / G6 可制造，'
+      + '并把完整报告写到 board/checks/s6-report.json。返回 ok（六道全过才 true）、summary 与每道未过/未定项；'
+      + '数据缺失时该闸门如实报 undetermined，不猜。需要当前草案可校验（锁定版本或锁定后 hash 一致的草稿）。',
+      WS,
+      [],
+      gatesRun,
+    ),
 
     tool('mg_verify', '重算某个锁定版本的哈希，检测文件是否被改过。', { ...WS, version: { type: 'number' } }, ['version'], verify),
     tool('mg_diff', '比较两个锁定版本的字段差异。', { ...WS, from: { type: 'number' }, to: { type: 'number' } }, ['from', 'to'], compare),

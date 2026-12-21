@@ -319,7 +319,19 @@ S3 只做一件事：**给每个位号定型号、取参数、录引脚**，做�
 4. 25 挡：某个位号还没有型号（只有 requirement）。
 5. 16 此时不再跳过：已选型器件的工值必须能撞绝对最大额定。
 6. 都过之后 mg_request_lock 发起锁定；确认仍只能由用户在面板点。
-7. 锁定产 v1；锁定之后 CR 改完生成新版本产 v2，manifest 的 based_on 指向 v1；v1 永远可验。`
+7. 锁定产 v1；锁定之后 CR 改完生成新版本产 v2，manifest 的 based_on 指向 v1；v1 永远可验。
+
+## 锁定之后：S4–S6 工具链（K14：必须本会话用 mg_* 跑）
+
+- **S4 建工程**：mg_build_project 读锁定 vN 生成嘉立创 EDA 工程（.eprj3）→ mg_check_project 跑 A1–A10 十项，
+  有 fail / skipped / undetermined 都不算通过；预览图可 mg_project_preview 重出。
+- **S5 制板**：mg_route_board 把网络标签落到原理图、导入 PCB、两层布线、DRC 独立复验并出制版文件；
+  mg_export_fab 只重出制版文件（Gerber zip / 坐标 / BOM），不动走线。
+- **S6 六道闸门**：mg_gates 对最高锁定版本（无锁定为草稿）确定性重算 G1 功能 / G2 裕量 / G3 精度 /
+  G4 成本 / G5 布线规则 / G6 可制造，并写 board/checks/s6-report.json。返回 ok 只有六道全 pass 才为 true；
+  缺数据时该闸门如实报 undetermined，不猜。按未过项的 detail / next 补数据或改方案；锁定后改方案走 CR
+  → 用户确认 → 新版本 → 再重跑 mg_gates。
+- 不要用 bash / 脚本代跑 gates（scripts/gates.mjs 是给人和评测用的 CLI）；模型自跑一律用 mg_gates。`
 
 /** 阶段 → 该阶段专属的那一段。 */
 const BY_STAGE = { S0: S0_GUIDANCE, S1: S1_GUIDANCE, S2: S2_GUIDANCE, S3: S3_GUIDANCE }
