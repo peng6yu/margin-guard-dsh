@@ -1,0 +1,14 @@
+{
+  "name": "@marginguard/stage-s6",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./selfprove": "./lib/selfprove.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

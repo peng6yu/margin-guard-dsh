@@ -1,0 +1,1060 @@
+// G2 电气裕量：规则 A（绝对最大额定/降额）、规则 B（去耦 + DC-Bias 有效容值 + 电容耐压降额）、
+// 规则 C（电源树顺序 + EN 门控 + LDO 压差）。全部确定性计算，数据缺失一律 undetermined。
+import {
+  isObj, isNum, isNonEmptyString, item, makeGate, idPart, evidenceFrom, pct, round,
+  parseVolts, parseFarads, parsePercent, readParam,
+} from '../util.js'
+
+const EPS = 1e-9
+const DEFAULT_DERATING = 0.8
+const DEFAULT_CAP_DERATING = 0.5
+const DEFAULT_MIN_CAPS = 1
+const DEFAULT_MIN_EFFECTIVE_F = 1e-7
+
+// ------------------------------ shared lookups ------------------------------
+export function railsOf(spec) {
+  const pt = spec && isObj(spec.power_tree) ? spec.power_tree : null
+  return pt && isObj(pt.rails) ? pt.rails : {}
+}
+export function isGroundRail(name, rail) {
+  return /^gnd$/i.test(name) || (isObj(rail) && /ground|gnd/i.test(String(rail.kind || '')))
+}
+export function isRailLike(name, rail) {
+  if (!isObj(rail)) return false
+  if (isGroundRail(name, rail)) return false
+  return true
+}
+export function railOfName(name, spec) {
+  const rails = railsOf(spec)
+  const r = rails[name]
+  return isObj(r) ? r : null
+}
+export function railNetName(name, rail) {
+  return isNonEmptyString(rail && rail.net) ? rail.net : name
+}
+export function railVoltage(rail) {
+  if (!isObj(rail)) return null
+  const vmax = parseVolts(rail.vmax)
+  const vout = parseVolts(rail.vout)
+  const v = vmax !== null ? vmax : vout
+  return v
+}
+export function railMin(rail) {
+  if (!isObj(rail)) return null
+  const vmin = parseVolts(rail.vmin)
+  const vout = parseVolts(rail.vout)
+  return vmin !== null ? vmin : vout
+}
+// Resolve net -> rail voltage. Exact rail name / rail.net match first, then
+// longest rail-name prefix '<rail>_' (5V_RAW -> 5V).
+export function netRail(name, spec) {
+  const rails = railsOf(spec)
+  if (!name) return null
+  for (const [rname, rail] of Object.entries(rails)) {
+    if (!isRailLike(rname, rail)) continue
+    if (rname === name || (rail && rail.net === name)) {
+      return { rail: rname, vmax: railVoltage(rail), vmin: railMin(rail), order: isNum(rail.order) ? rail.order : null }
+    }
+  }
+  let best = null
+  for (const [rname, rail] of Object.entries(rails)) {
+    if (!isRailLike(rname, rail)) continue
+    if (name.startsWith(rname + '_') && (!best || rname.length > best.rail.length)) {
+      best = { rail: rname, vmax: railVoltage(rail), vmin: railMin(rail), order: isNum(rail.order) ? rail.order : null }
+    }
+  }
+  return best
+}
+export function isGndNet(name) {
+  return typeof name === 'string' && /gnd/i.test(name)
+}
+export function pinNetSet(spec, desig, pin) {
+  const out = new Set()
+  const part = (Array.isArray(spec.parts) ? spec.parts : []).find((p) => p && p.desig === desig)
+  const pins = part && isObj(part.pins) ? part.pins : {}
+  for (const net of Array.isArray(spec.nets) ? spec.nets : []) {
+    if (!isObj(net) || !net.name) continue
+    for (const m of Array.isArray(net.members) ? net.members : []) {
+      if (!isObj(m) || m.desig !== desig) continue
+      const pdef = pins[String(m.pin)]
+      if (String(m.pin) === String(pin) ||
+        (isObj(pdef) && String(pdef.number) === String(pin)) ||
+        (isObj(pins[String(pin)]) && String(pins[String(pin)].number) === String(m.pin))) {
+        out.add(net.name)
+      }
+    }
+  }
+  return out
+}
+export function partNets(spec, desig) {
+  const out = new Set()
+  const part = (Array.isArray(spec.parts) ? spec.parts : []).find((p) => p && p.desig === desig)
+  const pins = part && isObj(part.pins) ? part.pins : {}
+  for (const pname of Object.keys(pins)) {
+    for (const n of pinNetSet(spec, desig, pname)) out.add(n)
+  }
+  for (const net of Array.isArray(spec.nets) ? spec.nets : []) {
+    if (!isObj(net) || !net.name) continue
+    for (const m of Array.isArray(net.members) ? net.members : []) {
+      if (isObj(m) && m.desig === desig) out.add(net.name)
+    }
+  }
+  return out
+}
+export function partCategory(part, lib) {
+  const c = (lib && lib.record && lib.record.category) || (part && part.category) || ''
+  return String(c).toLowerCase()
+}
+export function isICPart(part, lib) {
+  if (!isObj(part)) return false
+  if (/^U\d/i.test(String(part.desig || ''))) return true
+  const cat = partCategory(part, lib)
+  return /mcu|单片机|微控制|adc|dac|ldo|线性稳压|稳压|电压基准|基准|运放|op.?amp|comparator|比较器|eeprom|flash|memory|存储器|driver|驱动|充电|charger|接口|usb|芯片|\bic\b/.test(cat)
+}
+function isCapPart(part, lib) {
+  if (!isObj(part)) return false
+  if (/^C\d/i.test(String(part.desig || ''))) return true
+  const cat = partCategory(part, lib)
+  if (/电容|capacitor|mlcc/.test(cat)) return true
+  return isObj(part.params) && (part.params.capacitance !== undefined || part.params.capacitance_f !== undefined)
+}
+const GND_PIN_RE = /^(gnd|vss|vssa|vssd|agnd|dgnd|pgnd|ep|epad|exposed|thermal|0v)/i
+function isPowerPinName(pname, pdef) {
+  const name = String(pname)
+  const kind = String((isObj(pdef) && pdef.kind) || '').toLowerCase()
+  if (GND_PIN_RE.test(name) || /gnd|vss/i.test(name)) return false
+  if (kind === 'power') return true
+  if (kind === 'ground' || kind === 'gnd') return false
+  if (kind === '' || kind === 'nc' || kind === 'passive' || kind === 'io') {
+    return /^(vdd|vdda|vddio|vcc|vcca|vccd|avdd|dvdd|vbat|vbus|vin|vout|vref|vcore|vio|3v3|5v)/i.test(name)
+  }
+  return false
+}
+export function specParam(part, keys) {
+  if (!isObj(part) || !isObj(part.params)) return null
+  for (const k of keys) {
+    if (part.params[k] !== undefined) return { key: k, entry: part.params[k] }
+  }
+  return null
+}
+export function libParam(lib, keys) {
+  const params = lib && lib.record && isObj(lib.record.parameters) ? lib.record.parameters : {}
+  for (const k of keys) {
+    if (params[k] !== undefined) return { key: k, entry: params[k] }
+  }
+  return null
+}
+function specPartParamVolts(part) {
+  for (const k of ['vin', 'vmax', 'v_in', 'viv', 'working_voltage', 'working_v', 'operating_voltage', 'voltage_max']) {
+    if (isObj(part.params) && part.params[k] !== undefined) {
+      const v = parseVolts(part.params[k])
+      if (v !== null) return { v, key: 'params.' + k, entry: part.params[k] }
+    }
+  }
+  return null
+}
+function resolveDerating(spec) {
+  const acc = isObj(spec.acceptance) ? spec.acceptance : {}
+  const g2 = isObj(acc.G2) ? acc.G2 : {}
+  const d = g2.derating
+  if (isNum(d) && d > 0 && d <= 1) return { value: d, source: 'acceptance.G2.derating' }
+  return { value: DEFAULT_DERATING, source: 'default' }
+}
+function resolveCapDerating(spec) {
+  const acc = isObj(spec.acceptance) ? spec.acceptance : {}
+  const g2 = isObj(acc.G2) ? acc.G2 : {}
+  const d = g2.cap_voltage_derating
+  if (isNum(d) && d > 0 && d <= 1) return { value: d, source: 'acceptance.G2.cap_voltage_derating' }
+  return { value: DEFAULT_CAP_DERATING, source: 'default' }
+}
+function decouplingThresholdFor(spec, desig) {
+  const defaults = { min_capacitors: DEFAULT_MIN_CAPS, min_effective_capacitance_f: DEFAULT_MIN_EFFECTIVE_F, source: 'default' }
+  const blocks = isObj(spec.blocks) ? spec.blocks : null
+  const defs = blocks && isObj(blocks.definitions) ? blocks.definitions : {}
+  const instances = blocks && Array.isArray(blocks.instances) ? blocks.instances : []
+  for (const inst of instances) {
+    if (!isObj(inst)) continue
+    const slots = isObj(inst.slots) ? inst.slots : {}
+    if (!Object.values(slots).includes(desig)) continue
+    const def = defs[inst.block]
+    const dec = def && isObj(def.decoupling) ? def.decoupling : null
+    if (!dec) continue
+    const out = { ...defaults, source: 'blocks.definitions.' + inst.block + '.decoupling' }
+    if (isNum(dec.min_capacitors) && dec.min_capacitors >= 0) out.min_capacitors = dec.min_capacitors
+    if (isNum(dec.min_effective_capacitance_f) && dec.min_effective_capacitance_f >= 0) out.min_effective_capacitance_f = dec.min_effective_capacitance_f
+    return out
+  }
+  // optional top-level spec.decoupling defaults
+  if (isObj(spec.decoupling)) {
+    const d = spec.decoupling
+    const out = { ...defaults, source: 'spec.decoupling' }
+    if (isNum(d.min_capacitors) && d.min_capacitors >= 0) out.min_capacitors = d.min_capacitors
+    if (isNum(d.min_effective_capacitance_f) && d.min_effective_capacitance_f >= 0) out.min_effective_capacitance_f = d.min_effective_capacitance_f
+    return out
+  }
+  return defaults
+}
+
+// ------------------------------ DC-bias curve ------------------------------
+/**
+ * Parse a DC-bias curve. Accepted forms:
+ *   {points:[{v_bias_v, cap_ratio}], source}
+ *   {value:[[v, ratio], ...], source}
+ *   [[v, ratio], ...] | [{v, ratio}, ...] | [{v_bias_v, cap_ratio}, ...]
+ * Returns {points:[{v, ratio}] sorted, minV, maxV} or null if absent/invalid.
+ */
+export function parseDcBiasCurve(raw) {
+  let body = raw
+  if (isObj(body) && 'value' in body && !Array.isArray(body)) body = body.value
+  let list = null
+  if (Array.isArray(body)) list = body
+  else if (isObj(body)) {
+    if (Array.isArray(body.points)) list = body.points
+    else if (Array.isArray(body.curve)) list = body.curve
+    else if (Array.isArray(body.value)) list = body.value
+  }
+  if (!Array.isArray(list) || list.length < 2) return null
+  const points = []
+  for (const p of list) {
+    let v = null
+    let ratio = null
+    if (Array.isArray(p) && p.length >= 2) {
+      if (isObj(p[0])) {
+        v = Number(p[0].v_bias_v ?? p[0].v ?? p[0].bias)
+        ratio = Number(p[0].cap_ratio ?? p[0].ratio ?? p[0].c)
+      } else {
+        v = Number(p[0])
+        ratio = Number(p[1])
+      }
+    } else if (isObj(p)) {
+      if (isObj(p.v_bias_v)) v = parseVolts(p.v_bias_v)
+      else v = Number(p.v_bias_v ?? p.v ?? p.bias_v ?? p.bias ?? p.voltage)
+      ratio = Number(p.cap_ratio ?? p.ratio ?? p.c ?? p.relative_capacitance)
+      if (isObj(p.cap_ratio)) ratio = Number(parsePercent(p.cap_ratio) ?? NaN) / 100
+    }
+    if (!Number.isFinite(v) || !Number.isFinite(ratio) || v < 0) return null
+    if (ratio <= 0 || ratio > 1.0000001) return null
+    points.push({ v, ratio: Math.min(ratio, 1) })
+  }
+  points.sort((a, b) => a.v - b.v)
+  // reject duplicate x with different ratios (ambiguous)
+  for (let i = 1; i < points.length; i++) {
+    if (Math.abs(points[i].v - points[i - 1].v) < EPS) return null
+  }
+  return { points, minV: points[0].v, maxV: points[points.length - 1].v }
+}
+export function interpDcBias(curve, biasV) {
+  if (!curve || !Array.isArray(curve.points) || !curve.points.length || !isNum(biasV)) return null
+  const pts = curve.points
+  if (biasV <= pts[0].v) return { ratio: pts[0].ratio, clamped: 'below' }
+  if (biasV >= pts[pts.length - 1].v) return { ratio: pts[pts.length - 1].ratio, clamped: 'above' }
+  for (let i = 1; i < pts.length; i++) {
+    if (biasV <= pts[i].v + EPS) {
+      const a = pts[i - 1]
+      const b = pts[i]
+      const t = (biasV - a.v) / (b.v - a.v)
+      return { ratio: a.ratio + (b.ratio - a.ratio) * t, clamped: null }
+    }
+  }
+  return { ratio: pts[pts.length - 1].ratio, clamped: 'above' }
+}
+
+// ------------------------------ Rule A ------------------------------
+function absMaxCandidates(part, lib) {
+  const out = []
+  const push = (entry, origin) => {
+    const v = parseVolts(entry)
+    if (v === null || v <= 0) return
+    out.push({ v, origin, evidence: evidenceFrom({ source: entry && entry.source, detail: entry && entry.detail }, lib.file || '', null) })
+  }
+  const params = lib && lib.record && isObj(lib.record.parameters) ? lib.record.parameters : {}
+  // 1) explicit abs-max parameters (vdd_abs_max, vin_abs_max, vrrm_abs_max, ...)
+  for (const [k, entry] of Object.entries(params)) {
+    if (/_?abs_?max$/i.test(k)) push(entry, 'parameters.' + k)
+  }
+  // 2) pin-level abs-max values (e.g. LDO VIN/VOUT vin_abs_max)
+  if (!out.length && lib && lib.record && isObj(lib.record.pins)) {
+    for (const [pname, pdef] of Object.entries(lib.record.pins)) {
+      if (!isObj(pdef)) continue
+      for (const [k, entry] of Object.entries(pdef)) {
+        if (/_?abs_?max$/i.test(k)) push(entry, 'pins.' + pname + '.' + k)
+      }
+    }
+  }
+  // 3) rated voltage fallbacks (documented; lower confidence, marked in origin)
+  if (!out.length) {
+    for (const k of ['voltage_rating', 'voltage_rating_v', 'voltage_rated', 'rated_voltage', 'rating_voltage', 'voltage_max', 'vin_max', 'vdd_max', 'vcc_max']) {
+      if (params[k] !== undefined) push(params[k], 'parameters.' + k + ' (rated)')
+    }
+  }
+  return out
+}
+function ruleAItems(ctx, derating) {
+  const spec = ctx.spec
+  const items = []
+  const parts = Array.isArray(spec.parts) ? spec.parts : []
+  for (const part of parts) {
+    if (!isObj(part) || !part.desig) continue
+    const baseId = 'G2.A.' + idPart(part.desig)
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    // declared exemption (same shape/validation as electrical.js exemptionOf)
+    const ex = part.electrical_exempt
+    if (isObj(ex) && isNonEmptyString(ex.reason) && ex.reason.trim().length >= 8 && isNonEmptyString(ex.evidence) && ex.evidence.trim().length >= 8) {
+      items.push(item(baseId, '规则 A：工作电压 ≤ 绝对最大额定 × 降额', 'pass',
+        part.desig + ' 声明电气豁免：' + ex.reason.trim() + '（依据：' + ex.evidence.trim() + '）',
+        [{ file: ctx.files.spec, quote: 'electrical_exempt: ' + ex.reason.trim() }],
+        { rule: 'A', target: part.desig, measured: { exempted: true } }))
+      continue
+    }
+    // working voltage: max rail voltage over all nets the part touches, else spec param
+    let working = null
+    let workingSrc = null
+    const netMax = []
+    for (const n of partNets(spec, part.desig)) {
+      const rr = netRail(n, spec)
+      if (rr && isNum(rr.vmax)) netMax.push({ net: n, rail: rr.rail, v: rr.vmax })
+    }
+    if (netMax.length) {
+      netMax.sort((a, b) => b.v - a.v)
+      working = netMax[0].v
+      workingSrc = { kind: 'rail', rail: netMax[0].rail, net: netMax[0].net, entry: railOfName(netMax[0].rail, spec) }
+    } else {
+      const sp = specPartParamVolts(part)
+      if (sp) {
+        working = sp.v
+        workingSrc = { kind: 'spec', key: sp.key, entry: sp.entry }
+      }
+    }
+    if (!lib) {
+      items.push(item(baseId, '规则 A：工作电压 ≤ 绝对最大额定 × 降额', 'undetermined',
+        part.desig + ' 的 lcsc=' + JSON.stringify(part.lcsc || null) + ' 不在器件库中，无法取得绝对最大额定值',
+        [{ file: ctx.files.spec }], { rule: 'A', target: part.desig }))
+      continue
+    }
+    const cands = absMaxCandidates(part, lib)
+    if (!cands.length) {
+      items.push(item(baseId, '规则 A：工作电压 ≤ 绝对最大额定 × 降额', 'undetermined',
+        part.desig + '（' + part.lcsc + '）器件库无绝对最大额定值/额定电压参数',
+        [{ file: ctx.files.spec }, { file: ctx.libRel(part.lcsc) }],
+        { rule: 'A', target: part.desig }))
+      continue
+    }
+    cands.sort((a, b) => a.v - b.v)
+    const limit = cands[0]
+    if (working === null) {
+      items.push(item(baseId, '规则 A：工作电压 ≤ 绝对最大额定 × 降额', 'undetermined',
+        part.desig + ' 的最大额定 ' + limit.v + 'V（' + limit.origin + '）已知，但工作电压未知（引脚所在网络不在 power_tree 中，且 spec.parts.' + part.desig + '.params 未给出工作电压）',
+        [{ file: ctx.files.spec }, { file: ctx.libRel(part.lcsc) }],
+        { rule: 'A', target: part.desig, measured: { abs_max_v: limit.v, working_v: null, derating: derating.value } }))
+      continue
+    }
+    const allowed = limit.v * derating.value
+    const ratioPct = pct((working / limit.v) * 100, 2)
+    const allowedPct = pct(derating.value * 100, 2)
+    const ev = [{ file: ctx.libRel(part.lcsc), ...(limit.evidence[0] || {}) }]
+    if (workingSrc && workingSrc.kind === 'rail') {
+      const rr = workingSrc.entry
+      const srcEv = rr ? evidenceFrom({ source: rr.source }, ctx.files.spec, 'rail ' + workingSrc.rail + ' vmax=' + rr.vmax) : []
+      ev.push(...(srcEv.length ? srcEv : [{ file: ctx.files.spec, quote: 'power_tree.rails.' + workingSrc.rail + '.vmax=' + rr.vmax }]))
+    } else if (workingSrc) {
+      const se = evidenceFrom(workingSrc.entry, ctx.files.spec, 'spec ' + part.desig + '.' + workingSrc.key)
+      ev.push(...(se.length ? se : [{ file: ctx.files.spec, quote: part.desig + ' ' + workingSrc.key + '=' + working }]))
+    } else {
+      ev.push({ file: ctx.files.spec })
+    }
+    // keep evidence unique-ish
+    const evDedup = ev.filter((e, i, a) => a.findIndex((x) => x.file === e.file && x.page === e.page && x.quote === e.quote) === i)
+    const measured = {
+      abs_max_v: limit.v, abs_max_origin: limit.origin, working_v: working,
+      working_source: workingSrc ? (workingSrc.kind === 'rail' ? 'rail ' + workingSrc.rail + ' (' + workingSrc.net + ')' : 'spec ' + workingSrc.key) : null,
+      derating: derating.value, allowed_v: round(allowed, 4), ratio_pct: ratioPct, allowed_pct: allowedPct,
+    }
+    const checkText = '规则 A：工作电压 ≤ 绝对最大额定 × 降额'
+    if (working > allowed + EPS) {
+      items.push(item(baseId, checkText, 'fail',
+        part.desig + ' 工作电压 ' + working + 'V 超过 ' + limit.v + 'V × ' + derating.value + ' = ' + round(allowed, 4) + 'V（占比 ' + ratioPct + '% > ' + allowedPct + '%，来源 ' + limit.origin + '，降额来源 ' + derating.source + '）',
+        evDedup, { rule: 'A', target: part.desig, measured }))
+    } else {
+      items.push(item(baseId, checkText, 'pass',
+        part.desig + ' 工作电压 ' + working + 'V ≤ ' + limit.v + 'V × ' + derating.value + ' = ' + round(allowed, 4) + 'V（占比 ' + ratioPct + '% ≤ ' + allowedPct + '%，来源 ' + limit.origin + '）',
+        evDedup, { rule: 'A', target: part.desig, measured }))
+    }
+  }
+  if (!items.length) {
+    items.push(item('G2.A.parts', '规则 A：工作电压 ≤ 绝对最大额定 × 降额', 'undetermined',
+      'spec.parts 为空，无可核对的器件', [{ file: ctx.files.spec }], { rule: 'A', target: null }))
+  }
+  return items
+}
+
+// ------------------------------ Rule B ------------------------------
+function capNominalF(part, lib) {
+  const sp = specParam(part, ['capacitance', 'capacitance_f'])
+  if (sp) {
+    const v = parseFarads(sp.entry)
+    if (v !== null) {
+      return { f: v, source: 'spec', key: sp.key, entry: sp.entry }
+    }
+  }
+  if (lib) {
+    const lp = libParam(lib, ['capacitance', 'capacitance_f', 'value'])
+    if (lp) {
+      const v = parseFarads(lp.entry)
+      if (v !== null) return { f: v, source: 'lib', key: lp.key, entry: lp.entry }
+    }
+  }
+  return null
+}
+function capRatedV(part, lib) {
+  const sp = specParam(part, ['voltage_rating', 'voltage_rating_v', 'rated_voltage', 'voltage_max', 'voltage'])
+  if (sp) {
+    const v = parseVolts(sp.entry)
+    if (v !== null) return { v, source: 'spec', key: sp.key, entry: sp.entry }
+  }
+  if (lib) {
+    const lp = libParam(lib, ['voltage_rating', 'voltage_rating_v', 'rated_voltage', 'voltage_max', 'rated_voltage_v'])
+    if (lp) {
+      const v = parseVolts(lp.entry)
+      if (v !== null) return { v, source: 'lib', key: lp.key, entry: lp.entry }
+    }
+  }
+  return null
+}
+function capDcBias(part, lib) {
+  const keys = ['dc_bias_curve', 'dc_bias', 'dc_bias_derating']
+  const sp = specParam(part, keys)
+  if (sp) {
+    const curve = parseDcBiasCurve(sp.entry)
+    if (curve) return { curve, source: 'spec', key: sp.key, entry: sp.entry }
+  }
+  if (lib) {
+    const lp = libParam(lib, keys)
+    if (lp) {
+      const curve = parseDcBiasCurve(lp.entry)
+      if (curve) return { curve, source: 'lib', key: lp.key, entry: lp.entry }
+    }
+  }
+  return null
+}
+function findCapsBetween(spec, ctx, net, gndNet) {
+  // capacitors with one pin on net and another pin on any GND net
+  const out = []
+  for (const part of Array.isArray(spec.parts) ? spec.parts : []) {
+    if (!isObj(part) || !part.desig) continue
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    if (!isCapPart(part, lib)) continue
+    const pins = isObj(part.pins) ? Object.keys(part.pins) : []
+    let onNet = false
+    let onGnd = false
+    for (const pname of pins) {
+      for (const n of pinNetSet(spec, part.desig, pname)) {
+        if (n === net) onNet = true
+        if (isGndNet(n) || (gndNet && n === gndNet)) onGnd = true
+      }
+    }
+    if (onNet && onGnd) out.push({ part, lib })
+  }
+  return out
+}
+function ruleBItems(ctx) {
+  const spec = ctx.spec
+  const items = []
+  const parts = Array.isArray(spec.parts) ? spec.parts : []
+  // 1) each IC power pin -> decoupling requirement
+  for (const part of parts) {
+    if (!isObj(part) || !part.desig) continue
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    if (!isICPart(part, lib)) continue
+    const pins = isObj(part.pins) ? part.pins : {}
+    for (const [pname, pdef] of Object.entries(pins)) {
+      if (!isPowerPinName(pname, pdef)) continue
+      const itemId = 'G2.B.' + idPart(part.desig) + '.' + idPart(pname)
+      const target = part.desig + ':' + pname
+      const nets = [...pinNetSet(spec, part.desig, pname)]
+      if (!nets.length) {
+        items.push(item(itemId, '规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标', 'fail',
+          target + ' 电源引脚未连接任何网表，无去耦电容', [{ file: ctx.files.spec }],
+          { rule: 'B', target, measured: { net: null, caps: [], count: 0 } }))
+        continue
+      }
+      if (nets.length > 1) {
+        items.push(item(itemId, '规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标', 'fail',
+          target + ' 同时接入多个网表：' + nets.join(', '), [{ file: ctx.files.spec }],
+          { rule: 'B', target, measured: { net: nets } }))
+        continue
+      }
+      const net = nets[0]
+      const thr = decouplingThresholdFor(spec, part.desig)
+      const caps = findCapsBetween(spec, ctx, net, 'GND')
+      const rr = netRail(net, spec)
+      const biasV = rr ? rr.vmax : null
+      const capRows = []
+      const unknownCaps = []
+      let knownSum = 0
+      let count = 0
+      for (const { part: cap, lib: clib } of caps) {
+        count += 1
+        const nom = capNominalF(cap, clib)
+        const bias = capDcBias(cap, clib)
+        let eff = null
+        let reason = null
+        if (!nom) reason = cap.desig + ' 缺标称容值'
+        else if (!bias) reason = cap.desig + ' 缺 dc_bias_curve'
+        else if (biasV === null) reason = '网络 ' + net + ' 无轨电压（无法计算 DC-Bias）'
+        else {
+          const ip = interpDcBias(bias.curve, biasV)
+          if (!ip) reason = cap.desig + ' 的 dc_bias_curve 无法插值'
+          else {
+            eff = nom.f * ip.ratio
+            knownSum += eff
+            capRows.push({ cap: cap.desig, nominal_f: nom.f, bias_v: biasV, ratio: round(ip.ratio, 5), effective_f: round(eff, 10), clamped: ip.clamped })
+          }
+        }
+        if (eff === null) {
+          unknownCaps.push(reason)
+          capRows.push({ cap: cap.desig, nominal_f: nom ? nom.f : null, bias_v: biasV, effective_f: null, reason })
+        }
+      }
+      if (count < thr.min_capacitors && unknownCaps.length === 0) {
+        items.push(item(itemId, '规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标', 'fail',
+          target + '（网 ' + net + '）去耦电容数 ' + count + ' < 要求 ' + thr.min_capacitors + '（阈值来源 ' + thr.source + '）',
+          [{ file: ctx.files.spec }],
+          { rule: 'B', target, measured: { net, caps: capRows, count, required_count: thr.min_capacitors } }))
+        continue
+      }
+      const reqF = thr.min_effective_capacitance_f
+      const evidence = [{ file: ctx.files.spec }]
+      if (rr && rr.rail) evidence.push({ file: ctx.files.spec, quote: 'rail ' + rr.rail + ' vmax=' + rr.vmax })
+      for (const { part: cap, lib: clib } of caps) {
+        const bs = capDcBias(cap, clib)
+        const srcEntry = bs && bs.source === 'lib' ? bs.entry : (bs ? bs.entry : null)
+        if (srcEntry && clib) {
+          const e = evidenceFrom(srcEntry, ctx.libRel(cap.lcsc), null)
+          evidence.push(...e)
+        }
+      }
+      const evDedup = evidence.filter((e, i, a) => a.findIndex((x) => x.file === e.file && x.page === e.page && x.quote === e.quote) === i)
+      const measured = {
+        net, caps: capRows, count, required_count: thr.min_capacitors,
+        known_effective_f: round(knownSum, 10), required_f: reqF, threshold_source: thr.source,
+        rail_vmax: biasV,
+      }
+      const checkText = '规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标'
+      const targetDesc = target + '（网 ' + net + '，轨电压 ' + (biasV === null ? '未知' : biasV + 'V') + '）'
+      // count shortfall is a hard fail only when no unknown caps could satisfy count
+      if (count < thr.min_capacitors) {
+        if (count + unknownCaps.length >= thr.min_capacitors) {
+          items.push(item(itemId, checkText, 'undetermined',
+            targetDesc + ' 去耦电容数 ' + count + '+' + unknownCaps.length + ' 未知，要求 ≥ ' + thr.min_capacitors, evDedup,
+            { rule: 'B', target, measured }))
+        } else {
+          items.push(item(itemId, checkText, 'fail',
+            targetDesc + ' 去耦电容数 ' + count + ' < 要求 ' + thr.min_capacitors, evDedup,
+            { rule: 'B', target, measured }))
+        }
+        continue
+      }
+      // effective-cap sum check (lower bound = knownSum)
+      if (knownSum >= reqF - EPS) {
+        items.push(item(itemId, checkText, 'pass',
+          targetDesc + ' 去耦电容 ' + count + ' 颗（' + caps.map((c) => c.part.desig).join(',') + '），有效容值下界 ' + round(knownSum, 10) + 'F ≥ 要求 ' + reqF + 'F（阈值来源 ' + thr.source + (unknownCaps.length ? '；另有 ' + unknownCaps.length + ' 颗容值未知但只会增加总容值' : '') + '）',
+          evDedup, { rule: 'B', target, measured }))
+      } else if (unknownCaps.length) {
+        items.push(item(itemId, checkText, 'undetermined',
+          targetDesc + ' 去耦电容 ' + count + ' 颗，但有效容值无法完全确定：' + unknownCaps.join('; ') + '（已确定部分 ' + round(knownSum, 10) + 'F < 要求 ' + reqF + 'F）',
+          evDedup, { rule: 'B', target, measured }))
+      } else {
+        items.push(item(itemId, checkText, 'fail',
+          targetDesc + ' 去耦电容 ' + count + ' 颗（' + caps.map((c) => c.part.desig).join(',') + '），有效容值 ' + round(knownSum, 10) + 'F < 要求 ' + reqF + 'F（阈值来源 ' + thr.source + '）',
+          evDedup, { rule: 'B', target, measured }))
+      }
+    }
+  }
+  // 2) per-capacitor voltage derating
+  const capDerate = resolveCapDerating(spec)
+  for (const part of parts) {
+    if (!isObj(part) || !part.desig) continue
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    if (!isCapPart(part, lib)) continue
+    const itemId = 'G2.B.cap.' + idPart(part.desig)
+    const target = part.desig
+    const checkText = '规则 B：电容工作电压 ≤ 额定电压 × 降额系数'
+    const rated = capRatedV(part, lib)
+    let working = null
+    let railInfo = null
+    let maxV = -Infinity
+    for (const n of partNets(spec, part.desig)) {
+      const rr = netRail(n, spec)
+      if (rr && isNum(rr.vmax) && rr.vmax > maxV) {
+        maxV = rr.vmax
+        working = rr.vmax
+        railInfo = { net: n, rail: rr.rail }
+      }
+    }
+    if (!rated) {
+      items.push(item(itemId, checkText, 'undetermined',
+        target + ' 无额定电压数据（spec.params 与器件库均未给出），无法核对耐压降额',
+        [{ file: ctx.files.spec }, ...(lib ? [{ file: ctx.libRel(part.lcsc) }] : [])],
+        { rule: 'B', target, measured: { working_v: working, derate: capDerate.value } }))
+      continue
+    }
+    if (working === null) {
+      items.push(item(itemId, checkText, 'undetermined',
+        target + ' 额定电压 ' + rated.v + 'V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.' + part.desig + '.params 补工作电压或电源轨）',
+        [{ file: ctx.files.spec }, { file: ctx.libRel(part.lcsc) }],
+        { rule: 'B', target, measured: { rated_v: rated.v, working_v: null, derate: capDerate.value } }))
+      continue
+    }
+    const allowed = rated.v * capDerate.value
+    const ev = [{ file: ctx.libRel(part.lcsc), quote: 'rated ' + rated.v + 'V (' + rated.source + ' ' + rated.key + ')' }]
+    if (railInfo) {
+      const rr = railOfName(railInfo.rail, spec)
+      const se = rr ? evidenceFrom({ source: rr.source }, ctx.files.spec, 'rail ' + railInfo.rail + ' vmax=' + rr.vmax) : []
+      ev.push(...(se.length ? se : [{ file: ctx.files.spec, quote: 'power_tree.rails.' + railInfo.rail + ' vmax=' + rr.vmax }]))
+    }
+    const measured = { rated_v: rated.v, working_v: working, working_net: railInfo ? railInfo.net : null, derate: capDerate.value, allowed_v: round(allowed, 4), ratio_pct: pct((working / rated.v) * 100, 2) }
+    if (working > allowed + EPS) {
+      items.push(item(itemId, checkText, 'fail',
+        target + ' 工作电压 ' + working + 'V > 额定 ' + rated.v + 'V × ' + capDerate.value + ' = ' + round(allowed, 4) + 'V（占比 ' + measured.ratio_pct + '%，降额来源 ' + capDerate.source + '）',
+        ev, { rule: 'B', target, measured }))
+    } else {
+      items.push(item(itemId, checkText, 'pass',
+        target + ' 工作电压 ' + working + 'V ≤ 额定 ' + rated.v + 'V × ' + capDerate.value + ' = ' + round(allowed, 4) + 'V（占比 ' + measured.ratio_pct + '%）',
+        ev, { rule: 'B', target, measured }))
+    }
+  }
+  return items
+}
+
+// ------------------------------ Rule C ------------------------------
+export function regulatorRails(spec) {
+  const rails = railsOf(spec)
+  const out = []
+  for (const [name, rail] of Object.entries(rails)) {
+    if (!isObj(rail)) continue
+    if (isGroundRail(name, rail)) continue
+    const kind = String(rail.kind || '').toLowerCase()
+    const isInput = kind === 'input' || kind === 'source' || kind === 'external'
+    if (isInput && !rail.vin) continue
+    if (rail.vin !== undefined || /regulator|ldo|buck|boost|dcdc|dc-dc|converter|reg/.test(kind)) {
+      out.push({ name, rail })
+    }
+  }
+  return out
+}
+export function findRegulatorPart(spec, railName, rail) {
+  const parts = Array.isArray(spec.parts) ? spec.parts : []
+  if (isNonEmptyString(rail && rail.regulator)) {
+    const p = parts.find((x) => x && x.desig === rail.regulator)
+    if (p) return { part: p, how: 'rail.regulator=' + rail.regulator }
+  }
+  const net = railNetName(railName, rail)
+  const vinName = rail && isNonEmptyString(rail.vin) ? rail.vin : null
+  const vinRail = vinName ? railOfName(vinName, spec) : null
+  const vinNet = vinName ? railNetName(vinName, vinRail) : null
+  const cands = []
+  for (const part of parts) {
+    if (!isObj(part) || !part.desig) continue
+    const pins = isObj(part.pins) ? part.pins : {}
+    let onNet = false
+    let onVin = false
+    for (const pname of Object.keys(pins)) {
+      const ns = pinNetSet(spec, part.desig, pname)
+      if (ns.has(net)) onNet = true
+      if (vinNet && ns.has(vinNet)) onVin = true
+    }
+    if (onNet && (!vinNet || onVin)) cands.push(part)
+  }
+  const ics = cands.filter((p) => /^U\d/i.test(String(p.desig)))
+  let pool = ics.length ? ics : cands
+  // Disambiguate: a real regulator has OUT/VOUT/SW (or FB) and IN/VIN pins, often EN,
+  // and usually vout/dropout parameters. Prefer parts that look like regulators.
+  if (pool.length > 1) {
+    const regScore = (p) => {
+      const pins = isObj(p.pins) ? p.pins : {}
+      const names = Object.keys(pins).map((n) => String(n).toLowerCase())
+      let s = 0
+      if (names.some((n) => /^(out|vout|sw|lx|out_?\d|vout_?\d)$/.test(n))) s += 2
+      if (names.some((n) => /^(in|vin|v_in|in_?\d|vin_?\d)$/.test(n))) s += 1
+      if (names.some((n) => /^(en|enable|shdn|ce)$/.test(n))) s += 1
+      const params = isObj(p.params) ? p.params : {}
+      if (Object.keys(params).some((k) => /dropout|vout|output_voltage|output_current|vref/i.test(k))) s += 1
+      const cat = String(p.category || (isObj(p.params) && p.params.category && p.params.category.value) || '')
+      if (/ldo|regulator|buck|boost|dcdc|dc-dc|converter/i.test(cat)) s += 2
+      return s
+    }
+    const scored = pool.map((p) => ({ p, s: regScore(p) }))
+    const maxS = Math.max(...scored.map((x) => x.s))
+    if (maxS > 0) pool = scored.filter((x) => x.s === maxS).map((x) => x.p)
+  }
+  if (pool.length === 1) return { part: pool[0], how: '按网表定位（' + pool[0].desig + ' 同时连接 ' + net + (vinNet ? ' 与 ' + vinNet : '') + '）' }
+  if (pool.length > 1) return { part: null, candidates: pool.map((p) => p.desig), how: '多个候选' }
+  return { part: null, candidates: [], how: '未找到' }
+}
+function enPinOf(part) {
+  const pins = isObj(part && part.pins) ? part.pins : {}
+  for (const [pname, pdef] of Object.entries(pins)) {
+    if (/^(en|enable|en_|shdn|shutdown|ce|on\/off|en1|en2)$/i.test(pname) || (isObj(pdef) && /^(en|enable)$/i.test(String(pdef.kind || '')))) return pname
+  }
+  return null
+}
+function isPgoodPinName(pname) {
+  return /pgood|power_good|pwr_good|^pg$|^pg_|^pgood$/i.test(String(pname))
+}
+function supplyRailsOfPart(spec, desig) {
+  // rails of nets attached to power pins of the part
+  const part = (Array.isArray(spec.parts) ? spec.parts : []).find((p) => p && p.desig === desig)
+  const pins = part && isObj(part.pins) ? part.pins : {}
+  const out = new Set()
+  for (const [pname, pdef] of Object.entries(pins)) {
+    if (!isPowerPinName(pname, pdef)) continue
+    for (const n of pinNetSet(spec, desig, pname)) {
+      const rr = netRail(n, spec)
+      if (rr) out.add(rr.rail)
+      else out.add('net:' + n)
+    }
+  }
+  return [...out]
+}
+function railOrderOf(spec, railName) {
+  const r = railOfName(railName, spec)
+  return r && isNum(r.order) ? r.order : null
+}
+/**
+ * Classify a net that drives an EN pin relative to the regulator rail order k.
+ * Returns {verdict:'pass'|'fail'|'undetermined', reason, via}.
+ */
+function classifyEnNet(ctx, net, k, railName, depth = 0) {
+  const spec = ctx.spec
+  const rails = railsOf(spec)
+  if (isGndNet(net)) return { verdict: 'fail', reason: 'EN 直接接 GND，稳压器将被关断' }
+  // direct rail (incl. rail.net alias)
+  for (const [rname, rail] of Object.entries(rails)) {
+    if (!isRailLike(rname, rail)) continue
+    if (rname === net || rail.net === net) {
+      const o = isNum(rail.order) ? rail.order : null
+      if (o === null) return { verdict: 'undetermined', reason: 'EN 接轨 ' + rname + '，但该轨缺少 order' }
+      if (o < k) return { verdict: 'pass', reason: 'EN 直接由低阶轨 ' + rname + '（order ' + o + ' < ' + k + '）驱动', via: 'rail:' + rname }
+      if (o >= k) return { verdict: 'fail', reason: 'EN 接 ' + (o === k ? '本轨' : '更高阶轨') + ' ' + rname + '（order ' + o + ' ≥ ' + k + '），先于/同时于供电轨建立' }
+    }
+  }
+  // PGOOD net driven by a lower-order regulator
+  const parts = Array.isArray(spec.parts) ? spec.parts : []
+  for (const part of parts) {
+    if (!isObj(part) || !part.desig) continue
+    const pins = isObj(part.pins) ? part.pins : {}
+    for (const pname of Object.keys(pins)) {
+      if (!isPgoodPinName(pname)) continue
+      if (!pinNetSet(spec, part.desig, pname).has(net)) continue
+      const sup = supplyRailsOfPart(spec, part.desig)
+      const orders = sup.map((r) => railOrderOf(spec, r)).filter((x) => x !== null)
+      if (!orders.length) return { verdict: 'undetermined', reason: 'EN 网 ' + net + ' 接 ' + part.desig + '.' + pname + ' (PGOOD)，但驱动源供电轨 order 未知' }
+      const o = Math.max(...orders)
+      if (o < k) return { verdict: 'pass', reason: 'EN 由低阶轨稳压器 ' + part.desig + ' 的 ' + pname + ' 驱动（供电轨 order ' + o + ' < ' + k + '）', via: 'pgood:' + part.desig }
+      return { verdict: 'fail', reason: 'EN 由同阶/更高阶稳压器 ' + part.desig + '.' + pname + ' (PGOOD) 驱动（order ' + o + ' ≥ ' + k + '）' }
+    }
+  }
+  // passive network: resistors / diode / transistor on this net
+  const passives = []
+  for (const part of parts) {
+    if (!isObj(part) || !part.desig) continue
+    const pins = isObj(part.pins) ? part.pins : {}
+    let onNet = false
+    for (const pname of Object.keys(pins)) {
+      if (pinNetSet(spec, part.desig, pname).has(net)) { onNet = true; break }
+    }
+    if (!onNet) continue
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    const cat = partCategory(part, lib)
+    if (/^R\d/i.test(String(part.desig)) || /电阻|resistor/.test(cat)) passives.push(part)
+    else if (/^Q\d/i.test(String(part.desig)) || /三极管|mosfet|transistor|bjt|npn|pnp/.test(cat)) passives.push(part)
+  }
+  if (passives.length && depth === 0) {
+    const verdicts = []
+    const notes = []
+    for (const p of passives) {
+      // other nets of this passive (excluding EN net and GND)
+      const others = [...partNets(spec, p.desig)]
+        .filter((n) => n !== net && !isGndNet(n))
+      let shaped = false
+      for (const o of others) {
+        const res = classifyEnNet(ctx, o, k, railName, depth + 1)
+        verdicts.push(res)
+        notes.push(p.desig + '→' + o + ': ' + res.reason)
+        if (res.verdict === 'pass' || res.verdict === 'fail') shaped = true
+      }
+      if (!others.length) {
+        // pull-down only
+        verdicts.push({ verdict: 'fail', reason: p.desig + ' 仅将 EN 下拉到 GND' })
+        notes.push(p.desig + ' 仅接 GND')
+      }
+    }
+    if (verdicts.some((v) => v.verdict === 'pass')) {
+      return { verdict: 'pass', reason: 'EN 经无源网络门控于低阶轨（' + notes.join('；') + '）', via: 'passive' }
+    }
+    const nonPass = verdicts.filter((v) => v.verdict !== 'pass')
+    if (nonPass.length && nonPass.every((v) => v.verdict === 'fail')) {
+      return { verdict: 'fail', reason: 'EN 经无源网络接同阶/高阶轨或 GND（' + notes.join('；') + '）' }
+    }
+    return { verdict: 'undetermined', reason: 'EN 经无源网络但无法确定门控轨（' + notes.join('；') + '）' }
+  }
+  // driver IC pin on this net
+  const drivers = []
+  for (const part of parts) {
+    if (!isObj(part) || !part.desig) continue
+    const pins = isObj(part.pins) ? part.pins : {}
+    let onNet = false
+    for (const pname of Object.keys(pins)) {
+      if (pinNetSet(spec, part.desig, pname).has(net)) { onNet = true; break }
+    }
+    if (!onNet) continue
+    // skip the regulator itself / pgood already handled
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    if (isICPart(part, lib)) {
+      if (findRegulatorPartForRail(ctx.spec, railName) === part.desig) continue
+      drivers.push(part)
+    }
+  }
+  if (drivers.length) {
+    for (const d of drivers) {
+      const sup = supplyRailsOfPart(spec, d.desig)
+      const orders = sup.map((r) => railOrderOf(spec, r))
+      if (orders.some((o) => o === null)) continue
+      if (orders.length && orders.every((o) => o < k)) {
+        return { verdict: 'pass', reason: 'EN 由低阶轨供电的器件 ' + d.desig + '（供电轨 ' + sup.join(',') + '）驱动', via: 'driver:' + d.desig }
+      }
+      if (orders.length) return { verdict: 'fail', reason: 'EN 由同阶/更高阶供电的器件 ' + d.desig + ' 驱动（供电轨 ' + sup.join(',') + '）' }
+    }
+    return { verdict: 'undetermined', reason: 'EN 由器件 ' + drivers.map((d) => d.desig).join(',') + ' 驱动，但驱动源供电轨 order 未知' }
+  }
+  return { verdict: 'undetermined', reason: '无法追溯 EN 网 ' + net + ' 的驱动来源（未接低阶轨/PGOOD/可识别器件）' }
+}
+function findRegulatorPartForRail(spec, railName) {
+  const rail = railOfName(spec, railName)
+  if (!rail) return null
+  const found = findRegulatorPart(spec, railName, rail)
+  return found.part ? found.part.desig : null
+}
+function dropoutCandidates(lib) {
+  const out = []
+  const params = lib && lib.record && isObj(lib.record.parameters) ? lib.record.parameters : {}
+  for (const [k, entry] of Object.entries(params)) {
+    if (!/dropout/i.test(k)) continue
+    if (/condition|iout|current|test/i.test(k)) continue
+    const v = parseVolts(entry)
+    if (v === null || v < 0) continue
+    out.push({ key: k, v, entry })
+  }
+  // also tolerate a structured param not named *dropout* but nested (skip)
+  return out
+}
+function ruleCItems(ctx) {
+  const spec = ctx.spec
+  const items = []
+  const regRails = regulatorRails(spec)
+  const rails = railsOf(spec)
+  if (!Object.keys(rails).length) {
+    return [item('G2.C.tree', '规则 C：电源树上电顺序/EN 门控/LDO 压差', 'undetermined',
+      'spec.power_tree.rails 缺失或为空，无法核对电源树', [{ file: ctx.files.spec }], { rule: 'C', target: null })]
+  }
+  // 1) order items
+  for (const { name, rail } of regRails) {
+    const baseId = 'G2.C.order.' + idPart(name)
+    const checkText = '规则 C：稳压轨 order 大于输入轨 order'
+    const order = isNum(rail.order) ? rail.order : null
+    const vin = isNonEmptyString(rail.vin) ? rail.vin : null
+    const vinRail = vin ? rails[vin] : null
+    if (order === null || !vin || !isObj(vinRail) || !isNum(vinRail.order)) {
+      items.push(item(baseId, checkText, 'undetermined',
+        name + ' 缺少 order/vin 或输入轨 ' + JSON.stringify(vin) + ' 不存在/无 order（rail.order=' + JSON.stringify(rail.order) + '）',
+        [{ file: ctx.files.spec }],
+        { rule: 'C', target: name, measured: { order, vin, vin_order: isObj(vinRail) ? vinRail.order : null } }))
+      continue
+    }
+    const measured = { order, vin, vin_order: vinRail.order }
+    if (order <= vinRail.order) {
+      items.push(item(baseId, checkText, 'fail',
+        name + ' order ' + order + ' ≤ 输入轨 ' + vin + ' order ' + vinRail.order + '（输入必须先于输出建立）',
+        [{ file: ctx.files.spec }], { rule: 'C', target: name, measured }))
+    } else {
+      items.push(item(baseId, checkText, 'pass',
+        name + ' order ' + order + ' > 输入轨 ' + vin + ' order ' + vinRail.order,
+        [{ file: ctx.files.spec }], { rule: 'C', target: name, measured }))
+    }
+  }
+  // 2) cycle check over vin edges
+  const graph = new Map()
+  for (const [name, rail] of Object.entries(rails)) {
+    if (!isObj(rail) || !isNonEmptyString(rail.vin)) continue
+    if (!graph.has(name)) graph.set(name, [])
+    graph.set(name, [...(graph.get(name) || []), rail.vin])
+  }
+  // also enforce order consistency: an edge to a rail with order >= own is a violation even without a cycle
+  let cycle = null
+  const color = new Map()
+  const dfs = (n, stack) => {
+    color.set(n, 1)
+    stack.push(n)
+    for (const m of graph.get(n) || []) {
+      if (color.get(m) === 1) {
+        const i = stack.indexOf(m)
+        cycle = [...stack.slice(i), m]
+        return true
+      }
+      if (!color.get(m)) {
+        if (dfs(m, stack)) return true
+      }
+    }
+    stack.pop()
+    color.set(n, 2)
+    return false
+  }
+  for (const n of graph.keys()) if (!color.get(n)) { if (dfs(n, [])) break }
+  if (cycle) {
+    items.push(item('G2.C.cycles', '规则 C：电源树无环', 'fail',
+      '电源树输入关系存在环: ' + cycle.join(' → '), [{ file: ctx.files.spec }],
+      { rule: 'C', target: null, measured: { cycle } }))
+  } else {
+    items.push(item('G2.C.cycles', '规则 C：电源树无环', 'pass',
+      '电源树输入关系无环（' + (graph.size ? [...graph.keys()].join(', ') : '无带 vin 的轨') + '）',
+      [{ file: ctx.files.spec }], { rule: 'C', target: null, measured: { cycle: null } }))
+  }
+  // 3) EN gating items
+  for (const { name, rail } of regRails) {
+    const baseId = 'G2.C.en.' + idPart(name)
+    const checkText = '规则 C：稳压器 EN 由低阶轨/PGOOD 门控'
+    const k = isNum(rail.order) ? rail.order : null
+    if (k === null) {
+      items.push(item(baseId, checkText, 'undetermined', name + ' 缺少 order，无法判定 EN 门控', [{ file: ctx.files.spec }], { rule: 'C', target: name }))
+      continue
+    }
+    const found = findRegulatorPart(spec, name, rail)
+    if (!found.part) {
+      items.push(item(baseId, checkText, 'undetermined',
+        name + ' 未能唯一确定稳压器器件（' + found.how + (found.candidates && found.candidates.length ? ': ' + found.candidates.join(',') : '') + '）',
+        [{ file: ctx.files.spec }], { rule: 'C', target: name }))
+      continue
+    }
+    const part = found.part
+    const enPin = enPinOf(part)
+    const ev = [{ file: ctx.files.spec, quote: 'rail ' + name + ' regulator=' + part.desig + ' (' + found.how + ')' }]
+    if (!enPin) {
+      const vinRail = rail.vin ? rails[rail.vin] : null
+      if (isObj(vinRail) && isNum(vinRail.order) && vinRail.order < k) {
+        items.push(item(baseId, checkText, 'pass',
+          '稳压器 ' + part.desig + ' 无 EN 引脚，上电顺序由输入轨 ' + rail.vin + '（order ' + vinRail.order + ' < ' + k + '）决定',
+          ev, { rule: 'C', target: name, measured: { regulator: part.desig, en_pin: null } }))
+      } else {
+        items.push(item(baseId, checkText, 'fail',
+          '稳压器 ' + part.desig + ' 无 EN 引脚，且输入轨 order 不满足 < ' + k,
+          ev, { rule: 'C', target: name, measured: { regulator: part.desig, en_pin: null } }))
+      }
+      continue
+    }
+    const nets = [...pinNetSet(spec, part.desig, enPin)]
+    if (!nets.length) {
+      items.push(item(baseId, checkText, 'fail',
+        '稳压器 ' + part.desig + ' 的 EN 引脚（' + enPin + '）未连接', ev,
+        { rule: 'C', target: name, measured: { regulator: part.desig, en_pin: enPin, net: null } }))
+      continue
+    }
+    if (nets.length > 1) {
+      items.push(item(baseId, checkText, 'fail',
+        part.desig + '.' + enPin + ' 同时接入多个网表：' + nets.join(', '), ev,
+        { rule: 'C', target: name, measured: { regulator: part.desig, en_pin: enPin, net: nets } }))
+      continue
+    }
+    const net = nets[0]
+    const res = classifyEnNet(ctx, net, k, name, 0)
+    items.push(item(baseId, checkText, res.verdict,
+      part.desig + '.' + enPin + ' → ' + net + '：' + res.reason, ev,
+      { rule: 'C', target: name, measured: { regulator: part.desig, en_pin: enPin, net, via: res.via || null } }))
+  }
+  // 4) dropout items
+  for (const { name, rail } of regRails) {
+    const baseId = 'G2.C.dropout.' + idPart(name)
+    const checkText = '规则 C：LDO 输入轨 vmin − 输出轨 vmax ≥ dropout（有来源）'
+    const found = findRegulatorPart(spec, name, rail)
+    if (!found.part) {
+      items.push(item(baseId, checkText, 'undetermined',
+        name + ' 未能唯一确定稳压器器件（' + found.how + '），无法取得 dropout', [{ file: ctx.files.spec }],
+        { rule: 'C', target: name }))
+      continue
+    }
+    const part = found.part
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    if (!lib) {
+      items.push(item(baseId, checkText, 'undetermined',
+        part.desig + '（' + JSON.stringify(part.lcsc || null) + '）不在器件库，无 dropout 数据', [{ file: ctx.files.spec }],
+        { rule: 'C', target: name, measured: { regulator: part.desig } }))
+      continue
+    }
+    const cands = dropoutCandidates(lib)
+    if (!cands.length) {
+      items.push(item(baseId, checkText, 'undetermined',
+        part.desig + '（' + part.lcsc + '）器件库无 dropout 参数', [{ file: ctx.libRel(part.lcsc) }],
+        { rule: 'C', target: name, measured: { regulator: part.desig } }))
+      continue
+    }
+    // source required
+    const withSource = cands.filter((c) => isObj(c.entry) && c.entry.source !== undefined && c.entry.source !== null && c.entry.source !== '')
+    if (!withSource.length) {
+      items.push(item(baseId, checkText, 'undetermined',
+        part.desig + ' 的 dropout 参数（' + cands.map((c) => c.key).join(',') + '）没有来源记录（source），无法追溯',
+        [{ file: ctx.libRel(part.lcsc) }], { rule: 'C', target: name, measured: { regulator: part.desig } }))
+      continue
+    }
+    const maxDrop = withSource.reduce((a, c) => (c.v > a.v ? c : a), withSource[0])
+    const vinName = isNonEmptyString(rail.vin) ? rail.vin : null
+    const vinRail = vinName ? railOfName(vinName, spec) : null
+    const vinMin = railMin(vinRail)
+    const voutMax = parseVolts(rail.vmax)
+    if (vinMin === null || voutMax === null) {
+      items.push(item(baseId, checkText, 'undetermined',
+        name + '/' + (vinName || '?') + ' 缺少 vmin 或 vmax（vin.vmin=' + JSON.stringify(vinMin) + ', vout.vmax=' + JSON.stringify(voutMax) + '）',
+        [{ file: ctx.files.spec }],
+        { rule: 'C', target: name, measured: { dropout_v: maxDrop.v, dropout_key: maxDrop.key } }))
+      continue
+    }
+    const margin = vinMin - voutMax
+    const ev = [
+      { file: ctx.libRel(part.lcsc), ...(evidenceFrom(maxDrop.entry, ctx.libRel(part.lcsc), null)[0] || { file: ctx.libRel(part.lcsc) }) },
+      { file: ctx.files.spec, quote: 'power_tree: ' + vinName + '.vmin=' + vinMin + ', ' + name + '.vmax=' + voutMax },
+    ]
+    // carry condition text if any sibling dropout_condition* param exists
+    const condKeys = Object.keys(isObj(lib.record.parameters) ? lib.record.parameters : {}).filter((k) => /dropout/i.test(k) && /condition|iout|current|test/i.test(k))
+    const condText = condKeys.map((k) => k + '=' + JSON.stringify(readParam(lib.record.parameters[k]))).join('; ')
+    const measured = {
+      regulator: part.desig, dropout_v: maxDrop.v, dropout_key: maxDrop.key, dropout_condition: condText || null,
+      vin_rail: vinName, vin_min_v: vinMin, vout_max_v: voutMax, margin_v: round(margin, 4),
+    }
+    if (margin >= maxDrop.v - EPS) {
+      items.push(item(baseId, checkText, 'pass',
+        part.desig + '：输入 ' + vinName + ' vmin ' + vinMin + 'V − 输出 ' + name + ' vmax ' + voutMax + 'V = ' + round(margin, 4) + 'V ≥ dropout ' + maxDrop.v + 'V（来源 ' + maxDrop.key + (condText ? '；条件 ' + condText : '') + '）',
+        ev, { rule: 'C', target: name, measured }))
+    } else {
+      items.push(item(baseId, checkText, 'fail',
+        part.desig + '：输入 ' + vinName + ' vmin ' + vinMin + 'V − 输出 ' + name + ' vmax ' + voutMax + 'V = ' + round(margin, 4) + 'V < dropout ' + maxDrop.v + 'V（缺口 ' + round(maxDrop.v - margin, 4) + 'V，来源 ' + maxDrop.key + (condText ? '；条件 ' + condText : '') + '）',
+        ev, { rule: 'C', target: name, measured }))
+    }
+  }
+  if (!regRails.length) {
+    items.push(item('G2.C.regulators', '规则 C：电源树存在稳压轨', 'pass',
+      '电源树没有稳压轨（仅输入/地），无顺序/EN/压差需核对', [{ file: ctx.files.spec }], { rule: 'C', target: null }))
+  }
+  return items
+}
+
+export function runG2(ctx) {
+  const spec = ctx.spec
+  const derating = resolveDerating(spec)
+  const capDerate = resolveCapDerating(spec)
+  const items = [...ruleAItems(ctx, derating), ...ruleBItems(ctx), ...ruleCItems(ctx)]
+  return makeGate('G2', '电气裕量', items, {
+    params: {
+      derating: derating.value, derating_source: derating.source,
+      cap_voltage_derating: capDerate.value, cap_voltage_derating_source: capDerate.source,
+      default_min_capacitors: DEFAULT_MIN_CAPS, default_min_effective_capacitance_f: DEFAULT_MIN_EFFECTIVE_F,
+    },
+  })
+}
