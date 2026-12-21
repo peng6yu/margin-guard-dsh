@@ -28,12 +28,14 @@ tests/imported/<name>/
   workspace/                MG 工作区（review-mode 草稿，未锁定，无 manifest）
     board/spec/v1.json      origin=imported 的规格
     board/draft/working.json
-    board/source/           源工程副本 + import/{evidence,verification,extraction,review}.json + import/raw/
+    board/source/           import/{evidence,verification,extraction,review}.json + import/raw/ + SOURCE.json
     board/checks/s6-report.json  stage-s6 runGates 报告
     .marginguard/           project.json / events.jsonl / structure.jsonl
 ```
 
 注意：证据落在 `board/source/import/` 而不是 `board/import/`——`plugin/stage-s0s2/lib/domain/layout.js` 的白名单不含 `board/import`（`board/source` 是 opaque 目录，layout 不拦）；S6 报告仍在 `board/checks/`。
+
+`workspace/board/source/source/`（导入时拷入工作区的源工程副本）已从仓库移除：它与 `tests/imported/<name>/source/` 字节相同（sha256 见各板 `workspace/board/source/SOURCE.json` 的 `sha256` 字段，与 `SOURCE.md` 的 source 树指纹一致），保留一份即可；重导时 `scripts/import.mjs` 会按 `source/` 重新拷入。
 
 ## 一键复跑（cwd = margin-guard-dsh/）
 
