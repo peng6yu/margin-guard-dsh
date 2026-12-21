@@ -1,0 +1,48 @@
+{
+  "schema": "mg-import-extraction/1",
+  "tool": {
+    "name": "lceda-pro",
+    "version": "4.1.128.eafc08c8",
+    "banner": "JLCEDA Pro 4.1.128.eafc08c8",
+    "wrapper": "plugin/stage-s4/lib/bridge.js",
+    "mode": "headless"
+  },
+  "env": {
+    "ELECTRON_DISABLE_SANDBOX": "1",
+    "HOME": "临时 LCEDA_PRO_HOME",
+    "TMPDIR": "临时目录",
+    "DISPLAY": ":90",
+    "xvfbSpawned": true
+  },
+  "calls": [
+    {
+      "step": "open",
+      "call": "bridge.withProject(eprj3File, fn) → lceda-pro open --headless <eprj3>",
+      "args": {
+        "eprj3File": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/imported/openemg/source/OpenEMG-MAIN-V1.0B.eprj3"
+      }
+    },
+    {
+      "step": "netlist",
+      "call": "bridge.getNetlist(sessionId, { netlistType: \"JLCEDA\", fileName: \"netlist\" })",
+      "file": "netlist_JLCEDA.json",
+      "bytes": 443108,
+      "sha256": "22a5ce834a593563d4602d558d109f85c951995b7c90c25773875a18f841fb3f"
+    },
+    {
+      "step": "netlist-cross",
+      "call": "bridge.getNetlist(sessionId, { netlistType: \"Protel2\", fileName: \"netlist\" })",
+      "file": "netlist_Protel2.net",
+      "bytes": 153356,
+      "sha256": "280dcfc254888e24c8b20aa971d189ca9910408f52434a978eaf4ed16120187d"
+    },
+    {
+      "step": "bom",
+      "call": "bridge.getBom(sessionId, { fileType: \"csv\", fileName: \"bom\" })",
+      "file": "bom.csv",
+      "bytes": 5371,
+      "sha256": "3fb6e0a5c347824ec40e7124d403f101c3c36064b9dcbf81f1c13ca7decb90a9"
+    }
+  ],
+  "timing_ms": 13933
+}

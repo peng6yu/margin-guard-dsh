@@ -1,0 +1,4017 @@
+{
+  "schema_version": "1.0",
+  "spec": "draft",
+  "origin": "imported",
+  "goal": {
+    "raw": "外部导入：ra6e2（/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/imported/ra6e2/source/RA6E2.eprj3） —— lceda-pro headless 导出 JLCEDA 网表与 BOM",
+    "structured": {
+      "main_function": null,
+      "scene": null,
+      "unknowns": [
+        "设计意图/功能/指标未从工程文件解析（evidence.goal）",
+        "器件 datasheet 参数未抽取：除电容容值/额定电压（来自网表元件属性，source=cli_library）外，parts[].params 为空",
+        "器件库 data/parts 覆盖情况见 evidence.library",
+        "页归属未知：parts[].sheet=null"
+      ]
+    }
+  },
+  "architecture": [],
+  "power_tree": {
+    "rails": {
+      "+5V": {
+        "net": "+5V",
+        "kind": "unknown",
+        "order": 0,
+        "vout": 5,
+        "source": {
+          "type": "user_stated",
+          "note": "--rails +5V=5（导入 CLI 参数；网表网络 +5V）"
+        }
+      },
+      "3V3": {
+        "net": "3V3",
+        "kind": "regulator",
+        "order": 1,
+        "vout": 3.3,
+        "source": {
+          "type": "model_derived",
+          "derivation": "网表拓扑：LDO1 的输出脚 VOUT（网络 3V3）驱动该轨，输入脚 VIN（网络 +5V）"
+        },
+        "regulator": "LDO1",
+        "regulator_pin": "VOUT",
+        "vin": "+5V"
+      },
+      "GND": {
+        "net": "GND",
+        "kind": "ground",
+        "order": null,
+        "source": {
+          "type": "model_derived",
+          "derivation": "网表网络 GND 的名称匹配地网络模式"
+        }
+      }
+    },
+    "constraints": []
+  },
+  "interfaces": [],
+  "blocks": {
+    "definitions": {},
+    "instances": []
+  },
+  "parts": [
+    {
+      "desig": "C1",
+      "sheet": null,
+      "requirement": "外部导入（位号 C1）：型号 CL05A105KP5NNNC；设计需求未从工程文件解析",
+      "part_number": "CL05A105KP5NNNC",
+      "part_number_source": "user_stated",
+      "lcsc": "C14445",
+      "footprint": "R0402",
+      "symbol": "e12d0767756841588ba61abb06273959",
+      "params": {
+        "capacitance": {
+          "value": "1uF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "10V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C2",
+      "sheet": null,
+      "requirement": "外部导入（位号 C2）：型号 GRM155R71H104KE14D；设计需求未从工程文件解析",
+      "part_number": "GRM155R71H104KE14D",
+      "part_number_source": "user_stated",
+      "lcsc": "C77020",
+      "footprint": "R0402",
+      "symbol": "09987ce6efe94a2bb9d17667f12d1be0",
+      "params": {
+        "capacitance": {
+          "value": "100nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C3",
+      "sheet": null,
+      "requirement": "外部导入（位号 C3）：型号 CL05A105KP5NNNC；设计需求未从工程文件解析",
+      "part_number": "CL05A105KP5NNNC",
+      "part_number_source": "user_stated",
+      "lcsc": "C14445",
+      "footprint": "R0402",
+      "symbol": "e12d0767756841588ba61abb06273959",
+      "params": {
+        "capacitance": {
+          "value": "1uF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "10V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C4",
+      "sheet": null,
+      "requirement": "外部导入（位号 C4）：型号 GRM155R71H104KE14D；设计需求未从工程文件解析",
+      "part_number": "GRM155R71H104KE14D",
+      "part_number_source": "user_stated",
+      "lcsc": "C77020",
+      "footprint": "R0402",
+      "symbol": "09987ce6efe94a2bb9d17667f12d1be0",
+      "params": {
+        "capacitance": {
+          "value": "100nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C5",
+      "sheet": null,
+      "requirement": "外部导入（位号 C5）：型号 0402CG120J500NT；设计需求未从工程文件解析",
+      "part_number": "0402CG120J500NT",
+      "part_number_source": "user_stated",
+      "lcsc": "C1547",
+      "footprint": "C0402",
+      "symbol": "0731125f5cc747fa9cea2ccfa69681ac",
+      "params": {
+        "capacitance": {
+          "value": "12pF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C6",
+      "sheet": null,
+      "requirement": "外部导入（位号 C6）：型号 0402CG120J500NT；设计需求未从工程文件解析",
+      "part_number": "0402CG120J500NT",
+      "part_number_source": "user_stated",
+      "lcsc": "C1547",
+      "footprint": "C0402",
+      "symbol": "0731125f5cc747fa9cea2ccfa69681ac",
+      "params": {
+        "capacitance": {
+          "value": "12pF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C7",
+      "sheet": null,
+      "requirement": "外部导入（位号 C7）：型号 GRM155R71H104KE14D；设计需求未从工程文件解析",
+      "part_number": "GRM155R71H104KE14D",
+      "part_number_source": "user_stated",
+      "lcsc": "C77020",
+      "footprint": "R0402",
+      "symbol": "09987ce6efe94a2bb9d17667f12d1be0",
+      "params": {
+        "capacitance": {
+          "value": "100nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C8",
+      "sheet": null,
+      "requirement": "外部导入（位号 C8）：型号 GRM155R71H104KE14D；设计需求未从工程文件解析",
+      "part_number": "GRM155R71H104KE14D",
+      "part_number_source": "user_stated",
+      "lcsc": "C77020",
+      "footprint": "R0402",
+      "symbol": "09987ce6efe94a2bb9d17667f12d1be0",
+      "params": {
+        "capacitance": {
+          "value": "100nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C10",
+      "sheet": null,
+      "requirement": "外部导入（位号 C10）：型号 GJM1555C1H200GB01D；设计需求未从工程文件解析",
+      "part_number": "GJM1555C1H200GB01D",
+      "part_number_source": "user_stated",
+      "lcsc": "C882568",
+      "footprint": "C0402",
+      "symbol": "afc180d55fb04e6a8abb2d8814416a3b",
+      "params": {
+        "capacitance": {
+          "value": "20pF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C11",
+      "sheet": null,
+      "requirement": "外部导入（位号 C11）：型号 GJM1555C1H200GB01D；设计需求未从工程文件解析",
+      "part_number": "GJM1555C1H200GB01D",
+      "part_number_source": "user_stated",
+      "lcsc": "C882568",
+      "footprint": "C0402",
+      "symbol": "afc180d55fb04e6a8abb2d8814416a3b",
+      "params": {
+        "capacitance": {
+          "value": "20pF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C12",
+      "sheet": null,
+      "requirement": "外部导入（位号 C12）：型号 GRM155R71H104KE14D；设计需求未从工程文件解析",
+      "part_number": "GRM155R71H104KE14D",
+      "part_number_source": "user_stated",
+      "lcsc": "C77020",
+      "footprint": "R0402",
+      "symbol": "09987ce6efe94a2bb9d17667f12d1be0",
+      "params": {
+        "capacitance": {
+          "value": "100nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C13",
+      "sheet": null,
+      "requirement": "外部导入（位号 C13）：型号 GRM155R71H104KE14D；设计需求未从工程文件解析",
+      "part_number": "GRM155R71H104KE14D",
+      "part_number_source": "user_stated",
+      "lcsc": "C77020",
+      "footprint": "R0402",
+      "symbol": "09987ce6efe94a2bb9d17667f12d1be0",
+      "params": {
+        "capacitance": {
+          "value": "100nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C14",
+      "sheet": null,
+      "requirement": "外部导入（位号 C14）：型号 GRM155R71H104KE14D；设计需求未从工程文件解析",
+      "part_number": "GRM155R71H104KE14D",
+      "part_number_source": "user_stated",
+      "lcsc": "C77020",
+      "footprint": "R0402",
+      "symbol": "09987ce6efe94a2bb9d17667f12d1be0",
+      "params": {
+        "capacitance": {
+          "value": "100nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "50V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C15",
+      "sheet": null,
+      "requirement": "外部导入（位号 C15）：型号 CL05A105KP5NNNC；设计需求未从工程文件解析",
+      "part_number": "CL05A105KP5NNNC",
+      "part_number_source": "user_stated",
+      "lcsc": "C14445",
+      "footprint": "R0402",
+      "symbol": "e12d0767756841588ba61abb06273959",
+      "params": {
+        "capacitance": {
+          "value": "1uF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "10V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "C16",
+      "sheet": null,
+      "requirement": "外部导入（位号 C16）：型号 CC0402KRX5R7BB224；设计需求未从工程文件解析",
+      "part_number": "CC0402KRX5R7BB224",
+      "part_number_source": "user_stated",
+      "lcsc": "C106258",
+      "footprint": "R0402",
+      "symbol": "9d312b6d421f414b931de504f1e65044",
+      "params": {
+        "capacitance": {
+          "value": "220nF",
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Value（元件属性）"
+          }
+        },
+        "voltage_rating": {
+          "value": "16V",
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "from": "JLCEDA netlist props.Voltage Rating（元件属性）"
+          }
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "H1",
+      "sheet": null,
+      "requirement": "外部导入（位号 H1）：型号 HDR-M_2.54_1x4P；设计需求未从工程文件解析",
+      "part_number": "HDR-M_2.54_1x4P",
+      "part_number_source": "user_stated",
+      "lcsc": "C2935929",
+      "footprint": "HDR-TH_4P-P2.54-V-M",
+      "symbol": "19be5988917a4a5ca903e4be1e03c45a",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_4P-P2.54-V-M",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_4P-P2.54-V-M",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        },
+        "3": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_4P-P2.54-V-M",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "3"
+        },
+        "4": {
+          "number": "4",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_4P-P2.54-V-M",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "4"
+        }
+      }
+    },
+    {
+      "desig": "H2",
+      "sheet": null,
+      "requirement": "外部导入（位号 H2）：型号 HDR-M_2.54_1x20P；设计需求未从工程文件解析",
+      "part_number": "HDR-M_2.54_1x20P",
+      "part_number_source": "user_stated",
+      "lcsc": "C50981",
+      "footprint": "HDR-TH_20P-P2.54-V-M-1",
+      "symbol": "f35b6b83d72f4ad6a576823ad1175ef5",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        },
+        "3": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "3"
+        },
+        "4": {
+          "number": "4",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "4"
+        },
+        "5": {
+          "number": "5",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "5"
+        },
+        "6": {
+          "number": "6",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "6"
+        },
+        "7": {
+          "number": "7",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "7"
+        },
+        "8": {
+          "number": "8",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "8"
+        },
+        "9": {
+          "number": "9",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "9"
+        },
+        "10": {
+          "number": "10",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "10"
+        },
+        "11": {
+          "number": "11",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "11"
+        },
+        "12": {
+          "number": "12",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "12"
+        },
+        "13": {
+          "number": "13",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "13"
+        },
+        "14": {
+          "number": "14",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "14"
+        },
+        "15": {
+          "number": "15",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "15"
+        },
+        "16": {
+          "number": "16",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "16"
+        },
+        "17": {
+          "number": "17",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "17"
+        },
+        "18": {
+          "number": "18",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "18"
+        },
+        "19": {
+          "number": "19",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "19"
+        },
+        "20": {
+          "number": "20",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "20"
+        }
+      }
+    },
+    {
+      "desig": "H3",
+      "sheet": null,
+      "requirement": "外部导入（位号 H3）：型号 HDR-M_2.54_1x20P；设计需求未从工程文件解析",
+      "part_number": "HDR-M_2.54_1x20P",
+      "part_number_source": "user_stated",
+      "lcsc": "C50981",
+      "footprint": "HDR-TH_20P-P2.54-V-M-1",
+      "symbol": "f35b6b83d72f4ad6a576823ad1175ef5",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        },
+        "3": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "3"
+        },
+        "4": {
+          "number": "4",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "4"
+        },
+        "5": {
+          "number": "5",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "5"
+        },
+        "6": {
+          "number": "6",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "6"
+        },
+        "7": {
+          "number": "7",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "7"
+        },
+        "8": {
+          "number": "8",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "8"
+        },
+        "9": {
+          "number": "9",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "9"
+        },
+        "10": {
+          "number": "10",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "10"
+        },
+        "11": {
+          "number": "11",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "11"
+        },
+        "12": {
+          "number": "12",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "12"
+        },
+        "13": {
+          "number": "13",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "13"
+        },
+        "14": {
+          "number": "14",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "14"
+        },
+        "15": {
+          "number": "15",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "15"
+        },
+        "16": {
+          "number": "16",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "16"
+        },
+        "17": {
+          "number": "17",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "17"
+        },
+        "18": {
+          "number": "18",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "18"
+        },
+        "19": {
+          "number": "19",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "19"
+        },
+        "20": {
+          "number": "20",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_20P-P2.54-V-M-1",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "20"
+        }
+      }
+    },
+    {
+      "desig": "H4",
+      "sheet": null,
+      "requirement": "外部导入（位号 H4）：型号 HDR-M_2.54_1x3P；设计需求未从工程文件解析",
+      "part_number": "HDR-M_2.54_1x3P",
+      "part_number_source": "user_stated",
+      "lcsc": "C2937625",
+      "footprint": "HDR-TH_3P-P2.54-V-M",
+      "symbol": "6563b787f01e4a668b26bd14e80df083",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_3P-P2.54-V-M",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_3P-P2.54-V-M",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        },
+        "3": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "HDR-TH_3P-P2.54-V-M",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "3"
+        }
+      }
+    },
+    {
+      "desig": "LDO1",
+      "sheet": null,
+      "requirement": "外部导入（位号 LDO1）：型号 ME6211C33M5G-N；设计需求未从工程文件解析",
+      "part_number": "ME6211C33M5G-N",
+      "part_number_source": "user_stated",
+      "lcsc": "C82942",
+      "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+      "symbol": "839b05c73e7a4bd2a34fa333e1eff3df",
+      "params": {},
+      "pins": {
+        "VIN": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VIN"
+        },
+        "VSS": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VSS"
+        },
+        "CE": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "CE"
+        },
+        "NC": {
+          "number": "4",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "NC"
+        },
+        "VOUT": {
+          "number": "5",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VOUT"
+        }
+      }
+    },
+    {
+      "desig": "LED1",
+      "sheet": null,
+      "requirement": "外部导入（位号 LED1）：型号 LED_0603-R；设计需求未从工程文件解析",
+      "part_number": "LED_0603-R",
+      "part_number_source": "user_stated",
+      "lcsc": "C84263",
+      "footprint": "LED_0603",
+      "symbol": "a98ee80935944e62bbae581f78c69dfd",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "LED_0603",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "C"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "LED_0603",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "A"
+        }
+      }
+    },
+    {
+      "desig": "LED2",
+      "sheet": null,
+      "requirement": "外部导入（位号 LED2）：型号 LED_0603-B；设计需求未从工程文件解析",
+      "part_number": "LED_0603-B",
+      "part_number_source": "user_stated",
+      "lcsc": "C84266",
+      "footprint": "LED_0603",
+      "symbol": "51f31f6cf0ef448a85d6ba8a5b40669b",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "LED_0603",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "C"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "LED_0603",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "A"
+        }
+      }
+    },
+    {
+      "desig": "R1",
+      "sheet": null,
+      "requirement": "外部导入（位号 R1）：型号 0402WGF5101TCE；设计需求未从工程文件解析",
+      "part_number": "0402WGF5101TCE",
+      "part_number_source": "user_stated",
+      "lcsc": "C25905",
+      "footprint": "R0402",
+      "symbol": "37cfba5bf21f4a4b8c8434e3abe233d2",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "R2",
+      "sheet": null,
+      "requirement": "外部导入（位号 R2）：型号 0402WGF1502TCE；设计需求未从工程文件解析",
+      "part_number": "0402WGF1502TCE",
+      "part_number_source": "user_stated",
+      "lcsc": "C25756",
+      "footprint": "R0402",
+      "symbol": "f2459b4ce5a54b519658142a95369f94",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "R3",
+      "sheet": null,
+      "requirement": "外部导入（位号 R3）：型号 0402WGF1001TCE；设计需求未从工程文件解析",
+      "part_number": "0402WGF1001TCE",
+      "part_number_source": "user_stated",
+      "lcsc": "C11702",
+      "footprint": "R0402",
+      "symbol": "ac7fa47414234a97a355ae414e65dd3e",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "R4",
+      "sheet": null,
+      "requirement": "外部导入（位号 R4）：型号 0402WGF1001TCE；设计需求未从工程文件解析",
+      "part_number": "0402WGF1001TCE",
+      "part_number_source": "user_stated",
+      "lcsc": "C11702",
+      "footprint": "R0402",
+      "symbol": "ac7fa47414234a97a355ae414e65dd3e",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "R5",
+      "sheet": null,
+      "requirement": "外部导入（位号 R5）：型号 0402WGF3002TCE；设计需求未从工程文件解析",
+      "part_number": "0402WGF3002TCE",
+      "part_number_source": "user_stated",
+      "lcsc": "C25776",
+      "footprint": "R0402",
+      "symbol": "d21c8bd38a314c6f80cc228b10899d59",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "R6",
+      "sheet": null,
+      "requirement": "外部导入（位号 R6）：型号 0402WGF5101TCE；设计需求未从工程文件解析",
+      "part_number": "0402WGF5101TCE",
+      "part_number_source": "user_stated",
+      "lcsc": "C25905",
+      "footprint": "R0402",
+      "symbol": "37cfba5bf21f4a4b8c8434e3abe233d2",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "R7",
+      "sheet": null,
+      "requirement": "外部导入（位号 R7）：型号 0402WGF4701TCE；设计需求未从工程文件解析",
+      "part_number": "0402WGF4701TCE",
+      "part_number_source": "user_stated",
+      "lcsc": "C25900",
+      "footprint": "R0402",
+      "symbol": "d19e7bf6a6fc4473b021166bb72a5eb5",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "R8",
+      "sheet": null,
+      "requirement": "外部导入（位号 R8）：型号 RC0402FR-0710KL；设计需求未从工程文件解析",
+      "part_number": "RC0402FR-0710KL",
+      "part_number_source": "user_stated",
+      "lcsc": "C60490",
+      "footprint": "R0402",
+      "symbol": "204e98de046e4140a5cc9ebc8210e5a0",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0402",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "SW1",
+      "sheet": null,
+      "requirement": "外部导入（位号 SW1）：型号 TS-1101-B-W；设计需求未从工程文件解析",
+      "part_number": "TS-1101-B-W",
+      "part_number_source": "user_stated",
+      "lcsc": "C500065",
+      "footprint": "KEY-SMD_2P-L6.0-W3.6-P7.4-LS8.0-L",
+      "symbol": "31d0f842f64745b3a571ea40aee9b32d",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "KEY-SMD_2P-L6.0-W3.6-P7.4-LS8.0-L",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "KEY-SMD_2P-L6.0-W3.6-P7.4-LS8.0-L",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "U1",
+      "sheet": null,
+      "requirement": "外部导入（位号 U1）：型号 R7FA6E2BB3CNE#BA0；设计需求未从工程文件解析",
+      "part_number": "R7FA6E2BB3CNE#BA0",
+      "part_number_source": "user_stated",
+      "lcsc": "C20353637",
+      "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+      "symbol": "2ab063e2483f45a6a938fffcb08ced99",
+      "params": {},
+      "pins": {
+        "P402": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P402"
+        },
+        "P403": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P403"
+        },
+        "VCL": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VCL"
+        },
+        "XCIN": {
+          "number": "4",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "XCIN"
+        },
+        "XCOUT": {
+          "number": "5",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "XCOUT"
+        },
+        "VSS": {
+          "number": "6",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VSS"
+        },
+        "P213/XTAL": {
+          "number": "7",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P213/XTAL"
+        },
+        "P212/EXTAL": {
+          "number": "8",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P212/EXTAL"
+        },
+        "VCC": {
+          "number": "9",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VCC"
+        },
+        "P409": {
+          "number": "10",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P409"
+        },
+        "P408": {
+          "number": "11",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P408"
+        },
+        "P407": {
+          "number": "12",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P407"
+        },
+        "VSS_USB": {
+          "number": "13",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VSS_USB"
+        },
+        "P815/USB_DM": {
+          "number": "14",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P815/USB_DM"
+        },
+        "P814/USB_DP": {
+          "number": "15",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P814/USB_DP"
+        },
+        "VCC_USB": {
+          "number": "16",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VCC_USB"
+        },
+        "P207": {
+          "number": "17",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P207"
+        },
+        "P206": {
+          "number": "18",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P206"
+        },
+        "RES": {
+          "number": "19",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "RES"
+        },
+        "P201/MD": {
+          "number": "20",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P201/MD"
+        },
+        "P200": {
+          "number": "21",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P200"
+        },
+        "P302": {
+          "number": "22",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P302"
+        },
+        "P301": {
+          "number": "23",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P301"
+        },
+        "P300/SWCLK": {
+          "number": "24",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P300/SWCLK"
+        },
+        "P108/SWDIO": {
+          "number": "25",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P108/SWDIO"
+        },
+        "P109": {
+          "number": "26",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P109"
+        },
+        "P110": {
+          "number": "27",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P110"
+        },
+        "P111": {
+          "number": "28",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P111"
+        },
+        "P112": {
+          "number": "29",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P112"
+        },
+        "VCC@30": {
+          "number": "30",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VCC"
+        },
+        "VSS@31": {
+          "number": "31",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VSS"
+        },
+        "P104": {
+          "number": "32",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P104"
+        },
+        "P103": {
+          "number": "33",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P103"
+        },
+        "P102": {
+          "number": "34",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P102"
+        },
+        "P101": {
+          "number": "35",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P101"
+        },
+        "P100": {
+          "number": "36",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P100"
+        },
+        "P500": {
+          "number": "37",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P500"
+        },
+        "P015": {
+          "number": "38",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P015"
+        },
+        "P014": {
+          "number": "39",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P014"
+        },
+        "P013": {
+          "number": "40",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P013"
+        },
+        "P003": {
+          "number": "41",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P003"
+        },
+        "VREFH/AVCC0": {
+          "number": "42",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VREFH/AVCC0"
+        },
+        "VREFL/AVSS0": {
+          "number": "43",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VREFL/AVSS0"
+        },
+        "VREFL0": {
+          "number": "44",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VREFL0"
+        },
+        "VREFH0": {
+          "number": "45",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VREFH0"
+        },
+        "P002": {
+          "number": "46",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P002"
+        },
+        "P001": {
+          "number": "47",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P001"
+        },
+        "P000": {
+          "number": "48",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "P000"
+        },
+        "EP": {
+          "number": "49",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "EP"
+        }
+      }
+    },
+    {
+      "desig": "USB1",
+      "sheet": null,
+      "requirement": "外部导入（位号 USB1）：型号 TYPE-C 16PIN 2MD(073)；设计需求未从工程文件解析",
+      "part_number": "TYPE-C 16PIN 2MD(073)",
+      "part_number_source": "user_stated",
+      "lcsc": "C2765186",
+      "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+      "symbol": "1273fee4b17d400bbaa2dd9549a0dec0",
+      "params": {},
+      "pins": {
+        "GND": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "GND"
+        },
+        "VBUS": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VBUS"
+        },
+        "SBU2": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "SBU2"
+        },
+        "CC1": {
+          "number": "4",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "CC1"
+        },
+        "DN2": {
+          "number": "5",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "DN2"
+        },
+        "DP1": {
+          "number": "6",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "DP1"
+        },
+        "DN1": {
+          "number": "7",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "DN1"
+        },
+        "DP2": {
+          "number": "8",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "DP2"
+        },
+        "SBU1": {
+          "number": "9",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "SBU1"
+        },
+        "CC2": {
+          "number": "10",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "CC2"
+        },
+        "VBUS@11": {
+          "number": "11",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "VBUS"
+        },
+        "GND@12": {
+          "number": "12",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "GND"
+        },
+        "SHELL": {
+          "number": "13",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "SHELL"
+        },
+        "SHELL@14": {
+          "number": "14",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "SHELL"
+        }
+      }
+    },
+    {
+      "desig": "X1",
+      "sheet": null,
+      "requirement": "外部导入（位号 X1）：型号 X321532768KGD2SI；设计需求未从工程文件解析",
+      "part_number": "X321532768KGD2SI",
+      "part_number_source": "user_stated",
+      "lcsc": "C620155",
+      "footprint": "OSC-SMD_L3.2-W1.5",
+      "symbol": "91dafb881dd94905bd58313f7cdab765",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "OSC-SMD_L3.2-W1.5",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "OSC-SMD_L3.2-W1.5",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "2"
+        }
+      }
+    },
+    {
+      "desig": "X2",
+      "sheet": null,
+      "requirement": "外部导入（位号 X2）：型号 XL2SI-111-20M；设计需求未从工程文件解析",
+      "part_number": "XL2SI-111-20M",
+      "part_number_source": "user_stated",
+      "lcsc": "C20617584",
+      "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+      "symbol": "b9f21e0f26c64976a619e3afc51c5af6",
+      "params": {},
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "1"
+        },
+        "3": {
+          "number": "3",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "3"
+        },
+        "GND": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "GND"
+        },
+        "GND@4": {
+          "number": "4",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+          "detail": {
+            "note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取"
+          },
+          "name": "GND"
+        }
+      }
+    }
+  ],
+  "design_estimates": {},
+  "thermal": {},
+  "bom": {
+    "items": [
+      {
+        "desig": "C1",
+        "part_number": "CL05A105KP5NNNC",
+        "qty": 1,
+        "lcsc": "C14445",
+        "footprint": "R0402",
+        "value": "1uF",
+        "comment": "1uF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C3",
+        "part_number": "CL05A105KP5NNNC",
+        "qty": 1,
+        "lcsc": "C14445",
+        "footprint": "R0402",
+        "value": "1uF",
+        "comment": "1uF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C15",
+        "part_number": "CL05A105KP5NNNC",
+        "qty": 1,
+        "lcsc": "C14445",
+        "footprint": "R0402",
+        "value": "1uF",
+        "comment": "1uF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C2",
+        "part_number": "GRM155R71H104KE14D",
+        "qty": 1,
+        "lcsc": "C77020",
+        "footprint": "R0402",
+        "value": "100nF",
+        "comment": "100nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C4",
+        "part_number": "GRM155R71H104KE14D",
+        "qty": 1,
+        "lcsc": "C77020",
+        "footprint": "R0402",
+        "value": "100nF",
+        "comment": "100nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C7",
+        "part_number": "GRM155R71H104KE14D",
+        "qty": 1,
+        "lcsc": "C77020",
+        "footprint": "R0402",
+        "value": "100nF",
+        "comment": "100nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C8",
+        "part_number": "GRM155R71H104KE14D",
+        "qty": 1,
+        "lcsc": "C77020",
+        "footprint": "R0402",
+        "value": "100nF",
+        "comment": "100nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C12",
+        "part_number": "GRM155R71H104KE14D",
+        "qty": 1,
+        "lcsc": "C77020",
+        "footprint": "R0402",
+        "value": "100nF",
+        "comment": "100nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C13",
+        "part_number": "GRM155R71H104KE14D",
+        "qty": 1,
+        "lcsc": "C77020",
+        "footprint": "R0402",
+        "value": "100nF",
+        "comment": "100nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C14",
+        "part_number": "GRM155R71H104KE14D",
+        "qty": 1,
+        "lcsc": "C77020",
+        "footprint": "R0402",
+        "value": "100nF",
+        "comment": "100nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C5",
+        "part_number": "0402CG120J500NT",
+        "qty": 1,
+        "lcsc": "C1547",
+        "footprint": "C0402",
+        "value": "12pF",
+        "comment": "12pF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C6",
+        "part_number": "0402CG120J500NT",
+        "qty": 1,
+        "lcsc": "C1547",
+        "footprint": "C0402",
+        "value": "12pF",
+        "comment": "12pF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C10",
+        "part_number": "GJM1555C1H200GB01D",
+        "qty": 1,
+        "lcsc": "C882568",
+        "footprint": "C0402",
+        "value": "20pF",
+        "comment": "20pF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C11",
+        "part_number": "GJM1555C1H200GB01D",
+        "qty": 1,
+        "lcsc": "C882568",
+        "footprint": "C0402",
+        "value": "20pF",
+        "comment": "20pF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "C16",
+        "part_number": "CC0402KRX5R7BB224",
+        "qty": 1,
+        "lcsc": "C106258",
+        "footprint": "R0402",
+        "value": "220nF",
+        "comment": "220nF",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "H4",
+        "part_number": null,
+        "qty": 1,
+        "lcsc": "C2937625",
+        "footprint": "HDR-TH_3P-P2.54-V-M",
+        "value": null,
+        "comment": "HDR-M_2.54_1x3P",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "LDO1",
+        "part_number": "ME6211C33M5G-N",
+        "qty": 1,
+        "lcsc": "C82942",
+        "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+        "value": null,
+        "comment": "ME6211C33M5G-N",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "LED1",
+        "part_number": null,
+        "qty": 1,
+        "lcsc": "C84263",
+        "footprint": "LED_0603",
+        "value": null,
+        "comment": "LED_0603-R",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "LED2",
+        "part_number": null,
+        "qty": 1,
+        "lcsc": "C84266",
+        "footprint": "LED_0603",
+        "value": null,
+        "comment": "LED_0603-B",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R1",
+        "part_number": "0402WGF5101TCE",
+        "qty": 1,
+        "lcsc": "C25905",
+        "footprint": "R0402",
+        "value": "5.1kΩ",
+        "comment": "5.1kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R6",
+        "part_number": "0402WGF5101TCE",
+        "qty": 1,
+        "lcsc": "C25905",
+        "footprint": "R0402",
+        "value": "5.1kΩ",
+        "comment": "5.1kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R2",
+        "part_number": "0402WGF1502TCE",
+        "qty": 1,
+        "lcsc": "C25756",
+        "footprint": "R0402",
+        "value": "15kΩ",
+        "comment": "15kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R3",
+        "part_number": "0402WGF1001TCE",
+        "qty": 1,
+        "lcsc": "C11702",
+        "footprint": "R0402",
+        "value": "1kΩ",
+        "comment": "1kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R4",
+        "part_number": "0402WGF1001TCE",
+        "qty": 1,
+        "lcsc": "C11702",
+        "footprint": "R0402",
+        "value": "1kΩ",
+        "comment": "1kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R5",
+        "part_number": "0402WGF3002TCE",
+        "qty": 1,
+        "lcsc": "C25776",
+        "footprint": "R0402",
+        "value": "30kΩ",
+        "comment": "30kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R7",
+        "part_number": "0402WGF4701TCE",
+        "qty": 1,
+        "lcsc": "C25900",
+        "footprint": "R0402",
+        "value": "4.7kΩ",
+        "comment": "4.7kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "R8",
+        "part_number": "RC0402FR-0710KL",
+        "qty": 1,
+        "lcsc": "C60490",
+        "footprint": "R0402",
+        "value": "10kΩ",
+        "comment": "10kΩ",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "SW1",
+        "part_number": "TS-1101-B-W",
+        "qty": 1,
+        "lcsc": "C500065",
+        "footprint": "KEY-SMD_2P-L6.0-W3.6-P7.4-LS8.0-L",
+        "value": null,
+        "comment": "TS-1101-B-W",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "U1",
+        "part_number": "R7FA6E2BB3CNE#BA0",
+        "qty": 1,
+        "lcsc": "C20353637",
+        "footprint": "QFN-48_L7.0-W7.0-P0.50-TL-EP5.3",
+        "value": null,
+        "comment": "R7FA6E2BB3CNE#BA0",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "USB1",
+        "part_number": "TYPE-C 16PIN 2MD(073)",
+        "qty": 1,
+        "lcsc": "C2765186",
+        "footprint": "USB-C-SMD_TYPE-C-6PIN-2MD-073",
+        "value": null,
+        "comment": "TYPE-C 16PIN 2MD(073)",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "X1",
+        "part_number": "X321532768KGD2SI",
+        "qty": 1,
+        "lcsc": "C620155",
+        "footprint": "OSC-SMD_L3.2-W1.5",
+        "value": "32.768kHz",
+        "comment": "32.768kHz",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      },
+      {
+        "desig": "X2",
+        "part_number": "XL2SI-111-20M",
+        "qty": 1,
+        "lcsc": "C20617584",
+        "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+        "value": "20MHz",
+        "comment": "20MHz",
+        "source": {
+          "type": "cli_library",
+          "note": "lceda-pro headless CLI: getBom(csv)（工程 BOM 导出，不含单价/库存）"
+        }
+      }
+    ],
+    "total": null
+  },
+  "constraints": {
+    "board": null,
+    "cost": null,
+    "environment": null
+  },
+  "pcb": {
+    "board": null,
+    "refs": [
+      {
+        "title": "PCB1",
+        "file": "pcb/PCB1.epcb2",
+        "board": ""
+      },
+      {
+        "title": "PCB1_1",
+        "file": "pcb/PCB1_1.epcb2",
+        "board": ""
+      },
+      {
+        "title": "PCB2",
+        "file": "pcb/PCB2.epcb2",
+        "board": "0d6fdceced7bb345"
+      },
+      {
+        "title": "PCB3",
+        "file": "pcb/PCB3.epcb2",
+        "board": "bba5797d971f7fd8"
+      }
+    ],
+    "panels": [
+      {
+        "title": "Panel1",
+        "file": null
+      }
+    ],
+    "note": "PCB 尺寸/层数/叠层未从 .epcb2 解析：这里只记录工程索引里的 PCB/面板文档名，board 保持 null"
+  },
+  "acceptance": {
+    "G1": null,
+    "G2": {
+      "required": true,
+      "derating": 0.8,
+      "items": [
+        {
+          "id": "G2.import",
+          "check": "在导入板上跑规则 A（工作电压 ≤ 绝对最大额定 × 0.8）/ B（去耦 + DC-Bias + 电容耐压）/ C（顺序 + EN + 压差）",
+          "method": "scripts/import.mjs --review 调用 stage-s6 runGates；器件不在库、缺直流偏压曲线、缺轨电压/压差数据时按 G2 规则记 undetermined",
+          "fail_if": "任一可判定项 fail",
+          "executor": "auto"
+        }
+      ]
+    },
+    "G3": null,
+    "G4": null,
+    "G5": null,
+    "G6": null
+  },
+  "unresolved": [
+    {
+      "path": "parts[].params",
+      "question": "32 个带 LCSC 编号的器件不在 data/parts 器件库（C1(C14445), C2(C77020), C3(C14445), C4(C77020), C5(C1547), C6(C1547), C7(C77020), C8(C77020), C10(C882568), C11(C882568), C12(C77020), C13(C77020), C14(C77020), C15(C14445), C16(C106258), H1(C2935929), H2(C50981), H3(C50981), H4(C2937625), LDO1(C82942), LED1(C84263), LED2(C84266), R2(C25756), R3(C11702), R4(C11702), R5(C25776), R7(C25900), R8(C60490), SW1(C500065), U1(C20353637), X1(C620155), X2(C20617584)），导入不编造绝对最大额定/容值/耐压",
+      "branches": [
+        {
+          "if": "由 case-eng 在 data/parts 补齐这些 LCSC 的数据手册参数（额定值、DC-bias 曲线、压差等）",
+          "effect": "规则 A 可判工作电压 ≤ absmax × 0.8；规则 B 可算有效容值与耐压降额；规则 C 可算压差"
+        },
+        {
+          "if": "不补",
+          "effect": "这些器件的 A/B/C 项在 G2 报告里记 undetermined（缺数据不是通过），缺 LCSC 的器件同理"
+        }
+      ]
+    },
+    {
+      "path": "parts[].sheet",
+      "question": "lceda-pro 网表导出不含页绑定：每个器件属于哪张原理图页未知，parts[].sheet 留空、sheets[].instances 留空",
+      "branches": [
+        {
+          "if": "用户/后续流程按 .eprj3 原理图页补齐 parts[].sheet 或 sheets[].instances",
+          "effect": "sheet_binding 软缺口消除，G3 可按页核对分区"
+        },
+        {
+          "if": "不补",
+          "effect": "parts[].sheet=null：sheet_binding 记软缺口，G3 无法核对页归属（不影响网表/电源树与 G2 判定）"
+        }
+      ]
+    },
+    {
+      "path": "goal.raw",
+      "question": "设计意图（板子做什么、指标、约束）未从 .eprj3 解析：只导入网表/BOM/工程索引，不推断功能与数字指标",
+      "branches": [
+        {
+          "if": "用户补充功能、指标、成本/板框约束",
+          "effect": "可进入 S0–S2 流程补 goal/constraints/acceptance，再逐项转成 design 字段"
+        },
+        {
+          "if": "不补",
+          "effect": "origin=imported 只做审阅模式（review-mode）：G1/G3/G4/G5/G6 相关项按缺数据记 undetermined 或软缺口，不声称通过"
+        }
+      ]
+    }
+  ],
+  "exclusions": [],
+  "risks": [],
+  "followups": [],
+  "reverse_checked_at": null,
+  "revisions": [],
+  "quality": {
+    "completeness": null,
+    "traceability": null,
+    "assumptions_exposed": null
+  },
+  "sheets": [
+    {
+      "name": "Schematic1/P1",
+      "title": "P1",
+      "order": 1,
+      "schematic": "Schematic1",
+      "source": {
+        "type": "model_derived",
+        "derivation": "来自 .eprj3 工程索引 profile.sheets（uuid e6a2528e624140759706b28dea1a71e6，zIndex 1）；网表导出不含页绑定，instances 留空"
+      }
+    },
+    {
+      "name": "Schematic2/P1",
+      "title": "P1",
+      "order": 2,
+      "schematic": "Schematic2",
+      "source": {
+        "type": "model_derived",
+        "derivation": "来自 .eprj3 工程索引 profile.sheets（uuid 7981a0a73859af77，zIndex 1）；网表导出不含页绑定，instances 留空"
+      }
+    }
+  ],
+  "nets": [
+    {
+      "name": "$1N2258",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "R1",
+          "pin": "1"
+        },
+        {
+          "desig": "USB1",
+          "pin": "CC2"
+        }
+      ]
+    },
+    {
+      "name": "$1N2270",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "R6",
+          "pin": "1"
+        },
+        {
+          "desig": "USB1",
+          "pin": "CC1"
+        }
+      ]
+    },
+    {
+      "name": "$1N2278",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "LED1",
+          "pin": "2"
+        },
+        {
+          "desig": "R3",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "$1N2281",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "LED2",
+          "pin": "2"
+        },
+        {
+          "desig": "R4",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "$1N2980",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H4",
+          "pin": "2"
+        },
+        {
+          "desig": "R8",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "$1N5874",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "C16",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "VCL"
+        }
+      ]
+    },
+    {
+      "name": "+5V",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "C1",
+          "pin": "2"
+        },
+        {
+          "desig": "C2",
+          "pin": "2"
+        },
+        {
+          "desig": "H3",
+          "pin": "3"
+        },
+        {
+          "desig": "LDO1",
+          "pin": "VIN"
+        },
+        {
+          "desig": "LDO1",
+          "pin": "CE"
+        },
+        {
+          "desig": "R2",
+          "pin": "2"
+        },
+        {
+          "desig": "USB1",
+          "pin": "VBUS"
+        },
+        {
+          "desig": "USB1",
+          "pin": "VBUS@11"
+        }
+      ]
+    },
+    {
+      "name": "3V3",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "C3",
+          "pin": "2"
+        },
+        {
+          "desig": "C4",
+          "pin": "2"
+        },
+        {
+          "desig": "C7",
+          "pin": "2"
+        },
+        {
+          "desig": "C8",
+          "pin": "2"
+        },
+        {
+          "desig": "C12",
+          "pin": "2"
+        },
+        {
+          "desig": "C13",
+          "pin": "2"
+        },
+        {
+          "desig": "C14",
+          "pin": "2"
+        },
+        {
+          "desig": "H1",
+          "pin": "4"
+        },
+        {
+          "desig": "H2",
+          "pin": "3"
+        },
+        {
+          "desig": "H2",
+          "pin": "20"
+        },
+        {
+          "desig": "H3",
+          "pin": "1"
+        },
+        {
+          "desig": "H4",
+          "pin": "1"
+        },
+        {
+          "desig": "LDO1",
+          "pin": "VOUT"
+        },
+        {
+          "desig": "R3",
+          "pin": "2"
+        },
+        {
+          "desig": "R7",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "VCC"
+        },
+        {
+          "desig": "U1",
+          "pin": "VCC_USB"
+        },
+        {
+          "desig": "U1",
+          "pin": "VCC@30"
+        },
+        {
+          "desig": "U1",
+          "pin": "VREFH/AVCC0"
+        },
+        {
+          "desig": "U1",
+          "pin": "VREFH0"
+        }
+      ]
+    },
+    {
+      "name": "GND",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "C1",
+          "pin": "1"
+        },
+        {
+          "desig": "C2",
+          "pin": "1"
+        },
+        {
+          "desig": "C3",
+          "pin": "1"
+        },
+        {
+          "desig": "C4",
+          "pin": "1"
+        },
+        {
+          "desig": "C5",
+          "pin": "1"
+        },
+        {
+          "desig": "C6",
+          "pin": "1"
+        },
+        {
+          "desig": "C7",
+          "pin": "1"
+        },
+        {
+          "desig": "C8",
+          "pin": "1"
+        },
+        {
+          "desig": "C10",
+          "pin": "1"
+        },
+        {
+          "desig": "C11",
+          "pin": "1"
+        },
+        {
+          "desig": "C12",
+          "pin": "1"
+        },
+        {
+          "desig": "C13",
+          "pin": "1"
+        },
+        {
+          "desig": "C14",
+          "pin": "1"
+        },
+        {
+          "desig": "C15",
+          "pin": "1"
+        },
+        {
+          "desig": "C16",
+          "pin": "1"
+        },
+        {
+          "desig": "H1",
+          "pin": "1"
+        },
+        {
+          "desig": "H2",
+          "pin": "1"
+        },
+        {
+          "desig": "H2",
+          "pin": "2"
+        },
+        {
+          "desig": "H2",
+          "pin": "19"
+        },
+        {
+          "desig": "H3",
+          "pin": "2"
+        },
+        {
+          "desig": "H4",
+          "pin": "3"
+        },
+        {
+          "desig": "LDO1",
+          "pin": "VSS"
+        },
+        {
+          "desig": "LED1",
+          "pin": "1"
+        },
+        {
+          "desig": "LED2",
+          "pin": "1"
+        },
+        {
+          "desig": "R1",
+          "pin": "2"
+        },
+        {
+          "desig": "R5",
+          "pin": "1"
+        },
+        {
+          "desig": "R6",
+          "pin": "2"
+        },
+        {
+          "desig": "SW1",
+          "pin": "1"
+        },
+        {
+          "desig": "U1",
+          "pin": "VSS"
+        },
+        {
+          "desig": "U1",
+          "pin": "VSS_USB"
+        },
+        {
+          "desig": "U1",
+          "pin": "VSS@31"
+        },
+        {
+          "desig": "U1",
+          "pin": "VREFL/AVSS0"
+        },
+        {
+          "desig": "U1",
+          "pin": "VREFL0"
+        },
+        {
+          "desig": "U1",
+          "pin": "EP"
+        },
+        {
+          "desig": "USB1",
+          "pin": "GND"
+        },
+        {
+          "desig": "USB1",
+          "pin": "GND@12"
+        },
+        {
+          "desig": "USB1",
+          "pin": "SHELL"
+        },
+        {
+          "desig": "USB1",
+          "pin": "SHELL@14"
+        },
+        {
+          "desig": "X2",
+          "pin": "GND"
+        },
+        {
+          "desig": "X2",
+          "pin": "GND@4"
+        }
+      ]
+    },
+    {
+      "name": "MD",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "R8",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "P201/MD"
+        }
+      ]
+    },
+    {
+      "name": "NRST",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "C15",
+          "pin": "2"
+        },
+        {
+          "desig": "H2",
+          "pin": "4"
+        },
+        {
+          "desig": "R7",
+          "pin": "1"
+        },
+        {
+          "desig": "SW1",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "RES"
+        }
+      ]
+    },
+    {
+      "name": "P000",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "4"
+        },
+        {
+          "desig": "U1",
+          "pin": "P000"
+        }
+      ]
+    },
+    {
+      "name": "P001",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "5"
+        },
+        {
+          "desig": "U1",
+          "pin": "P001"
+        }
+      ]
+    },
+    {
+      "name": "P002",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "6"
+        },
+        {
+          "desig": "U1",
+          "pin": "P002"
+        }
+      ]
+    },
+    {
+      "name": "P003",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "7"
+        },
+        {
+          "desig": "U1",
+          "pin": "P003"
+        }
+      ]
+    },
+    {
+      "name": "P013",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "8"
+        },
+        {
+          "desig": "U1",
+          "pin": "P013"
+        }
+      ]
+    },
+    {
+      "name": "P014",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "9"
+        },
+        {
+          "desig": "U1",
+          "pin": "P014"
+        }
+      ]
+    },
+    {
+      "name": "P015",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "10"
+        },
+        {
+          "desig": "U1",
+          "pin": "P015"
+        }
+      ]
+    },
+    {
+      "name": "P100",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "12"
+        },
+        {
+          "desig": "U1",
+          "pin": "P100"
+        }
+      ]
+    },
+    {
+      "name": "P101",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "13"
+        },
+        {
+          "desig": "U1",
+          "pin": "P101"
+        }
+      ]
+    },
+    {
+      "name": "P102",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "14"
+        },
+        {
+          "desig": "U1",
+          "pin": "P102"
+        }
+      ]
+    },
+    {
+      "name": "P103",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "15"
+        },
+        {
+          "desig": "U1",
+          "pin": "P103"
+        }
+      ]
+    },
+    {
+      "name": "P104",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "16"
+        },
+        {
+          "desig": "U1",
+          "pin": "P104"
+        }
+      ]
+    },
+    {
+      "name": "P109",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "20"
+        },
+        {
+          "desig": "U1",
+          "pin": "P109"
+        }
+      ]
+    },
+    {
+      "name": "P110",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "19"
+        },
+        {
+          "desig": "U1",
+          "pin": "P110"
+        }
+      ]
+    },
+    {
+      "name": "P111",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "18"
+        },
+        {
+          "desig": "U1",
+          "pin": "P111"
+        }
+      ]
+    },
+    {
+      "name": "P112",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "17"
+        },
+        {
+          "desig": "U1",
+          "pin": "P112"
+        }
+      ]
+    },
+    {
+      "name": "P200",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "7"
+        },
+        {
+          "desig": "U1",
+          "pin": "P200"
+        }
+      ]
+    },
+    {
+      "name": "P206",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "8"
+        },
+        {
+          "desig": "U1",
+          "pin": "P206"
+        }
+      ]
+    },
+    {
+      "name": "P207",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "9"
+        },
+        {
+          "desig": "U1",
+          "pin": "P207"
+        }
+      ]
+    },
+    {
+      "name": "P212",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "C11",
+          "pin": "2"
+        },
+        {
+          "desig": "H2",
+          "pin": "15"
+        },
+        {
+          "desig": "U1",
+          "pin": "P212/EXTAL"
+        },
+        {
+          "desig": "X2",
+          "pin": "3"
+        }
+      ]
+    },
+    {
+      "name": "P213",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "C10",
+          "pin": "2"
+        },
+        {
+          "desig": "H2",
+          "pin": "16"
+        },
+        {
+          "desig": "U1",
+          "pin": "P213/XTAL"
+        },
+        {
+          "desig": "X2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "P301",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "5"
+        },
+        {
+          "desig": "U1",
+          "pin": "P301"
+        }
+      ]
+    },
+    {
+      "name": "P302",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "6"
+        },
+        {
+          "desig": "U1",
+          "pin": "P302"
+        }
+      ]
+    },
+    {
+      "name": "P402",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "18"
+        },
+        {
+          "desig": "R4",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "P402"
+        }
+      ]
+    },
+    {
+      "name": "P403",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "17"
+        },
+        {
+          "desig": "U1",
+          "pin": "P403"
+        }
+      ]
+    },
+    {
+      "name": "P408",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "13"
+        },
+        {
+          "desig": "U1",
+          "pin": "P408"
+        }
+      ]
+    },
+    {
+      "name": "P409",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "14"
+        },
+        {
+          "desig": "U1",
+          "pin": "P409"
+        }
+      ]
+    },
+    {
+      "name": "P500",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H3",
+          "pin": "11"
+        },
+        {
+          "desig": "U1",
+          "pin": "P500"
+        }
+      ]
+    },
+    {
+      "name": "P814_USB_DP",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "10"
+        },
+        {
+          "desig": "U1",
+          "pin": "P814/USB_DP"
+        },
+        {
+          "desig": "USB1",
+          "pin": "DP1"
+        },
+        {
+          "desig": "USB1",
+          "pin": "DP2"
+        }
+      ]
+    },
+    {
+      "name": "P815_USB_DM",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "11"
+        },
+        {
+          "desig": "U1",
+          "pin": "P815/USB_DM"
+        },
+        {
+          "desig": "USB1",
+          "pin": "DN2"
+        },
+        {
+          "desig": "USB1",
+          "pin": "DN1"
+        }
+      ]
+    },
+    {
+      "name": "SWCLK",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H1",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "P300/SWCLK"
+        }
+      ]
+    },
+    {
+      "name": "SWDIO",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H1",
+          "pin": "3"
+        },
+        {
+          "desig": "U1",
+          "pin": "P108/SWDIO"
+        }
+      ]
+    },
+    {
+      "name": "USB_VBUS",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "H2",
+          "pin": "12"
+        },
+        {
+          "desig": "R2",
+          "pin": "1"
+        },
+        {
+          "desig": "R5",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "P407"
+        }
+      ]
+    },
+    {
+      "name": "XCIN",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "C5",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "XCIN"
+        },
+        {
+          "desig": "X1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "XOUT",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "C6",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "XCOUT"
+        },
+        {
+          "desig": "X1",
+          "pin": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,736 @@
+{
+  "schema": "mg-import-evidence/1",
+  "name": "openemg",
+  "created_at": "2026-12-21T03:20:31.990Z",
+  "eprj3": {
+    "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/imported/openemg/source/OpenEMG-MAIN-V1.0B.eprj3",
+    "format": "folder"
+  },
+  "source": {
+    "mode": "copy",
+    "sha256": "8a758fc92c13fbe82faeb2da3125ef5481830a14098121e8dbd22aaa674aeabe",
+    "files": 9,
+    "bytes": 7616385
+  },
+  "tool": {
+    "name": "lceda-pro",
+    "version": "4.1.128.eafc08c8",
+    "wrapper": "plugin/stage-s4/lib/bridge.js",
+    "mode": "headless"
+  },
+  "spec": {
+    "version": "v1",
+    "file": "board/spec/v1.json",
+    "hash": "sha256:bb9c52b7e8f7dde1",
+    "locked": false,
+    "mode": "review"
+  },
+  "project": {
+    "boards": [
+      {
+        "uuid": "76bf39873648e8f1",
+        "title": "OPEN-EMG-MAIN-V1.0",
+        "zIndex": 1
+      }
+    ],
+    "schematics": [
+      {
+        "uuid": "e95b3bbaf24f35aa",
+        "name": "OPEN-EMG-MAIN-V1.0",
+        "board": "76bf39873648e8f1"
+      }
+    ],
+    "sheets": [
+      {
+        "name": "P00_Block_Diagram",
+        "title": "P00_Block_Diagram",
+        "schematic": "OPEN-EMG-MAIN-V1.0"
+      },
+      {
+        "name": "P01_POWER_TREE",
+        "title": "P01_POWER_TREE",
+        "schematic": "OPEN-EMG-MAIN-V1.0"
+      },
+      {
+        "name": "P02_POWER",
+        "title": "P02_POWER",
+        "schematic": "OPEN-EMG-MAIN-V1.0"
+      },
+      {
+        "name": "P03_MCU_BLE_IMU",
+        "title": "P03_MCU_BLE_IMU",
+        "schematic": "OPEN-EMG-MAIN-V1.0"
+      },
+      {
+        "name": "P04_History",
+        "title": "P04_History",
+        "schematic": "OPEN-EMG-MAIN-V1.0"
+      }
+    ],
+    "pcbs": [
+      {
+        "uuid": "c8ef48747a911357",
+        "title": "OPEN-EMG-MAIN-V1.0",
+        "board": "76bf39873648e8f1",
+        "file": "pcb/OPEN-EMG-MAIN-V1.0.epcb2"
+      }
+    ],
+    "panels": []
+  },
+  "counts": {
+    "parts": 139,
+    "pins": 476,
+    "pinsConnected": 429,
+    "nets": 110,
+    "bomRows": 63,
+    "sheets": 5,
+    "rails": 5,
+    "regulators": 3
+  },
+  "power_tree": {
+    "explicit": [
+      {
+        "key": "VCC_4V2",
+        "voltage": 4.2,
+        "net": "VCC_4V2"
+      },
+      {
+        "key": "VDD_3V3",
+        "voltage": 3.3,
+        "net": "VDD_3V3"
+      }
+    ],
+    "rails": {
+      "VCC_4V2": {
+        "net": "VCC_4V2",
+        "kind": "unknown",
+        "vout": 4.2,
+        "vin": null,
+        "order": 0,
+        "regulator": null,
+        "regulator_pin": null
+      },
+      "VDD_3V3": {
+        "net": "VDD_3V3",
+        "kind": "regulator",
+        "vout": 3.3,
+        "vin": "VCC_4V2",
+        "order": 1,
+        "regulator": "U10",
+        "regulator_pin": "OUT"
+      },
+      "GND": {
+        "net": "GND",
+        "kind": "ground",
+        "vout": null,
+        "vin": null,
+        "order": null,
+        "regulator": null,
+        "regulator_pin": null
+      },
+      "+2V5": {
+        "net": "+2V5",
+        "kind": "regulator",
+        "vout": 2.5,
+        "vin": "VDD_3V3",
+        "order": 2,
+        "regulator": "U5",
+        "regulator_pin": "OUT+"
+      },
+      "-2V5": {
+        "net": "-2V5",
+        "kind": "regulator",
+        "vout": -2.5,
+        "vin": "VDD_3V3",
+        "order": 2,
+        "regulator": "U5",
+        "regulator_pin": "OUT–"
+      }
+    },
+    "unknownVoltageRails": [],
+    "regulatorCandidates": [
+      {
+        "desig": "U1",
+        "inPins": [
+          {
+            "pin": "IN",
+            "net": "$3N108"
+          }
+        ],
+        "outPins": [
+          {
+            "pin": "OUT",
+            "net": "VOUT"
+          },
+          {
+            "pin": "OUT@11",
+            "net": "VOUT"
+          }
+        ],
+        "reason": "输出脚网络不在已知电压轨中（网络名无电压标记，且未用 --rails 指定该网络电压）"
+      }
+    ],
+    "undeterminedNets": [],
+    "notes": []
+  },
+  "library": {
+    "partsDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/data/parts",
+    "records": 26,
+    "partsWithLcsc": 127,
+    "hit": [
+      {
+        "desig": "R10",
+        "lcsc": "C25905"
+      },
+      {
+        "desig": "R11",
+        "lcsc": "C25905"
+      },
+      {
+        "desig": "U10",
+        "lcsc": "C404027"
+      },
+      {
+        "desig": "U14",
+        "lcsc": "C2977777"
+      },
+      {
+        "desig": "USB2",
+        "lcsc": "C2765186"
+      }
+    ],
+    "missing": [
+      {
+        "desig": "C1",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C2",
+        "lcsc": "C5137468"
+      },
+      {
+        "desig": "C3",
+        "lcsc": "C5137468"
+      },
+      {
+        "desig": "C4",
+        "lcsc": "C282242"
+      },
+      {
+        "desig": "C5",
+        "lcsc": "C7472948"
+      },
+      {
+        "desig": "C6",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C7",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C8",
+        "lcsc": "C7472948"
+      },
+      {
+        "desig": "C9",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C10",
+        "lcsc": "C282242"
+      },
+      {
+        "desig": "C44",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C45",
+        "lcsc": "C272875"
+      },
+      {
+        "desig": "C46",
+        "lcsc": "C76898"
+      },
+      {
+        "desig": "C47",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C48",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C49",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C75",
+        "lcsc": "C7472948"
+      },
+      {
+        "desig": "C76",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C77",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C78",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C79",
+        "lcsc": "C106200"
+      },
+      {
+        "desig": "C80",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C81",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C82",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C83",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C84",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C85",
+        "lcsc": "C106201"
+      },
+      {
+        "desig": "C86",
+        "lcsc": "C106201"
+      },
+      {
+        "desig": "C87",
+        "lcsc": "C106201"
+      },
+      {
+        "desig": "C88",
+        "lcsc": "C106201"
+      },
+      {
+        "desig": "C89",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C90",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C91",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C92",
+        "lcsc": "C119050"
+      },
+      {
+        "desig": "C93",
+        "lcsc": "C7472948"
+      },
+      {
+        "desig": "C94",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C95",
+        "lcsc": "C7472948"
+      },
+      {
+        "desig": "C96",
+        "lcsc": "C7472948"
+      },
+      {
+        "desig": "C97",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C98",
+        "lcsc": "C6119795"
+      },
+      {
+        "desig": "C99",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C100",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C101",
+        "lcsc": "C170151"
+      },
+      {
+        "desig": "C102",
+        "lcsc": "C170151"
+      },
+      {
+        "desig": "C103",
+        "lcsc": "C85858"
+      },
+      {
+        "desig": "C104",
+        "lcsc": "C307452"
+      },
+      {
+        "desig": "C105",
+        "lcsc": "C76898"
+      },
+      {
+        "desig": "CN1",
+        "lcsc": "C41360986"
+      },
+      {
+        "desig": "CN2",
+        "lcsc": "C41360986"
+      },
+      {
+        "desig": "CN3",
+        "lcsc": "C393944"
+      },
+      {
+        "desig": "D1",
+        "lcsc": "C89185"
+      },
+      {
+        "desig": "F1",
+        "lcsc": "C70179"
+      },
+      {
+        "desig": "H1",
+        "lcsc": "C54950607"
+      },
+      {
+        "desig": "L1",
+        "lcsc": "C127620"
+      },
+      {
+        "desig": "L2",
+        "lcsc": "C910650"
+      },
+      {
+        "desig": "L3",
+        "lcsc": "C86132"
+      },
+      {
+        "desig": "L4",
+        "lcsc": "C86083"
+      },
+      {
+        "desig": "L5",
+        "lcsc": "C13818"
+      },
+      {
+        "desig": "L6",
+        "lcsc": "C1030"
+      },
+      {
+        "desig": "L7",
+        "lcsc": "C97000"
+      },
+      {
+        "desig": "LED1",
+        "lcsc": "C965883"
+      },
+      {
+        "desig": "LED2",
+        "lcsc": "C55072291"
+      },
+      {
+        "desig": "LED4",
+        "lcsc": "C51933293"
+      },
+      {
+        "desig": "Q1",
+        "lcsc": "C20069125"
+      },
+      {
+        "desig": "Q2",
+        "lcsc": "C15127"
+      },
+      {
+        "desig": "Q3",
+        "lcsc": "C15127"
+      },
+      {
+        "desig": "Q4",
+        "lcsc": "C20069125"
+      },
+      {
+        "desig": "Q5",
+        "lcsc": "C236887"
+      },
+      {
+        "desig": "R1",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R2",
+        "lcsc": "C102746"
+      },
+      {
+        "desig": "R3",
+        "lcsc": "C11702"
+      },
+      {
+        "desig": "R4",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R5",
+        "lcsc": "C25764"
+      },
+      {
+        "desig": "R6",
+        "lcsc": "C25741"
+      },
+      {
+        "desig": "R8",
+        "lcsc": "C11702"
+      },
+      {
+        "desig": "R9",
+        "lcsc": "C11702"
+      },
+      {
+        "desig": "R12",
+        "lcsc": "C852709"
+      },
+      {
+        "desig": "R13",
+        "lcsc": "C852709"
+      },
+      {
+        "desig": "R14",
+        "lcsc": "C17168"
+      },
+      {
+        "desig": "R15",
+        "lcsc": "C17168"
+      },
+      {
+        "desig": "R16",
+        "lcsc": "C17168"
+      },
+      {
+        "desig": "R17",
+        "lcsc": "C2906861"
+      },
+      {
+        "desig": "R18",
+        "lcsc": "C25741"
+      },
+      {
+        "desig": "R19",
+        "lcsc": "C2906861"
+      },
+      {
+        "desig": "R20",
+        "lcsc": "C11702"
+      },
+      {
+        "desig": "R21",
+        "lcsc": "C25741"
+      },
+      {
+        "desig": "R22",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R23",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R24",
+        "lcsc": "C17168"
+      },
+      {
+        "desig": "R25",
+        "lcsc": "C36157922"
+      },
+      {
+        "desig": "R26",
+        "lcsc": "C25792"
+      },
+      {
+        "desig": "R27",
+        "lcsc": "C25792"
+      },
+      {
+        "desig": "R28",
+        "lcsc": "C25900"
+      },
+      {
+        "desig": "R29",
+        "lcsc": "C25117"
+      },
+      {
+        "desig": "R30",
+        "lcsc": "C852711"
+      },
+      {
+        "desig": "R32",
+        "lcsc": "C2906861"
+      },
+      {
+        "desig": "R33",
+        "lcsc": "C25741"
+      },
+      {
+        "desig": "R34",
+        "lcsc": "C861070"
+      },
+      {
+        "desig": "R35",
+        "lcsc": "C25743"
+      },
+      {
+        "desig": "R36",
+        "lcsc": "C25741"
+      },
+      {
+        "desig": "R37",
+        "lcsc": "C25900"
+      },
+      {
+        "desig": "R38",
+        "lcsc": "C25900"
+      },
+      {
+        "desig": "R39",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R40",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R41",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R42",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R43",
+        "lcsc": "C17168"
+      },
+      {
+        "desig": "R44",
+        "lcsc": "C17168"
+      },
+      {
+        "desig": "R45",
+        "lcsc": "C2906861"
+      },
+      {
+        "desig": "R46",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "R47",
+        "lcsc": "C114765"
+      },
+      {
+        "desig": "RF1",
+        "lcsc": "C496552"
+      },
+      {
+        "desig": "SW1",
+        "lcsc": "C393942"
+      },
+      {
+        "desig": "U1",
+        "lcsc": "C575586"
+      },
+      {
+        "desig": "U3",
+        "lcsc": "C126672"
+      },
+      {
+        "desig": "U5",
+        "lcsc": "C473398"
+      },
+      {
+        "desig": "U7",
+        "lcsc": "C1337280"
+      },
+      {
+        "desig": "U8",
+        "lcsc": "C22466350"
+      },
+      {
+        "desig": "U9",
+        "lcsc": "C917079"
+      },
+      {
+        "desig": "X1",
+        "lcsc": "C515348"
+      },
+      {
+        "desig": "X5",
+        "lcsc": "C7500573"
+      },
+      {
+        "desig": "X6",
+        "lcsc": "C18214312"
+      }
+    ],
+    "partsWithoutLcsc": [
+      "R31",
+      "TP1",
+      "TP2",
+      "TP3",
+      "TP4",
+      "TP5",
+      "TP6",
+      "TP7",
+      "TP8",
+      "TP9",
+      "TP10",
+      "U4"
+    ]
+  },
+  "sheet_binding": {
+    "bound": 0,
+    "total": 139,
+    "note": "网表导出不含页绑定；parts[].sheet=null，sheets[].instances 留空"
+  },
+  "pins_note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取；kind 一律 passive、source 记 footprint 档",
+  "evidence_source": {
+    "netlist": "lceda-pro headless CLI: getNetlist(JLCEDA)",
+    "protel2": "lceda-pro headless CLI: getNetlist(Protel2)",
+    "bom": "lceda-pro headless CLI: getBom(csv)"
+  },
+  "draft_checks": {
+    "ok": true,
+    "hard_failures": [],
+    "soft": [],
+    "total": 6,
+    "note": "validateDraft（S1 草稿检查）；导入板是 review-mode 草稿，不跑锁定检查（20.sheet_binding/18.net_members_defined 等会因 sheet/引脚缺 datasheet 四要素而挡锁）"
+  },
+  "verification": {
+    "round_trip_ok": true,
+    "round_trip_match_rate": 100,
+    "cross_format_ok": true,
+    "bom_ok": true,
+    "recheck": {
+      "netlist_identical": true,
+      "protel2_identical": true,
+      "bom_identical": true
+    }
+  }
+}

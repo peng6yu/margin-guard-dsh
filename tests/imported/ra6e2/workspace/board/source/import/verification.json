@@ -1,0 +1,82 @@
+{
+  "schema": "mg-import-verification/1",
+  "created_at": "2026-12-21T03:21:44.816Z",
+  "spec_hash_in_memory": "sha256:df0058dc61ed984c",
+  "spec_hash_on_disk": "sha256:df0058dc61ed984c",
+  "round_trip": {
+    "ok": true,
+    "matchRate": 100,
+    "compared": {
+      "components": 35,
+      "pins": 173,
+      "connectedPins": 170,
+      "nets": 46,
+      "specParts": 35,
+      "specNets": 46,
+      "specEdges": 170
+    },
+    "mismatchCount": 0,
+    "mismatches": {
+      "missingParts": [],
+      "extraParts": [],
+      "pinIssues": [],
+      "missingEdges": [],
+      "extraEdges": [],
+      "missingNets": [],
+      "extraNets": []
+    }
+  },
+  "cross_format": {
+    "ok": true,
+    "jlc": {
+      "components": 35,
+      "connectedPins": 170,
+      "nets": 46
+    },
+    "protel": {
+      "components": 35,
+      "connectedPins": 170,
+      "nets": 46
+    },
+    "onlyInJlc": [],
+    "onlyInProtel": [],
+    "differenceCount": 0,
+    "netNames": {
+      "onlyInJlc": [],
+      "onlyInProtel": []
+    },
+    "designators": {
+      "onlyInJlc": [],
+      "onlyInProtel": []
+    }
+  },
+  "bom": {
+    "ok": true,
+    "bomRows": 20,
+    "bomDesignators": 32,
+    "netlistDesignators": 35,
+    "missingInBom": [
+      "H1",
+      "H2",
+      "H3"
+    ],
+    "extraInBom": [],
+    "lcscConflicts": []
+  },
+  "recheck": {
+    "netlist_identical": true,
+    "protel2_identical": true,
+    "bom_identical": true,
+    "first": {
+      "netlist": "7ac62c1f173da237f466330055fbdf6c0999aa28a35ddead1e634421727c7f7b",
+      "protel2": "95b93ae952227f13e15fc6624ed7364eb52b40300e4da75641bad3a820034e99",
+      "bom": "fc7f96925523eb11b2f150e56061a15642cde88b12afba51fdfe0ba3e1ee6e5f"
+    },
+    "second": {
+      "netlist": "7ac62c1f173da237f466330055fbdf6c0999aa28a35ddead1e634421727c7f7b",
+      "protel2": "95b93ae952227f13e15fc6624ed7364eb52b40300e4da75641bad3a820034e99",
+      "bom": "fc7f96925523eb11b2f150e56061a15642cde88b12afba51fdfe0ba3e1ee6e5f"
+    },
+    "timing_ms": 13115
+  }
+}

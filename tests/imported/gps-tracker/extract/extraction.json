@@ -1,0 +1,48 @@
+{
+  "schema": "mg-import-extraction/1",
+  "tool": {
+    "name": "lceda-pro",
+    "version": "4.1.128.eafc08c8",
+    "banner": "JLCEDA Pro 4.1.128.eafc08c8",
+    "wrapper": "plugin/stage-s4/lib/bridge.js",
+    "mode": "headless"
+  },
+  "env": {
+    "ELECTRON_DISABLE_SANDBOX": "1",
+    "HOME": "临时 LCEDA_PRO_HOME",
+    "TMPDIR": "临时目录",
+    "DISPLAY": ":90",
+    "xvfbSpawned": true
+  },
+  "calls": [
+    {
+      "step": "open",
+      "call": "bridge.withProject(eprj3File, fn) → lceda-pro open --headless <eprj3>",
+      "args": {
+        "eprj3File": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/imported/gps-tracker/source/nrf52840 gps tracker.eprj3"
+      }
+    },
+    {
+      "step": "netlist",
+      "call": "bridge.getNetlist(sessionId, { netlistType: \"JLCEDA\", fileName: \"netlist\" })",
+      "file": "netlist_JLCEDA.json",
+      "bytes": 114084,
+      "sha256": "1a719e0df40c5df979ddf996bcc2ab648f5c31bede875c3a0bad9ce01bdddfb8"
+    },
+    {
+      "step": "netlist-cross",
+      "call": "bridge.getNetlist(sessionId, { netlistType: \"Protel2\", fileName: \"netlist\" })",
+      "file": "netlist_Protel2.net",
+      "bytes": 36754,
+      "sha256": "f933f906dc0bc83cb8e07ab913b37aea3ffa71ac1e9cea9a3a5e97f9b78cd9a7"
+    },
+    {
+      "step": "bom",
+      "call": "bridge.getBom(sessionId, { fileType: \"csv\", fileName: \"bom\" })",
+      "file": "bom.csv",
+      "bytes": 1599,
+      "sha256": "910cc544999076ac638da3561e22b704be6dcacb5384435cf32f7565071c7375"
+    }
+  ],
+  "timing_ms": 13973
+}

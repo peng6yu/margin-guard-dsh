@@ -1,0 +1,2330 @@
+{
+  "ok": false,
+  "spec_version": "v1",
+  "spec_hash": "sha256:0d43b13582f61b5e",
+  "computed_at": "2026-12-21T03:21:25.190Z",
+  "tool": "margin-guard-dsh/plugin/stage-s6",
+  "ruleset": "S6-gates-v1",
+  "spec_path": "board/spec/v1.json",
+  "spec_selection": {
+    "verified": false,
+    "manifest": null,
+    "note": "未找到带有效 manifest 的锁定规格；使用最高版本未锁定草稿 v1（未通过 manifest 哈希校验）"
+  },
+  "data": {
+    "parts_dir": "data/parts",
+    "prices": "data/prices/cny-latest.json",
+    "prices_ok": true,
+    "fab": "data/fab/capability.json",
+    "fab_ok": true
+  },
+  "summary": {
+    "gates": 6,
+    "pass": 0,
+    "fail": 2,
+    "undetermined": 4,
+    "errors": 0
+  },
+  "gates": [
+    {
+      "id": "G1",
+      "title": "功能正确",
+      "required": true,
+      "verdict": "fail",
+      "items": [
+        {
+          "id": "G1.pin_coverage",
+          "check": "非 NC 引脚全部接入网表且单网归属",
+          "verdict": "fail",
+          "detail": "发现 13 个引脚/网表问题：M1.D20; M1.D10; U2B.ADC3; U2B.ADC2; U2B.ADC1; U4.1PPS; U4.RESERVED; U4.ANTON; U4.VCC_RF; U4.RESERVED@15; U4.RESERVED@16; U4.RESERVED@17 …",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "measured": {
+            "checked_pins": 140,
+            "problems": 13
+          },
+          "required": true
+        },
+        {
+          "id": "G1.blocks",
+          "check": "块实例的典型应用需求全部满足",
+          "verdict": "undetermined",
+          "detail": "spec.blocks.instances 缺失或为空，无块实例可核对",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "title": "电气裕量",
+      "required": true,
+      "verdict": "fail",
+      "items": [
+        {
+          "id": "G2.A.ANT1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "ANT1 的 lcsc=null 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "ANT1",
+          "required": true
+        },
+        {
+          "id": "G2.A.C1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C1 的最大额定 25V（parameters.voltage_rating (rated)）已知，但工作电压未知（引脚所在网络不在 power_tree 中，且 spec.parts.C1.params 未给出工作电压）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/parts/C15850.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C1",
+          "measured": {
+            "abs_max_v": 25,
+            "working_v": null,
+            "derating": 0.8
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C2",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "C2 工作电压 3.3V ≤ 25V × 0.8 = 20V（占比 13.2% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 21,
+              "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "A",
+          "target": "C2",
+          "measured": {
+            "abs_max_v": 25,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.3,
+            "working_source": "rail 3.3V_AON (3.3V_AON)",
+            "derating": 0.8,
+            "allowed_v": 20,
+            "ratio_pct": 13.2,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C3",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C3 的 lcsc=\"C1779\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C3",
+          "required": true
+        },
+        {
+          "id": "G2.A.C4",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C4 的 lcsc=\"C1711\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C4",
+          "required": true
+        },
+        {
+          "id": "G2.A.C5",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C5 的 lcsc=\"C1711\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C5",
+          "required": true
+        },
+        {
+          "id": "G2.A.C6",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C6 的 lcsc=\"C1711\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C6",
+          "required": true
+        },
+        {
+          "id": "G2.A.C7",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "C7 工作电压 3.3V ≤ 25V × 0.8 = 20V（占比 13.2% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 21,
+              "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "--rails 3.3V_SW=3.3（导入 CLI 参数；网表网络 3.3V_SW） | user_stated"
+            }
+          ],
+          "rule": "A",
+          "target": "C7",
+          "measured": {
+            "abs_max_v": 25,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.3,
+            "working_source": "rail 3.3V_SW (3.3V_SW)",
+            "derating": 0.8,
+            "allowed_v": 20,
+            "ratio_pct": 13.2,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C8",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C8 的 lcsc=\"C1711\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C8",
+          "required": true
+        },
+        {
+          "id": "G2.A.C9",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C9 的 lcsc=\"C1711\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C9",
+          "required": true
+        },
+        {
+          "id": "G2.A.C10",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "C10 工作电压 3.3V ≤ 25V × 0.8 = 20V（占比 13.2% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": 21,
+              "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "A",
+          "target": "C10",
+          "measured": {
+            "abs_max_v": 25,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.3,
+            "working_source": "rail 3.3V_AON (3.3V_AON)",
+            "derating": 0.8,
+            "allowed_v": 20,
+            "ratio_pct": 13.2,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.C11",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C11 的 lcsc=\"C77447\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C11",
+          "required": true
+        },
+        {
+          "id": "G2.A.C12",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C12 的 lcsc=\"C77447\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C12",
+          "required": true
+        },
+        {
+          "id": "G2.A.C13",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "C13 的 lcsc=\"C28323\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "C13",
+          "required": true
+        },
+        {
+          "id": "G2.A.J1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "J1 的 lcsc=\"C5159618\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "J1",
+          "required": true
+        },
+        {
+          "id": "G2.A.J2",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "J2 的 lcsc=\"C9900004566\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "J2",
+          "required": true
+        },
+        {
+          "id": "G2.A.M1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "M1 的 lcsc=null 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "M1",
+          "required": true
+        },
+        {
+          "id": "G2.A.R1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R1 的 lcsc=\"C20165746\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R1",
+          "required": true
+        },
+        {
+          "id": "G2.A.R2",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R2 的 lcsc=\"C2904521\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R2",
+          "required": true
+        },
+        {
+          "id": "G2.A.R3",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R3 的 lcsc=\"C2904521\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R3",
+          "required": true
+        },
+        {
+          "id": "G2.A.R5",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R5 的 lcsc=\"C22935\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R5",
+          "required": true
+        },
+        {
+          "id": "G2.A.R6",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R6 的 lcsc=\"C22935\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R6",
+          "required": true
+        },
+        {
+          "id": "G2.A.R8",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R8 的 lcsc=\"C2904521\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R8",
+          "required": true
+        },
+        {
+          "id": "G2.A.R9",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R9 的 lcsc=\"C2904521\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R9",
+          "required": true
+        },
+        {
+          "id": "G2.A.R10",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "R10 工作电压 3.3V ≤ 75V × 0.8 = 60V（占比 4.4% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": "4-5",
+              "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "A",
+          "target": "R10",
+          "measured": {
+            "abs_max_v": 75,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.3,
+            "working_source": "rail 3.3V_AON (3.3V_AON)",
+            "derating": 0.8,
+            "allowed_v": 60,
+            "ratio_pct": 4.4,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.R11",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "R11 工作电压 3.3V ≤ 75V × 0.8 = 60V（占比 4.4% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": "4-5",
+              "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "A",
+          "target": "R11",
+          "measured": {
+            "abs_max_v": 75,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.3,
+            "working_source": "rail 3.3V_AON (3.3V_AON)",
+            "derating": 0.8,
+            "allowed_v": 60,
+            "ratio_pct": 4.4,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.R12",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "pass",
+          "detail": "R12 工作电压 3.3V ≤ 75V × 0.8 = 60V（占比 4.4% ≤ 80%，来源 parameters.voltage_rating (rated)）",
+          "evidence": [
+            {
+              "file": "",
+              "page": "4-5",
+              "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "A",
+          "target": "R12",
+          "measured": {
+            "abs_max_v": 75,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.3,
+            "working_source": "rail 3.3V_AON (3.3V_AON)",
+            "derating": 0.8,
+            "allowed_v": 60,
+            "ratio_pct": 4.4,
+            "allowed_pct": 80
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.R14",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "R14 的最大额定 75V（parameters.voltage_rating (rated)）已知，但工作电压未知（引脚所在网络不在 power_tree 中，且 spec.parts.R14.params 未给出工作电压）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/parts/C21190.json"
+            }
+          ],
+          "rule": "A",
+          "target": "R14",
+          "measured": {
+            "abs_max_v": 75,
+            "working_v": null,
+            "derating": 0.8
+          },
+          "required": true
+        },
+        {
+          "id": "G2.A.SW2",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "SW2 的 lcsc=null 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "SW2",
+          "required": true
+        },
+        {
+          "id": "G2.A.SW3",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "SW3 的 lcsc=null 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "SW3",
+          "required": true
+        },
+        {
+          "id": "G2.A.U1",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "U1 的 lcsc=\"C841192\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "U1",
+          "required": true
+        },
+        {
+          "id": "G2.A.U2A",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "U2A 的 lcsc=\"C189624\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "U2A",
+          "required": true
+        },
+        {
+          "id": "G2.A.U2B",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "U2B 的 lcsc=\"C15134\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "U2B",
+          "required": true
+        },
+        {
+          "id": "G2.A.U3",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "U3 的 lcsc=\"C97521\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "U3",
+          "required": true
+        },
+        {
+          "id": "G2.A.U4",
+          "check": "规则 A：工作电压 ≤ 绝对最大额定 × 降额",
+          "verdict": "undetermined",
+          "detail": "U4 的 lcsc=\"C2838031\" 不在器件库中，无法取得绝对最大额定值",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "A",
+          "target": "U4",
+          "required": true
+        },
+        {
+          "id": "G2.B.U1.VIN",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U1:VIN（网 VBAT，轨电压 未知） 去耦电容 1 颗，但有效容值无法完全确定：C1 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail VBAT vmax=null"
+            }
+          ],
+          "rule": "B",
+          "target": "U1:VIN",
+          "measured": {
+            "net": "VBAT",
+            "caps": [
+              {
+                "cap": "C1",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C1 缺 dc_bias_curve"
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": null
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U1.VOUT",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U1:VOUT（网 3.3V_AON，轨电压 3.3V） 去耦电容 5 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C5 缺 dc_bias_curve; C6 缺 dc_bias_curve; C10 缺 dc_bias_curve; C13 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON vmax=3.3"
+            }
+          ],
+          "rule": "B",
+          "target": "U1:VOUT",
+          "measured": {
+            "net": "3.3V_AON",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C5",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C5 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C6",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C6 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C10",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C10 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              }
+            ],
+            "count": 5,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U2A.VDD",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U2A:VDD（网 3.3V_AON，轨电压 3.3V） 去耦电容 5 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C5 缺 dc_bias_curve; C6 缺 dc_bias_curve; C10 缺 dc_bias_curve; C13 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON vmax=3.3"
+            }
+          ],
+          "rule": "B",
+          "target": "U2A:VDD",
+          "measured": {
+            "net": "3.3V_AON",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C5",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C5 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C6",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C6 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C10",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C10 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              }
+            ],
+            "count": 5,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U2A.VDDIO",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U2A:VDDIO（网 3.3V_AON，轨电压 3.3V） 去耦电容 5 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C5 缺 dc_bias_curve; C6 缺 dc_bias_curve; C10 缺 dc_bias_curve; C13 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON vmax=3.3"
+            }
+          ],
+          "rule": "B",
+          "target": "U2A:VDDIO",
+          "measured": {
+            "net": "3.3V_AON",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C5",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C5 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C6",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C6 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C10",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C10 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              }
+            ],
+            "count": 5,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U2B.VDD_IO",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U2B:VDD_IO（网 3.3V_AON，轨电压 3.3V） 去耦电容 5 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C5 缺 dc_bias_curve; C6 缺 dc_bias_curve; C10 缺 dc_bias_curve; C13 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON vmax=3.3"
+            }
+          ],
+          "rule": "B",
+          "target": "U2B:VDD_IO",
+          "measured": {
+            "net": "3.3V_AON",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C5",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C5 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C6",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C6 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C10",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C10 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              }
+            ],
+            "count": 5,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U2B.VDD",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U2B:VDD（网 3.3V_AON，轨电压 3.3V） 去耦电容 5 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C5 缺 dc_bias_curve; C6 缺 dc_bias_curve; C10 缺 dc_bias_curve; C13 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON vmax=3.3"
+            }
+          ],
+          "rule": "B",
+          "target": "U2B:VDD",
+          "measured": {
+            "net": "3.3V_AON",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C5",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C5 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C6",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C6 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C10",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C10 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              }
+            ],
+            "count": 5,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U3.VCC",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U3:VCC（网 3.3V_AON，轨电压 3.3V） 去耦电容 5 颗，但有效容值无法完全确定：C2 缺 dc_bias_curve; C5 缺 dc_bias_curve; C6 缺 dc_bias_curve; C10 缺 dc_bias_curve; C13 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON vmax=3.3"
+            }
+          ],
+          "rule": "B",
+          "target": "U3:VCC",
+          "measured": {
+            "net": "3.3V_AON",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C5",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C5 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C6",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C6 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C10",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C10 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              }
+            ],
+            "count": 5,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U4.VCC",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "undetermined",
+          "detail": "U4:VCC（网 3.3V_SW，轨电压 3.3V） 去耦电容 3 颗，但有效容值无法完全确定：C7 缺 dc_bias_curve; C8 缺 dc_bias_curve; C11 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_SW vmax=3.3"
+            }
+          ],
+          "rule": "B",
+          "target": "U4:VCC",
+          "measured": {
+            "net": "3.3V_SW",
+            "caps": [
+              {
+                "cap": "C7",
+                "nominal_f": 0.000009999999999999999,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C7 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C8",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C8 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C11",
+                "nominal_f": 3.3e-11,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C11 缺 dc_bias_curve"
+              }
+            ],
+            "count": 3,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.U4.VCC_RF",
+          "check": "规则 B：IC 电源引脚有对 GND 的去耦电容且有效容值达标",
+          "verdict": "fail",
+          "detail": "U4:VCC_RF 电源引脚未连接任何网表，无去耦电容",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "B",
+          "target": "U4:VCC_RF",
+          "measured": {
+            "net": null,
+            "caps": [],
+            "count": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C1",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "undetermined",
+          "detail": "C1 额定电压 25V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C1.params 补工作电压或电源轨）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/parts/C15850.json"
+            }
+          ],
+          "rule": "B",
+          "target": "C1",
+          "measured": {
+            "rated_v": 25,
+            "working_v": null,
+            "derate": 0.5
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C2",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C2 工作电压 3.3V ≤ 额定 25V × 0.5 = 12.5V（占比 13.2%）",
+          "evidence": [
+            {
+              "file": "data/parts/C15850.json",
+              "quote": "rated 25V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "B",
+          "target": "C2",
+          "measured": {
+            "rated_v": 25,
+            "working_v": 3.3,
+            "working_net": "3.3V_AON",
+            "derate": 0.5,
+            "allowed_v": 12.5,
+            "ratio_pct": 13.2
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C3",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "undetermined",
+          "detail": "C3 额定电压 25V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C3.params 补工作电压或电源轨）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/parts/C1779.json"
+            }
+          ],
+          "rule": "B",
+          "target": "C3",
+          "measured": {
+            "rated_v": 25,
+            "working_v": null,
+            "derate": 0.5
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C4",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "undetermined",
+          "detail": "C4 额定电压 50V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C4.params 补工作电压或电源轨）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/parts/C1711.json"
+            }
+          ],
+          "rule": "B",
+          "target": "C4",
+          "measured": {
+            "rated_v": 50,
+            "working_v": null,
+            "derate": 0.5
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C5",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C5 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "evidence": [
+            {
+              "file": "data/parts/C1711.json",
+              "quote": "rated 50V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "B",
+          "target": "C5",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3.3V_AON",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C6",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C6 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "evidence": [
+            {
+              "file": "data/parts/C1711.json",
+              "quote": "rated 50V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "B",
+          "target": "C6",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3.3V_AON",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C7",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C7 工作电压 3.3V ≤ 额定 25V × 0.5 = 12.5V（占比 13.2%）",
+          "evidence": [
+            {
+              "file": "data/parts/C15850.json",
+              "quote": "rated 25V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "--rails 3.3V_SW=3.3（导入 CLI 参数；网表网络 3.3V_SW） | user_stated"
+            }
+          ],
+          "rule": "B",
+          "target": "C7",
+          "measured": {
+            "rated_v": 25,
+            "working_v": 3.3,
+            "working_net": "3.3V_SW",
+            "derate": 0.5,
+            "allowed_v": 12.5,
+            "ratio_pct": 13.2
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C8",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C8 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "evidence": [
+            {
+              "file": "data/parts/C1711.json",
+              "quote": "rated 50V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "--rails 3.3V_SW=3.3（导入 CLI 参数；网表网络 3.3V_SW） | user_stated"
+            }
+          ],
+          "rule": "B",
+          "target": "C8",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3.3V_SW",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C9",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "undetermined",
+          "detail": "C9 额定电压 50V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C9.params 补工作电压或电源轨）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/parts/C1711.json"
+            }
+          ],
+          "rule": "B",
+          "target": "C9",
+          "measured": {
+            "rated_v": 50,
+            "working_v": null,
+            "derate": 0.5
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C10",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C10 工作电压 3.3V ≤ 额定 25V × 0.5 = 12.5V（占比 13.2%）",
+          "evidence": [
+            {
+              "file": "data/parts/C15850.json",
+              "quote": "rated 25V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "B",
+          "target": "C10",
+          "measured": {
+            "rated_v": 25,
+            "working_v": 3.3,
+            "working_net": "3.3V_AON",
+            "derate": 0.5,
+            "allowed_v": 12.5,
+            "ratio_pct": 13.2
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C11",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C11 工作电压 3.3V ≤ 额定 100V × 0.5 = 50V（占比 3.3%）",
+          "evidence": [
+            {
+              "file": "data/parts/C77447.json",
+              "quote": "rated 100V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "--rails 3.3V_SW=3.3（导入 CLI 参数；网表网络 3.3V_SW） | user_stated"
+            }
+          ],
+          "rule": "B",
+          "target": "C11",
+          "measured": {
+            "rated_v": 100,
+            "working_v": 3.3,
+            "working_net": "3.3V_SW",
+            "derate": 0.5,
+            "allowed_v": 50,
+            "ratio_pct": 3.3
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C12",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "undetermined",
+          "detail": "C12 额定电压 100V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C12.params 补工作电压或电源轨）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/parts/C77447.json"
+            }
+          ],
+          "rule": "B",
+          "target": "C12",
+          "measured": {
+            "rated_v": 100,
+            "working_v": null,
+            "derate": 0.5
+          },
+          "required": true
+        },
+        {
+          "id": "G2.B.cap.C13",
+          "check": "规则 B：电容工作电压 ≤ 额定电压 × 降额系数",
+          "verdict": "pass",
+          "detail": "C13 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "evidence": [
+            {
+              "file": "data/parts/C28323.json",
+              "quote": "rated 50V (spec voltage_rating)"
+            },
+            {
+              "file": "board/spec/v1.json",
+              "quote": "model_derived"
+            }
+          ],
+          "rule": "B",
+          "target": "C13",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3.3V_AON",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.order.3.3V_AON",
+          "check": "规则 C：稳压轨 order 大于输入轨 order",
+          "verdict": "pass",
+          "detail": "3.3V_AON order 1 > 输入轨 VBAT order 0",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "C",
+          "target": "3.3V_AON",
+          "measured": {
+            "order": 1,
+            "vin": "VBAT",
+            "vin_order": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.cycles",
+          "check": "规则 C：电源树无环",
+          "verdict": "pass",
+          "detail": "电源树输入关系无环（3.3V_AON）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "C",
+          "target": null,
+          "measured": {
+            "cycle": null
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.en.3.3V_AON",
+          "check": "规则 C：稳压器 EN 由低阶轨/PGOOD 门控",
+          "verdict": "pass",
+          "detail": "U1.EN → VBAT：EN 直接由低阶轨 VBAT（order 0 < 1）驱动",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON regulator=U1 (rail.regulator=U1)"
+            }
+          ],
+          "rule": "C",
+          "target": "3.3V_AON",
+          "measured": {
+            "regulator": "U1",
+            "en_pin": "EN",
+            "net": "VBAT",
+            "via": "rail:VBAT"
+          },
+          "required": true
+        },
+        {
+          "id": "G2.C.dropout.3.3V_AON",
+          "check": "规则 C：LDO 输入轨 vmin − 输出轨 vmax ≥ dropout（有来源）",
+          "verdict": "undetermined",
+          "detail": "U1（\"C841192\"）不在器件库，无 dropout 数据",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "rule": "C",
+          "target": "3.3V_AON",
+          "measured": {
+            "regulator": "U1"
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "derating": 0.8,
+        "derating_source": "acceptance.G2.derating",
+        "cap_voltage_derating": 0.5,
+        "cap_voltage_derating_source": "default",
+        "default_min_capacitors": 1,
+        "default_min_effective_capacitance_f": 1e-7
+      }
+    },
+    {
+      "id": "G3",
+      "title": "精度",
+      "required": true,
+      "verdict": "undetermined",
+      "items": [
+        {
+          "id": "G3.tolerance",
+          "check": "验收口径给出输出电压容差",
+          "verdict": "undetermined",
+          "detail": "spec.acceptance.G3.vout_tolerance_pct 缺失，无法判定精度是否达标",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "acceptance.G3.vout_tolerance_pct=undefined"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G3.3.3V_AON",
+          "check": "最坏情况精度 ≤ 容差（RSS 同步报告）",
+          "verdict": "undetermined",
+          "detail": "U1：数据不足，缺 基准精度（vout_accuracy_over_temp_pct / vout_initial_accuracy_pct）、线性调整率（line_reg_pct 或 line_regulation_mv）、负载调整率（load_reg_pct 或 load_regulation）、温度精度/温漂（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct）；未找到线性调整率参数（line_reg_pct / line_regulation_mv / line_regulation）；未找到负载调整率参数（load_reg_pct / load_regulation_mv / load_regulation V/A）；未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "rail 3.3V_AON tolerance=null%"
+            }
+          ],
+          "target": "3.3V_AON",
+          "measured": {
+            "regulator": "U1",
+            "vout_v": 3.3,
+            "tolerance_pct": null,
+            "contributors": {
+              "base_pct": null,
+              "line_pct": null,
+              "load_pct": null,
+              "temp_pct": null
+            },
+            "worst_pct": null,
+            "rss_pct": null,
+            "missing": [
+              "基准精度（vout_accuracy_over_temp_pct / vout_initial_accuracy_pct）",
+              "线性调整率（line_reg_pct 或 line_regulation_mv）",
+              "负载调整率（load_reg_pct 或 load_regulation）",
+              "温度精度/温漂（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct）"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "tolerance_pct": null
+      }
+    },
+    {
+      "id": "G4",
+      "title": "成本",
+      "required": true,
+      "verdict": "undetermined",
+      "items": [
+        {
+          "id": "G4.budget",
+          "check": "验收口径给出 BOM 成本上限",
+          "verdict": "undetermined",
+          "detail": "spec.acceptance.G4.bom_total_max 缺失，无法判定成本是否达标",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json",
+              "quote": "acceptance.G4={}"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G4.snapshot",
+          "check": "价格快照带抓取时间",
+          "verdict": "pass",
+          "detail": "价格快照 fetched_at=2026-12-21T02:43:24.967Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "fetched_at=2026-12-21T02:43:24.967Z"
+            }
+          ],
+          "measured": {
+            "fetched_at": "2026-12-21T02:43:24.967Z"
+          },
+          "required": true
+        },
+        {
+          "id": "G4.bom",
+          "check": "BOM 成本 ≤ 上限",
+          "verdict": "undetermined",
+          "detail": "部分器件无法计价，无法得到完整 BOM 成本：ANT1（缺 lcsc 编号）；C1779（C3）不在价格快照；C1711（C4,C5,C6,C8,C9）不在价格快照；C77447（C11,C12）不在价格快照；C28323（C13）不在价格快照；C5159618（J1）不在价格快照；C9900004566（J2）不在价格快照；M1（缺 lcsc 编号）；C20165746（R1）不在价格快照；C2904521（R2,R3,R8,R9）不在价格快照；C22935（R5,R6）不在价格快照；SW2（缺 lcsc 编号） …（已计价部分 0.5786，仅供参考）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json"
+            },
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "measured": {
+            "lines": 3,
+            "total_cny": 0.5786,
+            "bom_total_max": null,
+            "unpriced": 18,
+            "currency": "CNY",
+            "fetched_at": "2026-12-21T02:43:24.967Z",
+            "known_partial_total_cny": 0.5786
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "bom_total_max": null
+      }
+    },
+    {
+      "id": "G5",
+      "title": "布线规则",
+      "required": true,
+      "verdict": "undetermined",
+      "items": [
+        {
+          "id": "G5.s4",
+          "check": "S4 布局检查 A1–A10 全过",
+          "verdict": "undetermined",
+          "detail": "缺少/无法解析 board/project/s4-report.json（ENOENT: no such file or directory, open '/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/imported/gps-tracker/workspace/board/project/s4-report.json'），无法核对 A1–A10",
+          "evidence": [
+            {
+              "file": "board/project/s4-report.json"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G5.s5",
+          "check": "S5 布线/DRC/制造文件检查通过",
+          "verdict": "undetermined",
+          "detail": "缺少/无法解析 board/route/s5-report.json，无法核对布线检查",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G5.drc",
+          "check": "DRC 0 违例且无未布通飞线",
+          "verdict": "undetermined",
+          "detail": "缺少 s5-report.json，DRC 状态未知",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G5.unrouted",
+          "check": "所有网络完全布通（unroutedEdges=0）",
+          "verdict": "undetermined",
+          "detail": "缺少 s5-report.json，未布通边数未知",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G5.ipc.3.3V_AON",
+          "check": "IPC-2221 功率网走线宽度满足载流",
+          "verdict": "undetermined",
+          "detail": "缺少 board/route/routes.json，无法取得 3.3V_AON 的实际走线宽度",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            }
+          ],
+          "target": "3.3V_AON",
+          "measured": {
+            "current_a": null
+          },
+          "required": true
+        },
+        {
+          "id": "G5.ipc.3.3V_SW",
+          "check": "IPC-2221 功率网走线宽度满足载流",
+          "verdict": "undetermined",
+          "detail": "缺少 board/route/routes.json，无法取得 3.3V_SW 的实际走线宽度",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            }
+          ],
+          "target": "3.3V_SW",
+          "measured": {
+            "current_a": null
+          },
+          "required": true
+        },
+        {
+          "id": "G5.ipc.VBAT",
+          "check": "IPC-2221 功率网走线宽度满足载流",
+          "verdict": "undetermined",
+          "detail": "缺少 board/route/routes.json，无法取得 VBAT 的实际走线宽度",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            }
+          ],
+          "target": "VBAT",
+          "measured": {
+            "current_a": null
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "ipc2221": {
+          "k_external": 0.048,
+          "k_internal": 0.024,
+          "dT_c": 10,
+          "dT_source": "default (10°C)",
+          "copper_oz": 1,
+          "thickness_mil": 1.378
+        },
+        "s4_expected": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8",
+          "A9",
+          "A10"
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "title": "可制造",
+      "required": true,
+      "verdict": "undetermined",
+      "items": [
+        {
+          "id": "G6.stock.NO_LCSC_ANT1",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "ANT1 未填写 lcsc 编号，无法查库存/生命周期",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "target": "NO_LCSC:ANT1",
+          "required": true
+        },
+        {
+          "id": "G6.stock.C15850",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C15850（C1,C2,C7,C10）库存 67345（prices.parts.C15850.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C15850]"
+            }
+          ],
+          "target": "C15850",
+          "measured": {
+            "stock": 67345,
+            "stock_source": "prices.parts.C15850.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": "2026-12-05",
+            "desigs": [
+              "C1",
+              "C2",
+              "C7",
+              "C10"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C1779",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C1779 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C1779]"
+            }
+          ],
+          "target": "C1779",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C1711",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C1711 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C1711]"
+            }
+          ],
+          "target": "C1711",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C77447",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C77447 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C77447]"
+            }
+          ],
+          "target": "C77447",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C28323",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C28323 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C28323]"
+            }
+          ],
+          "target": "C28323",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C5159618",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C5159618 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C5159618]"
+            }
+          ],
+          "target": "C5159618",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C9900004566",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C9900004566 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C9900004566]"
+            }
+          ],
+          "target": "C9900004566",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.NO_LCSC_M1",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "M1 未填写 lcsc 编号，无法查库存/生命周期",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "target": "NO_LCSC:M1",
+          "required": true
+        },
+        {
+          "id": "G6.stock.C20165746",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C20165746 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C20165746]"
+            }
+          ],
+          "target": "C20165746",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C2904521",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C2904521 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C2904521]"
+            }
+          ],
+          "target": "C2904521",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C22935",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C22935 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C22935]"
+            }
+          ],
+          "target": "C22935",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C25804",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C25804（R10,R11,R12）库存 37338（prices.parts.C25804.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C25804]"
+            }
+          ],
+          "target": "C25804",
+          "measured": {
+            "stock": 37338,
+            "stock_source": "prices.parts.C25804.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": null,
+            "desigs": [
+              "R10",
+              "R11",
+              "R12"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C21190",
+          "check": "有库存且未停产",
+          "verdict": "pass",
+          "detail": "C21190（R14）库存 75660（prices.parts.C21190.stock），生命周期=快照未提供（按有库存处理）",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C21190]"
+            }
+          ],
+          "target": "C21190",
+          "measured": {
+            "stock": 75660,
+            "stock_source": "prices.parts.C21190.stock",
+            "onsale": null,
+            "has_stock": null,
+            "lifecycle": null,
+            "allow_discontinued": false,
+            "snapshot_date": null,
+            "desigs": [
+              "R14"
+            ]
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.NO_LCSC_SW2",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "SW2 未填写 lcsc 编号，无法查库存/生命周期",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "target": "NO_LCSC:SW2",
+          "required": true
+        },
+        {
+          "id": "G6.stock.NO_LCSC_SW3",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "SW3 未填写 lcsc 编号，无法查库存/生命周期",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            }
+          ],
+          "target": "NO_LCSC:SW3",
+          "required": true
+        },
+        {
+          "id": "G6.stock.C841192",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C841192 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C841192]"
+            }
+          ],
+          "target": "C841192",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C189624",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C189624 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C189624]"
+            }
+          ],
+          "target": "C189624",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C15134",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C15134 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C15134]"
+            }
+          ],
+          "target": "C15134",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C97521",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C97521 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C97521]"
+            }
+          ],
+          "target": "C97521",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.stock.C2838031",
+          "check": "有库存且未停产",
+          "verdict": "undetermined",
+          "detail": "C2838031 不在价格快照中，库存/生命周期未知",
+          "evidence": [
+            {
+              "file": "data/prices/cny-latest.json",
+              "quote": "parts[C2838031]"
+            }
+          ],
+          "target": "C2838031",
+          "measured": {
+            "stock": null
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.snapshot",
+          "check": "板厂工艺能力数据可用",
+          "verdict": "pass",
+          "detail": "板厂能力来自 JLCPCB (嘉立创) 公开工艺能力页，fetched_at=2026-12-21，source=https://jlcpcb.com/capabilities/pcb-capabilities — JLCPCB Rigid PCB Manufacturing Capabilities 页面（2026-12-21 抓取）。页面为 JS 渲染，数值摘自页面内嵌文本：'Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer'、'2-layer: 0.15mm hole size / 0.25mm via diameter'、'Layer count 1-32 Layers'、'JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm'、'Finished Outer Layer Copper 2-layer: 1 oz / 2 oz ...'。",
+          "evidence": [
+            {
+              "file": "data/fab/capability.json",
+              "quote": "fetched_at=2026-12-21"
+            }
+          ],
+          "measured": {
+            "vendor": "JLCPCB (嘉立创) 公开工艺能力页",
+            "fetched_at": "2026-12-21"
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.trace_width",
+          "check": "最小线宽",
+          "verdict": "undetermined",
+          "detail": "设计值未知：缺少 routes.json segments / s5 netStats 线宽数据",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            },
+            {
+              "file": "data/fab/capability.json"
+            }
+          ],
+          "measured": {
+            "actual": null,
+            "required": 4,
+            "unit": "mil"
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.trace_spacing",
+          "check": "最小线距",
+          "verdict": "undetermined",
+          "detail": "设计值未知：缺少 routes.json 布线段 / spec.pcb.rules.min_spacing_mil，无法计算最小线距",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            },
+            {
+              "file": "data/fab/capability.json"
+            }
+          ],
+          "measured": {
+            "actual": null,
+            "required": 4,
+            "unit": "mil"
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.min_drill",
+          "check": "最小孔径",
+          "verdict": "pass",
+          "detail": "设计无过孔（routes.json vias 为空），无钻孔工艺要求，本项不适用",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            }
+          ],
+          "measured": {
+            "actual": null,
+            "required": null,
+            "unit": "mm",
+            "no_vias": true
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.thickness",
+          "check": "板厚",
+          "verdict": "undetermined",
+          "detail": "设计值未知：spec 未给出板厚（pcb.board.thickness_mm 或 constraints.pcb.thickness_mm）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/fab/capability.json"
+            }
+          ],
+          "measured": {
+            "actual": null,
+            "required": 0.4,
+            "unit": "mm"
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.layers",
+          "check": "层数",
+          "verdict": "undetermined",
+          "detail": "设计值未知：spec 未给出层数（pcb.board.layers）",
+          "evidence": [
+            {
+              "file": "board/spec/v1.json"
+            },
+            {
+              "file": "data/fab/capability.json"
+            }
+          ],
+          "measured": {
+            "actual": null,
+            "required": 32,
+            "unit": "层"
+          },
+          "required": true
+        }
+      ],
+      "params": {
+        "allow_discontinued": false,
+        "fab_capability": {
+          "vendor": "JLCPCB (嘉立创) 公开工艺能力页",
+          "fetched_at": "2026-12-21",
+          "source": "https://jlcpcb.com/capabilities/pcb-capabilities — JLCPCB Rigid PCB Manufacturing Capabilities 页面（2026-12-21 抓取）。页面为 JS 渲染，数值摘自页面内嵌文本：'Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer'、'2-layer: 0.15mm hole size / 0.25mm via diameter'、'Layer count 1-32 Layers'、'JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm'、'Finished Outer Layer Copper 2-layer: 1 oz / 2 oz ...'。",
+          "min_trace_width_mil": 4,
+          "min_trace_spacing_mil": 4,
+          "min_drill_mm": 0.15,
+          "min_board_thickness_mm": 0.4,
+          "max_board_thickness_mm": 3.2,
+          "max_layers": 32
+        }
+      }
+    }
+  ]
+}

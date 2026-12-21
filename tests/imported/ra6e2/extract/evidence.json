@@ -1,0 +1,334 @@
+{
+  "schema": "mg-import-evidence/1",
+  "name": "ra6e2",
+  "created_at": "2026-12-21T03:21:44.803Z",
+  "eprj3": {
+    "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/imported/ra6e2/source/RA6E2.eprj3",
+    "format": "folder"
+  },
+  "source": {
+    "mode": "copy",
+    "sha256": "ffa268873f42b7dc6e5d987e1fc703c7aeae50ea5863f0e0ae3c2d35278b7f0f",
+    "files": 15,
+    "bytes": 7727539
+  },
+  "tool": {
+    "name": "lceda-pro",
+    "version": "4.1.128.eafc08c8",
+    "wrapper": "plugin/stage-s4/lib/bridge.js",
+    "mode": "headless"
+  },
+  "spec": {
+    "version": "v1",
+    "file": "board/spec/v1.json",
+    "hash": "sha256:df0058dc61ed984c",
+    "locked": false,
+    "mode": "review"
+  },
+  "project": {
+    "boards": [
+      {
+        "uuid": "0d6fdceced7bb345",
+        "title": "地奇星RA6E2",
+        "zIndex": 1
+      },
+      {
+        "uuid": "bba5797d971f7fd8",
+        "title": "Board1",
+        "zIndex": 2
+      }
+    ],
+    "schematics": [
+      {
+        "uuid": "cb80613e63c347e58ccbc447b4a65b2a",
+        "name": "Schematic1",
+        "board": "0d6fdceced7bb345"
+      },
+      {
+        "uuid": "a3f02ae8238916b9",
+        "name": "Schematic2",
+        "board": "bba5797d971f7fd8"
+      }
+    ],
+    "sheets": [
+      {
+        "name": "Schematic1/P1",
+        "title": "P1",
+        "schematic": "Schematic1"
+      },
+      {
+        "name": "Schematic2/P1",
+        "title": "P1",
+        "schematic": "Schematic2"
+      }
+    ],
+    "pcbs": [
+      {
+        "uuid": "dd88ba56c6a8406e84b9fe4562b25cde",
+        "title": "PCB1",
+        "board": "",
+        "file": "pcb/PCB1.epcb2"
+      },
+      {
+        "uuid": "69a86c8ee108645c",
+        "title": "PCB1_1",
+        "board": "",
+        "file": "pcb/PCB1_1.epcb2"
+      },
+      {
+        "uuid": "ea7c232c881335e0",
+        "title": "PCB2",
+        "board": "0d6fdceced7bb345",
+        "file": "pcb/PCB2.epcb2"
+      },
+      {
+        "uuid": "0826ab7fe62d4b7d",
+        "title": "PCB3",
+        "board": "bba5797d971f7fd8",
+        "file": "pcb/PCB3.epcb2"
+      }
+    ],
+    "panels": [
+      {
+        "uuid": "3716daec909b6e58",
+        "title": "Panel1"
+      }
+    ]
+  },
+  "counts": {
+    "parts": 35,
+    "pins": 173,
+    "pinsConnected": 170,
+    "nets": 46,
+    "bomRows": 20,
+    "sheets": 2,
+    "rails": 3,
+    "regulators": 1
+  },
+  "power_tree": {
+    "explicit": [
+      {
+        "key": "+5V",
+        "voltage": 5,
+        "net": "+5V"
+      },
+      {
+        "key": "3V3",
+        "voltage": 3.3,
+        "net": "3V3"
+      }
+    ],
+    "rails": {
+      "+5V": {
+        "net": "+5V",
+        "kind": "unknown",
+        "vout": 5,
+        "vin": null,
+        "order": 0,
+        "regulator": null,
+        "regulator_pin": null
+      },
+      "3V3": {
+        "net": "3V3",
+        "kind": "regulator",
+        "vout": 3.3,
+        "vin": "+5V",
+        "order": 1,
+        "regulator": "LDO1",
+        "regulator_pin": "VOUT"
+      },
+      "GND": {
+        "net": "GND",
+        "kind": "ground",
+        "vout": null,
+        "vin": null,
+        "order": null,
+        "regulator": null,
+        "regulator_pin": null
+      }
+    },
+    "unknownVoltageRails": [],
+    "regulatorCandidates": [],
+    "undeterminedNets": [],
+    "notes": []
+  },
+  "library": {
+    "partsDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/data/parts",
+    "records": 26,
+    "partsWithLcsc": 35,
+    "hit": [
+      {
+        "desig": "R1",
+        "lcsc": "C25905"
+      },
+      {
+        "desig": "R6",
+        "lcsc": "C25905"
+      },
+      {
+        "desig": "USB1",
+        "lcsc": "C2765186"
+      }
+    ],
+    "missing": [
+      {
+        "desig": "C1",
+        "lcsc": "C14445"
+      },
+      {
+        "desig": "C2",
+        "lcsc": "C77020"
+      },
+      {
+        "desig": "C3",
+        "lcsc": "C14445"
+      },
+      {
+        "desig": "C4",
+        "lcsc": "C77020"
+      },
+      {
+        "desig": "C5",
+        "lcsc": "C1547"
+      },
+      {
+        "desig": "C6",
+        "lcsc": "C1547"
+      },
+      {
+        "desig": "C7",
+        "lcsc": "C77020"
+      },
+      {
+        "desig": "C8",
+        "lcsc": "C77020"
+      },
+      {
+        "desig": "C10",
+        "lcsc": "C882568"
+      },
+      {
+        "desig": "C11",
+        "lcsc": "C882568"
+      },
+      {
+        "desig": "C12",
+        "lcsc": "C77020"
+      },
+      {
+        "desig": "C13",
+        "lcsc": "C77020"
+      },
+      {
+        "desig": "C14",
+        "lcsc": "C77020"
+      },
+      {
+        "desig": "C15",
+        "lcsc": "C14445"
+      },
+      {
+        "desig": "C16",
+        "lcsc": "C106258"
+      },
+      {
+        "desig": "H1",
+        "lcsc": "C2935929"
+      },
+      {
+        "desig": "H2",
+        "lcsc": "C50981"
+      },
+      {
+        "desig": "H3",
+        "lcsc": "C50981"
+      },
+      {
+        "desig": "H4",
+        "lcsc": "C2937625"
+      },
+      {
+        "desig": "LDO1",
+        "lcsc": "C82942"
+      },
+      {
+        "desig": "LED1",
+        "lcsc": "C84263"
+      },
+      {
+        "desig": "LED2",
+        "lcsc": "C84266"
+      },
+      {
+        "desig": "R2",
+        "lcsc": "C25756"
+      },
+      {
+        "desig": "R3",
+        "lcsc": "C11702"
+      },
+      {
+        "desig": "R4",
+        "lcsc": "C11702"
+      },
+      {
+        "desig": "R5",
+        "lcsc": "C25776"
+      },
+      {
+        "desig": "R7",
+        "lcsc": "C25900"
+      },
+      {
+        "desig": "R8",
+        "lcsc": "C60490"
+      },
+      {
+        "desig": "SW1",
+        "lcsc": "C500065"
+      },
+      {
+        "desig": "U1",
+        "lcsc": "C20353637"
+      },
+      {
+        "desig": "X1",
+        "lcsc": "C620155"
+      },
+      {
+        "desig": "X2",
+        "lcsc": "C20617584"
+      }
+    ],
+    "partsWithoutLcsc": []
+  },
+  "sheet_binding": {
+    "bound": 0,
+    "total": 35,
+    "note": "网表导出不含页绑定；parts[].sheet=null，sheets[].instances 留空"
+  },
+  "pins_note": "引脚来自 lceda-pro 网表 pinInfoMap（位号/脚名/脚号/网络），不是 datasheet 抽取；kind 一律 passive、source 记 footprint 档",
+  "evidence_source": {
+    "netlist": "lceda-pro headless CLI: getNetlist(JLCEDA)",
+    "protel2": "lceda-pro headless CLI: getNetlist(Protel2)",
+    "bom": "lceda-pro headless CLI: getBom(csv)"
+  },
+  "draft_checks": {
+    "ok": true,
+    "hard_failures": [],
+    "soft": [],
+    "total": 6,
+    "note": "validateDraft（S1 草稿检查）；导入板是 review-mode 草稿，不跑锁定检查（20.sheet_binding/18.net_members_defined 等会因 sheet/引脚缺 datasheet 四要素而挡锁）"
+  },
+  "verification": {
+    "round_trip_ok": true,
+    "round_trip_match_rate": 100,
+    "cross_format_ok": true,
+    "bom_ok": true,
+    "recheck": {
+      "netlist_identical": true,
+      "protel2_identical": true,
+      "bom_identical": true
+    }
+  }
+}

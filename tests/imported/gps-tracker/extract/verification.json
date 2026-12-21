@@ -1,0 +1,80 @@
+{
+  "schema": "mg-import-verification/1",
+  "created_at": "2026-12-21T03:21:12.013Z",
+  "spec_hash_in_memory": "sha256:0d43b13582f61b5e",
+  "spec_hash_on_disk": "sha256:0d43b13582f61b5e",
+  "round_trip": {
+    "ok": true,
+    "matchRate": 100,
+    "compared": {
+      "components": 35,
+      "pins": 144,
+      "connectedPins": 128,
+      "nets": 26,
+      "specParts": 35,
+      "specNets": 26,
+      "specEdges": 128
+    },
+    "mismatchCount": 0,
+    "mismatches": {
+      "missingParts": [],
+      "extraParts": [],
+      "pinIssues": [],
+      "missingEdges": [],
+      "extraEdges": [],
+      "missingNets": [],
+      "extraNets": []
+    }
+  },
+  "cross_format": {
+    "ok": true,
+    "jlc": {
+      "components": 35,
+      "connectedPins": 128,
+      "nets": 26
+    },
+    "protel": {
+      "components": 35,
+      "connectedPins": 128,
+      "nets": 26
+    },
+    "onlyInJlc": [],
+    "onlyInProtel": [],
+    "differenceCount": 0,
+    "netNames": {
+      "onlyInJlc": [],
+      "onlyInProtel": []
+    },
+    "designators": {
+      "onlyInJlc": [],
+      "onlyInProtel": []
+    }
+  },
+  "bom": {
+    "ok": true,
+    "bomRows": 19,
+    "bomDesignators": 34,
+    "netlistDesignators": 35,
+    "missingInBom": [
+      "U2A"
+    ],
+    "extraInBom": [],
+    "lcscConflicts": []
+  },
+  "recheck": {
+    "netlist_identical": true,
+    "protel2_identical": true,
+    "bom_identical": true,
+    "first": {
+      "netlist": "1a719e0df40c5df979ddf996bcc2ab648f5c31bede875c3a0bad9ce01bdddfb8",
+      "protel2": "f933f906dc0bc83cb8e07ab913b37aea3ffa71ac1e9cea9a3a5e97f9b78cd9a7",
+      "bom": "910cc544999076ac638da3561e22b704be6dcacb5384435cf32f7565071c7375"
+    },
+    "second": {
+      "netlist": "1a719e0df40c5df979ddf996bcc2ab648f5c31bede875c3a0bad9ce01bdddfb8",
+      "protel2": "f933f906dc0bc83cb8e07ab913b37aea3ffa71ac1e9cea9a3a5e97f9b78cd9a7",
+      "bom": "910cc544999076ac638da3561e22b704be6dcacb5384435cf32f7565071c7375"
+    },
+    "timing_ms": 13143
+  }
+}

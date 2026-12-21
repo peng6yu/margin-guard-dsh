@@ -1,0 +1,1197 @@
+{
+  "schema": "mg-import-review/1",
+  "ok": false,
+  "spec_version": "v1",
+  "spec_hash": "sha256:df0058dc61ed984c",
+  "gate_verdicts": {
+    "G1": "fail",
+    "G2": "fail",
+    "G3": "undetermined",
+    "G4": "undetermined",
+    "G5": "undetermined",
+    "G6": "undetermined"
+  },
+  "gate_counts": {
+    "G1": {
+      "verdict": "fail",
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "undetermined": 1
+      },
+      "items": 2
+    },
+    "G2": {
+      "verdict": "fail",
+      "counts": {
+        "pass": 12,
+        "fail": 1,
+        "undetermined": 49
+      },
+      "items": 62
+    },
+    "G3": {
+      "verdict": "undetermined",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "undetermined": 2
+      },
+      "items": 2
+    },
+    "G4": {
+      "verdict": "undetermined",
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "undetermined": 2
+      },
+      "items": 3
+    },
+    "G5": {
+      "verdict": "undetermined",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "undetermined": 6
+      },
+      "items": 6
+    },
+    "G6": {
+      "verdict": "undetermined",
+      "counts": {
+        "pass": 4,
+        "fail": 0,
+        "undetermined": 24
+      },
+      "items": 28
+    }
+  },
+  "rules": {
+    "A": {
+      "verdict": "fail",
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "undetermined": 34
+      },
+      "items": [
+        {
+          "id": "G2.A.C1",
+          "verdict": "undetermined",
+          "target": "C1",
+          "rule": "A",
+          "detail": "C1 的 lcsc=\"C14445\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C2",
+          "verdict": "undetermined",
+          "target": "C2",
+          "rule": "A",
+          "detail": "C2 的 lcsc=\"C77020\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C3",
+          "verdict": "undetermined",
+          "target": "C3",
+          "rule": "A",
+          "detail": "C3 的 lcsc=\"C14445\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C4",
+          "verdict": "undetermined",
+          "target": "C4",
+          "rule": "A",
+          "detail": "C4 的 lcsc=\"C77020\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C5",
+          "verdict": "undetermined",
+          "target": "C5",
+          "rule": "A",
+          "detail": "C5 的 lcsc=\"C1547\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C6",
+          "verdict": "undetermined",
+          "target": "C6",
+          "rule": "A",
+          "detail": "C6 的 lcsc=\"C1547\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C7",
+          "verdict": "undetermined",
+          "target": "C7",
+          "rule": "A",
+          "detail": "C7 的 lcsc=\"C77020\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C8",
+          "verdict": "undetermined",
+          "target": "C8",
+          "rule": "A",
+          "detail": "C8 的 lcsc=\"C77020\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C10",
+          "verdict": "undetermined",
+          "target": "C10",
+          "rule": "A",
+          "detail": "C10 的 lcsc=\"C882568\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C11",
+          "verdict": "undetermined",
+          "target": "C11",
+          "rule": "A",
+          "detail": "C11 的 lcsc=\"C882568\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C12",
+          "verdict": "undetermined",
+          "target": "C12",
+          "rule": "A",
+          "detail": "C12 的 lcsc=\"C77020\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C13",
+          "verdict": "undetermined",
+          "target": "C13",
+          "rule": "A",
+          "detail": "C13 的 lcsc=\"C77020\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C14",
+          "verdict": "undetermined",
+          "target": "C14",
+          "rule": "A",
+          "detail": "C14 的 lcsc=\"C77020\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C15",
+          "verdict": "undetermined",
+          "target": "C15",
+          "rule": "A",
+          "detail": "C15 的 lcsc=\"C14445\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.C16",
+          "verdict": "undetermined",
+          "target": "C16",
+          "rule": "A",
+          "detail": "C16 的 lcsc=\"C106258\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.H1",
+          "verdict": "undetermined",
+          "target": "H1",
+          "rule": "A",
+          "detail": "H1 的 lcsc=\"C2935929\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.H2",
+          "verdict": "undetermined",
+          "target": "H2",
+          "rule": "A",
+          "detail": "H2 的 lcsc=\"C50981\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.H3",
+          "verdict": "undetermined",
+          "target": "H3",
+          "rule": "A",
+          "detail": "H3 的 lcsc=\"C50981\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.H4",
+          "verdict": "undetermined",
+          "target": "H4",
+          "rule": "A",
+          "detail": "H4 的 lcsc=\"C2937625\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.LDO1",
+          "verdict": "undetermined",
+          "target": "LDO1",
+          "rule": "A",
+          "detail": "LDO1 的 lcsc=\"C82942\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.LED1",
+          "verdict": "undetermined",
+          "target": "LED1",
+          "rule": "A",
+          "detail": "LED1 的 lcsc=\"C84263\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.LED2",
+          "verdict": "undetermined",
+          "target": "LED2",
+          "rule": "A",
+          "detail": "LED2 的 lcsc=\"C84266\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.R1",
+          "verdict": "undetermined",
+          "target": "R1",
+          "rule": "A",
+          "detail": "R1 的最大额定 50V（parameters.voltage_rating (rated)）已知，但工作电压未知（引脚所在网络不在 power_tree 中，且 spec.parts.R1.params 未给出工作电压）",
+          "measured": {
+            "abs_max_v": 50,
+            "working_v": null,
+            "derating": 0.8
+          }
+        },
+        {
+          "id": "G2.A.R2",
+          "verdict": "undetermined",
+          "target": "R2",
+          "rule": "A",
+          "detail": "R2 的 lcsc=\"C25756\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.R3",
+          "verdict": "undetermined",
+          "target": "R3",
+          "rule": "A",
+          "detail": "R3 的 lcsc=\"C11702\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.R4",
+          "verdict": "undetermined",
+          "target": "R4",
+          "rule": "A",
+          "detail": "R4 的 lcsc=\"C11702\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.R5",
+          "verdict": "undetermined",
+          "target": "R5",
+          "rule": "A",
+          "detail": "R5 的 lcsc=\"C25776\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.R6",
+          "verdict": "undetermined",
+          "target": "R6",
+          "rule": "A",
+          "detail": "R6 的最大额定 50V（parameters.voltage_rating (rated)）已知，但工作电压未知（引脚所在网络不在 power_tree 中，且 spec.parts.R6.params 未给出工作电压）",
+          "measured": {
+            "abs_max_v": 50,
+            "working_v": null,
+            "derating": 0.8
+          }
+        },
+        {
+          "id": "G2.A.R7",
+          "verdict": "undetermined",
+          "target": "R7",
+          "rule": "A",
+          "detail": "R7 的 lcsc=\"C25900\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.R8",
+          "verdict": "undetermined",
+          "target": "R8",
+          "rule": "A",
+          "detail": "R8 的 lcsc=\"C60490\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.SW1",
+          "verdict": "undetermined",
+          "target": "SW1",
+          "rule": "A",
+          "detail": "SW1 的 lcsc=\"C500065\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.U1",
+          "verdict": "undetermined",
+          "target": "U1",
+          "rule": "A",
+          "detail": "U1 的 lcsc=\"C20353637\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.USB1",
+          "verdict": "fail",
+          "target": "USB1",
+          "rule": "A",
+          "detail": "USB1 工作电压 5V 超过 5V × 0.8 = 4V（占比 100% > 80%，来源 parameters.voltage_rating (rated)，降额来源 acceptance.G2.derating）",
+          "measured": {
+            "abs_max_v": 5,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 5,
+            "working_source": "rail +5V (+5V)",
+            "derating": 0.8,
+            "allowed_v": 4,
+            "ratio_pct": 100,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.X1",
+          "verdict": "undetermined",
+          "target": "X1",
+          "rule": "A",
+          "detail": "X1 的 lcsc=\"C620155\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        },
+        {
+          "id": "G2.A.X2",
+          "verdict": "undetermined",
+          "target": "X2",
+          "rule": "A",
+          "detail": "X2 的 lcsc=\"C20617584\" 不在器件库中，无法取得绝对最大额定值",
+          "measured": null
+        }
+      ]
+    },
+    "B": {
+      "verdict": "undetermined",
+      "counts": {
+        "pass": 9,
+        "fail": 0,
+        "undetermined": 14
+      },
+      "items": [
+        {
+          "id": "G2.B.U1.VCC",
+          "verdict": "undetermined",
+          "target": "U1:VCC",
+          "rule": "B",
+          "detail": "U1:VCC（网 3V3，轨电压 3.3V） 去耦电容 7 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve; C4 缺 dc_bias_curve; C7 缺 dc_bias_curve; C8 缺 dc_bias_curve; C12 缺 dc_bias_curve; C13 缺 dc_bias_curve; C14 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C3 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C4 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C7",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C7 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C8",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C8 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C12",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C12 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C14",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C14 缺 dc_bias_curve"
+              }
+            ],
+            "count": 7,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          }
+        },
+        {
+          "id": "G2.B.U1.VCC_USB",
+          "verdict": "undetermined",
+          "target": "U1:VCC_USB",
+          "rule": "B",
+          "detail": "U1:VCC_USB（网 3V3，轨电压 3.3V） 去耦电容 7 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve; C4 缺 dc_bias_curve; C7 缺 dc_bias_curve; C8 缺 dc_bias_curve; C12 缺 dc_bias_curve; C13 缺 dc_bias_curve; C14 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C3 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C4 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C7",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C7 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C8",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C8 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C12",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C12 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C14",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C14 缺 dc_bias_curve"
+              }
+            ],
+            "count": 7,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          }
+        },
+        {
+          "id": "G2.B.U1.VCC_30",
+          "verdict": "undetermined",
+          "target": "U1:VCC@30",
+          "rule": "B",
+          "detail": "U1:VCC@30（网 3V3，轨电压 3.3V） 去耦电容 7 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve; C4 缺 dc_bias_curve; C7 缺 dc_bias_curve; C8 缺 dc_bias_curve; C12 缺 dc_bias_curve; C13 缺 dc_bias_curve; C14 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C3 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C4 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C7",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C7 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C8",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C8 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C12",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C12 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C14",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C14 缺 dc_bias_curve"
+              }
+            ],
+            "count": 7,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          }
+        },
+        {
+          "id": "G2.B.U1.VREFH_AVCC0",
+          "verdict": "undetermined",
+          "target": "U1:VREFH/AVCC0",
+          "rule": "B",
+          "detail": "U1:VREFH/AVCC0（网 3V3，轨电压 3.3V） 去耦电容 7 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve; C4 缺 dc_bias_curve; C7 缺 dc_bias_curve; C8 缺 dc_bias_curve; C12 缺 dc_bias_curve; C13 缺 dc_bias_curve; C14 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C3 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C4 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C7",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C7 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C8",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C8 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C12",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C12 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C14",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C14 缺 dc_bias_curve"
+              }
+            ],
+            "count": 7,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          }
+        },
+        {
+          "id": "G2.B.U1.VREFL0",
+          "verdict": "undetermined",
+          "target": "U1:VREFL0",
+          "rule": "B",
+          "detail": "U1:VREFL0（网 GND，轨电压 未知） 去耦电容 15 颗，但有效容值无法完全确定：C1 缺 dc_bias_curve; C2 缺 dc_bias_curve; C3 缺 dc_bias_curve; C4 缺 dc_bias_curve; C5 缺 dc_bias_curve; C6 缺 dc_bias_curve; C7 缺 dc_bias_curve; C8 缺 dc_bias_curve; C10 缺 dc_bias_curve; C11 缺 dc_bias_curve; C12 缺 dc_bias_curve; C13 缺 dc_bias_curve; C14 缺 dc_bias_curve; C15 缺 dc_bias_curve; C16 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "GND",
+            "caps": [
+              {
+                "cap": "C1",
+                "nominal_f": 0.000001,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C1 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C2",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C3 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C4 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C5",
+                "nominal_f": 1.2e-11,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C5 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C6",
+                "nominal_f": 1.2e-11,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C6 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C7",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C7 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C8",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C8 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C10",
+                "nominal_f": 2e-11,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C10 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C11",
+                "nominal_f": 2e-11,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C11 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C12",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C12 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C14",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C14 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C15",
+                "nominal_f": 0.000001,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C15 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C16",
+                "nominal_f": 2.2e-7,
+                "bias_v": null,
+                "effective_f": null,
+                "reason": "C16 缺 dc_bias_curve"
+              }
+            ],
+            "count": 15,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": null
+          }
+        },
+        {
+          "id": "G2.B.U1.VREFH0",
+          "verdict": "undetermined",
+          "target": "U1:VREFH0",
+          "rule": "B",
+          "detail": "U1:VREFH0（网 3V3，轨电压 3.3V） 去耦电容 7 颗，但有效容值无法完全确定：C3 缺 dc_bias_curve; C4 缺 dc_bias_curve; C7 缺 dc_bias_curve; C8 缺 dc_bias_curve; C12 缺 dc_bias_curve; C13 缺 dc_bias_curve; C14 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C3 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C4",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C4 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C7",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C7 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C8",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C8 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C12",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C12 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C13",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C13 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C14",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 3.3,
+                "effective_f": null,
+                "reason": "C14 缺 dc_bias_curve"
+              }
+            ],
+            "count": 7,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.3
+          }
+        },
+        {
+          "id": "G2.B.USB1.VBUS",
+          "verdict": "undetermined",
+          "target": "USB1:VBUS",
+          "rule": "B",
+          "detail": "USB1:VBUS（网 +5V，轨电压 5V） 去耦电容 2 颗，但有效容值无法完全确定：C1 缺 dc_bias_curve; C2 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "+5V",
+            "caps": [
+              {
+                "cap": "C1",
+                "nominal_f": 0.000001,
+                "bias_v": 5,
+                "effective_f": null,
+                "reason": "C1 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C2",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 5,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              }
+            ],
+            "count": 2,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 5
+          }
+        },
+        {
+          "id": "G2.B.USB1.VBUS_11",
+          "verdict": "undetermined",
+          "target": "USB1:VBUS@11",
+          "rule": "B",
+          "detail": "USB1:VBUS@11（网 +5V，轨电压 5V） 去耦电容 2 颗，但有效容值无法完全确定：C1 缺 dc_bias_curve; C2 缺 dc_bias_curve（已确定部分 0F < 要求 1e-7F）",
+          "measured": {
+            "net": "+5V",
+            "caps": [
+              {
+                "cap": "C1",
+                "nominal_f": 0.000001,
+                "bias_v": 5,
+                "effective_f": null,
+                "reason": "C1 缺 dc_bias_curve"
+              },
+              {
+                "cap": "C2",
+                "nominal_f": 1.0000000000000001e-7,
+                "bias_v": 5,
+                "effective_f": null,
+                "reason": "C2 缺 dc_bias_curve"
+              }
+            ],
+            "count": 2,
+            "required_count": 1,
+            "known_effective_f": 0,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 5
+          }
+        },
+        {
+          "id": "G2.B.cap.C1",
+          "verdict": "pass",
+          "target": "C1",
+          "rule": "B",
+          "detail": "C1 工作电压 5V ≤ 额定 10V × 0.5 = 5V（占比 50%）",
+          "measured": {
+            "rated_v": 10,
+            "working_v": 5,
+            "working_net": "+5V",
+            "derate": 0.5,
+            "allowed_v": 5,
+            "ratio_pct": 50
+          }
+        },
+        {
+          "id": "G2.B.cap.C2",
+          "verdict": "pass",
+          "target": "C2",
+          "rule": "B",
+          "detail": "C2 工作电压 5V ≤ 额定 50V × 0.5 = 25V（占比 10%）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 5,
+            "working_net": "+5V",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 10
+          }
+        },
+        {
+          "id": "G2.B.cap.C3",
+          "verdict": "pass",
+          "target": "C3",
+          "rule": "B",
+          "detail": "C3 工作电压 3.3V ≤ 额定 10V × 0.5 = 5V（占比 33%）",
+          "measured": {
+            "rated_v": 10,
+            "working_v": 3.3,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 5,
+            "ratio_pct": 33
+          }
+        },
+        {
+          "id": "G2.B.cap.C4",
+          "verdict": "pass",
+          "target": "C4",
+          "rule": "B",
+          "detail": "C4 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          }
+        },
+        {
+          "id": "G2.B.cap.C5",
+          "verdict": "undetermined",
+          "target": "C5",
+          "rule": "B",
+          "detail": "C5 额定电压 50V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C5.params 补工作电压或电源轨）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": null,
+            "derate": 0.5
+          }
+        },
+        {
+          "id": "G2.B.cap.C6",
+          "verdict": "undetermined",
+          "target": "C6",
+          "rule": "B",
+          "detail": "C6 额定电压 50V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C6.params 补工作电压或电源轨）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": null,
+            "derate": 0.5
+          }
+        },
+        {
+          "id": "G2.B.cap.C7",
+          "verdict": "pass",
+          "target": "C7",
+          "rule": "B",
+          "detail": "C7 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          }
+        },
+        {
+          "id": "G2.B.cap.C8",
+          "verdict": "pass",
+          "target": "C8",
+          "rule": "B",
+          "detail": "C8 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          }
+        },
+        {
+          "id": "G2.B.cap.C10",
+          "verdict": "undetermined",
+          "target": "C10",
+          "rule": "B",
+          "detail": "C10 额定电压 50V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C10.params 补工作电压或电源轨）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": null,
+            "derate": 0.5
+          }
+        },
+        {
+          "id": "G2.B.cap.C11",
+          "verdict": "undetermined",
+          "target": "C11",
+          "rule": "B",
+          "detail": "C11 额定电压 50V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C11.params 补工作电压或电源轨）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": null,
+            "derate": 0.5
+          }
+        },
+        {
+          "id": "G2.B.cap.C12",
+          "verdict": "pass",
+          "target": "C12",
+          "rule": "B",
+          "detail": "C12 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          }
+        },
+        {
+          "id": "G2.B.cap.C13",
+          "verdict": "pass",
+          "target": "C13",
+          "rule": "B",
+          "detail": "C13 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          }
+        },
+        {
+          "id": "G2.B.cap.C14",
+          "verdict": "pass",
+          "target": "C14",
+          "rule": "B",
+          "detail": "C14 工作电压 3.3V ≤ 额定 50V × 0.5 = 25V（占比 6.6%）",
+          "measured": {
+            "rated_v": 50,
+            "working_v": 3.3,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 25,
+            "ratio_pct": 6.6
+          }
+        },
+        {
+          "id": "G2.B.cap.C15",
+          "verdict": "undetermined",
+          "target": "C15",
+          "rule": "B",
+          "detail": "C15 额定电压 10V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C15.params 补工作电压或电源轨）",
+          "measured": {
+            "rated_v": 10,
+            "working_v": null,
+            "derate": 0.5
+          }
+        },
+        {
+          "id": "G2.B.cap.C16",
+          "verdict": "undetermined",
+          "target": "C16",
+          "rule": "B",
+          "detail": "C16 额定电压 16V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.C16.params 补工作电压或电源轨）",
+          "measured": {
+            "rated_v": 16,
+            "working_v": null,
+            "derate": 0.5
+          }
+        }
+      ]
+    },
+    "C": {
+      "verdict": "undetermined",
+      "counts": {
+        "pass": 3,
+        "fail": 0,
+        "undetermined": 1
+      },
+      "items": [
+        {
+          "id": "G2.C.order.3V3",
+          "verdict": "pass",
+          "target": "3V3",
+          "rule": "C",
+          "detail": "3V3 order 1 > 输入轨 +5V order 0",
+          "measured": {
+            "order": 1,
+            "vin": "+5V",
+            "vin_order": 0
+          }
+        },
+        {
+          "id": "G2.C.cycles",
+          "verdict": "pass",
+          "target": null,
+          "rule": "C",
+          "detail": "电源树输入关系无环（3V3）",
+          "measured": {
+            "cycle": null
+          }
+        },
+        {
+          "id": "G2.C.en.3V3",
+          "verdict": "pass",
+          "target": "3V3",
+          "rule": "C",
+          "detail": "LDO1.CE → +5V：EN 直接由低阶轨 +5V（order 0 < 1）驱动",
+          "measured": {
+            "regulator": "LDO1",
+            "en_pin": "CE",
+            "net": "+5V",
+            "via": "rail:+5V"
+          }
+        },
+        {
+          "id": "G2.C.dropout.3V3",
+          "verdict": "undetermined",
+          "target": "3V3",
+          "rule": "C",
+          "detail": "LDO1（\"C82942\"）不在器件库，无 dropout 数据",
+          "measured": {
+            "regulator": "LDO1"
+          }
+        }
+      ]
+    }
+  },
+  "fail_items": [
+    {
+      "gate": "G1",
+      "id": "G1.pin_coverage",
+      "detail": "发现 2 个引脚/网表问题：USB1.SBU2; USB1.SBU1"
+    },
+    {
+      "gate": "G2",
+      "id": "G2.A.USB1",
+      "detail": "USB1 工作电压 5V 超过 5V × 0.8 = 4V（占比 100% > 80%，来源 parameters.voltage_rating (rated)，降额来源 acceptance.G2.derating）"
+    }
+  ],
+  "g2_verdict": "fail",
+  "g2_params": {
+    "derating": 0.8,
+    "derating_source": "acceptance.G2.derating",
+    "cap_voltage_derating": 0.5,
+    "cap_voltage_derating_source": "default",
+    "default_min_capacitors": 1,
+    "default_min_effective_capacitance_f": 1e-7
+  },
+  "generated_at": "2026-12-21T03:21:57.964Z",
+  "s6_report": "board/checks/s6-report.json",
+  "note": "规则 A/B/C 由 plugin/stage-s6/lib/gates/g2.js 判定；器件不在库/缺直流偏压/缺轨电压或缺压差数据时记 undetermined（不是通过）"
+}
