@@ -52,7 +52,7 @@
 - id: plugin-package-inventory-deepseek
   disabled: true
   name: '@deepseek-ai/dsh-plugin-package-inventory-deepseek'
-# == @deepseek-ai/dsh-base, patched by /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/results/20261221-selftest-blocked/_home/profiles/mg-bench/cordis.patch.yml, /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/results/20261221-selftest-blocked/minimax-m4/model-overlay.yml
+# == @deepseek-ai/dsh-base, patched by $REPO/bench/results/20261221-selftest-blocked/_home/profiles/mg-bench/cordis.patch.yml, $REPO/bench/results/20261221-selftest-blocked/minimax-m4/model-overlay.yml
 - id: agent-default-model
   name: '@deepseek-ai/dsh-agent-default-model'
   config:
@@ -81,11 +81,11 @@
     desktopPlatform: !!js >-
       ctx.get('profileContext')?.name === 'desktop' && ['darwin',
       'win32'].includes(process.platform) ? process.platform : null
-# == @deepseek-ai/dsh-base, patched by @deepseek-ai/dsh-headless, /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/results/20261221-selftest-blocked/_home/profiles/mg-bench/cordis.patch.yml
+# == @deepseek-ai/dsh-base, patched by @deepseek-ai/dsh-headless, $REPO/bench/results/20261221-selftest-blocked/_home/profiles/mg-bench/cordis.patch.yml
 - id: credentials
   name: '@deepseek-ai/dsh-credentials-local'
   disabled: false
-# == @deepseek-ai/dsh-base, patched by /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/results/20261221-selftest-blocked/_home/profiles/mg-bench/cordis.patch.yml
+# == @deepseek-ai/dsh-base, patched by $REPO/bench/results/20261221-selftest-blocked/_home/profiles/mg-bench/cordis.patch.yml
 - id: llm-pi-ai
   name: '@deepseek-ai/dsh-llm-pi-ai'
   config:

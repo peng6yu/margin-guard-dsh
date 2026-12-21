@@ -1,7 +1,7 @@
 # 多厂商横评 20261221-selftest-blocked
 
-- 案例: /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke (sha256 7cd455b644b6)
-- 提示 sha256: 8ca2a6741bc7（来源 /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke/TASK.md）
+- 案例: $REPO/bench/smoke (sha256 7cd455b644b6)
+- 提示 sha256: 8ca2a6741bc7（来源 $REPO/bench/smoke/TASK.md）
 - dsh: 0.2.2-rc.5 · repo HEAD: e0ed2547d9db · provider: opendesign
 - 实测通过厂商: 0 家
 - 网表一致率: n/a（无网表）
