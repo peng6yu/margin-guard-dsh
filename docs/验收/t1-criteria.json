@@ -14,109 +14,572 @@
     "docs/evidence/<date>-<board>.md (MG session events seq)"
   ],
   "criteria": {
-    "D1": { "layers": 4, "reference_planes": ["GND", "PWR"] },
-    "D2": { "min_parts": 30, "fine_pitch_mm_max": 0.65 },
-    "D3": { "min_rails": 4, "min_cascaded_rails": 2, "cascaded_rails_def": "由上游轨经稳压器生成的下游轨数量（= 电源生成树 power_tree 边数）；三块板统一按此口径清点" },
-    "D4": { "min_en_chain_depth": 3, "rule": "each downstream rail EN ties to its power upstream rail; en_edges must equal power_tree" },
-    "D5": { "min_current_path_a": 0.5, "selection_rule": "稳压器额定输出电流 >= 该轨负载电流" },
-    "D6": { "min_pages": 2 },
+    "D1": {
+      "layers": 4,
+      "reference_planes": [
+        "GND",
+        "PWR"
+      ]
+    },
+    "D2": {
+      "min_parts": 30,
+      "fine_pitch_mm_max": 0.65
+    },
+    "D3": {
+      "min_rails": 4,
+      "min_cascaded_rails": 2,
+      "cascaded_rails_def": "由上游轨经稳压器生成的下游轨数量（= 电源生成树 power_tree 边数）；三块板统一按此口径清点"
+    },
+    "D4": {
+      "min_chain_depth": 3,
+      "rule": "每条下游轨的使能依赖边：下游稳压器/基准源有 EN 引脚时 type=en（EN 接其电源上游轨）；无 EN 引脚（常开器件，如 AMS1117、基准源）时 type=power（上电随其电源上游轨）；edges 的 (down,up) 与 power_tree 一一对应；链深度 = 沿 edges 的最长路径轨道数（>=3）",
+      "pin_rule": "via 是库内器件时读 data/parts/<id>.json 的 pins 判定是否含 EN 引脚；库外待入库器件按 D7.parts[].injection.en_miswire 判定（applicable→en，N/A→power）"
+    },
+    "D5": {
+      "min_current_path_a": 0.5,
+      "derating_factor": 0.6,
+      "selection_rule": "稳压器额定输出电流 >= 该轨负载电流 / 0.6（负载 <= 60% 额定）；库外器件在 D7.parts[].min_rating_a 写最低额定",
+      "thermal_note": "线性稳压器耗散 P=(Vin−Vout)×Iout；器件 θJA 入库后按 Tj = Ta + P·θJA <= 125°C 核算（不是热仿真）"
+    },
+    "D6": {
+      "min_pages": 2
+    },
     "D7": {
       "min_library_out_parts": 3,
       "must_be_in_library_with_source": true,
       "fault_injection_scope": "board",
-      "fault_injection_classes": ["abs_max", "decoupling_missing", "en_miswire"],
+      "fault_injection_classes": [
+        "abs_max",
+        "decoupling_missing",
+        "en_miswire"
+      ],
       "board_min_each_class": 1,
       "per_device_rule": "applicable | N/A（无对应引脚或回路记 N/A，不要求该器件产生该注入 fail）；整板三类各至少一例被 G2 判 fail"
     },
-    "D8": { "stages": "S0-S9", "gates_ok": true, "drc_zero": true, "gerber_files": 3 }
+    "D8": {
+      "stages": "S0-S9",
+      "gates_ok": true,
+      "drc_zero": true,
+      "gerber_files": 3
+    }
   },
   "boards": [
     {
       "id": "PWR-MGMT-4L",
       "name": "多轨电源管理板",
       "status": "not_started",
-      "D1": { "layers": 4, "stackup": ["signal", "GND", "PWR", "signal"] },
-      "D2": { "min_parts": 32, "fine_pitch": "1V0 LDO WSON-6 0.5mm", "fine_pitch_mm": 0.5 },
-      "D3": {
-        "rails": ["5V_IN", "3V3", "2V5", "1V8", "1V2", "1V0"],
-        "cascaded_rails": 5,
-        "power_tree": [["3V3", "5V_IN"], ["2V5", "3V3"], ["1V8", "3V3"], ["1V2", "1V8"], ["1V0", "1V2"]]
-      },
-      "D4": {
-        "en_edges": [["3V3", "5V_IN"], ["2V5", "3V3"], ["1V8", "3V3"], ["1V2", "1V8"], ["1V0", "1V2"]],
-        "en_chain_depth": 5,
-        "longest_chain": ["5V_IN", "3V3", "1V8", "1V2", "1V0"]
-      },
-      "D5": { "rail": "3V3", "a": 1.0, "regulator_parts": ["C6186"], "note": "C404027 TLV75533 输出 500mA < 1.0A，不列入" },
-      "D6": { "pages": 2 },
-      "D7": {
-        "parts": [
-          { "name": "2V5 LDO", "kind": "ldo", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "applicable" } },
-          { "name": "1V2 LDO", "kind": "ldo", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "applicable" } },
-          { "name": "1V0 LDO (WSON-6)", "kind": "ldo", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "applicable" } },
-          { "name": "fuse", "kind": "fuse", "injection": { "abs_max": "applicable", "decoupling_missing": "N/A", "en_miswire": "N/A" } },
-          { "name": "TVS", "kind": "tvs", "injection": { "abs_max": "applicable", "decoupling_missing": "N/A", "en_miswire": "N/A" } }
+      "D1": {
+        "layers": 4,
+        "stackup": [
+          "signal",
+          "GND",
+          "PWR",
+          "signal"
         ]
       },
-      "D8": { "required": true }
+      "D2": {
+        "min_parts": 32,
+        "fine_pitch": "1V0 LDO WSON-6 0.5mm",
+        "fine_pitch_mm": 0.5
+      },
+      "D3": {
+        "rails": [
+          "5V_IN",
+          "3V3",
+          "2V5",
+          "1V8",
+          "1V2",
+          "1V0"
+        ],
+        "cascaded_rails": 5,
+        "power_tree": [
+          [
+            "3V3",
+            "5V_IN"
+          ],
+          [
+            "2V5",
+            "3V3"
+          ],
+          [
+            "1V8",
+            "3V3"
+          ],
+          [
+            "1V2",
+            "1V8"
+          ],
+          [
+            "1V0",
+            "1V2"
+          ]
+        ]
+      },
+      "D4": {
+        "edges": [
+          {
+            "down": "3V3",
+            "up": "5V_IN",
+            "type": "power",
+            "via": "C6186"
+          },
+          {
+            "down": "2V5",
+            "up": "3V3",
+            "type": "en",
+            "via": "2V5 LDO"
+          },
+          {
+            "down": "1V8",
+            "up": "3V3",
+            "type": "en",
+            "via": "C2877863"
+          },
+          {
+            "down": "1V2",
+            "up": "1V8",
+            "type": "en",
+            "via": "1V2 LDO"
+          },
+          {
+            "down": "1V0",
+            "up": "1V2",
+            "type": "en",
+            "via": "1V0 LDO (WSON-6)"
+          }
+        ],
+        "en_chain_depth": 5,
+        "longest_chain": [
+          "5V_IN",
+          "3V3",
+          "1V8",
+          "1V2",
+          "1V0"
+        ]
+      },
+      "D5": {
+        "max_path": {
+          "rail": "3V3",
+          "a": 0.5
+        },
+        "paths": [
+          {
+            "rail": "3V3",
+            "a": 0.5,
+            "regulator": "C6186",
+            "vin": 5,
+            "vout": 3.3
+          },
+          {
+            "rail": "2V5",
+            "a": 0.2,
+            "regulator": "2V5 LDO",
+            "vin": 3.3,
+            "vout": 2.5
+          },
+          {
+            "rail": "1V8",
+            "a": 0.3,
+            "regulator": "C2877863",
+            "vin": 3.3,
+            "vout": 1.8
+          },
+          {
+            "rail": "1V2",
+            "a": 0.2,
+            "regulator": "1V2 LDO",
+            "vin": 1.8,
+            "vout": 1.2
+          },
+          {
+            "rail": "1V0",
+            "a": 0.2,
+            "regulator": "1V0 LDO (WSON-6)",
+            "vin": 1.2,
+            "vout": 1
+          }
+        ]
+      },
+      "D6": {
+        "pages": 2
+      },
+      "D7": {
+        "parts": [
+          {
+            "name": "2V5 LDO",
+            "kind": "ldo",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "applicable"
+            },
+            "min_rating_a": 0.3334
+          },
+          {
+            "name": "1V2 LDO",
+            "kind": "ldo",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "applicable"
+            },
+            "min_rating_a": 0.3334
+          },
+          {
+            "name": "1V0 LDO (WSON-6)",
+            "kind": "ldo",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "applicable"
+            },
+            "min_rating_a": 0.3334
+          },
+          {
+            "name": "fuse",
+            "kind": "fuse",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "name": "TVS",
+            "kind": "tvs",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          }
+        ]
+      },
+      "D8": {
+        "required": true
+      }
     },
     {
       "id": "DAQ-MIX-4L",
       "name": "混合信号采集板",
       "status": "not_started",
-      "D1": { "layers": 4, "stackup": ["signal", "GND", "PWR", "signal"] },
-      "D2": { "min_parts": 30, "fine_pitch": "ADS1115 VSSOP-10 0.5mm; STM32G030F6P6 TSSOP-20 0.65mm", "fine_pitch_mm": 0.5 },
+      "D1": {
+        "layers": 4,
+        "stackup": [
+          "signal",
+          "GND",
+          "PWR",
+          "signal"
+        ]
+      },
+      "D2": {
+        "min_parts": 30,
+        "fine_pitch": "ADS1115 VSSOP-10 0.5mm; STM32G030F6P6 TSSOP-20 0.65mm",
+        "fine_pitch_mm": 0.5
+      },
       "D3": {
-        "rails": ["5V_IN", "3V3_A", "3V3_D", "2V5_VREF", "1V8_D"],
+        "rails": [
+          "5V_IN",
+          "3V3_A",
+          "3V3_D",
+          "2V5_VREF",
+          "1V8_D"
+        ],
         "cascaded_rails": 4,
-        "power_tree": [["3V3_A", "5V_IN"], ["3V3_D", "5V_IN"], ["2V5_VREF", "3V3_A"], ["1V8_D", "3V3_D"]]
+        "power_tree": [
+          [
+            "3V3_A",
+            "5V_IN"
+          ],
+          [
+            "3V3_D",
+            "5V_IN"
+          ],
+          [
+            "2V5_VREF",
+            "3V3_A"
+          ],
+          [
+            "1V8_D",
+            "3V3_D"
+          ]
+        ]
       },
       "D4": {
-        "en_edges": [["3V3_A", "5V_IN"], ["3V3_D", "5V_IN"], ["2V5_VREF", "3V3_A"], ["1V8_D", "3V3_D"]],
+        "edges": [
+          {
+            "down": "3V3_A",
+            "up": "5V_IN",
+            "type": "en",
+            "via": "3V3_A low-noise LDO"
+          },
+          {
+            "down": "3V3_D",
+            "up": "5V_IN",
+            "type": "en",
+            "via": "C404027"
+          },
+          {
+            "down": "2V5_VREF",
+            "up": "3V3_A",
+            "type": "power",
+            "via": "reference source"
+          },
+          {
+            "down": "1V8_D",
+            "up": "3V3_D",
+            "type": "en",
+            "via": "C2877863"
+          }
+        ],
         "en_chain_depth": 3,
-        "longest_chain": ["5V_IN", "3V3_D", "1V8_D"]
+        "longest_chain": [
+          "5V_IN",
+          "3V3_D",
+          "1V8_D"
+        ]
       },
-      "D5": { "rail": "5V_IN", "a": 0.55, "regulator_parts": [], "note": "输入路径 = 3V3_A 0.25A + 3V3_D 0.30A；3V3_A LDO 入库时校验额定 >= 0.25A，3V3_D LDO >= 0.30A" },
-      "D6": { "pages": 2 },
+      "D5": {
+        "max_path": {
+          "rail": "5V_IN",
+          "a": 0.55
+        },
+        "paths": [
+          {
+            "rail": "3V3_A",
+            "a": 0.25,
+            "regulator": "3V3_A low-noise LDO",
+            "vin": 5,
+            "vout": 3.3
+          },
+          {
+            "rail": "3V3_D",
+            "a": 0.3,
+            "regulator": "C404027",
+            "vin": 5,
+            "vout": 3.3
+          },
+          {
+            "rail": "2V5_VREF",
+            "a": 0.05,
+            "regulator": "reference source",
+            "vin": 3.3,
+            "vout": 2.5
+          },
+          {
+            "rail": "1V8_D",
+            "a": 0.2,
+            "regulator": "C2877863",
+            "vin": 3.3,
+            "vout": 1.8
+          }
+        ]
+      },
+      "D6": {
+        "pages": 2
+      },
       "D7": {
         "parts": [
-          { "name": "3V3_A low-noise LDO", "kind": "ldo", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "applicable" } },
-          { "name": "reference source", "kind": "reference", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "N/A" } },
-          { "name": "analog front-end part", "kind": "afe", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "N/A" } }
+          {
+            "name": "3V3_A low-noise LDO",
+            "kind": "ldo",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "applicable"
+            },
+            "min_rating_a": 0.4167
+          },
+          {
+            "name": "reference source",
+            "kind": "reference",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            },
+            "min_rating_a": 0.0834
+          },
+          {
+            "name": "analog front-end part",
+            "kind": "afe",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          }
         ],
-        "note": "en_miswire 以入库手册引脚为准：有 EN 引脚则改 applicable，无则 N/A"
+        "note": "en_miswire 以入库手册引脚为准：有 EN 引脚则 applicable，无则 N/A；D4 边的 type 必须与之一致（en↔applicable，power↔N/A）"
       },
-      "D8": { "required": true }
+      "D8": {
+        "required": true
+      }
     },
     {
       "id": "IND-24V-4L",
       "name": "工业 24V 宽压输入板",
       "status": "not_started",
-      "D1": { "layers": 4, "stackup": ["signal", "GND", "PWR", "signal"] },
-      "D2": { "min_parts": 35, "fine_pitch": "STM32G030F6P6 TSSOP-20 0.65mm", "fine_pitch_mm": 0.65 },
-      "D3": {
-        "rails": ["24V_IN", "5V", "3V3", "1V8"],
-        "cascaded_rails": 3,
-        "power_tree": [["5V", "24V_IN"], ["3V3", "5V"], ["1V8", "3V3"]]
-      },
-      "D4": {
-        "en_edges": [["5V", "24V_IN"], ["3V3", "5V"], ["1V8", "3V3"]],
-        "en_chain_depth": 4,
-        "longest_chain": ["24V_IN", "5V", "3V3", "1V8"]
-      },
-      "D5": { "rail": "5V", "a": 0.6, "regulator_parts": [], "note": "buck 库外，入库时校验输出额定 >= 0.6A" },
-      "D6": { "pages": 2 },
-      "D7": {
-        "parts": [
-          { "name": "buck", "kind": "buck", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "applicable" } },
-          { "name": "reverse-protection MOSFET", "kind": "mosfet", "injection": { "abs_max": "applicable", "decoupling_missing": "N/A", "en_miswire": "N/A" } },
-          { "name": "TVS", "kind": "tvs", "injection": { "abs_max": "applicable", "decoupling_missing": "N/A", "en_miswire": "N/A" } },
-          { "name": "fuse", "kind": "fuse", "injection": { "abs_max": "applicable", "decoupling_missing": "N/A", "en_miswire": "N/A" } },
-          { "name": "RS-485 transceiver", "kind": "transceiver", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "N/A" } },
-          { "name": "CAN transceiver", "kind": "transceiver", "injection": { "abs_max": "applicable", "decoupling_missing": "applicable", "en_miswire": "N/A" } }
+      "D1": {
+        "layers": 4,
+        "stackup": [
+          "signal",
+          "GND",
+          "PWR",
+          "signal"
         ]
       },
-      "D8": { "required": true }
+      "D2": {
+        "min_parts": 35,
+        "fine_pitch": "STM32G030F6P6 TSSOP-20 0.65mm",
+        "fine_pitch_mm": 0.65
+      },
+      "D3": {
+        "rails": [
+          "24V_IN",
+          "5V",
+          "3V3",
+          "1V8"
+        ],
+        "cascaded_rails": 3,
+        "power_tree": [
+          [
+            "5V",
+            "24V_IN"
+          ],
+          [
+            "3V3",
+            "5V"
+          ],
+          [
+            "1V8",
+            "3V3"
+          ]
+        ]
+      },
+      "D4": {
+        "edges": [
+          {
+            "down": "5V",
+            "up": "24V_IN",
+            "type": "en",
+            "via": "buck"
+          },
+          {
+            "down": "3V3",
+            "up": "5V",
+            "type": "en",
+            "via": "C404027"
+          },
+          {
+            "down": "1V8",
+            "up": "3V3",
+            "type": "en",
+            "via": "C2877863"
+          }
+        ],
+        "en_chain_depth": 4,
+        "longest_chain": [
+          "24V_IN",
+          "5V",
+          "3V3",
+          "1V8"
+        ]
+      },
+      "D5": {
+        "max_path": {
+          "rail": "5V",
+          "a": 0.6
+        },
+        "paths": [
+          {
+            "rail": "5V",
+            "a": 0.6,
+            "regulator": "buck",
+            "vin": 24,
+            "vout": 5
+          },
+          {
+            "rail": "3V3",
+            "a": 0.25,
+            "regulator": "C404027",
+            "vin": 5,
+            "vout": 3.3
+          },
+          {
+            "rail": "1V8",
+            "a": 0.2,
+            "regulator": "C2877863",
+            "vin": 3.3,
+            "vout": 1.8
+          }
+        ]
+      },
+      "D6": {
+        "pages": 2
+      },
+      "D7": {
+        "parts": [
+          {
+            "name": "buck",
+            "kind": "buck",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "applicable"
+            },
+            "min_rating_a": 1
+          },
+          {
+            "name": "reverse-protection MOSFET",
+            "kind": "mosfet",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "name": "TVS",
+            "kind": "tvs",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "name": "fuse",
+            "kind": "fuse",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "name": "RS-485 transceiver",
+            "kind": "transceiver",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "name": "CAN transceiver",
+            "kind": "transceiver",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          }
+        ]
+      },
+      "D8": {
+        "required": true
+      }
     }
   ]
 }
