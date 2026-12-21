@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21T03:17:07.456Z",
+  "generated_at": "2026-12-21T03:21:36.406Z",
   "gate_cli": "node scripts/gates.mjs <ws> --json --no-write",
-  "work_dir": "/tmp/lead-eval-2",
+  "work_dir": "/tmp/mg-w4-eval",
   "editor": {
     "usable": false,
     "exit": null,
-    "first_line": "[13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+    "first_line": "[1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
   },
   "clean": {
     "ldo_mcu": {
@@ -23,7 +23,7 @@
       ],
       "ok": false,
       "g2_title": "电气裕量",
-      "file": "/tmp/lead-eval-2/clean/ldo_mcu/board/spec/v1.json",
+      "file": "/tmp/mg-w4-eval/clean/ldo_mcu/board/spec/v1.json",
       "g2_items": [
         {
           "id": "G2.A.J1",
@@ -454,7 +454,7 @@
     "ldo_mcu_5v": {
       "exit": 1,
       "g2": "pass",
-      "g2_ms": 55,
+      "g2_ms": 65,
       "fail": [],
       "undetermined": [],
       "pass_count": 15,
@@ -466,7 +466,7 @@
       ],
       "ok": false,
       "g2_title": "电气裕量",
-      "file": "/tmp/lead-eval-2/clean/ldo_mcu_5v/board/spec/v1.json",
+      "file": "/tmp/mg-w4-eval/clean/ldo_mcu_5v/board/spec/v1.json",
       "g2_items": [
         {
           "id": "G2.A.J1",
@@ -731,7 +731,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 57,
+        "g2_ms": 66,
         "fail": [
           {
             "id": "G2.A.U1",
@@ -772,9 +772,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 60,
+        "fixed_gate_ms": 61,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -782,7 +782,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 61
+        "fix_ms": 62
       }
     },
     {
@@ -796,7 +796,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 60,
+        "g2_ms": 61,
         "fail": [
           {
             "id": "G2.A.U2",
@@ -837,9 +837,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 59,
+        "fixed_gate_ms": 62,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -847,7 +847,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 60
+        "fix_ms": 63
       }
     },
     {
@@ -861,7 +861,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 56,
+        "g2_ms": 66,
         "fail": [
           {
             "id": "G2.A.U3",
@@ -902,9 +902,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 58,
+        "fixed_gate_ms": 66,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -912,7 +912,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 59
+        "fix_ms": 67
       }
     },
     {
@@ -926,7 +926,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 63,
+        "g2_ms": 65,
         "fail": [
           {
             "id": "G2.A.U4",
@@ -967,7 +967,7 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
         "fixed_gate_ms": 63,
         "g2": "pass",
@@ -991,7 +991,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 61,
+        "g2_ms": 64,
         "fail": [
           {
             "id": "G2.A.J1",
@@ -1032,9 +1032,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 59,
+        "fixed_gate_ms": 63,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1042,7 +1042,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 60
+        "fix_ms": 64
       }
     },
     {
@@ -1056,7 +1056,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 57,
+        "g2_ms": 64,
         "fail": [
           {
             "id": "G2.A.U3",
@@ -1097,9 +1097,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 61,
+        "fixed_gate_ms": 60,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1107,7 +1107,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 63
+        "fix_ms": 61
       }
     },
     {
@@ -1121,7 +1121,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 56,
+        "g2_ms": 65,
         "fail": [
           {
             "id": "G2.A.U4",
@@ -1162,9 +1162,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 59,
+        "fixed_gate_ms": 62,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1172,7 +1172,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 60
+        "fix_ms": 64
       }
     },
     {
@@ -1186,7 +1186,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 59,
+        "g2_ms": 79,
         "fail": [
           {
             "id": "G2.A.U2",
@@ -1227,9 +1227,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 59,
+        "fixed_gate_ms": 65,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1237,7 +1237,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 60
+        "fix_ms": 66
       }
     },
     {
@@ -1251,7 +1251,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 57,
+        "g2_ms": 60,
         "fail": [
           {
             "id": "G2.B.U1.VOUT",
@@ -1318,9 +1318,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 56,
+        "fixed_gate_ms": 62,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1328,7 +1328,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 57
+        "fix_ms": 63
       }
     },
     {
@@ -1342,7 +1342,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 62,
+        "g2_ms": 64,
         "fail": [
           {
             "id": "G2.B.U1.VOUT",
@@ -1409,9 +1409,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 60,
+        "fixed_gate_ms": 64,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1419,7 +1419,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 61
+        "fix_ms": 65
       }
     },
     {
@@ -1433,7 +1433,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 58,
+        "g2_ms": 78,
         "fail": [
           {
             "id": "G2.B.U2.VOUT",
@@ -1487,9 +1487,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 63,
+        "fixed_gate_ms": 67,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1497,7 +1497,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 64
+        "fix_ms": 68
       }
     },
     {
@@ -1511,7 +1511,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 57,
+        "g2_ms": 66,
         "fail": [
           {
             "id": "G2.B.U2.VOUT",
@@ -1565,9 +1565,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 60,
+        "fixed_gate_ms": 67,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1575,7 +1575,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 61
+        "fix_ms": 69
       }
     },
     {
@@ -1589,7 +1589,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 87,
+        "g2_ms": 60,
         "fail": [
           {
             "id": "G2.B.cap.C2",
@@ -1630,9 +1630,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 56,
+        "fixed_gate_ms": 73,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1640,7 +1640,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 57
+        "fix_ms": 74
       }
     },
     {
@@ -1654,7 +1654,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 55,
+        "g2_ms": 63,
         "fail": [
           {
             "id": "G2.B.U1.VIN",
@@ -1695,9 +1695,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 61,
+        "fixed_gate_ms": 66,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1705,7 +1705,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 62
+        "fix_ms": 67
       }
     },
     {
@@ -1719,7 +1719,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 61,
+        "g2_ms": 65,
         "fail": [
           {
             "id": "G2.C.en.1V8",
@@ -1760,9 +1760,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 58,
+        "fixed_gate_ms": 64,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1770,7 +1770,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 59
+        "fix_ms": 65
       }
     },
     {
@@ -1784,7 +1784,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 57,
+        "g2_ms": 67,
         "fail": [
           {
             "id": "G2.C.en.1V8",
@@ -1825,9 +1825,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 61,
+        "fixed_gate_ms": 60,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1849,7 +1849,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 58,
+        "g2_ms": 62,
         "fail": [
           {
             "id": "G2.C.en.3V3",
@@ -1890,9 +1890,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 58,
+        "fixed_gate_ms": 65,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1900,7 +1900,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 63
+        "fix_ms": 66
       }
     },
     {
@@ -1914,7 +1914,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 56,
+        "g2_ms": 67,
         "fail": [
           {
             "id": "G2.C.dropout.3V3",
@@ -1955,9 +1955,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 62,
+        "fixed_gate_ms": 68,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -1965,7 +1965,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 63
+        "fix_ms": 70
       }
     },
     {
@@ -1979,7 +1979,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 58,
+        "g2_ms": 61,
         "fail": [
           {
             "id": "G2.C.dropout.1V8",
@@ -2020,9 +2020,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 58,
+        "fixed_gate_ms": 68,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -2030,7 +2030,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 59
+        "fix_ms": 69
       }
     },
     {
@@ -2044,7 +2044,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 65,
+        "g2_ms": 63,
         "fail": [
           {
             "id": "G2.C.order.1V8",
@@ -2097,9 +2097,9 @@
         "s4s5": {
           "s4": "skipped",
           "s5": "skipped",
-          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+          "reason": "lceda-pro (Electron) cannot start in this session: [1283:1221/112136.430880:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You nee"
         },
-        "fixed_gate_ms": 59,
+        "fixed_gate_ms": 76,
         "g2": "pass",
         "fail_items": [],
         "undetermined_items": [],
@@ -2107,7 +2107,7 @@
         "fix_success": true,
         "regression_items": [],
         "regression": false,
-        "fix_ms": 60
+        "fix_ms": 77
       }
     }
   ],
@@ -2123,7 +2123,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 55,
+        "g2_ms": 63,
         "fail": [
           {
             "id": "G2.A.U3",
@@ -2169,7 +2169,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 56,
+        "g2_ms": 61,
         "fail": [
           {
             "id": "G2.B.U1.VOUT",
@@ -2228,7 +2228,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 55,
+        "g2_ms": 61,
         "fail": [
           {
             "id": "G2.C.dropout.3V3",
@@ -2274,7 +2274,7 @@
       "detection": {
         "exit": 1,
         "g2": "fail",
-        "g2_ms": 60,
+        "g2_ms": 61,
         "fail": [
           {
             "id": "G2.C.en.3V3",
@@ -2316,7 +2316,7 @@
       "status": "ran",
       "exit": 1,
       "g2": "undetermined",
-      "g2_ms": 60,
+      "g2_ms": 74,
       "fail": [],
       "undetermined": [
         "G2.B.U1.VOUT",
@@ -2475,7 +2475,7 @@
       "status": "ran",
       "exit": 1,
       "g2": "undetermined",
-      "g2_ms": 60,
+      "g2_ms": 71,
       "fail": [],
       "undetermined": [
         "G2.B.U1.VOUT",
@@ -2653,7 +2653,7 @@
       "success_rate_pct": 100,
       "regression_count": 0,
       "regression_rate_pct": 0,
-      "avg_fix_ms": 61
+      "avg_fix_ms": 66
     },
     "probes": {
       "n": 4,
@@ -2674,7 +2674,7 @@
         "fix_success": 8,
         "fix_success_pct": 100,
         "regression": [],
-        "avg_fix_ms": 61
+        "avg_fix_ms": 64
       },
       "B": {
         "n": 6,
@@ -2689,7 +2689,7 @@
         "fix_success": 6,
         "fix_success_pct": 100,
         "regression": [],
-        "avg_fix_ms": 60
+        "avg_fix_ms": 68
       },
       "C": {
         "n": 6,
@@ -2704,7 +2704,7 @@
         "fix_success": 6,
         "fix_success_pct": 100,
         "regression": [],
-        "avg_fix_ms": 61
+        "avg_fix_ms": 68
       }
     },
     "notes": [

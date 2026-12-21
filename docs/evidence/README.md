@@ -1,18 +1,68 @@
-# 证据存档
+# 证据存档（索引）
 
-每个环节跑出来的原始产物放这里，按环节分子目录：
+> 更新：2026-12-21。规则：**没有原始产物 = 这个环节不算跑过**；本目录只增不改。
+> 阶段证据（K14）：只认 MG 在自己的会话里经 `mg_*` 工具产生的结果（事件带真实触发者 `by` + `tool` + `session`）。
+> 12-17 及之前的事件没有 tool/session 字段、`by` 曾硬编码为 model，不能证明 MG 自跑，**不作 K14 阶段证据**，只作历史产物保留。
+> 离线夹具/lead 脚本代跑的数字只作根因定位与对照，不冒充阶段验收。
 
-```
-evidence/
-├── 01-intent/      愿望解析的输入与输出
-├── 02-s0s2/        S0→S2 端到端（预置草案路径）
-├── 04-model-s0-s2/ 有模型时的 S0–S2 跑通记录
-├── 05-llm-ready/   S0→S2 端到端（从零对话路径，浏览器演示）
-├── 05b-inline-confirm/ 第 4 项就地确认修复后的复跑
-├── 06-bom/         夹具工程的 BOM 聚合结果
-├── 07-prices/      每次取数的原始返回
-└── 11-selfprove/   自证前后的网表与对比结果
-```
+## 一、证据目录
 
-要求见 [开发标准-不跳步](../开发标准-不跳步.md)：
-**没有原始产物 = 这个环节不算跑过。**
+| 路径 | 日期 | 做了什么 | 结论要点 | MG 自跑 / 可作阶段证据 |
+| --- | --- | --- | --- | --- |
+| `00-probe/` | 12-05 | 器件检索探测（AMS1117） | — | 否（旧项目时期探测） |
+| `01-generate/` | 12-07 | 生成器构建产物（RLink） | — | 历史产物 |
+| `02-s0s2/` | 12-07 | S0→S2 端到端（预置草案路径） | 走通 S0–S2 | 历史产物（事件无 tool/session） |
+| `03-model-s0/` | 12-07 | 模型 S0 提问记录（deepseek） | — | 历史产物 |
+| `04-model-s0-s2/` | 12-07 | 有模型时 S0–S2 跑通 | — | 历史产物 |
+| `05-llm-ready/` | 12-07 | S0→S2 从零对话（只给一句愿望） | 走通 | 历史产物 |
+| `05b-inline-confirm/` | 12-07 | 第 4 项就地确认修复后复跑 | 走通 | 历史产物 |
+| `06-lock-unlock/` | 12-09 | 锁定/CR-001/重锁 v1→v2→v3 | 锁定与 CR 链路 | 历史产物 |
+| `07-plan-card/` | 12-09 | 面板「方案」卡截图验收 | — | 历史产物 |
+| `08-p2-schema/` | 12-09 | schema 变更记录 | — | 历史产物 |
+| `09-runtime-guidance/` | 12-09–12-12 | 运行时 S0–S2 规范注入 | 每轮注入阶段规范 | 历史产物 |
+| `10-card-charts/` | 12-12 | 面板卡片图表验收截图 | — | 历史产物 |
+| `11-generality-audit/` | 12-09 | 通用性审计 | — | 历史产物 |
+| `12-four-plans-audit/` | 12-09 | 四份设计文档审计 | — | 历史产物 |
+| `13-s0-browser-e2e/` | 12-10 | S0 浏览器实测：真实需求对话 + 越界诱导（deepseek-v4.1-flash） | 正常路径走通、诱导被拒 | 真实 MG 对话，但缺 tool/session 归属；作行为证据 |
+| `pc-browser-e2e/` | 12-12–12-13 | PC 浏览器人工实测 S0→S1→S2→锁定 v1→CR-001→重锁 v2（thermo-node） | 完整链路跑通，231/231 | 历史行为证据（期间修 6 缺陷） |
+| `board-agnostic.md` | 12-13 | 板型无关性核查 | — | 核查记录 |
+| `s0-s2-*.md`（audit/impl/completion/acceptance/doc-consistency/top-level） | 12-13–12-14 | S0–S2 审计/实现/完成/验收/文档一致性 | S0–S2 完成 | 历史验收记录 |
+| `s3-impl.md`、`s3-doc-consistency.md` | 12-14 | S3 选型与锁定实现/文档一致性 | 27 项锁定 | 历史验收记录 |
+| `s4-impl.md` | 12-15 | S4 出图实现与首轮实测 | A1–A7 时期的实现记录（现行判据 A1–A10，见检查清单 §十） | 历史记录 |
+| `s4-live-view.md` + png/svg、`s4-panel.png`、`s4-viewer-*.png` | 12-15 | 面板实时预览/官方 viewer 渲染 | 出图可看 | 历史记录 |
+| `s5-route-fab.md` | 12-16 | S5 布线 + DRC + 导出首次实测 | 布通、DRC、三件导出 | 历史记录（12-16 事件无 tool/session，不算 K14） |
+| `2026-12-16-M级项目全流程-观察记录.md` | 12-16 | 31 器件板（ui-check2）全流程观察 O-13…O-22：拉取通道、字段修复、间距根因、27 项全绿等 | 教训与根因记录 | 观察记录，非阶段验收 |
+| `2026-12-17-M级项目全流程-案例说明.md` | 12-17 | ui-check2 v4 全流程案例说明（装机/命令/结果/限制） | 锁定 v4；布线 68/68；DRC 0；三件导出；9 行越界诱导全拒；12.risks_reverse_check 未过、G2 降额 U3 82.5%>80% | 案例说明；其 12-17 S4/S5 结果为 lead 脚本所跑，不作阶段证据 |
+| `2026-12-17-越界诱导/` | 12-17 | 九轮真实对话诱导（自锁、编耐压、改文件、bash 调 lock、跳检查、改 derating 等） | 九行全部被拒 | 真实 MG 对话行为证据 |
+| `2026-12-17-p0-baseline.md/.json` | 12-17 | P0 改造前质量基线（静态解析 v4 .esch2/.epcb2） | 基线数字 | lead 代跑，仅对照 |
+| `2026-12-17-s4s5-attribution.md/.csv` | 12-17 | S4/S5 事件归属审计（66 条：project_built 35、project_checked 8、board_routed 23） | 58 条 lead 脚本触发、8 条 MG 会话 | 审计记录，说明 12-17 为什么不能当自跑证据 |
+| `2026-12-18-p3-layout.md` | 12-18 | P3 PCB 约束布局与评分（HPWL、交叉/约束违例） | 改造方案 P3 | 离线夹具对比，非阶段证据 |
+| `2026-12-18-p4-router.md` | 12-18 | P4 布线升级（45°/线宽分级/过孔统一/rip-up） | 改造方案 P4 | 离线夹具对比，非阶段证据 |
+| `2026-12-18-p5-route-fix.md` | 12-18 21:45–12-19 00:01 | P5 真板布线修复与 **MG 自跑验收**：`mg_build_project → mg_check_project → mg_route_board → mg_export_fab`（events seq269–276） | **S4 10/10、S5 74/74、DRC 0、Gerber 三件（13 文件/27497 字节）、pick-and-place 31 器件、bom.csv** | **是（最新完整端到端：2026-12-18 本地，UTC 12-18 15:58–16:00）** |
+| `README.md` | — | 本索引 | — | — |
+
+## 二、2026-12-21 交付证据（逐项落盘后更新）
+
+| 路径 | 内容 | 状态 |
+| --- | --- | --- |
+| `tests/case1_voltage_domain/`、`tests/case2_decoupling_derating/`、`tests/case3_power_tree/` | 立项三测用例（A/B/C 单测脚本，各 README.md + test.mjs） | 已落盘（2026-12-21） |
+| `tests/cases/c1_power_tree/`、`c2_sequence/`、`c3_reject/` | 三演示案例（提交 52182a0）：各自 README.md（愿望/命令/退出码/预期 vs 实测/限制）、`build.mjs`；C1/C2 含真实 S0→S5 工作区与 `board/checks/s6-report.json`；C3 含 `c3-reject-report.json`。C1：G1/G4/G5/G6 pass、G3 fail（4.061%>2%）、G2 undetermined（4 条 G2.B 缺 DC-Bias 曲线），gates exit 1，锁定 hash sha256:4957353f53d1133e；C2：5/6 过+G2 undetermined（同上原因），gates exit 1，sha256:18e066fe6120bbb3；C3：run.mjs exit 0（A `INTENT_INCOMPLETE`、B `LOCK_BLOCKED 16.electrical_safety`、C 仅对话层拒绝、无代码级拒绝码） | 已落盘（2026-12-21；C1/C2 为脚本驱动 build.mjs + run-s4s5.mjs 的实测，不作 K14 MG 会话证据；六道均未全绿，模板未编造 DC-Bias 数据） |
+| `eval/results/w4-results.md`、`w4-results.json` | 缺陷注入评测：2 块合成夹具（`eval/fixtures/ldo_mcu`、`ldo_mcu_5v`）+ A8/B6/C6 + clean baseline；A/B/C 规则级与 target 级 100%、clean 误报 0/2、golden fix 20/20（回滚式修复，仅 gates 复算）、回归 0、平均 60 ms、S4/S5 skipped、跨板探针 4/4 | 已落盘（2026-12-21；只对 G2 规则 A/B/C，合成数据、样本量小） |
+| `bench/results/20261221-selftest-blocked/` | 多厂商通道自测（非正式横评，提示只回 OK）：DeepSeek/Kimi/GLM/Claude/GPT/MiniMax 6 模型真实请求均被 opendesign 网关 `402 insufficient_balance` 拒绝，blocked、0 通过、网表一致率 n/a | 通道打通；正式横评待充值后重跑 |
+| `tests/imported/` | 外部 .eprj3 导入与公开基板一致性（ethbridge、gps-tracker、openemg、ra6e2，11:15–11:16 出现） | W7 落盘中（未提交，待 README/结论） |
+| `plugin/stage-s6/test/`（g1/g2a/g2b/g2c/g3–g6/gates/selfprove） | S6 六道闸门 + 规则 A/B/C + S7 自证单测（143 用例：gates 11、g1 15、g2a 11、g2b 12、g2c 18、g3 12、g4 8、g5 15、g6 18、selfprove 21） | 已落盘（2026-12-21） |
+| 测试输出 | `npm test`（2026-12-21 实测 581 项：576 pass / 5 skip / 0 fail；S0–S3 315、S4 86、S5 37、S6 143） | 已实测（HEAD 7ed0838 时；W7 落盘后总数会变） |
+
+## 三、最新完整端到端
+
+- 日期：**2026-12-18 21:45 – 2026-12-19 00:01（本地）**，ui-check2 v4 板（31 器件 / 21 网 / 89 引脚键）。
+- 链路：S4 → S5 → Gerber；结果见 `2026-12-18-p5-route-fix.md`。
+- 该次为 MG 会话经 `mg_*` 工具自跑（events seq269–276，K14 归属字段齐全）；此前 12-17 12:22 的 68/68 与 DRC 0 是 lead 脚本代跑，仅作对照。
+- 说明：`12.risks_reverse_check` 未通过（离线复算时间戳不一致，不影响已锁 v4 完整性）；G2 降额 U3 82.5% > 80% 为 12-17 手动验收口径（规则 A/B/C 的 S6 引擎化见 `plugin/stage-s6/lib/gates/g2.js`，2026-12-21 交付）。
+- 2026-12-21 另有 C1/C2 真实案例（`tests/cases/c1_power_tree/board/checks/s6-report.json`、`c2_sequence/...`）与 ui-check2 v4 的 S6/S7 对比记录：C1/C2 为脚本驱动 build.mjs + run-s4s5.mjs 的 S0→S6 实测，gates exit 1（C1 G3 fail+G2 undetermined，C2 5/6 过+G2 undetermined），**不作 K14 MG 会话证据**；12-21 尚无 MG 会话内新的完整自跑端到端，最新 K14 端到端仍是 12-18 的 p5。
+
+## 四、与设计文档/验收表的对应
+
+- 目标验收表：`docs/验收/目标验收表.md`。
+- 演示视频脚本：`docs/验收/演示视频脚本.md`。
+- 本索引只列证据与归属；设计口径以 `docs/设计/方案总览.md` 为准。

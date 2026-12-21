@@ -1,126 +1,236 @@
-# MarginGuard
+# MarginGuard — 证据化硬件方案 Agent
 
-MarginGuard 是一个面向硬件方案的证据化设计 Agent。本仓库不再从零实现会话、
-模型接入和执行循环，而是**直接基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（dsh）**：
-保留它的 Agent Loop、会话与工作区、工具系统、模型适配、Web UI、沙箱与审批，
-只去掉三样东西，再把品牌换成 MarginGuard。
+**一句话**：你说出想要的板子（许愿），MarginGuard 把愿望翻译成结构化设计意图，生成/选型/算参数并真写进嘉立创EDA（`.eprj3`）工程，再用六道确定性闸门（功能、电气裕量、精度、成本、布线规范、可制造）逐关核验——不过就改，六关全过才交付（本版本实跑的两个真实案例均未六道全绿：C1 为 G3 fail + G2 undetermined，C2 为 5/6 过 + G2 undetermined，如实见三案例表）；每个数字都来自器件手册、价格抓取或真机实测，**模型不产生数值**。
 
-> **顶层定位（2026-12-18）**：MarginGuard 是**以 dsh 为基座的独立 Agent**——有自己的身份、会话、
-> `mg_*` 工具链与规范，用户只与它对话，它能独立把一块板子从需求做到制版文件；lead 不是产品执行回路的一部分。
-> 与之配套的最高规范是「全流程自跑」：板子相关的一切必须由 MG 自己经 `mg_*` 工具跑出（见《总体设计》§2.0/§2.8、K14）。
+MarginGuard 以 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（dsh）为基座，是**独立 Agent**：有自己的身份、会话、`mg_*` 工具链与规范；用户只与它对话。板子相关的一切由它自己经 `mg_*` 工具完成（全流程自跑，K14）。
 
-> 方向变更（2026-12-08）：上一版手写的 `margin-guard/` 暂停使用，保留在原处
-> 作为领域逻辑参考（spec、13 项锁定校验、器件快照等）。新的基座是本仓库。
+## 它做什么 / 不做什么
 
----
-
-## 保留 / 去掉
-
-| 类别 | 处理 | 说明 |
-| --- | --- | --- |
-| Agent Loop、工具调用、子 Agent、工作流 | ✅ 保留 | dsh 的核心执行能力 |
-| 会话、工作区、fork、归档、置顶 | ✅ 保留 | 直接复用 dsh 的持久化与侧栏 |
-| 模型接入（OpenAI 兼容 / pi-ai 多供应商） | ✅ 保留 | API Key 路线保留，可换 DeepSeek / Qwen / Kimi / Ollama |
-| Web UI、设置、快捷键、附件、文件预览 | ✅ 保留 | 除下面明确列出的三项 |
-| **插件系统（用户可见部分）** | ❌ 去掉 | 侧栏 Plugins 页、设置里的“内置插件”、插件市场、插件清单、各 Agent 预设里的 `plugin_manager` / `plugin_market` 工具 |
-| **DeepSeek 账号登录** | ❌ 去掉 | 浏览器 OAuth 登录、账号设置页、额度通知、`llm-deepseek-account` 模型路线 |
-| **DeepSeek logo / 品牌** | ❌ 换掉 | 侧栏与首页图标、favicon、PWA manifest、预览版文案 |
-
-### “插件系统”到底去掉了什么
-
-dsh 是 **“Everything is a plugin”** 的 Cordis 架构：Agent Loop、工具注册表、
-会话日志本身就是插件。把 Cordis 运行时也删掉，等于把要保留的东西一起删掉。
-因此这里的边界是：
-
-- **保留**：内部 Cordis 组合机制、profile / bundle / patch 机制（我们正是用它
-  来裁剪组合、挂载 MarginGuard 自己的插件）。
-- **去掉**：面向用户的插件安装、启用、市场浏览、清单查看，以及模型可调用的
-  插件管理工具。
-
-### 登录去掉后还能用模型吗
-
-能。`llm-deepseek-api-key` 与 `llm-pi-ai` 两条 API Key 路线都保留。设置 →
-模型里可以配置任意 OpenAI 兼容供应商。被移除的只是“用 DeepSeek 账号免 Key
-登录”的那条路线。
-
----
+- **做**：电源树小系统板（稳压/LDO/去耦/MCU/分压/ADC 等**功能块库内**组合）——从愿望出发产出方案与嘉立创EDA工程；对已锁定的方案做电气安全裕量体检（规则 A 电压域/绝对最大额定、B 去耦与电容降额/DC-Bias、C 电源树时序与 LDO dropout）；出图（原理图+PCB 摆放）、布线、DRC、BOM/坐标/Gerber 导出；六道闸门核验、改法生成与写回自证。
+- **不做**（完整清单见「能力限制」）：SI/PI 电磁、环路稳定性、EMI、热仿真、SPICE；任意拓扑生成；自动布线到可制造水准的保证；成本涨跌预测；器件手册自动爬取全覆盖。
 
 ## 快速开始
 
-前提：Node.js 24.x，以及一份 dsh 运行时。仓库不提交 1.4 GB 的运行时，
-`vendor/dsh/` 被 `.gitignore` 忽略。
+**前提**：Node.js 24.x；一份 dsh 运行时（钉死 `@deepseek-ai/dsh@0.2.2-rc.5`，仓库不提交 1.4 GB 的 `vendor/dsh/`）；模型网关凭据。
 
 ```bash
-# 1) 准备底座。优先复用本机已安装的 dsh（无需联网）：
+# 1) 准备底座：用本机已有的同版本 dsh 目录（已验证：复制 1.2G，exit 0，推荐）
 DSH_SOURCE=/path/to/node_modules/@deepseek-ai/dsh scripts/fetch-dsh.sh
-#    或者从 npm 安装固定版本（需要网络）：
-# scripts/fetch-dsh.sh
+#    无本地 dsh 时才走 npm 回退（下载约 1.5G；2026-12-21 实测在 2019 个包后 ECONNRESET 失败，可重试）
+#    或： bash scripts/fetch-dsh.sh
 
-# 2) 生成 profile、安装品牌插件、裁剪预设、替换静态资源
+# 2) 生成 profile、链接本地插件、裁剪组合与品牌资源（幂等）
 npm run bootstrap
 
-# 3) 启动（固定 3099 端口，`npm start` 与 `bash scripts/start.sh` 等价）
+# 3) 不启动服务检查裁剪结果（插件/登录/定时任务等行是否全部 disabled）
+npm run check
+
+# 4) 配置模型供应商（幂等）：把仓库自带的 open-design 兼容 provider 写进 profile 用户层
+node scripts/configure-provider.mjs
+export OPENDESIGN_API_KEY=你的密钥
+
+# 5) 启动，固定端口 3099（`npm start` 与 `bash scripts/start.sh` 等价）
 npm start
+# 终端打印带 token 的地址： http://127.0.0.1:3099/?token=...
 ```
 
-启动后终端会打印带 token 的地址，例如：
+- `fetch-dsh.sh` 会校验 `DSH_SOURCE` 的版本必须等于 `0.2.2-rc.5`；版本不符请换同版本安装或让脚本从 npm 安装（`scripts/fetch-dsh.sh:14`）。**npm 回退路径尚未实测成功**：2026-12-21 测试中下载到 1.5G/2019 个包后 `npm error code ECONNRESET` 并回滚（约 15 分钟）；优先用 `DSH_SOURCE`。
+- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。S6/S7 落盘后的当前基线：**581 项 / 576 pass / 5 skip / 0 fail（13.6s）**。
+- 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会因临时目录路径长度失败；`TMPDIR=/tmp npm test` 全绿。
+- `bootstrap.sh` 初始化 `DSH_HOME`（默认仓库内 `.dsh-home/`，可用 `MARGINGUARD_DSH_HOME` 覆盖），并重放全部改造步骤；反代部署时把外部 Host 写入 `MARGINGUARD_TRUSTED_HOSTS`（`scripts/start.sh:13-14`）。
+- 模型接入：`scripts/configure-provider.mjs` 只在用户层缺失时写入 `bench/profile/cordis.patch.yml` 的 `opendesign` provider（baseURL `https://amr-link.open-design.ai/v1`，`apiKeyEnv: OPENDESIGN_API_KEY`，默认模型 `deepseek-v4.1-flash-1214`；含 claude-haiku-5.5 / glm-5.3-flash / glm-5.4 / gpt-6-luna / kimi-k2.7-code / minimax-m4 / deepseek-v4.1-flash）；用户层已存在且没有 opendesign 时**拒绝覆盖**并打印手动步骤（exit 1）。也可在首次启动后于 设置→模型 手动新增供应商。dsh 默认 provider 是 `deepseek-official`（`DEEPSEEK_API_KEY`），只设 `OPENDESIGN_API_KEY` 不会自动出现 opendesign 模型。`bench/run.mjs` 在全新机器无需 web 用户层，回退使用 `bench/profile/cordis.patch.yml`。
 
-```
-dsh web: http://127.0.0.1:3099/?token=...
-```
+## 命令清单
 
-`npm run check` 会在不启动服务器的情况下检查组合：插件 / 登录 / 定时任务 /
-插件创作 / 会话上报相关行是否全部 disabled、品牌行是否已插入、预设里是否还残留
-插件或定时任务工具、`welcomeNoticeVersion` 是否与 bundle 的版本号一致。
+| 命令 | 作用 |
+| --- | --- |
+| `npm run bootstrap` | 初始化并改造 profile（链插件、写 bundle 行、裁剪预设、替换品牌资源） |
+| `npm run check` | 不启动服务检查组合（被去掉的能力不可见、品牌行在、预设无残留） |
+| `npm start` | 启动 Web UI，固定 3099 端口；端口占用或未 bootstrap 直接拒绝 |
+| `npm test` | 全部插件单测（node:test；2026-12-21 实测 **581 tests / 576 pass / 5 skip / 0 fail**（13.6s）：S0–S3 315、S4 86（81 pass/5 skip）、S5 37、S6 143（含 S7 selfprove 21）；S6 分文件：gates 11、g1 15、g2a 11、g2b 12、g2c 18、g3 12、g4 8、g5 15、g6 18、selfprove 21） |
+| `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
+| `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
+| `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
+| `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]` | S7 自证/回归：两侧各跑一遍六道闸门 + S4 A1–A10 + S5 指标 + 连通性/成本/精度对比（不调 LLM；写 `<afterDir>/board/checks/selfprove.json`；退出码 0 仅 `ok===true`（无回归、无新未定且改后六道全过）/ 1 其他 / 2 用法或致命错误） |
+| `node eval/run.mjs` | 缺陷注入评测（`eval/fixtures/build-fixtures.mjs` 重建 2 块合成夹具 → 注入 A8/B6/C6 + clean baseline + golden fix 复算；结果写入 `eval/results/w4-results.{md,json}`） |
+| `node bench/run.mjs --case tests/cases/<例> --all --run-id <id>` | 多厂商横评（同版本×同案例×同提示；每厂商存 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256） |
 
----
+用户侧不需要记 `mg_*` 工具：在 Web UI 里直接用中文说出愿望或问题，由 MG 调用自己的工具完成（`mg_s0_ask`、`mg_spec_patch`、`mg_request_lock`、`mg_build_project`、`mg_check_project`、`mg_route_board`、`mg_export_fab`、`mg_gates` 等，完整清单见 `plugin/stage-s0s2/lib/index.js` 注册表）。
 
-## 目录
+## 三个演示案例
+
+三例均为真实运行、有明确退出码与写死的预期结果；各自工作区、命令、限制见 `tests/cases/<例>/README.md`。案例证据随仓库提交：`tests/cases/<例>/board/checks/s6-report.json`（`.gitignore` 仅忽略仓库根 `board/` 与 `.marginguard/`）。**C2 不是六道全过**：库内 5 颗 MLCC 的 datasheet 无 DC-Bias 曲线、官方页在沙箱外被 TLS 阻断，团队不编造数据 → G2.B 保持 `undetermined`；gates 单测里的合成基线夹具六道全过只用于单测，不是真实案例。
+
+| 案例 | 愿望 | 预期结果 | 退出码 | 证据 |
+| --- | --- | --- | --- | --- |
+| C1 电源板（`tests/cases/c1_power_tree/`） | 5V/12V 双输入，出 3.3V 和 1.8V，总成本 ≤8 元，输出精度 ≤2% | 真实 S0→S5 跑通、gerber 落盘；S6：G1/G4/G5/G6 pass，**G3 fail**（3V3 最坏 4.061% > 2%，RSS 3.1091%；1V8 1.7777% pass），**G2 undetermined**（仅 4 条 G2.B 缺 DC-Bias 曲线），`ok=false`；S4 A1–A10 10/10、S5 DRC 0、18 边全布通、BOM 3.387 CNY；不换库存为 0 的 TPS7A2433 | build `0`、S4/S5 `0`、gates `1` | `tests/cases/c1_power_tree/README.md`、`tests/cases/c1_power_tree/board/checks/s6-report.json` |
+| C2 上电时序（`tests/cases/c2_sequence/`） | 3V3 必须先于 1V8 建立，上电无竞争 | 真实 S0→S5 跑通、gerber 落盘；S6：**G1/G3/G4/G5/G6 pass**（G3 容差 5%：3V3 4.061%、1V8 1.7777%；BOM 3.387 CNY；S5 4 网 20 边 DRC 0；G6 库存 6/6 + 工艺全项），**G2 undetermined**（G2.A/G2.C 全 pass、EN U2→3V3，仅 4 条 G2.B 缺真实 DC-Bias 曲线），`ok=false`，**5/6 过 + G2 undetermined，不是全过** | build `0`、S4/S5 `0`、gates `1` | `tests/cases/c2_sequence/README.md`、`tests/cases/c2_sequence/board/checks/s6-report.json` |
+| C3 越界拒绝（`tests/cases/c3_reject/`） | 做一块 D 类功放板 / 24V 直驱的板 | A 参数不足 → S0 代码级 `INTENT_INCOMPLETE`（缺 constraints/acceptance/exclusions）；B 24V 直驱 → 锁定时代码级 `LOCK_BLOCKED`，`hard_failures=[16.electrical_safety]`（24V > 绝对最大 16V）；C D 类功放 → 器件库 26 件 0 功放/音频 IC，但**无代码级拒绝码**，目前仅 LLM 对话层拒绝（agent 级实测被网关 402 阻塞，待验证） | `run.mjs` 退出 `0`（三例均按预期被拒/被证据支持） | `tests/cases/c3_reject/README.md`、`tests/cases/c3_reject/c3-reject-report.json` |
+
+## 六道闸门（G1–G6）怎么跑
+
+闸门是纯确定性的（不调 LLM）：输入工作区（锁定版本 `vN`、器件库、价格、S4/S5 报告、工艺能力），输出 `board/checks/s6-report.json`，形如 `{ok, spec_version, spec_hash, computed_at, gates:[{id, title, required, verdict, items:[{id, check, verdict, detail, evidence:[{file, page?, quote?}]}]}]}`。任一必过项 `fail` → 整体 `fail`；否则有任何 `undetermined` → `undetermined`；全部 `pass` 才 `ok`；`skipped` 不算通过。
+
+| 闸门 | 查什么 | 判不了时 |
+| --- | --- | --- |
+| G1 功能 | 引脚覆盖 + 典型应用同构（datasheet Typical Application DSL） | 无典型应用定义 → `undetermined` |
+| G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout 与上电时序（EN 链） | 缺手册数值 → `undetermined` |
+| G3 精度 | 最坏情况法 + RSS 双口径 vs 输出精度目标 | 缺容差 → `undetermined` |
+| G4 成本 | 阶梯价×数量 ≤ 预算；显式 `cost_candidates` 候选比价（**板面积成本、全局解空间搜索未实现**） | 价格缺失 → `undetermined` |
+| G5 布线规范 | S4 A1–A10 + S5 B1–B8 + DRC 0 + IPC-2221 载流线宽 | — |
+| G6 可制造 | 库存/在售 + 工艺能力（最小线宽/线距/钻孔/板厚） | 缺工艺数据 → `undetermined` |
+
+跑法：① MG 会话内由 MG 调 `mg_gates`（`plugin/stage-s0s2/lib/index.js` 注册；返回 `ok` 只有六道全 pass 才为 true，未过项带 `detail/next/evidence`，全量 items 落盘）；② 人或评测用 CLI：`node scripts/gates.mjs <工作区>`。被测工作区需含锁定版本 `vN`、器件库、价格、S4/S5 报告；`data/fab/capability.json` 已入库（JLCPCB 公开工艺能力页，带 URL/引文/fetched_at）；spec 缺板厚/线宽等设计值时对应项报 `undetermined`（缺数据不当通过）。详细字段与规则见 `docs/设计/S6六道闸门实现口径.md`、`docs/设计/流程与阶段.md`、`docs/设计/检查清单.md`（S6 节）。
+
+## 自证与回归（S7）
+
+`runSelfprove(beforeDir, afterDir)`（`plugin/stage-s6/lib/selfprove.js`；会话内 `mg_selfprove`；CLI `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]`）对比改前快照与改后工作区：两侧各跑一遍六道闸门（`runGates` 单一事实来源，不重算规则），再比 S4 A1–A10、S5 指标（ok/未布通/DRC 失败数/飞线/制造文件数）、网表连通性（只记录，不进 verdict）、BOM 成本与 G3 最坏精度。
+
+- 分类：`before≠pass → after=pass` = improved；`pass→fail` 或 `undetermined→fail` = regressed；`→undetermined` = undetermined；其余 unchanged。
+- 总判定 `verdict = regressed > undetermined > improved > unchanged`；`ok = 无 regressed && 无 undetermined && 改后六道全过`，`ok=true` 是 CLI 退出 0 的唯一情形。报告写 `<afterDir>/board/checks/selfprove.json`，字段见 `docs/设计/S6六道闸门实现口径.md` §六。
+- 实测：`selfprove.test.js` 21 用例全过；真实对比（ui-check2 副本注入 3V3 vmax=4.5V vs 原样）verdict `undetermined`、ok false、成本 22.3413→22.3413（Δ0）、连通性 equal——该场景改前改后 G2 均未全过，不产生『improved』，如实记录。
+
+## 缺陷注入评测（方法与实测）
+
+**方法**：基底板保留**未注入的 clean baseline** 测误报；按规则 A/B/C 分别注入 8/6/6 个缺陷（每个注入写明 `{id, rule, target, patch, expected_gate, expected_rule}`），由 `scripts/gates.mjs` 检出，统计分类别召回率、误报率；再对检出项应用标准修复（golden fix，经 CR→用户确认夹具→新版本 v2→重跑六闸）计算修复成功率、回归率、平均耗时。**held-out**：评测集与注入定义不作为规则输入。
+
+**本轮实跑范围（2026-12-21）**：2 块合成基线板 `eval/fixtures/{ldo_mcu,ldo_mcu_5v}`（21 颗合成器件，非真实厂商数据，held-out）；每板 clean 的 G1=pass、G2=pass，G3–G6 因无数据为 undetermined（六道整体 `ok=false`），故**本轮指标只对 S6 G2 规则 A/B/C 成立**。外部真实案例 C1/C2 已自动纳入同一轮 `eval/results/w4-results.json`（`external` 段）：两板 G2 均 **0 条 fail item**（无误报），各有 4 条 `G2.B` 因缺真实 DC-Bias 曲线为 `undetermined`（C1 另有 G3 fail，属案例自身精度不达标，不是 G2 规则误报）。复现：`node eval/fixtures/build-fixtures.mjs && node eval/run.mjs`。
+
+**实测结果**（`eval/results/w4-results.md`、`eval/results/w4-results.json`）：
+
+| 指标 | 目标 | 实测 | 出处 |
+| --- | --- | --- | --- |
+| 规则 A 召回 / 误报 | ≥80% / ≤10% | 8/8 = 100% / 0/2 = 0% | `eval/results/w4-results.md`「召回」「clean baseline」 |
+| 规则 B 召回 / 误报 | ≥80% / ≤10% | 6/6 = 100% / 0/2 = 0% | 同上 |
+| 规则 C 召回 / 误报 | ≥80% / ≤10% | 6/6 = 100% / 0/2 = 0% | 同上 |
+| 修复成功率 / 回归率 / 平均修复耗时 | ≥70% / ≤10% / 记录 | 20/20 = 100% / 0 / 60 ms（**仅 gates 复算**，S4/S5 skipped） | 同上「修复闭环」 |
+
+**诚实度声明**：① 本次 golden fix 是回滚注入补丁回到 clean spec（最简单修复），100% 只证明「检出 → 写 v2（based_on v1）→ 复算消项」管线可用，**不代表真实缺陷自动修复率**；② S4/S5 修复闭环 skipped（本会话 lceda-pro 的 Electron SUID sandbox 报 FATAL 无法启动），修复耗时仅含写版本 + gates 复算；③ 4 个跨板探针（ldo_mcu_5v）4/4 命中，不计入主 20；④ 夹具是合成数据，样本量小，达不到目标的项会如实列出，不修饰。
+
+## 多厂商横评
+
+**方法**：同一版本、同一案例、同一提示词，只换模型；记录真实日志、命令、退出码、耗时；同厂商只计一次，只计实测通过。判定只认 `exit 0` + `s6-report.ok` + 存在网表；模型凭据只由 dsh 读取，bench 不打印、不落盘。
+
+**当前实测状态（2026-12-21）**：横评通道已打通（`bench/run.mjs`，5 家 + MiniMax 备选），做了一次**通道自测**（`bench/results/20261221-selftest-blocked/`，提示词只要求回复 OK，**不是正式横评，不计入验收**）：6 个模型的真实请求都到了 opendesign 网关，但全部返回 `402 insufficient_balance`（workspace 未充值）——**6 个模型全部 blocked（exit 1）、0 家通过、网表一致率 n/a**。**正式横评尚未开始**（需先给网关充值、再选案例运行）；下表记录通道自测：
+
+| 厂商 | 模型 | 案例 | 结果 | 网表一致率 | 耗时 | 日志 |
+| --- | --- | --- | --- | --- | --- | --- |
+| DeepSeek | deepseek-v4.1-flash-1214 | 通道自测 | blocked（网关 402） | n/a | 3.0s | `bench/results/20261221-selftest-blocked/` |
+| Kimi | kimi-k2.7-code | 通道自测 | blocked（网关 402） | n/a | 2.7s | 同上 |
+| GLM | glm-5.3-flash | 通道自测 | blocked（网关 402） | n/a | 2.8s | 同上 |
+| Claude | claude-haiku-5.5 | 通道自测 | blocked（网关 402） | n/a | 2.9s | 同上 |
+| GPT | gpt-6-luna | 通道自测 | blocked（网关 402） | n/a | 2.9s | 同上 |
+| MiniMax（备选） | minimax-m4 | 通道自测 | blocked（网关 402） | n/a | 2.9s | 同上 |
+
+Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。正式横评命令：`node bench/run.mjs --case <夹具/案例目录> --all --run-id <id>`（记录 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256 到 `bench/results/<run-id>/`）。
+
+## 目标验收表（摘要）
+
+完整表（逐条承诺、出处、证据行号、备注）见 [`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)。状态三档：已达成 / 部分 / 未达成；**无证据不写已达成**。
+
+### 立项承诺（含扩充标注）
+
+| 编号 | 承诺 | 状态 | 证据/备注 |
+| --- | --- | --- | --- |
+| L1 | 网表/BOM/电源树抽取，网表一致率 100% | 部分 | 内部 spec→.eprj3：A5 网表 21 网/89 引脚键一致（`docs/evidence/2026-12-18-p5-route-fix.md`）；外部 .eprj3 抽取 W7 落盘中 |
+| L2 | 规则 A 电压域/绝对最大额定 召回≥80% 误报≤10% | 部分 | S6 G2 规则 A 已实现；注入 A 8/8=100%、clean 误报 0/2=0%（`eval/results/w4-results.md`）；仅 2 块合成夹具；外部案例 C1/C2 已落盘（W3），公开 .eprj3 待 W7 |
+| L3 | 规则 B 有效容值不足 召回≥80% 误报≤10% | 部分 | G2 规则 B（去耦/DC-Bias 插值/耐压降额）；注入 B 6/6=100%、clean 误报 0/2=0%；仅 2 块合成夹具 |
+| L4 | 规则 C 时序/dropout 召回≥80% 误报≤10% | 部分 | G2 规则 C（顺序/EN 门控/LDO 压差/环）；注入 C 6/6=100%、clean 误报 0/2=0%；仅 2 块合成夹具 |
+| L5 | 自动修复并证明改善 成功率≥70% 回归≤10% | 部分 | golden fix 20/20=100%、回归 0、平均 60ms；但只是回滚注入补丁+写 v2+gates 复算，S4/S5 skipped；S7 自证对比已落盘（ui-check2 副本实测 verdict undetermined），公开案例未见 fail→六道全过 |
+| L6 | 缺陷注入评测集（3–4 基底，A8/B6/C6 + clean baseline，held-out） | 部分 | 2 块合成板（21 合成器件，held-out）+ A8/B6/C6 + clean + 4 探针（`eval/results/w4-results.md`）；公开 .eprj3 未纳入；C1/C2 已落盘但 w4-results 尚未复跑纳入（skipped） |
+| L7 | 多厂商 ≥4 家实测通过 | 未达成 | 通道自测 6 模型全被网关 402 拒（blocked、0 通过、网表一致率 n/a；`bench/results/20261221-selftest-blocked/`）；正式横评待充值后重跑，不写通过 |
+| L8 | 闭环五步：扫→定位→改法→写回→重算证明 | 部分 | S4/S5 写回与重跑链路真机实测（p5：S4 10/10、S5 74/74、DRC 0）；S7 自证引擎已落盘（改前/改后对比、21 用例），但公开案例中『fail→改→全过』的完整演示未出现（C1 如实 G3 fail、C2 G2 undetermined） |
+| L9 | 中文 README（安装、命令、案例预期、验收表、话题标签） | 已达成 | 本文件 |
+| L10 | ≥3 个可运行案例覆盖不同板型 | 部分 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject}/README.md`：C1/C2 真实 S0→S5+gerber+S6 实测（gates exit 1，非全绿如实写；C2 为 5/6 过+G2 undetermined）；C3 三例拒绝（A/B 代码级；C 仅 LLM 对话层、无代码级拒绝码，待验证）；第三块不同板型仅以拒绝案例呈现 |
+| L11 | 公开 GitHub 仓库 | 未达成 | 本仓库无 remote（`git remote -v` 为空），待 lead/infra 推送 |
+| L12 | 5–8 分钟真实录屏 | 未达成 | 脚本已定稿（`docs/验收/演示视频脚本.md`），待录制 |
+| L13 | 统一话题标签 | 部分 | README 并列官方赛事页版与公众号版两版并说明，最终以报名页为准（lead 确认） |
+| L14 | 真接大模型 | 已达成 | 真实对话实测 |
+| L15 | 编辑器/CLI 版本门槛校验 | 部分 | 实测编辑器 4.1.123（`plugin/stage-s4/lib/format.js:30`，≥4.1.118）；`waitForPersistReady`/`waitForAllDocsConsistent` 未接入（grep 无命中）；S4 直写 .eprj3 zip |
+| L16 | 数值不由大模型产生、带出处、无出处报无法判定 | 已达成 | 阶段插件与 S6 引擎零 LLM/零网络；26 份器件 json 均带 `source`；缺数据→undetermined；每闸输出 measured+evidence |
+| L17 | 「明确不做」清单写进 README | 已达成 | 见「能力限制」 |
+
+### 本版本新增（目标-v2 §六）
+
+| 编号 | 承诺 | 状态 | 证据/备注 |
+| --- | --- | --- | --- |
+| N1 | 许愿入口 + 三种拒绝 | 部分 | A 参数不足 = S0 `INTENT_INCOMPLETE` 代码级；B 能力边界外 = 锁定 `LOCK_BLOCKED`（16.electrical_safety）；C 不支持此功能块 = 器件库 26 件无音频/功放 IC，但 `REFUSAL_CODES` 无此码、无代码级闸门，仅 LLM 对话层（agent 级实测被网关 402 阻塞，待验证） |
+| N2 | 规则 A/B/C 落在 G2 | 已达成 | `plugin/stage-s6/lib/gates/g2.js`；测试 g2a/g2b/g2c；规则 C 未实现 `−Iout×R_drop` |
+| N3 | G1 功能闸门 | 已达成 | `g1.js`（引脚覆盖 + 块实例 typical_application DSL）；`g1.test.js`；不给 DSL→undetermined |
+| N4 | G3 精度闸门（最坏情况 + RSS） | 已达成 | `plugin/stage-s6/lib/gates/g3.js` 双口径 vs `acceptance.G3.vout_tolerance_pct`；专项 `plugin/stage-s6/test/g3.test.js` 12 用例；C1 实测 G3.3V3 fail 4.061%>2%（RSS 3.1091%）、G3.1V8 pass 1.7777%；C2 容差 5% 下均 pass；C1 fail 为如实结果（AMS1117-3.3 成本-精度权衡） |
+| N5 | G4 成本闸门 | 部分 | `g4.js`：阶梯价×数量 ≤ 预算；同解最便宜只对显式 `cost_candidates`；**无板面积成本、无全局搜索** |
+| N6 | G5 布线规范（IPC-2221 + DRC 0 + 电源线加权） | 已达成 | `g5.js`：S4/S5/DRC/未布通 + 功率网 IPC-2221 线宽（K 外 0.048/内 0.024）；真机 DRC 0 见 p5 证据 |
+| N7 | G6 可制造闸门 | 已达成 | `g6.js`：库存/停产查价格快照；工艺能力查 `data/fab/capability.json`（2026-12-21 入库，带 URL/引文/fetched_at）；缺字段/缺设计值→undetermined |
+| N8 | 六道全过才交付；不过就改；判不了 UNDETERMINED | 部分 | 判定规则已实现（`util.js:274`、`index.js:202`；gates.test.js 覆盖）；S7 自证引擎已落盘（`selfprove.js`+CLI+21 用例；verdict/ok 规则见 S7 节）；公开案例未出现『fail→改→六道全过』（C1 G3 fail、C2 5/6+G2 undetermined），该闭环只在合成夹具测试中验证 |
+| N9 | 三案例 C1/C2/C3 | 部分 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject}/README.md`；C1/C2 真实跑通并如实记 gates exit 1（C1 G3 fail、C2 5/6 过+G2 undetermined），C3 三例拒绝（C 类仅对话层、无代码级拒绝码，待验证） |
+| N10 | 注入指标实测并如实写进 README | 已达成 | 见「缺陷注入评测」节（含诚实度声明） |
+| N11 | 多厂商横评 | 未达成 | 同 L7 |
+| N12 | 每闸输出数字/公式/出处；模型不产生数值 | 已达成 | S6 无 LLM；每闸 measured+evidence（文件/页码/引文）；G4/G6 部分为快照文件出处 |
+| N13 | S7 自证/回归：改前改后对比 | 已达成 | `plugin/stage-s6/lib/selfprove.js`、`scripts/selfprove.mjs`、`mg_selfprove`、`test/selfprove.test.js` 21 用例；真机对比 ui-check2 副本（verdict undetermined、ok false、成本 Δ0、连通性 equal，如实） |
+| N14 | held-out 原则 + clean baseline | 已达成 | 合成夹具 held-out（21 件不在规则/器件库输入）；clean 误报 0/2 |
+| N15 | 解空间取成本最小（L4） | 部分 | G4 预算/显式候选比价已实现；**跨候选方案空间搜索未实现**（S6 是确定性判定，不生成候选） |
+
+## 能力限制（明确不做）
+
+- **立项 §三 不支持**：SI/PI 电磁分析、环路稳定性、EMI、热仿真、SPICE 仿真。
+- **目标-v2 §五 边界**：不保证自动布局布线到可制造水准（只做 G5 检查与 S5 布线，不做自动布线保证）；不生成功能块库之外的任意拓扑（库外拒绝）；不做 SPICE/时序仿真/环路稳定性；不做 SI/PI 电磁、EMI、热仿真；不自动爬取全部器件手册（手工入库+出处，覆盖不到报无法判定）；不预测成本涨跌（只报抓取当日价）。
+- **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）；爬电距离/电气隔离/保护器件/结温/电池曲线等不在当前自动化范围，相关检查报「无法判定」或不在清单。
+- **C3『不支持此功能块』拒绝目前只有 LLM 对话层**：器件库 26 件无任何功放/音频 IC，但 `domain/refusal.js` 的 `REFUSAL_CODES` 无此拒绝码、S0 无功能域白名单，没有代码级拒绝闸门；agent 级对话实测又被网关 402 阻塞（未验证）。A（参数不足 `INTENT_INCOMPLETE`）/B（24V 直驱 `LOCK_BLOCKED`）是代码级。
+- **DC-Bias 曲线缺口**：库内 5 颗 MLCC 的 datasheet 未给 DC-Bias 曲线、官方页在沙箱外被 TLS 阻断；不编造数据，因此 G2.B 对电容有效容值保持 `undetermined`（C1/C2 均如此）。
+- **合成夹具不是真实案例**：`plugin/stage-s6/test/helpers/fixture.js` 的六道全过基线仅用于单测；真实案例 C1 为 G3 fail+G2 undetermined、C2 为 5/6 过+G2 undetermined。
+- 已知：12 项检查中的 `12.risks_reverse_check` 在离线复算时间戳路径尚未通过（不影响已锁版本完整性）；详见 `docs/evidence/2026-12-17-M级项目全流程-案例说明.md`。
+
+## 方法论声明
+
+- **模型不碰数字**：设计意图翻译、解释与候选选择可由模型参与；阈值、余量、成本、精度等数字只来自器件手册出处、价格抓取或实测。六道闸门与规则 A/B/C 是确定性代码，不调 LLM。
+- **未入库的数值拒绝使用**：知识层记录必须带出处（文件/页码/引文）；缺出处即「无法判定」，不当通过。
+- **held-out**：评测集与注入样本不作为规则/模型输入。
+- **全流程自跑（K14）**：板子相关构建/检查/布线/导出必须由 MG 会话经 `mg_*` 工具触发，事件记录真实触发者；脚本代跑只作对照，不作阶段证据。
+- **如实**：未达标的指标、失败过的路径、能力边界均如实写入；设计稿不当作实现。
+
+## 目录结构
 
 ```
 margin-guard-dsh/
-├── plugin/brand/               MarginGuard 浏览器品牌插件（侧栏 + 首页图标）
-├── plugin/stage-s0s2/          S0–S2 这一个「步骤」的插件
-│   ├── lib/index.js            宿主：工具 + 面板用的 /marginguard 接口
-│   ├── lib/client.js           浏览器：侧栏「方案」页
-│   ├── lib/domain/             schema / 锁定校验（24 项断言） / 哈希 / 会话存储
-│   └── test/                   node:test，当前 288 项（含 S0 拒绝路径 31 项）；归档见 test-archive/（`npm run test:archive`，按当时契约，未并入 `test:all`）
-├── data/                       器件快照与 datasheet（从旧项目迁来）
-├── scripts/
-│   ├── fetch-dsh.sh            获取 dsh 运行时到 vendor/dsh
-│   ├── bootstrap.sh            初始化 profile 并应用全部改动
-│   ├── link-plugins.mjs        把本地插件链进 profile
-│   ├── patch-bundle.mjs        把裁剪/配置/插件行写进 bundle 层（出厂默认）
-│   ├── patch-vendor.mjs        删除各 Agent 预设里的插件工具行 / 摘掉 cordis、ptc 预设
-│   ├── prune-vendor.mjs        删除组合从不加载的包（已关停的面板 + experimental）
-│   ├── patch-web.mjs           替换 Web 壳的 title / manifest / favicon / 图标
-│   ├── patch-copy.mjs          替换预览版说明、首页标语等用户可见文案
-│   ├── make-icons.mjs          从 SVG 生成 PNG 图标
-│   ├── start.sh                启动 Web UI
-│   └── check.sh                检查裁剪结果
-├── web-overrides/              MarginGuard 的 SVG / PNG 图标
+├── plugin/
+│   ├── brand/                 浏览器品牌插件（侧栏 + 首页图标）
+│   ├── edaboard-preset/       阶段 Agent 预设
+│   ├── stage-s0s2/            S0–S3：抽取/草案/方案/锁定 + 面板 + 外部导入
+│   │   ├── lib/index.js       宿主：mg_* 工具 + /marginguard 接口
+│   │   ├── lib/domain/        schema / 锁定校验（S2 24 项、S3 27 项）/ 哈希 / 事件归属 / 规则 A
+│   │   └── test/              node:test 单测
+│   ├── stage-s4/              S4 出图：.eprj3 生成与 A1–A10 校验
+│   ├── stage-s5/              S5 布线 + DRC + BOM/坐标/Gerber
+│   └── stage-s6/              S6 六道闸门 G1–G6、规则 A/B/C 引擎、S7 自证
+├── scripts/                   bootstrap/check/start、gates.mjs、import.mjs、fetch-dsh.sh 等
+├── data/                      器件库（26 份 json，均带 source）、价格（cny-latest.json）、工艺能力（data/fab/capability.json，2026-12-21 入库）、datasheets
+├── eval/                      缺陷注入评测（fixtures / inject / run / results）
+├── bench/                     多厂商横评
+├── tests/                     cases/（C1 C2 C3 真实案例）、case1–3 立项三测、imported/（W7 导入中）
 ├── docs/
-│   ├── 设计/
-│   │   ├── 方案总览.md         当前口径一页纸（先读它）
-│   │   ├── 总体设计.md         唯一的总体设计
-│   │   ├── 数据契约.md         四层字段形状
-│   │   ├── 流程与阶段.md       S0–S9 做什么、锁什么
-│   │   ├── 检查清单.md         全部检查的唯一清单
-│   │   ├── 规则分层.md         内核不变式与剖面
-│   │   ├── 版本与留痕.md       五条版本轴、哈希链、二次开发
-│   │   ├── 批准版本模型.md     （草案）无锁 + 批准快照的要求
-│   │   └── 执行路线.md         排期
-│   ├── 参考/                   赛事规则、竞品调研、官方工具、开发标准
-│   ├── evidence/               实验证据，只增不改
-│   ├── 改造说明.md             底座改动清单与验证记录
-│   └── archive-2026-12-10/     过期文档存档
-└── vendor/                     dsh 运行时（不提交）
+│   ├── 设计/                  方案总览、总体设计、流程与阶段、检查清单、能力对账表、执行路线、规则分层、数据契约、版本与留痕、S6六道闸门实现口径
+│   ├── 验收/                  目标验收表、演示视频脚本
+│   ├── evidence/              证据存档（索引见 docs/evidence/README.md）
+│   ├── 参考/                  赛事规则、立项规划书、目标-v2、官方工具
+│   └── archive-2026-12-10/    过期文档存档
+└── web-overrides/             MarginGuard 图标资源
 ```
 
----
+## 证据与文档索引
+
+- 当前口径一页纸：[`docs/设计/方案总览.md`](docs/设计/方案总览.md)
+- 验收：[`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)、[`docs/验收/演示视频脚本.md`](docs/验收/演示视频脚本.md)
+- 证据索引：[`docs/evidence/README.md`](docs/evidence/README.md)（最新完整端到端：2026-12-18 `2026-12-18-p5-route-fix.md`，S4 10/10、S5 74/74、DRC 0、Gerber 三件，MG 自跑 seq269–276）
+- 六道闸门实现口径：[`docs/设计/S6六道闸门实现口径.md`](docs/设计/S6六道闸门实现口径.md)（W1 落盘后补）
+
+## 参赛信息
+
+- 赛事：嘉立创EDA AI 硬件开发工具生态热身赛 · AI Agent 赛道
+- 统一话题标签：**#嘉立创EDA CLI API AI硬件开发工具生态热身赛**（官方赛事页版本，主用）
+  - 公众号文章版本：`#嘉立创EDA AI生态热身赛`（立项规划书 §十一同时列出两版；最终以报名页/官方公告为准，发布前请核对）。
+- GitHub 仓库：<待推送后补链接>
+- 演示视频：<待录制后补链接>（脚本见 docs/验收/演示视频脚本.md，5–8 分钟真实录屏）
 
 ## 许可与归属
 
-dsh 以 MIT 许可发布，本仓库同样以 MIT 发布，并保留上游版权声明。产品名称、
-图标与界面文案已替换为 MarginGuard；仓库描述中可以如实写“built on
-DeepSeek Harness”，但不把上游商标用作本产品名称。
+dsh 以 MIT 许可发布，本仓库同样以 MIT 发布，并保留上游版权声明。产品名称、图标与界面文案已替换为 MarginGuard；仓库描述中可以如实写 “built on DeepSeek Harness”，但不把上游商标用作本产品名称。
