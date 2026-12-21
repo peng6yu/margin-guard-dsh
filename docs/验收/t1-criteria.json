@@ -1,0 +1,82 @@
+{
+  "id": "T1",
+  "title": "三块高难度板子 + 大厂级画板规范基线",
+  "updated": "2026-12-21",
+  "source": "docs/设计/高难度板清单与规范基线.md",
+  "achieved": 0,
+  "total": 3,
+  "produced_by": "MG session via mg_* tools only (K14) — precondition for all boards, not a criterion number; lead provides tools/specs/data only",
+  "evidence_required": [
+    "board/checks/s4-report.json (A1-A10 pass)",
+    "board/route/s5-report.json (B1-B8 pass, DRC=0, unrouted=0)",
+    "board/checks/s6-report.json (6 gates pass, ok=true)",
+    "board/route/gerber/gerber.zip + pick-and-place.csv + bom.csv",
+    "docs/evidence/<date>-<board>.md (MG session events seq)"
+  ],
+  "criteria": {
+    "D1": { "layers": 4, "reference_planes": ["GND", "PWR"] },
+    "D2": { "min_parts": 30, "fine_pitch_mm_max": 0.65 },
+    "D3": { "min_rails": 4, "min_cascaded_rails": 2 },
+    "D4": { "min_en_chain_depth": 3, "rule": "each downstream rail EN ties to its power upstream rail" },
+    "D5": { "min_current_path_a": 0.5 },
+    "D6": { "min_pages": 2 },
+    "D7": { "min_library_out_parts": 3, "must_be_in_library_with_source": true, "fault_injection": ["abs_max", "decoupling_missing", "en_miswire"] },
+    "D8": { "stages": "S0-S9", "gates_ok": true, "drc_zero": true, "gerber_files": 3 }
+  },
+  "boards": [
+    {
+      "id": "PWR-MGMT-4L",
+      "name": "多轨电源管理板",
+      "status": "not_started",
+      "D1": { "layers": 4, "stackup": ["signal", "GND", "PWR", "signal"] },
+      "D2": { "min_parts": 32, "fine_pitch": "1V0 LDO WSON-6 0.5mm" },
+      "D3": { "rails": ["5V_IN", "3V3", "2V5", "1V8", "1V2", "1V0"], "cascaded_rails": 4 },
+      "D4": {
+        "en_edges": [["3V3", "5V_IN"], ["2V5", "3V3"], ["1V8", "3V3"], ["1V2", "1V8"], ["1V0", "1V2"]],
+        "power_tree": [["3V3", "5V_IN"], ["2V5", "3V3"], ["1V8", "3V3"], ["1V2", "1V8"], ["1V0", "1V2"]],
+        "en_chain_depth": 5,
+        "longest_chain": ["5V_IN", "3V3", "1V8", "1V2", "1V0"]
+      },
+      "D5": { "rail": "3V3", "a": 1.0 },
+      "D6": { "pages": 2 },
+      "D7": ["2V5 LDO", "1V2 LDO", "1V0 LDO (WSON-6)", "fuse", "TVS"],
+      "D8": { "required": true }
+    },
+    {
+      "id": "DAQ-MIX-4L",
+      "name": "混合信号采集板",
+      "status": "not_started",
+      "D1": { "layers": 4, "stackup": ["signal", "GND", "PWR", "signal"] },
+      "D2": { "min_parts": 30, "fine_pitch": "ADS1115 VSSOP-10 0.5mm; STM32G030F6P6 TSSOP-20 0.65mm" },
+      "D3": { "rails": ["5V_IN", "3V3_A", "3V3_D", "2V5_VREF", "1V8_D"], "cascaded_rails": 4 },
+      "D4": {
+        "en_edges": [["3V3_A", "5V_IN"], ["3V3_D", "5V_IN"], ["2V5_VREF", "3V3_A"], ["1V8_D", "3V3_D"]],
+        "power_tree": [["3V3_A", "5V_IN"], ["3V3_D", "5V_IN"], ["2V5_VREF", "3V3_A"], ["1V8_D", "3V3_D"]],
+        "en_chain_depth": 3,
+        "longest_chain": ["5V_IN", "3V3_D", "1V8_D"]
+      },
+      "D5": { "rail": "5V_IN", "a": 0.55 },
+      "D6": { "pages": 2 },
+      "D7": ["reference source", "analog front-end parts", "3V3_A low-noise LDO"],
+      "D8": { "required": true }
+    },
+    {
+      "id": "IND-24V-4L",
+      "name": "工业 24V 宽压输入板",
+      "status": "not_started",
+      "D1": { "layers": 4, "stackup": ["signal", "GND", "PWR", "signal"] },
+      "D2": { "min_parts": 35, "fine_pitch": "STM32G030F6P6 TSSOP-20 0.65mm" },
+      "D3": { "rails": ["24V_IN", "5V", "3V3", "1V8"], "cascaded_rails": 3 },
+      "D4": {
+        "en_edges": [["5V", "24V_IN"], ["3V3", "5V"], ["1V8", "3V3"]],
+        "power_tree": [["5V", "24V_IN"], ["3V3", "5V"], ["1V8", "3V3"]],
+        "en_chain_depth": 4,
+        "longest_chain": ["24V_IN", "5V", "3V3", "1V8"]
+      },
+      "D5": { "rail": "5V", "a": 0.6 },
+      "D6": { "pages": 2 },
+      "D7": ["buck", "reverse-protection MOSFET", "TVS", "fuse", "RS-485 transceiver", "CAN transceiver"],
+      "D8": { "required": true }
+    }
+  ]
+}
