@@ -539,7 +539,7 @@
         "excerpt": "DCBias ΔC%: 0V 0.0000; 5V -50.3148; 10V -73.3923; 15V -85.0357; 20V -90.6782; 25V -92.7123 (121 points, 0~25V)",
         "url": "https://product.samsungsem.com/mlcc/CL21A106KAYNNN.do",
         "fetched_at": "2026-12-21T06:35:00Z",
-        "note": "cap_ratio = 1 + ΔC%/100；曲线 121 点（0~25V，步长约 0.05V/0.2V 混合采样，原始 x/y 在 data/datasheets/curves/C15850_samsung_CL21A106KAYNNN_datasheetData.json）。产品页列出 CL21A106KAYNNNE 等包装代码，电气特性相同。",
+        "note": "cap_ratio = 1 + ΔC%/100；曲线 121 点（0~25V，步长约 0.05V/0.2V 混合采样，原始 x/y 在 data/datasheets/curves/C15850_samsung_CL21A106KAYNNN_datasheetData.json）。产品页列出 CL21A106KAYNNNE 等包装代码，电气特性相同。 原始数据点序非单调（如 0.4V 排在 0.15V 前、8.5864V 排在 8.1699V 前、23.984V 排在 22.4375V 前），为厂商 datasheetData 原序；g2.js:239 按 v_bias_v 排序后使用，结果不受影响。",
         "snapshot": "data/datasheets/curves/C15850_samsung_CL21A106KAYNNN_datasheetData.json",
         "page_snapshot": "data/datasheets/curves/C15850_samsung_CL21A106KAYNNN_detail.html"
       }

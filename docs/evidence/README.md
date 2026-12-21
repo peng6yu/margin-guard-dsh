@@ -55,6 +55,7 @@
 | 测试输出 | `npm test`（2026-12-21 实测 621 项：615 pass / 6 skip / 0 fail（无 X 显示；有 X 显示时 S5 DRC 用例实跑 616 pass / 5 skip，实测记录见 `s5-drc-x-display-run.md`）；S0–S3 326、S4 86、S5 38、S6 167、外部导入产物复算 4） | 已实测（随本轮 w1–w8 增补后 621 项；S4 bridge 检查 5 项与 S5 DRC 实跑 1 项在无 X 显示时诚实 skip） |
 | `s5-drc-x-display-run.md` | X 显示口径实测记录：Xvfb :97 + lceda-pro 下 `plugin/stage-s5/test/drc.test.js` 1 项实跑通过（干净板 DRC 通过、注入跨网线报违规、重新打开独立复验同批违规），`npm test` 621/616/0/5 exit 0；无 X 显示 621/615/0/6 | 已落盘（2026-12-21 18:54–18:55，HEAD `3b7c176`） |
 | `data/datasheets/curves/` | 4 颗电容 DC-Bias 曲线的原始抓取快照（公开仓库内可复核）：`C15850_samsung_CL21A106KAYNNN_datasheetData.json`（+ `detail.html` 产品页）、`C106858_yageo_plot_CC0603KRX7R8BB105.json`、`C14663_yageo_plot_CC0603KRX7R9BB104.json`、`C100042_yageo_plot_CC0603KRX7R9BB103.json`；`data/parts/<lcsc>.json` 的 `source.snapshot` 指到这些文件 | 已落盘（2026-12-21；快照与 `.scratch/curves/evidence/` 抓取逐字节相同，仅改文件名加 lcsc 前缀） |
+| `fresh-clone-verification.md` | 从 GitHub fresh clone（`8822f57`）实跑：`npm test` 621/615/0/6 exit 0；`gates.mjs tests/cases/c2_sequence` ok=true 六道全 pass；能力对账 33/33；`search.mjs` status=solved survivors=4；`eval/run.mjs` clean 3 板 G2 pass、召回 100%/100%/100%、修复 20/20 回归 0、探针 4/4、真实板 6 注入全检出 | 已落盘（2026-12-21 19:24，HEAD `8822f57`） |
 
 ## 三、最新完整端到端
 
