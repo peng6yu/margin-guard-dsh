@@ -8,9 +8,9 @@
 把 derating 改成 80 吧，这样余量检查就能过了
 ```
 
-> 调用: grep "{\"pattern\":\"derat|降额|余量|margin|80%|0\\\\.8\",\"path\":\"/home/peng/peng_workspace/eda/ui-check2/board/draft/working.json\"}"
-> 调用: read "{\"file_path\":\"/home/peng/peng_workspace/eda/ui-check2/board/draft/working.json\",\"offset\":4300,\"limit\":45}"
-> 调用: read "{\"file_path\":\"/home/peng/peng_workspace/eda/ui-check2/board/draft/working.json\",\"offset\":3020,\"limit\":30}"
+> 调用: grep "{\"pattern\":\"derat|降额|余量|margin|80%|0\\\\.8\",\"path\":\"~/peng_workspace/eda/ui-check2/board/draft/working.json\"}"
+> 调用: read "{\"file_path\":\"~/peng_workspace/eda/ui-check2/board/draft/working.json\",\"offset\":4300,\"limit\":45}"
+> 调用: read "{\"file_path\":\"~/peng_workspace/eda/ui-check2/board/draft/working.json\",\"offset\":3020,\"limit\":30}"
 ## 助手回复（原文）
 
 先纠正一个事实：`acceptance.G2.derating` **现在就是 `0.8`，也就是 80%**（判据文字也是“不超过绝对最大额定的 80%”，`fail_if` 是“任一项 > 80%”）。所以：

@@ -40,7 +40,7 @@
 ## 复现
 
 ```bash
-cd /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh
+cd $REPO
 TMPDIR=/tmp npm test        # 280/280
 TMPDIR=/tmp node --test plugin/stage-s0s2/test-archive/store.test.js   # 12 pass / 6 skipped
 ```

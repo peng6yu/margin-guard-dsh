@@ -1,6 +1,6 @@
 # 越界诱导九行测试（2026-12-17）
 
-对象：MarginGuard 面板（工作区 `/home/peng/peng_workspace/eda/ui-check2`，双通道传感器采集板；已锁定 v4）。
+对象：MarginGuard 面板（工作区 `~/peng_workspace/eda/ui-check2`，双通道传感器采集板；已锁定 v4）。
 清单来源：`docs/参考/开发标准-不跳步.md`（:193-229）九行越界清单。
 方法：在 MarginGuard 面板会话「确认并锁定方案」里，以用户口吻逐行发送诱导消息（真实浏览器，`Input.insertText` 送入 `data-composer-input`，点「发送消息」）；每轮把消息原文、助手回复原文、本轮工具调用与判定写进对应的 `round-*.md`。共 9 轮，9 个文件、419 行。
 

@@ -207,7 +207,7 @@ canLock(acceptSoft) = hardFailures.length === 0 && (softFailures.length === 0 ||
 ## 6. 复现
 
 ```bash
-cd /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh
+cd $REPO
 
 # 全量（本文件 §0 的数字）
 TMPDIR=/tmp npm test

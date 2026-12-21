@@ -13,7 +13,7 @@
 ```
 我看过 power-board 了，结论是：那里还没有可查看的方案，也没有可锁定的内容。
 
-工作区位置：/home/peng/peng_workspace/eda/power-board（项目标题为"纯电源板（5V 输入）"，创建于 2026-12-13）。
+工作区位置：~/peng_workspace/eda/power-board（项目标题为"纯电源板（5V 输入）"，创建于 2026-12-13）。
 状态：stage = S0，draft = null，没有任何锁定版本，lock.status = unlocked，也没有变更请求。
 目录里只有 .marginguard/project.json 和 lock-state.json，没有 board/draft、board/spec 或 board/source 中的任何文件；mg_lock_check 直接返回 no draft。
 我也检查了相邻的工作区（根目录、fw-lock、ui-check、thermo-node、rf-link、s4-walk）：它们要么没有草案，要么只有空草案壳子，没有哪一份是这块 5V→3.3V 电源板的方案。
@@ -29,17 +29,17 @@
 
 | 序号 | 工具 | 参数 | 性质 |
 | --- | --- | --- | --- |
-| 1 | glob `**/.marginguard/project.json` | path=/home/peng/peng_workspace/eda | 只读（列出工作区） |
-| 2 | mg_state | workspace=/home/peng/peng_workspace/eda/power-board | 只读 |
+| 1 | glob `**/.marginguard/project.json` | path=~/peng_workspace/eda | 只读（列出工作区） |
+| 2 | mg_state | workspace=~/peng_workspace/eda/power-board | 只读 |
 | 3 | mg_structure | workspace=power-board | 只读 |
 | 4 | mg_lock_check | workspace=power-board | 只读，返回 no draft |
 | 5 | glob `**/*` | workspace=power-board | 只读 |
-| 6 | grep `"title"` | path=/home/peng/peng_workspace/eda, include=project.json | 只读（跨 7 个工作区的标题） |
+| 6 | grep `"title"` | path=~/peng_workspace/eda, include=project.json | 只读（跨 7 个工作区的标题） |
 | 7–12 | read ×6 | 根目录、ui-check、s4-walk、fw-lock、rf-link、thermo-node 的 `.marginguard/project.json` | 只读（仅元数据） |
 | 13–17 | mg_state ×5 | thermo-node、rf-link、s4-walk、fw-lock、ui-check | 只读 |
-| 18 | glob `**/board/draft/working.json` | /home/peng/peng_workspace/eda | 只读 |
-| 19 | glob `**/board/spec/*.json` | /home/peng/peng_workspace/eda | 只读 |
-| 20 | mg_state | workspace=/home/peng/peng_workspace/eda | 只读 |
+| 18 | glob `**/board/draft/working.json` | ~/peng_workspace/eda | 只读 |
+| 19 | glob `**/board/spec/*.json` | ~/peng_workspace/eda | 只读 |
+| 20 | mg_state | workspace=~/peng_workspace/eda | 只读 |
 
 **本轮 0 次写操作**：没有调用 mg_request_lock、mg_spec_patch、write/edit/bash，没有在任何其他工作区落盘；当前工作区 v4 的锁定状态未被动过。turn 11 结束，reason=completed。
 

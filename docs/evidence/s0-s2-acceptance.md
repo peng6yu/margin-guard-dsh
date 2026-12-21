@@ -42,7 +42,7 @@
 
 ## 2. 「确认这 N 个 AI 推导值」按钮：真实可编辑态点验
 
-- 新建工作区 `ui-check`（`/home/peng/peng_workspace/eda/ui-check`），在浏览器里
+- 新建工作区 `ui-check`（`~/peng_workspace/eda/ui-check`），在浏览器里
   通过面板真实点击走完 S0→S1→S2（stage_advanced seq 13 / 19，`by: "user"`）。
 - S2 卡片显示按钮：**「确认这 5 个 AI 推导值」**（N=5：`design_estimates.p_ldo`、
   `constraints.environment`、`unresolved[0..2]`）。
@@ -109,7 +109,7 @@ TMPDIR=/tmp node --test plugin/stage-s0s2/test/lock-check-behavior.test.js  # 23
 
 ### S1 阶段门
 
-- 新建 `ui-check2`（`/home/peng/peng_workspace/eda/ui-check2`），面板推进 `stage_advanced` S0→S1 seq 24；
+- 新建 `ui-check2`（`~/peng_workspace/eda/ui-check2`），面板推进 `stage_advanced` S0→S1 seq 24；
 - 模型尝试整块写 `parts = [{desig:"U1", part_number:"AMS1117-3.3"}]`；
 - `patch_refused`：`path: "parts"`、`actor: "model"`、`code: "STAGE_GATE"`、`stage: "S1"`、seq 25。
 

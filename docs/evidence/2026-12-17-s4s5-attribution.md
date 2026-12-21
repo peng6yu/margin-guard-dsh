@@ -1,6 +1,6 @@
 # ui-check2 板子 S4/S5 事件归属审计（2026-12-17）
 
-对象：`/home/peng/peng_workspace/eda/ui-check2/.marginguard/events.jsonl` 中所有 `project_built` / `project_checked` / `board_routed` 事件，共 66 条。
+对象：`~/peng_workspace/eda/ui-check2/.marginguard/events.jsonl` 中所有 `project_built` / `project_checked` / `board_routed` 事件，共 66 条。
 
 归属方法：把 MG 主会话（session-2b5d3cf4…，`margin-guard-dsh/.dsh-home/sessions/…/ui-check2`）与 lead 会话（session-13697c00…）的 `tool/call` 读出来，对每条事件取**事件时间前 300 秒内最近一条**候选调用：MG 会话里是 `mg_build_project`/`mg_route_board`/`mg_check_project`；lead 会话里是 bash 命令含 `buildS4|routeS5|s5-route.mjs|/tmp/test-*.mjs`。属启发式匹配，边界情况见文末。
 

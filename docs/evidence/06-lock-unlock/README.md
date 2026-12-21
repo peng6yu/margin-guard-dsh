@@ -1,7 +1,7 @@
 # 06 — 锁定持久化 + 用户确认 + 解锁/重锁 证据
 
 日期：2026-12-09
-工作区：`/tmp/mg-e2e-final`（`/home/peng/peng_workspace/eda` 的副本，真实项目未被改动）
+工作区：`/tmp/mg-e2e-final`（`~/peng_workspace/eda` 的副本，真实项目未被改动）
 
 ## 最终一次端到端（最终代码）
 

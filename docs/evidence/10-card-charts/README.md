@@ -1,7 +1,7 @@
 # 10 · 侧边栏方案卡内嵌图表
 
 日期：2026-12-09。对象：`plugin/stage-s0s2/lib/client.js` 的 `variant === 'card'` 分支。
-真实工作区 `/home/peng/peng_workspace/eda`，当前锁定 v3。
+真实工作区 `~/peng_workspace/eda`，当前锁定 v3。
 
 ## 做了什么
 

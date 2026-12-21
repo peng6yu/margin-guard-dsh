@@ -308,7 +308,7 @@ R1-1 0603WAF1002T5E-1 Input
 ## 五、实测记录（可复查）
 
 样本工程：`/tmp/s4-ref/MGBoard/`（`MGBoard.eprj3` + `sch/Schematic1/P1.esch2` 173843 字节 +
-`pcb/PCB1.epcb2` 312 字节 + `panel/Panel1.epan2`），只读使用，未改 `/home/peng/Documents`。
+`pcb/PCB1.epcb2` 312 字节 + `panel/Panel1.epan2`），只读使用，未改 `~/Documents`。
 
 | 现象 | 实测结果 |
 | --- | --- |

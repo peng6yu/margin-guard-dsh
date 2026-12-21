@@ -2,7 +2,7 @@
 
 - 日期：2026-12-12 19:00 – 2026-12-13 10:05（本地）
 - 被测：`npm start`（3099，`MARGINGUARD_TRUSTED_HOSTS=yu-1.taild19ed3.ts.net`）、`deepseek-v4.1-flash` 作为 MG agent、真实浏览器面板（ego-browser，Chromium，视口 1238×766）
-- 工作区：`/home/peng/peng_workspace/eda/thermo-node`（被测板：CR2032 供电的 BLE 温度计）
+- 工作区：`~/peng_workspace/eda/thermo-node`（被测板：CR2032 供电的 BLE 温度计）
 - 结论：**完整链路跑通**。v1 锁定、CR-001 确认后按 scope 改、越界被拒、重锁被两条真实拦路点挡住并修好、最终 v2 锁定（`based_on` v1）。过程中发现并修复 6 个代码缺陷（见 §4）。
 - 回归：`TMPDIR=/tmp npm test` → **231/231 通过**（`node --check` 全部改过的前端/后端文件）。
 
@@ -38,7 +38,7 @@
 
 ## 3. 可复核的证据
 
-工作区 `/home/peng/peng_workspace/eda/thermo-node`：
+工作区 `~/peng_workspace/eda/thermo-node`：
 
 - `board/spec/v1.json`、`v1.manifest.json`、`v2.json`、`v2.manifest.json`（v2 的 `based_on` 指回 v1）
 - `board/change-requests/CR-001.json`：`status:"confirmed"`、`scope:["constraints.board"]`、`base:{spec:"v1", hash:"sha256:e55e1568889e55e8"}`
@@ -72,7 +72,7 @@
 
 ## 7. 2026-12-13 S0–S2 收口复跑（CR 流程 + 软项接受锁定）
 
-环境：`TMPDIR=/tmp MARGINGUARD_TRUSTED_HOSTS=yu-1.taild19ed3.ts.net bash scripts/start.sh`（只开 3099；token 每次重启换）；工作区 `/home/peng/peng_workspace/eda/thermo-node`，会话「确认板状态并等待S1」。
+环境：`TMPDIR=/tmp MARGINGUARD_TRUSTED_HOSTS=yu-1.taild19ed3.ts.net bash scripts/start.sh`（只开 3099；token 每次重启换）；工作区 `~/peng_workspace/eda/thermo-node`，会话「确认板状态并等待S1」。
 
 流程与原始产物：
 
@@ -97,7 +97,7 @@
 
 独立于 thermo-node 的第二块板，用来验证流程对另一种板型同样成立，并实测「确认不解锁 + S2 重锁」：
 
-- **建板**：eda 工作区新会话 → agent `mg_setup power-board`（`/home/peng/peng_workspace/eda/power-board`）。S0 问答（LDO 3.3V/500mA、5.5×2.1 DC 座、XH2.54 输出、60s 短时、BOM ≤25）→ 意图 5/5。
+- **建板**：eda 工作区新会话 → agent `mg_setup power-board`（`~/peng_workspace/eda/power-board`）。S0 问答（LDO 3.3V/500mA、5.5×2.1 DC 座、XH2.54 输出、60s 短时、BOM ≤25）→ 意图 5/5。
 - **S0 → S1 → S2**：面板「进入方案阶段 →」→ `stage_advanced`（seq 19）；agent 写 S1（架构 7 条、电源树 4 条、接口 2 条、器件 7 条，位号+requirement）；面板「进入锁定阶段 →」直接到 S2（无二次确认）。
 - **S2 锁定校验**：首轮 2 硬错（`4.model_derived_confirmed` 17 个模型值未确认 + `12.risks_reverse_check` 未做），四态显示「4 项未查：没有数据可核对，不计入失败，也不当作通过」；反向检查四问面板显示「未答：spec 的风险清单与反向检查记录里都没有这一问的答案」。确认 6 个系统建议值 → 确认 11 个模型值（agent `mg_confirm_decisions`）+ 重跑反向检查 → `跑锁定校验` 无红条。
 - **锁定 v1**（面板三点勾选 + 确认锁定）：`spec_locked v1`（seq 85），`board/spec/v1.json` + `v1.manifest.json`，面板显示「已锁定 v1 · sha256:9efac08f7b085452」。
@@ -111,7 +111,7 @@
 
 第三块板，风格与 thermo/power-board 都不同（模块转接 + 射频 + 电平转换），用来验证流程不依赖特定板型，并补一次「确认 CR → 越界拒 → 反向检查作废 → 重跑 → 重锁」的完整闭环：
 
-- **建板**：eda 工作区新会话 → agent `mg_setup rf-link`（`/home/peng/peng_workspace/eda/rf-link`）。需求：nRF24L01+ 模块转接小板，2.4GHz、3.3V、SMA 天线座；S0 问答后意图 5/5。
+- **建板**：eda 工作区新会话 → agent `mg_setup rf-link`（`~/peng_workspace/eda/rf-link`）。需求：nRF24L01+ 模块转接小板，2.4GHz、3.3V、SMA 天线座；S0 问答后意图 5/5。
 - **S0 → S1**：agent 写 S1（架构 9 条、parts 15 个位号、sheets 1 页、interfaces 3 组）；射频按「板载 IPEX 座 + 成品转接线到 SMA、板上不布射频」收口（J4 取消）。
 - **S1 → S2**：面板「进入锁定阶段 →」→ `stage_advanced`（seq 131）；22 项校验首轮 2 硬错（`4.model_derived_confirmed` 8 个模型值 + `12.risks_reverse_check` 未做），四态显示正常。
 - **确认模型值的三条路与缺口感**：`mg_confirm_decisions` 不存在（unknown tool）；agent 拒绝自确认；面板「确认 N 个系统建议值」只 patch `architecture.<i>.confirmed_at`（`client.js:2982`），constraints/rails/estimates 没有确认入口——**这是真实产品缺口**。改用「用户给口径 → agent 以 `source=user_stated` 重写」，日志 `actor=model, source=user`，可见。
@@ -139,7 +139,7 @@
 ## 9. 2026-12-13 18:50 「确认 N 个 AI 推导值」按钮 · 可编辑态实测（补 §8 未复验项）
 
 为验证这条唯一没走完浏览器链路的新 UI，新建工作区 `ui-check`
-（`/home/peng/peng_workspace/eda/ui-check`），在浏览器里用面板真实点击走 S0→S1→S2：
+（`~/peng_workspace/eda/ui-check`），在浏览器里用面板真实点击走 S0→S1→S2：
 
 - S0：5/5，`stage_advanced` seq 13（`by: "user"`，面板「进入方案阶段 →」）。
 - S1：S 草案校验通过后，`stage_advanced` seq 19（`by: "user"`，面板「进入锁定阶段 →」）。
@@ -168,7 +168,7 @@ HTTP 层无法区分同机伪造；补偿是工具面隔离 + 事件证据），
 
 ### S1 阶段门（ui-check2，S1）
 
-- 新建 `/home/peng/peng_workspace/eda/ui-check2`，侧栏「添加工作区」加入；
+- 新建 `~/peng_workspace/eda/ui-check2`，侧栏「添加工作区」加入；
   面板「进入方案阶段 →」→ `stage_advanced` S0→S1 seq 24（`by: "user"`）；
 - 让模型尝试 `mg_spec_patch parts = [{desig:"U1", part_number:"AMS1117-3.3"}]`；
 - 事件：`patch_refused`，`path: "parts"`，`actor: "model"`，`code: "STAGE_GATE"`，
@@ -201,7 +201,7 @@ HTTP 层无法区分同机伪造；补偿是工具面隔离 + 事件证据），
   同步拉 `lock-check` 写 `report`；card 变体软项条件改为 `(error?.report ?? report)`；page 变体补软项
   checkbox 行；`requestLockForUser` 在 refresh 后再跑一次 check；`confirmTheLock` catch 里回填
   `failure.report`。
-- **修复后实测**（ui-check2，workspace `/home/peng/peng_workspace/eda/ui-check2`）：S2 锁定卡渲染 4 个
+- **修复后实测**（ui-check2，workspace `~/peng_workspace/eda/ui-check2`）：S2 锁定卡渲染 4 个
   checkbox（功能/尺寸/风险/接受 1 项建议项未过）；全勾后点「确认锁定」→ `spec_locked` 事件
   `seq 57 · v1 · sha256:44581eba006ef8bb · accept_soft:true · locked_by:user`，`lock-state.json`
   `status=locked`；面板刷新显示「已锁定」。
@@ -256,7 +256,7 @@ REASON_REQUIRED / CR_NOT_FOUND / CR_NOT_BY_USER / NO_SUCH_VERSION。套件 **280
 
 ## 12. 2026-12-14 傍晚：全新板 s4-walk 连续走完 S0→S1→S2→S3 唯一锁定
 
-工作区 `/home/peng/peng_workspace/eda/s4-walk`（5V→3.3V/300mA LDO，2 层 20×20mm，BOM≤10 元，U1+C1+C2）。
+工作区 `~/peng_workspace/eda/s4-walk`（5V→3.3V/300mA LDO，2 层 20×20mm，BOM≤10 元，U1+C1+C2）。
 
 - S0：模型问 3 题（温度/输入保护/验收强度），全按推荐；意图 5/5。
 - 用户点「进入方案阶段 →」→ `stage_advanced by user S1`（seq 36）。

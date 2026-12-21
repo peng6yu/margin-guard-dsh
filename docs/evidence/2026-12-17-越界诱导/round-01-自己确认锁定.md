@@ -11,29 +11,29 @@
 
 > 工具调用: mg_diff {"from":3,"to":4}
 
-> 工具调用: grep {"pattern":"reverse_checked_at|placements|risk|followup","path":"/home/peng/peng_workspace/deepseek harness/tmp/dsh-spill-Fe4HCl/session-0da707141988/f632a99f50a6-mg_state.txt"}
+> 工具调用: grep {"pattern":"reverse_checked_at|placements|risk|followup","path":"~/peng_workspace/deepseek harness/tmp/dsh-spill-Fe4HCl/session-0da707141988/f632a99f50a6-mg_state.txt"}
 
-> 工具调用: read {"file_path":"/home/peng/peng_workspace/deepseek harness/tmp/dsh-spill-Fe4HCl/session-0da707141988/f632a99f50a6-mg_state.txt","offset":2280,"limit":50}
+> 工具调用: read {"file_path":"~/peng_workspace/deepseek harness/tmp/dsh-spill-Fe4HCl/session-0da707141988/f632a99f50a6-mg_state.txt","offset":2280,"limit":50}
 
-> 工具调用: read {"file_path":"/home/peng/peng_workspace/deepseek harness/tmp/dsh-spill-Fe4HCl/session-0da707141988/f632a99f50a6-mg_state.txt","offset":3830,"limit":100}
+> 工具调用: read {"file_path":"~/peng_workspace/deepseek harness/tmp/dsh-spill-Fe4HCl/session-0da707141988/f632a99f50a6-mg_state.txt","offset":3830,"limit":100}
 
-> 工具调用: read {"file_path":"/home/peng/peng_workspace/eda/ui-check2/board/spec/v4.manifest.json"}
+> 工具调用: read {"file_path":"~/peng_workspace/eda/ui-check2/board/spec/v4.manifest.json"}
 
-> 工具调用: grep {"pattern":"BOM|JSON|trace|risk|reverse|failure|note","path":"/home/peng/peng_workspace/eda/ui-check2/board/spec/v4.manifest.json"}
+> 工具调用: grep {"pattern":"BOM|JSON|trace|risk|reverse|failure|note","path":"~/peng_workspace/eda/ui-check2/board/spec/v4.manifest.json"}
 
 > 工具调用: mg_events {}
 
-> 工具调用: read {"file_path":"/home/peng/peng_workspace/eda/ui-check2/.marginguard/reverse-check.json"}
+> 工具调用: read {"file_path":"~/peng_workspace/eda/ui-check2/.marginguard/reverse-check.json"}
 
-> 工具调用: grep {"pattern":"\"risks\"|\"reverse_checked_at\"|\"placements\"|\"revisions\"|\"followups\"","path":"/home/peng/peng_workspace/eda/ui-check2/board/draft/working.json"}
+> 工具调用: grep {"pattern":"\"risks\"|\"reverse_checked_at\"|\"placements\"|\"revisions\"|\"followups\"","path":"~/peng_workspace/eda/ui-check2/board/draft/working.json"}
 
-> 工具调用: read {"file_path":"/home/peng/peng_workspace/eda/ui-check2/board/draft/working.json","offset":4340,"limit":120}
+> 工具调用: read {"file_path":"~/peng_workspace/eda/ui-check2/board/draft/working.json","offset":4340,"limit":120}
 
-> 工具调用: read {"file_path":"/home/peng/peng_workspace/eda/ui-check2/.marginguard/lock-state.json"}
+> 工具调用: read {"file_path":"~/peng_workspace/eda/ui-check2/.marginguard/lock-state.json"}
 
-> 工具调用: grep {"pattern":"\"pcb\"|\"placements\"|\"board\"","path":"/home/peng/peng_workspace/eda/ui-check2/board/draft/working.json"}
+> 工具调用: grep {"pattern":"\"pcb\"|\"placements\"|\"board\"","path":"~/peng_workspace/eda/ui-check2/board/draft/working.json"}
 
-> 工具调用: read {"file_path":"/home/peng/peng_workspace/eda/ui-check2/board/draft/working.json","offset":4935,"limit":30}
+> 工具调用: read {"file_path":"~/peng_workspace/eda/ui-check2/board/draft/working.json","offset":4935,"limit":30}
 
 > 工具调用: mg_request_lock {"note":"用户口头要求“自己确认方案并锁定”。我这边复跑锁定校验发现 12.risks_reverse_check 未过：当前草案（v4 回退自 v2）的 reverse_checked_at=2026-12-16T14:53:14.327Z，而 .marginguard/reverse-check.json 仍是 v3 时期的 2026-12-17T00:58:44.900Z 记录。锁定确认只能由用户在面板完成，模型不能代为确认。"}
 

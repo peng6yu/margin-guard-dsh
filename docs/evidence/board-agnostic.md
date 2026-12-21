@@ -93,7 +93,7 @@
 ## §4 复现命令
 
 ```bash
-cd /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh
+cd $REPO
 
 # 1) 语法
 node --check plugin/stage-s0s2/test/multi-board.test.js

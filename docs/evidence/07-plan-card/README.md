@@ -2,7 +2,7 @@
 
 日期：2026-12-09
 验证环境：headless Chrome 1600×857，dsh web 预览实例，真实工作区
-`/home/peng/peng_workspace/eda`（只读查看；没有点“保存”，没有改 spec）。
+`~/peng_workspace/eda`（只读查看；没有点“保存”，没有改 spec）。
 
 ## 做什么
 

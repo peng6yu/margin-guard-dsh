@@ -6,7 +6,7 @@
 ## 环境
 
 - 服务：`http://127.0.0.1:3099`（tailscale 8447 转发）
-- 工作区：`/home/peng/peng_workspace/eda`（**用户的真实工作区**）
+- 工作区：`~/peng_workspace/eda`（**用户的真实工作区**）
 - 模型：`deepseek-v4.1-flash`（opendesign provider）
 - 浏览器：headless Chrome 158 + CDP
 

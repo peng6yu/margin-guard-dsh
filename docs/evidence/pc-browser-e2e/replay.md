@@ -40,7 +40,7 @@ TMPDIR=/tmp MARGINGUARD_TRUSTED_HOSTS=yu-1.taild19ed3.ts.net npm start
 ## 2. 复核
 
 ```bash
-cd /home/peng/peng_workspace/eda/thermo-node
+cd ~/peng_workspace/eda/thermo-node
 node -e "const s=require('./board/draft/working.json');console.log(s.state.lock)"   # status locked, version v2
 python3 -c "import json;print(json.load(open('board/spec/v2.manifest.json'))['based_on'])"  # {'spec':'v1',...}
 tail -5 .marginguard/events.jsonl | cut -c1-160

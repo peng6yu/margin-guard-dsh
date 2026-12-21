@@ -93,5 +93,5 @@
 
 - 未改任何 validator/schema/client 行为。
 - 未提交。仓库另有 4124 行未提交改动。
-- 真实板 `/home/peng/peng_workspace/eda` **不在 git 下**。
+- 真实板 `~/peng_workspace/eda` **不在 git 下**。
 - 第二类板（非电源转换）尚未跑过。
