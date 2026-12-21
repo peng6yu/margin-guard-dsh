@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-21T03:10:50.983Z",
+  "checked_by": "user",
+  "questions": {
+    "failure_mode": {
+      "answer": "3V3 未建立或跌落时 1V8 被 EN 关断；反过来若 1V8 先于 3V3 建立，则违反时序愿望——本方案 EN 接 3V3 轨从拓扑上排除",
+      "basis": "TLV755P datasheet §6.3.3：EN active high，VEN > VHI 才使能；EN 网 3V3 与 U1.VOUT 共网（网表可见）"
+    },
+    "unverified_assumptions": {
+      "answer": "24V 输入 ±5%（4.75–5.25V）为假定；环境 0–40°C 为假定；3V3 负载 0.1A、1V8 负载 0.05A 为估算；未实测上电波形",
+      "basis": "constraints.cost/environment 与架构决策记录；负载估算见 power_tree.rails.*.iout_max"
+    },
+    "tradeoffs": {
+      "answer": "选库内现货 AMS1117 + TLV75518：精度一般（G3 4.06% < 5% 但有 1% 余量），换 TPS7A2433（±1.25% 全温）库存为 0（G6 会 fail）",
+      "basis": "data/prices/cny-latest.json stock：C6186=97349、C2877863=255、C2866134=0"
+    },
+    "boundary": {
+      "answer": "边界：V24_IN 4.75V 时 3V3 headroom 1.35V ≥ 1.3V 刚好通过；3V3 3.2V 时 1V8 headroom 3.2−1.82=1.38V ≥ 0.38V 有余量；AMS1117 在 3V3 轨电流上限 0.1A 时功耗 (5.25−3.4)×0.1=0.185W",
+      "basis": "power_tree.rails 取值 + G2C 计算"
+    }
+  },
+  "risks": [
+    "AMS1117 全温输出精度 ±3%，加上线性/负载调整率最坏 4.06%（G3 容差 5% 内，RSS 3.10%）",
+    "AMS1117 dropout max 1.3V@0.8A：V24_IN vmin 4.75 − 3V3 vmax 3.4 = 1.35V，余量仅 50mV；若 24V 输入再跌或负载接近 0.8A 会跌出稳压",
+    "TLV75518 的 EN 由 3V3 上电斜坡驱动，3V3 爬升过慢时 EN 在 VHI 阈值附近可能缓慢开启（无迟滞要求下的经验风险），需实测上电波形确认",
+    "去耦电容当前器件库无 DC-Bias 曲线，G2B 有效容值一项如实标 undetermined，不编造曲线"
+  ]
+}

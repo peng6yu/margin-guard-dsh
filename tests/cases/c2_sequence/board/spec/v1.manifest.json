@@ -1,0 +1,98 @@
+{
+  "spec": "v1",
+  "hash": "sha256:18e066fe6120bbb3",
+  "pinned": {
+    "snapshots": [
+      "parts/C100042",
+      "parts/C105621",
+      "parts/C106858",
+      "parts/C14663",
+      "parts/C15849",
+      "parts/C15850",
+      "parts/C21190",
+      "parts/C2500",
+      "parts/C25804",
+      "parts/C25905",
+      "parts/C2765186",
+      "parts/C2866134",
+      "parts/C2877863",
+      "parts/C2977777",
+      "parts/C37593",
+      "parts/C404027",
+      "parts/C42369219",
+      "parts/C5116483",
+      "parts/C5187472",
+      "parts/C54905972",
+      "parts/C6119868",
+      "parts/C6186",
+      "parts/C724040",
+      "parts/C7593",
+      "parts/C7955",
+      "parts/C83852",
+      "prices/cny@2026-12-21T02:43:24.967Z",
+      "datasheets/C100042@2026-12-16",
+      "datasheets/C105621@2026-12-16",
+      "datasheets/C106858@2026-12-16",
+      "datasheets/C14663@2026-12-04",
+      "datasheets/C15850@2026-12-04",
+      "datasheets/C21190@2026-12-16",
+      "datasheets/C2500@2026-12-16",
+      "datasheets/C25804@2026-12-16",
+      "datasheets/C25905@2026-12-16",
+      "datasheets/C2866134@2026-12-21",
+      "datasheets/C2877863@2026-12-16",
+      "datasheets/C2977777@2026-12-04",
+      "datasheets/C37593@2026-12-16",
+      "datasheets/C404027@2026-12-21",
+      "datasheets/C42369219@2026-12-16",
+      "datasheets/C5116483@2026-12-16",
+      "datasheets/C5187472@2026-12-16",
+      "datasheets/C54905972@2026-12-16",
+      "datasheets/C6119868@2026-12-16",
+      "datasheets/C6186@2026-12-04",
+      "datasheets/C724040@2026-12-16",
+      "datasheets/C7593@2026-12-04",
+      "datasheets/C7955@2026-12-04",
+      "datasheets/C83852@2026-12-16"
+    ]
+  },
+  "locked_at": "2026-12-21T02:53:34.475Z",
+  "locked_by": "user",
+  "confirmed_by": "user",
+  "confirmation": {
+    "function_matches": true,
+    "constraints_accepted": true,
+    "risks_accepted": true
+  },
+  "based_on": null,
+  "reverse_check": {
+    "schema": 1,
+    "checked_at": "2026-12-21T02:53:34.348Z",
+    "checked_by": "user",
+    "questions": {
+      "failure_mode": {
+        "answer": "3V3 未建立或跌落时 1V8 被 EN 关断；反过来若 1V8 先于 3V3 建立，则违反时序愿望——本方案 EN 接 3V3 轨从拓扑上排除",
+        "basis": "TLV755P datasheet §6.3.3：EN active high，VEN > VHI 才使能；EN 网 3V3 与 U1.VOUT 共网（网表可见）"
+      },
+      "unverified_assumptions": {
+        "answer": "5V 输入 ±5%（4.75–5.25V）为假定；环境 0–40°C 为假定；3V3 负载 0.1A、1V8 负载 0.05A 为估算；未实测上电波形",
+        "basis": "constraints.cost/environment 与架构决策记录；负载估算见 power_tree.rails.*.iout_max"
+      },
+      "tradeoffs": {
+        "answer": "选库内现货 AMS1117 + TLV75518：精度一般（G3 4.06% < 5% 但有 1% 余量），换 TPS7A2433（±1.25% 全温）库存为 0（G6 会 fail）",
+        "basis": "data/prices/cny-latest.json stock：C6186=97349、C2877863=255、C2866134=0"
+      },
+      "boundary": {
+        "answer": "边界：5V_IN 4.75V 时 3V3 headroom 1.35V ≥ 1.3V 刚好通过；3V3 3.2V 时 1V8 headroom 3.2−1.82=1.38V ≥ 0.38V 有余量；AMS1117 在 3V3 轨电流上限 0.1A 时功耗 (5.25−3.4)×0.1=0.185W",
+        "basis": "power_tree.rails 取值 + G2C 计算"
+      }
+    },
+    "risks": [
+      "AMS1117 全温输出精度 ±3%，加上线性/负载调整率最坏 4.06%（G3 容差 5% 内，RSS 3.10%）",
+      "AMS1117 dropout max 1.3V@0.8A：5V_IN vmin 4.75 − 3V3 vmax 3.4 = 1.35V，余量仅 50mV；若 5V 输入再跌或负载接近 0.8A 会跌出稳压",
+      "TLV75518 的 EN 由 3V3 上电斜坡驱动，3V3 爬升过慢时 EN 在 VHI 阈值附近可能缓慢开启（无迟滞要求下的经验风险），需实测上电波形确认",
+      "去耦电容当前器件库无 DC-Bias 曲线，G2B 有效容值一项如实标 undetermined，不编造曲线"
+    ]
+  },
+  "manifest_hash": "43d41ed1059b9898205e0f945ee727cfdba5730b03e2766d9ba80088b82ab527"
+}

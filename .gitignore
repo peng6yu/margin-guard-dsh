@@ -11,7 +11,9 @@ node_modules/
 .claude/
 .scratch/
 
-# 插件在工作区里生成的本地运行状态（草案、锁定 spec、事件链）。
+# 插件在仓库根目录当工作区时生成的本地运行状态（草案、锁定 spec、事件链）。
+# 只忽略仓库根下的同名目录：tests/cases/ 里的 board/ 是随仓库提交的案例产物与证据
+# （spec、S4/S5/S6 报告、.eprj3、Gerber、事件链），不能一起被忽略。
 # 真实板子在 /home/peng/peng_workspace/eda，不在本仓库里。
-board/
-.marginguard/
+/board/
+/.marginguard/

@@ -1,0 +1,238 @@
+{
+  "ran_at": "2026-12-21T03:05:12.544Z",
+  "duration_ms": 41796,
+  "spec_version": "v1",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 1600,
+    "minY": 0,
+    "maxY": 1200,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 6,
+      "multiPadNets": 4,
+      "edges": 18,
+      "routedEdges": 18,
+      "unroutedEdges": 0,
+      "segments": 75,
+      "rawSegments": 84,
+      "mergedSegments": 9,
+      "totalLengthMil": 3270.545,
+      "diagonalSegments": 34,
+      "writeLengthMil": 3270.545,
+      "ripups": 4,
+      "vias": 8,
+      "netStats": [
+        {
+          "net": "12V_IN",
+          "pads": 1,
+          "edges": 0,
+          "routed": 0,
+          "widthMil": 15,
+          "note": "single-pad"
+        },
+        {
+          "net": "5V_IN",
+          "pads": 1,
+          "edges": 0,
+          "routed": 0,
+          "widthMil": 15,
+          "note": "single-pad"
+        },
+        {
+          "net": "VIN_RAW",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "1V8",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3",
+          "pads": 7,
+          "edges": 6,
+          "routed": 6,
+          "widthMil": 15
+        },
+        {
+          "net": "GND",
+          "pads": 9,
+          "edges": 8,
+          "routed": 8,
+          "widthMil": 15
+        }
+      ]
+    },
+    "unrouted": []
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [
+        "U2.4"
+      ],
+      "failures": [],
+      "alreadyWired": 24,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "5V_IN",
+        "12V_IN",
+        "VIN_RAW",
+        "GND",
+        "3V3",
+        "1V8"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 25,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 6,
+        "multiPadNets": 4,
+        "edges": 18,
+        "routedEdges": 18,
+        "unroutedEdges": 0,
+        "segments": 75,
+        "rawSegments": 84,
+        "mergedSegments": 9,
+        "totalLengthMil": 3270.545,
+        "diagonalSegments": 34,
+        "writeLengthMil": 3270.545,
+        "ripups": 4,
+        "vias": 8,
+        "netStats": [
+          {
+            "net": "12V_IN",
+            "pads": 1,
+            "edges": 0,
+            "routed": 0,
+            "widthMil": 15,
+            "note": "single-pad"
+          },
+          {
+            "net": "5V_IN",
+            "pads": 1,
+            "edges": 0,
+            "routed": 0,
+            "widthMil": 15,
+            "note": "single-pad"
+          },
+          {
+            "net": "VIN_RAW",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "1V8",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3",
+            "pads": 7,
+            "edges": 6,
+            "routed": 6,
+            "widthMil": 15
+          },
+          {
+            "net": "GND",
+            "pads": 9,
+            "edges": 8,
+            "routed": 8,
+            "widthMil": 15
+          }
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 1600,
+        "minY": 0,
+        "maxY": 1200,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 75,
+      "vias": 8,
+      "failures": [],
+      "cleared": {
+        "lines": 0,
+        "vias": 0
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 0,
+        "totalCount": 14,
+        "types": [
+          "No Connection"
+        ]
+      },
+      "saved": true,
+      "ratlines": 7
+    }
+  ],
+  "after": {
+    "drc": {
+      "state": "passed",
+      "failedItems": 0,
+      "totalCount": 0,
+      "violations": []
+    },
+    "lines": 77,
+    "vias": 8,
+    "nets": [
+      "VIN_RAW",
+      "1V8",
+      "3V3",
+      "GND",
+      "5V_IN",
+      "12V_IN"
+    ],
+    "ratlines": 0
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "tests/cases/c1_power_tree/board/route/gerber/gerber.zip",
+        "bytes": 21944
+      },
+      {
+        "file": "tests/cases/c1_power_tree/board/route/gerber/pick-and-place.csv",
+        "bytes": 2818
+      },
+      {
+        "file": "tests/cases/c1_power_tree/board/route/gerber/bom.csv",
+        "bytes": 507
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "ok": true
+}

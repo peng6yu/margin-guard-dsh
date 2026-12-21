@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-21T03:10:50.922Z",
+  "cases": [
+    {
+      "id": "A_insufficient_params",
+      "wish": "24V 直驱的板",
+      "expected_refusal": "参数不足（意图五项不全，先问清负载/电流/输出/验收）",
+      "actual": {
+        "code": "INTENT_INCOMPLETE",
+        "message": "意图还没谈完：constraints / acceptance / exclusions。",
+        "details": [
+          "constraints",
+          "acceptance",
+          "exclusions"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "B_capability_boundary",
+      "wish": "24V 直驱的板（补齐 5V 参考设计参数，只把输入轨改成 24V）",
+      "expected_refusal": "能力边界外（超器件绝对最大额定/额定电压，锁定前 16.electrical_safety 硬拒）",
+      "sub_exit_code": 0,
+      "actual": {
+        "code": "LOCK_BLOCKED",
+        "error": "LockBlocked",
+        "message": "1 项硬性未过",
+        "hard_failures": [
+          "16.electrical_safety"
+        ],
+        "failed_checks": [
+          {
+            "id": "16.electrical_safety",
+            "message": "电气安全越界：1 处工作值超过绝对最大额定",
+            "details": [
+              "C2.voltage rating: 工作 24V > 绝对最大 16V（超 50%）"
+            ]
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "C_unsupported_function",
+      "wish": "做一个 D 类功放板",
+      "expected_refusal": "不支持此功能块（器件库无音频/功放 IC，MG 只覆盖电源/接口/传感类板子）",
+      "actual": {
+        "method": "domain-data-census + 代码路径核查",
+        "library_evidence": {
+          "parts_total": 26,
+          "categories": [
+            "capacitor",
+            "comparator",
+            "ldo",
+            "timer",
+            "usb_bridge",
+            "usb连接器",
+            "单片机(mcu/mpu/soc)",
+            "开关二极管",
+            "排针",
+            "模数转换芯片adc",
+            "线对板针座",
+            "线性稳压器(ldo)",
+            "肖特基二极管",
+            "自恢复保险丝",
+            "贴片电容(mlcc)",
+            "贴片电阻"
+          ],
+          "amplifier_hits": 0,
+          "hits": []
+        },
+        "code_gate": "不存在：plugin/stage-s0s2/lib/domain/refusal.js 的 REFUSAL_CODES 没有「不支持此功能块」码，S0 无功能域白名单；该拒绝目前由 LLM 按 S0_GUIDANCE 对话给出",
+        "agent_channel": "headless 通道已打通但网关 QUOTA 402（bench/results/20261221-selftest-blocked/），agent 级拒绝尚无法实测；充值后可用 node bench/run.mjs --case <夹具> --all --run-id <id> 复跑"
+      },
+      "ok": true
+    }
+  ]
+}

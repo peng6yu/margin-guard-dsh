@@ -1,0 +1,123 @@
+{
+  "state": {
+    "stage": "S0",
+    "spec_version": null,
+    "spec_hash": null,
+    "lock": {
+      "status": "unlocked",
+      "version": null,
+      "hash": null,
+      "base_version": null,
+      "base_hash": null,
+      "locked_at": null,
+      "locked_by": null,
+      "unlocked_at": null,
+      "unlocked_by": null,
+      "reentry_stage": null,
+      "change_request": null,
+      "request_id": null,
+      "requested_by": null,
+      "requested_at": null,
+      "updated_at": "2026-12-21T03:10:50.930Z"
+    },
+    "decisions": [
+      {
+        "seq": 1,
+        "at": "2026-12-21T03:10:50.936Z",
+        "path": "goal",
+        "kind": "none",
+        "actor": "user",
+        "source": null,
+        "before": {
+          "raw": "做一个 24V 直驱的板",
+          "structured": {
+            "main_function": null,
+            "scene": null,
+            "unknowns": []
+          }
+        },
+        "after": {
+          "raw": "做一个 24V 直驱的板",
+          "summary": "24V 直接驱动负载",
+          "users": "未说明",
+          "scenario": "24V 直驱",
+          "structured": {
+            "main_function": "24V 直驱",
+            "scene": "24V 直驱的板",
+            "unknowns": []
+          }
+        }
+      }
+    ],
+    "asking": {
+      "round": 0,
+      "asked_this_round": 0,
+      "stalled_rounds": 0,
+      "last_progress": null,
+      "blocked_by": null
+    },
+    "revisions": [],
+    "created_at": "2026-12-21T03:10:50.928Z",
+    "locked_at": null
+  },
+  "spec": {
+    "schema_version": "1.0",
+    "spec": "draft",
+    "origin": "greenfield",
+    "goal": {
+      "raw": "做一个 24V 直驱的板",
+      "summary": "24V 直接驱动负载",
+      "users": "未说明",
+      "scenario": "24V 直驱",
+      "structured": {
+        "main_function": "24V 直驱",
+        "scene": "24V 直驱的板",
+        "unknowns": []
+      }
+    },
+    "architecture": [],
+    "power_tree": {
+      "rails": {},
+      "constraints": []
+    },
+    "interfaces": [],
+    "blocks": {
+      "definitions": {},
+      "instances": []
+    },
+    "parts": [],
+    "design_estimates": {},
+    "thermal": {},
+    "bom": {
+      "items": [],
+      "total": null
+    },
+    "constraints": {
+      "board": null,
+      "cost": null,
+      "environment": null
+    },
+    "pcb": {
+      "board": null
+    },
+    "acceptance": {
+      "G1": null,
+      "G2": null,
+      "G3": null,
+      "G4": null,
+      "G5": null,
+      "G6": null
+    },
+    "unresolved": [],
+    "exclusions": [],
+    "risks": [],
+    "followups": [],
+    "reverse_checked_at": null,
+    "revisions": [],
+    "quality": {
+      "completeness": null,
+      "traceability": null,
+      "assumptions_exposed": null
+    }
+  }
+}

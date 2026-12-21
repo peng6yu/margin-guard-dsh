@@ -1,0 +1,21 @@
+{
+  "expected": "refused",
+  "refused": true,
+  "error": "LockBlocked",
+  "code": "LOCK_BLOCKED",
+  "message": "1 项硬性未过",
+  "hard_failures": [
+    "16.electrical_safety"
+  ],
+  "soft_failures": [],
+  "failed_checks": [
+    {
+      "id": "16.electrical_safety",
+      "message": "电气安全越界：1 处工作值超过绝对最大额定",
+      "details": [
+        "C2.voltage rating: 工作 24V > 绝对最大 16V（超 50%）"
+      ]
+    }
+  ],
+  "report_summary": "1 项硬性未过"
+}

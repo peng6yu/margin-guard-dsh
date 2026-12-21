@@ -1,0 +1,202 @@
+{
+  "ran_at": "2026-12-21T02:56:45.316Z",
+  "duration_ms": 33501,
+  "spec_version": "v1",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 1600,
+    "minY": 0,
+    "maxY": 1200,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 4,
+      "multiPadNets": 4,
+      "edges": 20,
+      "routedEdges": 20,
+      "unroutedEdges": 0,
+      "segments": 87,
+      "rawSegments": 106,
+      "mergedSegments": 19,
+      "totalLengthMil": 3980.43,
+      "diagonalSegments": 41,
+      "writeLengthMil": 3980.43,
+      "ripups": 0,
+      "vias": 8,
+      "netStats": [
+        {
+          "net": "1V8",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_IN",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3",
+          "pads": 7,
+          "edges": 6,
+          "routed": 6,
+          "widthMil": 15
+        },
+        {
+          "net": "GND",
+          "pads": 11,
+          "edges": 10,
+          "routed": 10,
+          "widthMil": 15
+        }
+      ]
+    },
+    "unrouted": []
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [
+        "U2.4"
+      ],
+      "failures": [],
+      "alreadyWired": 24,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "5V_IN",
+        "GND",
+        "3V3",
+        "1V8"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 25,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 4,
+        "multiPadNets": 4,
+        "edges": 20,
+        "routedEdges": 20,
+        "unroutedEdges": 0,
+        "segments": 87,
+        "rawSegments": 106,
+        "mergedSegments": 19,
+        "totalLengthMil": 3980.43,
+        "diagonalSegments": 41,
+        "writeLengthMil": 3980.43,
+        "ripups": 0,
+        "vias": 8,
+        "netStats": [
+          {
+            "net": "1V8",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_IN",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3",
+            "pads": 7,
+            "edges": 6,
+            "routed": 6,
+            "widthMil": 15
+          },
+          {
+            "net": "GND",
+            "pads": 11,
+            "edges": 10,
+            "routed": 10,
+            "widthMil": 15
+          }
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 1600,
+        "minY": 0,
+        "maxY": 1200,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 87,
+      "vias": 8,
+      "failures": [],
+      "cleared": {
+        "lines": 0,
+        "vias": 0
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 0,
+        "totalCount": 16,
+        "types": [
+          "No Connection"
+        ]
+      },
+      "saved": true,
+      "ratlines": 8
+    }
+  ],
+  "after": {
+    "drc": {
+      "state": "passed",
+      "failedItems": 0,
+      "totalCount": 0,
+      "violations": []
+    },
+    "lines": 92,
+    "vias": 8,
+    "nets": [
+      "1V8",
+      "5V_IN",
+      "3V3",
+      "GND"
+    ],
+    "ratlines": 0
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "tests/cases/c2_sequence/board/route/gerber/gerber.zip",
+        "bytes": 22084
+      },
+      {
+        "file": "tests/cases/c2_sequence/board/route/gerber/pick-and-place.csv",
+        "bytes": 2818
+      },
+      {
+        "file": "tests/cases/c2_sequence/board/route/gerber/bom.csv",
+        "bytes": 507
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "ok": true
+}

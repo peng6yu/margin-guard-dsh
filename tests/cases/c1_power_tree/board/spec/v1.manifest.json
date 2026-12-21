@@ -1,0 +1,101 @@
+{
+  "spec": "v1",
+  "hash": "sha256:4957353f53d1133e",
+  "pinned": {
+    "snapshots": [
+      "parts/C100042",
+      "parts/C105621",
+      "parts/C106858",
+      "parts/C14663",
+      "parts/C15849",
+      "parts/C15850",
+      "parts/C21190",
+      "parts/C2500",
+      "parts/C25804",
+      "parts/C25905",
+      "parts/C2765186",
+      "parts/C2866134",
+      "parts/C2877863",
+      "parts/C2977777",
+      "parts/C37593",
+      "parts/C404027",
+      "parts/C42369219",
+      "parts/C5116483",
+      "parts/C5187472",
+      "parts/C54905972",
+      "parts/C6119868",
+      "parts/C6186",
+      "parts/C724040",
+      "parts/C7593",
+      "parts/C7955",
+      "parts/C83852",
+      "prices/cny@2026-12-21T02:43:24.967Z",
+      "datasheets/C100042@2026-12-16",
+      "datasheets/C105621@2026-12-16",
+      "datasheets/C106858@2026-12-16",
+      "datasheets/C14663@2026-12-04",
+      "datasheets/C15850@2026-12-04",
+      "datasheets/C21190@2026-12-16",
+      "datasheets/C2500@2026-12-16",
+      "datasheets/C25804@2026-12-16",
+      "datasheets/C25905@2026-12-16",
+      "datasheets/C2866134@2026-12-21",
+      "datasheets/C2877863@2026-12-16",
+      "datasheets/C2977777@2026-12-04",
+      "datasheets/C37593@2026-12-16",
+      "datasheets/C404027@2026-12-21",
+      "datasheets/C42369219@2026-12-16",
+      "datasheets/C5116483@2026-12-16",
+      "datasheets/C5187472@2026-12-16",
+      "datasheets/C54905972@2026-12-16",
+      "datasheets/C6119868@2026-12-16",
+      "datasheets/C6186@2026-12-04",
+      "datasheets/C724040@2026-12-16",
+      "datasheets/C7593@2026-12-04",
+      "datasheets/C7955@2026-12-04",
+      "datasheets/C83852@2026-12-16"
+    ]
+  },
+  "locked_at": "2026-12-21T03:03:57.565Z",
+  "locked_by": "user",
+  "confirmed_by": "user",
+  "confirmation": {
+    "function_matches": true,
+    "constraints_accepted": true,
+    "risks_accepted": true
+  },
+  "based_on": null,
+  "reverse_check": {
+    "schema": 1,
+    "checked_at": "2026-12-21T03:03:57.403Z",
+    "checked_by": "user",
+    "questions": {
+      "failure_mode": {
+        "answer": "5V 路径经跳线直连 VIN_RAW 后 headroom 仅 1.35V，输入跌落或大负载下 3V3 会先跌出稳压，进而 1V8 跟随跌落；1V8 稳压器 EN 接 3V3 轨，3V3 未建立时 1V8 保持关断（C1 非时序案例，但沿用同一拓扑）",
+        "basis": "AMS1117 datasheet Dropout 1.1/1.3V @0.8A；TLV755P §6.3.3 EN active high"
+      },
+      "unverified_assumptions": {
+        "answer": "5V 输入 ±5%（4.75–5.25V）为假定；12V 按标称 12.0V 为假定（±5% 会超 80% G2A 降额）；环境 0–40°C 为假定；3V3 负载 0.1A、1V8 负载 0.05A 为估算；跳线帽接触电阻与人工选源操作未验证；未实测上电波形",
+        "basis": "constraints.cost/environment 与架构决策记录；负载估算见 power_tree.rails.*.iout_max；风险已写入 risks"
+      },
+      "tradeoffs": {
+        "answer": "成本-精度权衡：选库内现货 AMS1117 + TLV75518（BOM 8 器件约 3.39 元 ≤8），精度最坏 4.06% 超 2% 目标 → G3 fail；换 TPS7A2433（±1.25% 全温）可过 2% 但立创 stock=0（G6 fail）；用 SS14 ORing 做自动双输入会因 5V 路径压降导致 G2C dropout fail，故改为 J1 跳线人工选源",
+        "basis": "data/prices/cny-latest.json：C6186=1.2297@5 stock 97349、C2877863=1.2379@5 stock 255、C2866134 stock=0；AMS1117 dropout 1.3V@0.8A"
+      },
+      "boundary": {
+        "answer": "边界：5V_IN 4.75V 时 3V3 headroom 1.35V ≥ 1.3V 仅余 50mV；12V_IN 标称 12.0V 时 AMS1117 12.0/15=80.0% 恰好压线；3V3 3.2V 时 1V8 headroom 3.2−1.82=1.38V ≥ 0.38V 有余量；AMS1117 在 12V 输入、3V3 0.1A 时功耗约 0.86W 温升约 77°C",
+        "basis": "power_tree.rails 取值 + G2A/G2C 计算 + AMS1117 SOT-223 θJA 90°C/W（datasheet p2）"
+      }
+    },
+    "risks": [
+      "G3 精度：AMS1117-3.3 全温 ±3% + 线性 0.303% + 负载 0.758% → 最坏 4.061% > 2% 目标，G3 如实 fail（RSS 3.109%）；要过 2% 需 TPS7A2433（±1.25% 全温）但立创 stock=0（G6 fail）",
+      "12V 输入若按 ±5%（12.6V）：12.6/15 = 84% > 80% G2A 降额；本设计按标称 12.0V 口径（80.0% 恰好 ≤80%），输入源必须稳压在 12.0V 或换 20V 级器件",
+      "5V/12V 由 J1 跳线人工选源（同时只能接一路），跳线帽为外置件未计入 BOM；若误把 5V_IN 与 12V_IN 同时短接会电源冲突",
+      "AMS1117 dropout max 1.3V@0.8A：VIN_RAW vmin 4.75 − 3V3 vmax 3.4 = 1.35V，余量仅 50mV；5V 输入再跌或负载接近 0.8A 会跌出稳压",
+      "12V 输入时 AMS1117 功耗约 (12−3.4)×0.1=0.86W，SOT-223 θJA 90°C/W 温升约 77°C（0–40°C 环境下结温可能到 117°C，接近 125°C 上限），需铺铜散热或限制 3V3 负载",
+      "去耦电容当前器件库无 DC-Bias 曲线，G2B 有效容值一项如实标 undetermined，不编造曲线",
+      "选型对比（均被闸门拒绝）：TPS7A2433DBVR（C2866134，±1.25% 全温、20V abs max，立创 stock=0 → G6 fail）、TLV76733（16V、1A、±1% 全温，dropout 1.4V@1A > 1.35V headroom → G2C fail）、AP2204K-3.3（Diodes，24V，±2% 全温 + line 0.05% + load 0.5% → G3 2.55% > 2% fail）、SPX5205（MaxLinear，20V，±2% 全温 + line 0.2%/V + load 0.5% → G3 2.7% > 2% fail）；TLV75533（C404027，±1% 但 abs max VIN 6V，接 12V 会 G2A fail）"
+    ]
+  },
+  "manifest_hash": "0be7f8009a72ccd3842227a1f7a7435a207566e267ec31b356af38b7fa1d3385"
+}

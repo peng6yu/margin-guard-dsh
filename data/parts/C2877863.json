@@ -128,12 +128,95 @@
       }
     },
     "vin_abs_max": {
-      "value": 6.0,
+      "value": 6,
       "unit": "V",
       "source": {
-        "doc": "TLV75518 datasheet",
+        "file": "data/datasheets/C2877863.pdf",
         "page": 4,
-        "quote": "§5.1 Supply voltage, VIN −0.3 … 6.0 V"
+        "table": "5.1 Absolute Maximum Ratings",
+        "quote": "Supply voltage, VIN −0.3 … 6.0 V"
+      }
+    },
+    "vout_initial_accuracy_pct": {
+      "value": 1,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "Output accuracy −40°C ≤ TJ ≤ +85°C, DBV and DRV package: −1 / 1 %"
+      }
+    },
+    "vout_accuracy_over_temp_pct": {
+      "value": 1.5,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "Output accuracy VOUT ≥ 1V: −1.5 / 1.5 %"
+      }
+    },
+    "line_reg_pct": {
+      "value": 0.111,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics - Line regulation",
+        "quote": "Line regulation VOUT + 0.5V ≤ VIN ≤ 5.5V, VOUT > 1.5V: 2 mV typ → 2mV / 1.8V = 0.111%"
+      }
+    },
+    "load_regulation_v_per_a": {
+      "value": 0.06,
+      "unit": "V/A",
+      "condition": "0.1mA ≤ IOUT ≤ 500mA, DBV package",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics - Load regulation",
+        "quote": "Load regulation DBV and DYD packages: 0.060 V/A"
+      }
+    },
+    "dropout_v": {
+      "value": 0.38,
+      "unit": "V",
+      "condition": "IOUT = 500mA, 1.8V ≤ VOUT < 2.5V, DBV package, −40..125°C",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics - Dropout voltage",
+        "quote": "IOUT = 500mA, 1.8V ≤ VOUT < 2.5V, −40°C ≤ TJ ≤ +125°C: 400 mV typ / 380 mV max (DBV)"
+      }
+    },
+    "en_vih_min": {
+      "value": 1,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "VHI EN pin high voltage (enabled): 1 V min"
+      }
+    },
+    "en_vil_max": {
+      "value": 0.3,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "VLO EN pin low voltage (enabled): 0.3 V max"
+      }
+    },
+    "en_active_high": {
+      "value": true,
+      "unit": "",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 3,
+        "table": "Table 4-1 Pin Functions",
+        "quote": "EN — Enable pin. Drive EN greater than VHI to turn on the regulator. Drive EN less than VLO to place the LDO in shutdown."
       }
     }
   },
