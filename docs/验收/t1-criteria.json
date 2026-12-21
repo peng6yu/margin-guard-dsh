@@ -79,7 +79,7 @@
       },
       "D2": {
         "min_parts": 32,
-        "fine_pitch": "1V0 LDO WSON-6 0.5mm",
+        "fine_pitch": "2V5 LDO WSON-6 0.5mm",
         "fine_pitch_mm": 0.5
       },
       "D3": {
@@ -107,11 +107,11 @@
           ],
           [
             "1V2",
-            "1V8"
+            "2V5"
           ],
           [
             "1V0",
-            "1V2"
+            "2V5"
           ]
         ]
       },
@@ -137,24 +137,23 @@
           },
           {
             "down": "1V2",
-            "up": "1V8",
+            "up": "2V5",
             "type": "en",
             "via": "1V2 LDO"
           },
           {
             "down": "1V0",
-            "up": "1V2",
+            "up": "2V5",
             "type": "en",
-            "via": "1V0 LDO (WSON-6)"
+            "via": "1V0 LDO"
           }
         ],
-        "en_chain_depth": 5,
+        "en_chain_depth": 4,
         "longest_chain": [
           "5V_IN",
           "3V3",
-          "1V8",
-          "1V2",
-          "1V0"
+          "2V5",
+          "1V2"
         ]
       },
       "D5": {
@@ -179,23 +178,23 @@
           },
           {
             "rail": "1V8",
-            "a": 0.3,
+            "a": 0.2,
             "regulator": "C2877863",
             "vin": 3.3,
             "vout": 1.8
           },
           {
             "rail": "1V2",
-            "a": 0.2,
+            "a": 0.1,
             "regulator": "1V2 LDO",
-            "vin": 1.8,
+            "vin": 2.5,
             "vout": 1.2
           },
           {
             "rail": "1V0",
-            "a": 0.2,
-            "regulator": "1V0 LDO (WSON-6)",
-            "vin": 1.2,
+            "a": 0.05,
+            "regulator": "1V0 LDO",
+            "vin": 2.5,
             "vout": 1
           }
         ]
@@ -223,17 +222,17 @@
               "decoupling_missing": "applicable",
               "en_miswire": "applicable"
             },
-            "min_rating_a": 0.3334
+            "min_rating_a": 0.1667
           },
           {
-            "name": "1V0 LDO (WSON-6)",
+            "name": "1V0 LDO",
             "kind": "ldo",
             "injection": {
               "abs_max": "applicable",
               "decoupling_missing": "applicable",
               "en_miswire": "applicable"
             },
-            "min_rating_a": 0.3334
+            "min_rating_a": 0.0834
           },
           {
             "name": "fuse",

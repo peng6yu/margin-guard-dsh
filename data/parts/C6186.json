@@ -142,29 +142,14 @@
     }
   },
   "pins": {
-    "VIN": {
-      "vin_abs_max": {
-        "value": 15,
-        "unit": "V",
-        "source": {
-          "doc": "AMS1117 1A LOW DROPOUT VOLTAGE REGULATOR",
-          "page": 3,
-          "table": "ABSOLUTE MAXIMUM RATINGS",
-          "excerpt": "Input Voltage 15V"
-        }
-      }
+    "GND": {
+      "number": "1"
     },
     "VOUT": {
-      "vin_abs_max": {
-        "value": 15,
-        "unit": "V",
-        "source": {
-          "doc": "AMS1117 1A LOW DROPOUT VOLTAGE REGULATOR",
-          "page": 3,
-          "table": "ABSOLUTE MAXIMUM RATINGS",
-          "excerpt": "Input Voltage 15V；VOUT 是芯片输出脚，反向耐压由同一绝对最大额定表中的 Input Voltage 覆盖"
-        }
-      }
+      "number": "2"
+    },
+    "VIN": {
+      "number": "3"
     }
   },
   "notes": [
