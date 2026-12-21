@@ -1,0 +1,40 @@
+{
+  "vendor": "Claude",
+  "model": "claude-haiku-5.5",
+  "provider": "opendesign",
+  "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+  "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+  "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+  "startedAt": "2026-12-21T02:29:04.775Z",
+  "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/claude-haiku-5.5/model-overlay.yml <task>",
+  "dumpOk": true,
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 2931,
+  "endedAt": "2026-12-21T02:29:07.706Z",
+  "sessionId": "session-b8dae989-252c-4345-b89f-83597241d71f",
+  "finalReason": {
+    "kind": "error",
+    "error": {
+      "message": "402: {\"code\":\"insufficient_balance\",\"details\":{\"billingReason\":\"first_recharge_required\",\"billing_reason\":\"first_recharge_required\",\"rechargeUrl\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"recharge_url\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"workspace_id\":\"a4szghhpf9s3lovfanhvlvmz\"},\"message\":\"[code=insufficient_balance] This workspace needs its first API wallet recharge. Recharge the workspace, then retry with the same API key after the credits arrive. https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"type\":\"insufficient_balance\"}",
+      "code": "QUOTA"
+    }
+  },
+  "toolCallCount": 0,
+  "toolCalls": {},
+  "usage": [
+    {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0
+    }
+  ],
+  "stderrBlock": "provider-quota-402-insufficient_balance",
+  "gates": {
+    "note": "scripts/gates.mjs 不存在，未做 S6 判定"
+  },
+  "netlistFiles": [],
+  "status": "blocked",
+  "blockedReason": "provider-quota-402-insufficient_balance"
+}

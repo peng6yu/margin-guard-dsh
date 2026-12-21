@@ -1,0 +1,289 @@
+{
+  "runId": "20261221-selftest-blocked",
+  "startedAt": "2026-12-21T02:28:55.727Z",
+  "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+  "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+  "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+  "promptSource": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke/TASK.md",
+  "promptPreview": "# 通道自测（非正式横评，不计入验收）\n\n只回复 OK，不要调用任何工具。\n",
+  "provider": "opendesign",
+  "dshVersion": "0.2.2-rc.5",
+  "repoHead": "e0ed2547d9db13f17ad212f7eb177a99ec4ce3b5",
+  "profilePatchSource": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/.dsh-home/profiles/web/cordis.patch.yml",
+  "models": [
+    {
+      "vendor": "DeepSeek",
+      "model": "deepseek-v4.1-flash-1214"
+    },
+    {
+      "vendor": "Kimi",
+      "model": "kimi-k2.7-code"
+    },
+    {
+      "vendor": "GLM",
+      "model": "glm-5.3-flash"
+    },
+    {
+      "vendor": "Claude",
+      "model": "claude-haiku-5.5"
+    },
+    {
+      "vendor": "GPT",
+      "model": "gpt-6-luna"
+    },
+    {
+      "vendor": "MiniMax",
+      "model": "minimax-m4"
+    }
+  ],
+  "results": [
+    {
+      "vendor": "DeepSeek",
+      "model": "deepseek-v4.1-flash-1214",
+      "provider": "opendesign",
+      "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+      "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+      "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+      "startedAt": "2026-12-21T02:28:55.888Z",
+      "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/deepseek-v4.1-flash-1214/model-overlay.yml <task>",
+      "dumpOk": true,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3027,
+      "endedAt": "2026-12-21T02:28:58.917Z",
+      "sessionId": "session-22022fd6-e80b-44de-b4c8-6cee1487f0ce",
+      "finalReason": {
+        "kind": "error",
+        "error": {
+          "message": "402: {\"code\":\"insufficient_balance\",\"details\":{\"billingReason\":\"first_recharge_required\",\"billing_reason\":\"first_recharge_required\",\"rechargeUrl\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"recharge_url\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"workspace_id\":\"a4szghhpf9s3lovfanhvlvmz\"},\"message\":\"[code=insufficient_balance] This workspace needs its first API wallet recharge. Recharge the workspace, then retry with the same API key after the credits arrive. https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"type\":\"insufficient_balance\"}",
+          "code": "QUOTA"
+        }
+      },
+      "toolCallCount": 0,
+      "toolCalls": {},
+      "usage": [
+        {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      ],
+      "stderrBlock": "provider-quota-402-insufficient_balance",
+      "gates": {
+        "note": "scripts/gates.mjs 不存在，未做 S6 判定"
+      },
+      "netlistFiles": [],
+      "status": "blocked",
+      "blockedReason": "provider-quota-402-insufficient_balance"
+    },
+    {
+      "vendor": "Kimi",
+      "model": "kimi-k2.7-code",
+      "provider": "opendesign",
+      "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+      "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+      "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+      "startedAt": "2026-12-21T02:28:59.012Z",
+      "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/kimi-k2.7-code/model-overlay.yml <task>",
+      "dumpOk": true,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2746,
+      "endedAt": "2026-12-21T02:29:01.759Z",
+      "sessionId": "session-a62d11db-a506-4326-8209-10a4eb58ea4b",
+      "finalReason": {
+        "kind": "error",
+        "error": {
+          "message": "402: {\"code\":\"insufficient_balance\",\"details\":{\"billingReason\":\"first_recharge_required\",\"billing_reason\":\"first_recharge_required\",\"rechargeUrl\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"recharge_url\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"workspace_id\":\"a4szghhpf9s3lovfanhvlvmz\"},\"message\":\"[code=insufficient_balance] This workspace needs its first API wallet recharge. Recharge the workspace, then retry with the same API key after the credits arrive. https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"type\":\"insufficient_balance\"}",
+          "code": "QUOTA"
+        }
+      },
+      "toolCallCount": 0,
+      "toolCalls": {},
+      "usage": [
+        {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      ],
+      "stderrBlock": "provider-quota-402-insufficient_balance",
+      "gates": {
+        "note": "scripts/gates.mjs 不存在，未做 S6 判定"
+      },
+      "netlistFiles": [],
+      "status": "blocked",
+      "blockedReason": "provider-quota-402-insufficient_balance"
+    },
+    {
+      "vendor": "GLM",
+      "model": "glm-5.3-flash",
+      "provider": "opendesign",
+      "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+      "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+      "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+      "startedAt": "2026-12-21T02:29:01.861Z",
+      "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/glm-5.3-flash/model-overlay.yml <task>",
+      "dumpOk": true,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2817,
+      "endedAt": "2026-12-21T02:29:04.679Z",
+      "sessionId": "session-64abe7db-4497-4882-ab92-a916b8551a01",
+      "finalReason": {
+        "kind": "error",
+        "error": {
+          "message": "402: {\"code\":\"insufficient_balance\",\"details\":{\"billingReason\":\"first_recharge_required\",\"billing_reason\":\"first_recharge_required\",\"rechargeUrl\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"recharge_url\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"workspace_id\":\"a4szghhpf9s3lovfanhvlvmz\"},\"message\":\"[code=insufficient_balance] This workspace needs its first API wallet recharge. Recharge the workspace, then retry with the same API key after the credits arrive. https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"type\":\"insufficient_balance\"}",
+          "code": "QUOTA"
+        }
+      },
+      "toolCallCount": 0,
+      "toolCalls": {},
+      "usage": [
+        {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      ],
+      "stderrBlock": "provider-quota-402-insufficient_balance",
+      "gates": {
+        "note": "scripts/gates.mjs 不存在，未做 S6 判定"
+      },
+      "netlistFiles": [],
+      "status": "blocked",
+      "blockedReason": "provider-quota-402-insufficient_balance"
+    },
+    {
+      "vendor": "Claude",
+      "model": "claude-haiku-5.5",
+      "provider": "opendesign",
+      "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+      "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+      "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+      "startedAt": "2026-12-21T02:29:04.775Z",
+      "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/claude-haiku-5.5/model-overlay.yml <task>",
+      "dumpOk": true,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2931,
+      "endedAt": "2026-12-21T02:29:07.706Z",
+      "sessionId": "session-b8dae989-252c-4345-b89f-83597241d71f",
+      "finalReason": {
+        "kind": "error",
+        "error": {
+          "message": "402: {\"code\":\"insufficient_balance\",\"details\":{\"billingReason\":\"first_recharge_required\",\"billing_reason\":\"first_recharge_required\",\"rechargeUrl\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"recharge_url\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"workspace_id\":\"a4szghhpf9s3lovfanhvlvmz\"},\"message\":\"[code=insufficient_balance] This workspace needs its first API wallet recharge. Recharge the workspace, then retry with the same API key after the credits arrive. https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"type\":\"insufficient_balance\"}",
+          "code": "QUOTA"
+        }
+      },
+      "toolCallCount": 0,
+      "toolCalls": {},
+      "usage": [
+        {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      ],
+      "stderrBlock": "provider-quota-402-insufficient_balance",
+      "gates": {
+        "note": "scripts/gates.mjs 不存在，未做 S6 判定"
+      },
+      "netlistFiles": [],
+      "status": "blocked",
+      "blockedReason": "provider-quota-402-insufficient_balance"
+    },
+    {
+      "vendor": "GPT",
+      "model": "gpt-6-luna",
+      "provider": "opendesign",
+      "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+      "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+      "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+      "startedAt": "2026-12-21T02:29:07.800Z",
+      "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/gpt-6-luna/model-overlay.yml <task>",
+      "dumpOk": true,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2939,
+      "endedAt": "2026-12-21T02:29:10.740Z",
+      "sessionId": "session-9d47745f-99fd-4842-af9e-8eaa99db12e1",
+      "finalReason": {
+        "kind": "error",
+        "error": {
+          "message": "402: {\"code\":\"insufficient_balance\",\"details\":{\"billingReason\":\"first_recharge_required\",\"billing_reason\":\"first_recharge_required\",\"rechargeUrl\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"recharge_url\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"workspace_id\":\"a4szghhpf9s3lovfanhvlvmz\"},\"message\":\"[code=insufficient_balance] This workspace needs its first API wallet recharge. Recharge the workspace, then retry with the same API key after the credits arrive. https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"type\":\"insufficient_balance\"}",
+          "code": "QUOTA"
+        }
+      },
+      "toolCallCount": 0,
+      "toolCalls": {},
+      "usage": [
+        {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      ],
+      "stderrBlock": "provider-quota-402-insufficient_balance",
+      "gates": {
+        "note": "scripts/gates.mjs 不存在，未做 S6 判定"
+      },
+      "netlistFiles": [],
+      "status": "blocked",
+      "blockedReason": "provider-quota-402-insufficient_balance"
+    },
+    {
+      "vendor": "MiniMax",
+      "model": "minimax-m4",
+      "provider": "opendesign",
+      "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/smoke",
+      "caseSha256": "7cd455b644b6a0086d3cf7614fc16ac764bd43eba28a449e84cb770c795ac17d",
+      "promptSha256": "8ca2a6741bc7eb3d7a238efec7f817a651ded3701749c0e7bcf0a7ea4c037ddb",
+      "startedAt": "2026-12-21T02:29:10.842Z",
+      "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/minimax-m4/model-overlay.yml <task>",
+      "dumpOk": true,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2867,
+      "endedAt": "2026-12-21T02:29:13.710Z",
+      "sessionId": "session-494f4143-584a-4ac2-b38e-ba553e518fef",
+      "finalReason": {
+        "kind": "error",
+        "error": {
+          "message": "402: {\"code\":\"insufficient_balance\",\"details\":{\"billingReason\":\"first_recharge_required\",\"billing_reason\":\"first_recharge_required\",\"rechargeUrl\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"recharge_url\":\"https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"workspace_id\":\"a4szghhpf9s3lovfanhvlvmz\"},\"message\":\"[code=insufficient_balance] This workspace needs its first API wallet recharge. Recharge the workspace, then retry with the same API key after the credits arrive. https://open-design.ai/cloud/dashboard?workspaceId=a4szghhpf9s3lovfanhvlvmz&billing=recharge\",\"type\":\"insufficient_balance\"}",
+          "code": "QUOTA"
+        }
+      },
+      "toolCallCount": 0,
+      "toolCalls": {},
+      "usage": [
+        {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      ],
+      "stderrBlock": "provider-quota-402-insufficient_balance",
+      "gates": {
+        "note": "scripts/gates.mjs 不存在，未做 S6 判定"
+      },
+      "netlistFiles": [],
+      "status": "blocked",
+      "blockedReason": "provider-quota-402-insufficient_balance"
+    }
+  ],
+  "netlist": {
+    "withNetlist": 0,
+    "hashes": {},
+    "majoritySha256": null,
+    "consistencyRate": null
+  },
+  "vendorsPassed": [],
+  "finishedAt": "2026-12-21T02:29:13.712Z"
+}

@@ -1,0 +1,33 @@
+# 通用 provider 配置（与 .dsh-home/profiles/web/cordis.patch.yml 同构，不含任何密钥；
+# apiKeyEnv 只是环境变量/凭据文件里的名字）。当 source-home 没有 web/cordis.patch.yml 时 bench/run.mjs 回退到本文件。
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      opendesign:
+        apiKeyEnv: OPENDESIGN_API_KEY
+        api: openai-completions
+        baseURL: https://amr-link.open-design.ai/v1
+        models:
+          - id: claude-haiku-5.5
+            name: claude-haiku-5.5
+          - id: deepseek-v4.1-flash
+            name: deepseek-v4.1-flash
+          - id: deepseek-v4.1-flash-1214
+            name: deepseek-v4.1-flash-1214
+            contextWindow: 1048000
+          - id: glm-5.3-flash
+            name: glm-5.3-flash
+          - id: glm-5.4
+            name: glm-5.4
+          - id: gpt-6-luna
+            name: gpt-6-luna
+          - id: kimi-k2.7-code
+            name: kimi-k2.7-code
+          - id: minimax-m4
+            name: minimax-m4
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: opendesign
+    model: deepseek-v4.1-flash-1214
