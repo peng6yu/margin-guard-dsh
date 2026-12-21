@@ -51,7 +51,7 @@
 | `bench/results/20261221-selftest-blocked/` | 多厂商通道自测（非正式横评，提示只回 OK）：DeepSeek/Kimi/GLM/Claude/GPT/MiniMax 6 模型真实请求均被 opendesign 网关 `402 insufficient_balance` 拒绝，blocked、0 通过、网表一致率 n/a | 通道打通；正式横评待充值后重跑 |
 | `tests/imported/` | 4 块公开开源板外部导入（ethbridge GPL-3.0、gps-tracker Apache-2.0+CERN-OHL-S-2.0+CC-BY-4.0、openemg MIT、ra6e2 Apache-2.0；各带 SOURCE.md 来源/commit/许可证/sha256、source/、extract/、workspace/）：网表一致率 4/4=100%（139/35/35/215 器件，476/144/173/800 脚，差异 0），Protel2 跨格式/BOM/重导出 sha256 一致；G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined；G1 因真实悬空脚 fail、G3–G6 undetermined | 已落盘（2026-12-21；review-mode 草稿、非锁定；限制见 `docs/设计/外部导入.md`、`library-gaps.md`） |
 | `plugin/stage-s6/test/`（g1/g2a/g2b/g2c/g3–g6/gates/selfprove） | S6 六道闸门 + 规则 A/B/C + S7 自证单测（143 用例：gates 11、g1 15、g2a 11、g2b 12、g2c 18、g3 12、g4 8、g5 15、g6 18、selfprove 21） | 已落盘（2026-12-21） |
-| 测试输出 | `npm test`（2026-12-21 实测 581 项：576 pass / 5 skip / 0 fail；S0–S3 315、S4 86、S5 37、S6 143） | 已实测（HEAD 7ed0838 时；W7 导入验证走 tests/imported 的 `--recheck`，未接入 npm test，总数不变） |
+| 测试输出 | `npm test`（2026-12-21 实测 585 项：580 pass / 5 skip / 0 fail；S0–S3 315、S4 86、S5 37、S6 143、外部导入产物复算 4） | 已实测（7ed0838 时为 581 项；新增 `tests/imported/import-artifacts.test.js` 4 项后 585，随 package.json 的 tests/imported glob 一起跑） |
 
 ## 三、最新完整端到端
 
