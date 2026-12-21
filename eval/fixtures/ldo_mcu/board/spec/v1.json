@@ -1,0 +1,1189 @@
+{
+  "schema_version": "1.0",
+  "spec": "v1",
+  "origin": "greenfield",
+  "goal": {
+    "raw": "5V 输入、3.3V 与 1.8V 两级 LDO 供电的 MCU+ADC 最小采集板（eval 合成基线）",
+    "summary": "5V 输入、3.3V 与 1.8V 两级 LDO 供电的 MCU+ADC 最小采集板（eval 合成基线）",
+    "users": "eval fixture (synthetic)",
+    "scenario": "W4 held-out defect-injection baseline",
+    "structured": {
+      "main_function": "5V 输入、3.3V 与 1.8V 两级 LDO 供电的 MCU+ADC 最小采集板（eval 合成基线）"
+    }
+  },
+  "architecture": [
+    {
+      "path": "power.tree",
+      "state": "decided",
+      "blocking": true,
+      "choice": "5V 输入经 LDO 产生低压轨，逐级降压",
+      "reason": "线性稳压器成本低、噪声小，满足合成夹具基准",
+      "decided_by": "model"
+    },
+    {
+      "path": "scope",
+      "state": "decided",
+      "blocking": false,
+      "choice": "W4 合成基线板，不含真实编辑器工程",
+      "reason": "仅用于 G2 规则召回/误报评测",
+      "decided_by": "model"
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "PWR_5V",
+      "pins": [
+        "5V",
+        "GND"
+      ],
+      "voltage": 5,
+      "constraints": "2pin 端子输入 5V",
+      "sheets": [
+        "power"
+      ]
+    }
+  ],
+  "power_tree": {
+    "rails": {
+      "5V": {
+        "kind": "input",
+        "order": 0,
+        "vout": 5,
+        "vmin": 4.75,
+        "vmax": 5.25,
+        "source": {
+          "type": "user_stated",
+          "note": "eval fixture 5V input"
+        }
+      },
+      "3V3": {
+        "kind": "regulator",
+        "vin": "5V",
+        "regulator": "U1",
+        "order": 1,
+        "vout": 3.3,
+        "vmin": 3.2,
+        "vmax": 3.4,
+        "source": {
+          "type": "linear_regulator",
+          "note": "eval fixture"
+        }
+      },
+      "1V8": {
+        "kind": "regulator",
+        "vin": "3V3",
+        "regulator": "U2",
+        "order": 2,
+        "vout": 1.8,
+        "vmin": 1.75,
+        "vmax": 1.85,
+        "source": {
+          "type": "linear_regulator",
+          "note": "eval fixture"
+        }
+      }
+    },
+    "constraints": []
+  },
+  "blocks": {
+    "definitions": {
+      "MCU_MIN": {
+        "name": "MCU 最小系统",
+        "typical_application": {
+          "source": {
+            "file": "fixtures/EVAL@2026-12-21.md",
+            "page": 1,
+            "quote": "MCU typical application: VDD to supply rail, VSS to GND"
+          },
+          "requirements": [
+            {
+              "id": "R1",
+              "type": "pin_in_net",
+              "requirement": "VDD 接供电轨",
+              "endpoint": {
+                "desig": "U3",
+                "pin": "VDD"
+              },
+              "net": "3V3"
+            },
+            {
+              "id": "R2",
+              "type": "pin_in_net",
+              "requirement": "VSS 接地",
+              "endpoint": {
+                "desig": "U3",
+                "pin": "VSS"
+              },
+              "net": "GND"
+            },
+            {
+              "id": "R3",
+              "type": "pins_connected",
+              "requirement": "VDD 与去耦电容 C2 共轨",
+              "a": {
+                "desig": "U3",
+                "pin": "VDD"
+              },
+              "b": {
+                "desig": "C2",
+                "pin": "1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "instances": [
+      {
+        "id": "U3",
+        "block": "MCU_MIN"
+      }
+    ]
+  },
+  "parts": [
+    {
+      "desig": "J1",
+      "sheet": "power",
+      "requirement": "5V 输入 2pin 端子",
+      "part_number": "FIX-XH2.54-2P",
+      "part_number_source": "library",
+      "lcsc": "F-CONN-2P",
+      "footprint": "XH2.54-2P",
+      "params": {
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "50 V"
+          },
+          "snapshot": "fixtures/F-CONN-2P@2026-12-21"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 1 = 1"
+          },
+          "snapshot": "fixtures/F-CONN-2P@2026-12-21"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 2 = 2"
+          },
+          "snapshot": "fixtures/F-CONN-2P@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "U1",
+      "sheet": "power",
+      "requirement": "5V→3.3V LDO 300mA",
+      "part_number": "FIX-LDO-3V3",
+      "part_number_source": "library",
+      "lcsc": "F-LDO-33",
+      "footprint": "SOT-23-5",
+      "params": {
+        "vout": {
+          "value": 3.3,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "3.3 V"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        },
+        "dropout_max": {
+          "value": 0.5,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Dropout Voltage",
+            "excerpt": "0.5 V"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        },
+        "vin_abs_max": {
+          "value": 16,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Absolute Maximum Ratings",
+            "excerpt": "16 V"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        },
+        "iout_max": {
+          "value": 0.3,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "0.3 A"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        }
+      },
+      "pins": {
+        "VIN": {
+          "number": "1",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin VIN = 1"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        },
+        "GND": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin GND = 2"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        },
+        "EN": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin EN = 3"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        },
+        "NC": {
+          "number": "4",
+          "kind": "nc",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin NC = 4"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        },
+        "VOUT": {
+          "number": "5",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin VOUT = 5"
+          },
+          "snapshot": "fixtures/F-LDO-33@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "U2",
+      "sheet": "power",
+      "requirement": "3.3V→1.8V LDO 300mA",
+      "part_number": "FIX-LDO-1V8",
+      "part_number_source": "library",
+      "lcsc": "F-LDO-18",
+      "footprint": "SOT-23-5",
+      "params": {
+        "vout": {
+          "value": 1.8,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "1.8 V"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        },
+        "dropout_max": {
+          "value": 0.25,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Dropout Voltage",
+            "excerpt": "0.25 V"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        },
+        "vin_abs_max": {
+          "value": 5.5,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Absolute Maximum Ratings",
+            "excerpt": "5.5 V"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        },
+        "iout_max": {
+          "value": 0.3,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "0.3 A"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        }
+      },
+      "pins": {
+        "VIN": {
+          "number": "1",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin VIN = 1"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        },
+        "GND": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin GND = 2"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        },
+        "EN": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin EN = 3"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        },
+        "NC": {
+          "number": "4",
+          "kind": "nc",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin NC = 4"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        },
+        "VOUT": {
+          "number": "5",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin VOUT = 5"
+          },
+          "snapshot": "fixtures/F-LDO-18@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "U3",
+      "sheet": "main",
+      "requirement": "MCU 3.3V 供电",
+      "part_number": "FIX-MCU-6V",
+      "part_number_source": "library",
+      "lcsc": "F-MCU",
+      "footprint": "TSSOP-8",
+      "params": {
+        "vdd_abs_max": {
+          "value": 6,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Absolute Maximum Ratings",
+            "excerpt": "6 V"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        },
+        "voltage_supply": {
+          "value": "1.8V~5.5V",
+          "unit": null,
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Supply Voltage",
+            "excerpt": "1.8V~5.5V"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        }
+      },
+      "pins": {
+        "VDD": {
+          "number": "1",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin VDD = 1"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        },
+        "VSS": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin VSS = 2"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        },
+        "NRST": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin NRST = 3"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        },
+        "PA0": {
+          "number": "4",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin PA0 = 4"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        },
+        "PA1": {
+          "number": "5",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin PA1 = 5"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        },
+        "PA2": {
+          "number": "6",
+          "kind": "nc",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin PA2 = 6"
+          },
+          "snapshot": "fixtures/F-MCU@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "U4",
+      "sheet": "main",
+      "requirement": "ADC 1.8V 供电，I2C 读数",
+      "part_number": "FIX-ADC-10",
+      "part_number_source": "library",
+      "lcsc": "F-ADC",
+      "footprint": "MSOP-6",
+      "params": {
+        "vdd_abs_max": {
+          "value": 5.5,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Absolute Maximum Ratings",
+            "excerpt": "5.5 V"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        },
+        "voltage_supply": {
+          "value": "1.8V~5.5V",
+          "unit": null,
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Supply Voltage",
+            "excerpt": "1.8V~5.5V"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        }
+      },
+      "pins": {
+        "VDD": {
+          "number": "1",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin VDD = 1"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        },
+        "GND": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin GND = 2"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        },
+        "SCL": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin SCL = 3"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        },
+        "SDA": {
+          "number": "4",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin SDA = 4"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        },
+        "AIN0": {
+          "number": "5",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin AIN0 = 5"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        },
+        "ADDR": {
+          "number": "6",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin ADDR = 6"
+          },
+          "snapshot": "fixtures/F-ADC@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "R1",
+      "sheet": "main",
+      "requirement": "复位上拉 10k",
+      "part_number": "FIX-RES-10K",
+      "part_number_source": "library",
+      "lcsc": "F-RES-10K",
+      "footprint": "0603",
+      "params": {
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "50 V"
+          },
+          "snapshot": "fixtures/F-RES-10K@2026-12-21"
+        },
+        "resistance": {
+          "value": 10000,
+          "unit": "Ω",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "10000 Ω"
+          },
+          "snapshot": "fixtures/F-RES-10K@2026-12-21"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 1 = 1"
+          },
+          "snapshot": "fixtures/F-RES-10K@2026-12-21"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 2 = 2"
+          },
+          "snapshot": "fixtures/F-RES-10K@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "C1",
+      "sheet": "power",
+      "requirement": "5V 输入去耦 4.7µF",
+      "part_number": "FIX-CAP-4U7-16V",
+      "part_number_source": "library",
+      "lcsc": "F-CAP-4U7",
+      "footprint": "0603",
+      "params": {
+        "voltage_rating": {
+          "value": 16,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "16 V"
+          },
+          "snapshot": "fixtures/F-CAP-4U7@2026-12-21"
+        },
+        "capacitance": {
+          "value": 0.0000047,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "0.0000047 F"
+          },
+          "snapshot": "fixtures/F-CAP-4U7@2026-12-21"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 1 = 1"
+          },
+          "snapshot": "fixtures/F-CAP-4U7@2026-12-21"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 2 = 2"
+          },
+          "snapshot": "fixtures/F-CAP-4U7@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "C2",
+      "sheet": "power",
+      "requirement": "3.3V 去耦 1µF",
+      "part_number": "FIX-CAP-1U-16V",
+      "part_number_source": "library",
+      "lcsc": "F-CAP-1U",
+      "footprint": "0603",
+      "params": {
+        "voltage_rating": {
+          "value": 16,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "16 V"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        },
+        "capacitance": {
+          "value": 0.000001,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "0.000001 F"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 1 = 1"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 2 = 2"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        }
+      }
+    },
+    {
+      "desig": "C3",
+      "sheet": "power",
+      "requirement": "1.8V 去耦 1µF",
+      "part_number": "FIX-CAP-1U-16V",
+      "part_number_source": "library",
+      "lcsc": "F-CAP-1U",
+      "footprint": "0603",
+      "params": {
+        "voltage_rating": {
+          "value": 16,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "16 V"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        },
+        "capacitance": {
+          "value": 0.000001,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "param",
+            "excerpt": "0.000001 F"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 1 = 1"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "eval fixture synthetic datasheet (W4 held-out)",
+            "page": 1,
+            "table": "Pinout",
+            "excerpt": "pin 2 = 2"
+          },
+          "snapshot": "fixtures/F-CAP-1U@2026-12-21"
+        }
+      }
+    }
+  ],
+  "design_estimates": {},
+  "thermal": {},
+  "bom": {
+    "items": [],
+    "total": null
+  },
+  "constraints": {
+    "board": {
+      "value": {
+        "width_max": 40,
+        "height_max": 30,
+        "layers": 2,
+        "unit": "mm"
+      },
+      "source": "user_stated",
+      "raw": "eval fixture compact board"
+    },
+    "cost": {
+      "value": {
+        "bom_total_max": 10,
+        "currency": "CNY"
+      },
+      "source": "user_stated"
+    },
+    "environment": {
+      "value": {
+        "temp_min": 0,
+        "temp_max": 50,
+        "unit": "C"
+      },
+      "source": "model_derived",
+      "derivation": "eval fixture indoor bench"
+    }
+  },
+  "acceptance": {
+    "G1": {
+      "required": true,
+      "items": [
+        {
+          "id": "G1.valid",
+          "check": "上电后各电源轨建立且 MCU 可运行",
+          "method": "夹具说明",
+          "fail_if": "无法建立",
+          "executor": "manual"
+        }
+      ]
+    },
+    "G2": {
+      "required": true,
+      "derating": 0.8,
+      "cap_voltage_derating": 0.5,
+      "min_capacitors": 1,
+      "min_effective_capacitance_f": 1e-7,
+      "items": [
+        {
+          "id": "G2.rail",
+          "check": "电压域/去耦/电源树时序",
+          "method": "gates G2 A/B/C",
+          "fail_if": "任一项 fail",
+          "executor": "auto"
+        }
+      ]
+    },
+    "G3": {
+      "required": false,
+      "items": []
+    },
+    "G4": {
+      "required": false,
+      "items": []
+    },
+    "G5": {
+      "required": false,
+      "items": []
+    },
+    "G6": {
+      "required": false,
+      "items": []
+    }
+  },
+  "unresolved": [],
+  "exclusions": [
+    "不制作真实 EasyEDA 工程；S4/S5 在 W4 中如实记录 skipped"
+  ],
+  "risks": [
+    "夹具为合成数据，指标不代表真实公开工程"
+  ],
+  "followups": [],
+  "revisions": [],
+  "quality": {
+    "completeness": null,
+    "traceability": null,
+    "assumptions_exposed": null
+  },
+  "sheets": [
+    {
+      "name": "power",
+      "title": "输入与电源",
+      "instances": [
+        "J1",
+        "U1",
+        "U2",
+        "C1",
+        "C2",
+        "C3"
+      ]
+    },
+    {
+      "name": "main",
+      "title": "MCU 与 ADC",
+      "instances": [
+        "U3",
+        "U4",
+        "R1"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "GND",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "J1",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "GND"
+        },
+        {
+          "desig": "U2",
+          "pin": "GND"
+        },
+        {
+          "desig": "U3",
+          "pin": "VSS"
+        },
+        {
+          "desig": "U4",
+          "pin": "GND"
+        },
+        {
+          "desig": "U4",
+          "pin": "ADDR"
+        },
+        {
+          "desig": "C1",
+          "pin": "2"
+        },
+        {
+          "desig": "C2",
+          "pin": "2"
+        },
+        {
+          "desig": "C3",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "5V",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "J1",
+          "pin": "1"
+        },
+        {
+          "desig": "U1",
+          "pin": "VIN"
+        },
+        {
+          "desig": "U1",
+          "pin": "EN"
+        },
+        {
+          "desig": "C1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U1",
+          "pin": "VOUT"
+        },
+        {
+          "desig": "U2",
+          "pin": "VIN"
+        },
+        {
+          "desig": "U2",
+          "pin": "EN"
+        },
+        {
+          "desig": "U3",
+          "pin": "VDD"
+        },
+        {
+          "desig": "R1",
+          "pin": "1"
+        },
+        {
+          "desig": "C2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "1V8",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U2",
+          "pin": "VOUT"
+        },
+        {
+          "desig": "U4",
+          "pin": "VDD"
+        },
+        {
+          "desig": "C3",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "NRST",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "U3",
+          "pin": "NRST"
+        },
+        {
+          "desig": "R1",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "I2C_SCL",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "U3",
+          "pin": "PA0"
+        },
+        {
+          "desig": "U4",
+          "pin": "SCL"
+        }
+      ]
+    },
+    {
+      "name": "I2C_SDA",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "U3",
+          "pin": "PA1"
+        },
+        {
+          "desig": "U4",
+          "pin": "SDA"
+        }
+      ]
+    },
+    {
+      "name": "SIG_IN",
+      "scope": "local",
+      "members": [
+        {
+          "desig": "U4",
+          "pin": "AIN0"
+        }
+      ]
+    }
+  ],
+  "pcb": {
+    "board": {
+      "width": 1000,
+      "height": 800,
+      "unit": "mil",
+      "layers": 2
+    }
+  }
+}

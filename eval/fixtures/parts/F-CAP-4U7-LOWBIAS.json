@@ -1,0 +1,76 @@
+{
+  "part": "F-CAP-4U7-LOWBIAS",
+  "manufacturer_part": "FIX-CAP-4U7-16V-Y5V",
+  "category": "贴片电容(mlcc)",
+  "manufacturer": "EVAL-FIXTURE",
+  "package": "0603",
+  "datasheet_file": "fixtures/F-CAP-4U7-LOWBIAS@2026-12-21.md",
+  "datasheet_url": null,
+  "parameters": {
+    "capacitance": {
+      "value": 0.0000047,
+      "unit": "F",
+      "source": {
+        "doc": "eval fixture synthetic datasheet (W4 held-out)",
+        "page": 1,
+        "table": "param",
+        "excerpt": "0.0000047 F"
+      }
+    },
+    "voltage_rating": {
+      "value": 16,
+      "unit": "V",
+      "source": {
+        "doc": "eval fixture synthetic datasheet (W4 held-out)",
+        "page": 1,
+        "table": "Voltage Rating",
+        "excerpt": "16 V"
+      }
+    },
+    "dc_bias_curve": {
+      "value": [
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          0.02
+        ],
+        [
+          12,
+          0.02
+        ]
+      ],
+      "unit": null,
+      "source": {
+        "doc": "eval fixture synthetic datasheet (W4 held-out)",
+        "page": 1,
+        "table": "DC Bias Characteristic",
+        "excerpt": "0,1,5,0.02,12,0.02"
+      }
+    }
+  },
+  "pins": {
+    "1": "1",
+    "2": "2"
+  },
+  "price": {
+    "stock": 1000,
+    "ladder": [
+      {
+        "from": 1,
+        "to": -1,
+        "cny": 0.03
+      }
+    ]
+  },
+  "notes": [
+    "EVAL FIXTURE：合成器件数据，仅用于 W4 held-out 缺陷注入评测，不来自真实立创库，不参与规则开发。"
+  ],
+  "source": {
+    "origin": "eval-fixture",
+    "rev": "2026-12-21"
+  },
+  "datasheet_pulled_at": null
+}

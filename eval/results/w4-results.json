@@ -1,0 +1,2717 @@
+{
+  "generated_at": "2026-12-21T03:17:07.456Z",
+  "gate_cli": "node scripts/gates.mjs <ws> --json --no-write",
+  "work_dir": "/tmp/lead-eval-2",
+  "editor": {
+    "usable": false,
+    "exit": null,
+    "first_line": "[13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+  },
+  "clean": {
+    "ldo_mcu": {
+      "exit": 1,
+      "g2": "pass",
+      "g2_ms": 69,
+      "fail": [],
+      "undetermined": [],
+      "pass_count": 25,
+      "any_undetermined_gates": [
+        "G3:undetermined",
+        "G4:undetermined",
+        "G5:undetermined",
+        "G6:undetermined"
+      ],
+      "ok": false,
+      "g2_title": "电气裕量",
+      "file": "/tmp/lead-eval-2/clean/ldo_mcu/board/spec/v1.json",
+      "g2_items": [
+        {
+          "id": "G2.A.J1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "J1",
+          "measured": {
+            "abs_max_v": 50,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 5.25,
+            "working_source": "rail 5V (5V)",
+            "derating": 0.8,
+            "allowed_v": 40,
+            "ratio_pct": 10.5,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.U1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U1",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.vin_abs_max",
+            "working_v": 5.25,
+            "working_source": "rail 5V (5V)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 32.81,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.U2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U2",
+          "measured": {
+            "abs_max_v": 5.5,
+            "abs_max_origin": "parameters.vin_abs_max",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 4.4,
+            "ratio_pct": 61.82,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.U3",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U3",
+          "measured": {
+            "abs_max_v": 6,
+            "abs_max_origin": "parameters.vdd_abs_max",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 4.8,
+            "ratio_pct": 56.67,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.U4",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U4",
+          "measured": {
+            "abs_max_v": 5.5,
+            "abs_max_origin": "parameters.vdd_abs_max",
+            "working_v": 1.85,
+            "working_source": "rail 1V8 (1V8)",
+            "derating": 0.8,
+            "allowed_v": 4.4,
+            "ratio_pct": 33.64,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.R1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "R1",
+          "measured": {
+            "abs_max_v": 50,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 40,
+            "ratio_pct": 6.8,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.C1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C1",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 5.25,
+            "working_source": "rail 5V (5V)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 32.81,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.C2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C2",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 21.25,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.C3",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C3",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 1.85,
+            "working_source": "rail 1V8 (1V8)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 11.56,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.B.U1.VIN",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U1:VIN",
+          "measured": {
+            "net": "5V",
+            "caps": [
+              {
+                "cap": "C1",
+                "nominal_f": 0.0000047,
+                "bias_v": 5.25,
+                "ratio": 0.69286,
+                "effective_f": 0.0000032564,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 0.0000032564,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 5.25
+          }
+        },
+        {
+          "id": "G2.B.U1.VOUT",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U1:VOUT",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000001,
+                "bias_v": 3.4,
+                "ratio": 0.79118,
+                "effective_f": 7.912e-7,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 7.912e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.4
+          }
+        },
+        {
+          "id": "G2.B.U2.VIN",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U2:VIN",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000001,
+                "bias_v": 3.4,
+                "ratio": 0.79118,
+                "effective_f": 7.912e-7,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 7.912e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.4
+          }
+        },
+        {
+          "id": "G2.B.U2.VOUT",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U2:VOUT",
+          "measured": {
+            "net": "1V8",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 1.85,
+                "ratio": 0.89667,
+                "effective_f": 8.967e-7,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 8.967e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 1.85
+          }
+        },
+        {
+          "id": "G2.B.U3.VDD",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U3:VDD",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000001,
+                "bias_v": 3.4,
+                "ratio": 0.79118,
+                "effective_f": 7.912e-7,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 7.912e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.4
+          }
+        },
+        {
+          "id": "G2.B.U4.VDD",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U4:VDD",
+          "measured": {
+            "net": "1V8",
+            "caps": [
+              {
+                "cap": "C3",
+                "nominal_f": 0.000001,
+                "bias_v": 1.85,
+                "ratio": 0.89667,
+                "effective_f": 8.967e-7,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 8.967e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 1.85
+          }
+        },
+        {
+          "id": "G2.B.cap.C1",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C1",
+          "measured": {
+            "rated_v": 16,
+            "working_v": 5.25,
+            "working_net": "5V",
+            "derate": 0.5,
+            "allowed_v": 8,
+            "ratio_pct": 32.81
+          }
+        },
+        {
+          "id": "G2.B.cap.C2",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C2",
+          "measured": {
+            "rated_v": 16,
+            "working_v": 3.4,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 8,
+            "ratio_pct": 21.25
+          }
+        },
+        {
+          "id": "G2.B.cap.C3",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C3",
+          "measured": {
+            "rated_v": 16,
+            "working_v": 1.85,
+            "working_net": "1V8",
+            "derate": 0.5,
+            "allowed_v": 8,
+            "ratio_pct": 11.56
+          }
+        },
+        {
+          "id": "G2.C.order.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3",
+          "measured": {
+            "order": 1,
+            "vin": "5V",
+            "vin_order": 0
+          }
+        },
+        {
+          "id": "G2.C.order.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8",
+          "measured": {
+            "order": 2,
+            "vin": "3V3",
+            "vin_order": 1
+          }
+        },
+        {
+          "id": "G2.C.cycles",
+          "rule": "C",
+          "verdict": "pass",
+          "target": null,
+          "measured": {
+            "cycle": null
+          }
+        },
+        {
+          "id": "G2.C.en.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3",
+          "measured": {
+            "regulator": "U1",
+            "en_pin": "EN",
+            "net": "5V",
+            "via": "rail:5V"
+          }
+        },
+        {
+          "id": "G2.C.en.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8",
+          "measured": {
+            "regulator": "U2",
+            "en_pin": "EN",
+            "net": "3V3",
+            "via": "rail:3V3"
+          }
+        },
+        {
+          "id": "G2.C.dropout.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3",
+          "measured": {
+            "regulator": "U1",
+            "dropout_v": 0.5,
+            "dropout_key": "dropout_max",
+            "dropout_condition": null,
+            "vin_rail": "5V",
+            "vin_min_v": 4.75,
+            "vout_max_v": 3.4,
+            "margin_v": 1.35
+          }
+        },
+        {
+          "id": "G2.C.dropout.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8",
+          "measured": {
+            "regulator": "U2",
+            "dropout_v": 0.25,
+            "dropout_key": "dropout_max",
+            "dropout_condition": null,
+            "vin_rail": "3V3",
+            "vin_min_v": 3.2,
+            "vout_max_v": 1.85,
+            "margin_v": 1.35
+          }
+        }
+      ],
+      "errors": null
+    },
+    "ldo_mcu_5v": {
+      "exit": 1,
+      "g2": "pass",
+      "g2_ms": 55,
+      "fail": [],
+      "undetermined": [],
+      "pass_count": 15,
+      "any_undetermined_gates": [
+        "G3:undetermined",
+        "G4:undetermined",
+        "G5:undetermined",
+        "G6:undetermined"
+      ],
+      "ok": false,
+      "g2_title": "电气裕量",
+      "file": "/tmp/lead-eval-2/clean/ldo_mcu_5v/board/spec/v1.json",
+      "g2_items": [
+        {
+          "id": "G2.A.J1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "J1",
+          "measured": {
+            "abs_max_v": 50,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 5.25,
+            "working_source": "rail 5V (5V)",
+            "derating": 0.8,
+            "allowed_v": 40,
+            "ratio_pct": 10.5,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.U1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U1",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.vin_abs_max",
+            "working_v": 5.25,
+            "working_source": "rail 5V (5V)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 32.81,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.U3",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U3",
+          "measured": {
+            "abs_max_v": 6,
+            "abs_max_origin": "parameters.vdd_abs_max",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 4.8,
+            "ratio_pct": 56.67,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.R1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "R1",
+          "measured": {
+            "abs_max_v": 50,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 40,
+            "ratio_pct": 6.8,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.C1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C1",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 5.25,
+            "working_source": "rail 5V (5V)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 32.81,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.A.C2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C2",
+          "measured": {
+            "abs_max_v": 16,
+            "abs_max_origin": "parameters.voltage_rating (rated)",
+            "working_v": 3.4,
+            "working_source": "rail 3V3 (3V3)",
+            "derating": 0.8,
+            "allowed_v": 12.8,
+            "ratio_pct": 21.25,
+            "allowed_pct": 80
+          }
+        },
+        {
+          "id": "G2.B.U1.VIN",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U1:VIN",
+          "measured": {
+            "net": "5V",
+            "caps": [
+              {
+                "cap": "C1",
+                "nominal_f": 0.0000047,
+                "bias_v": 5.25,
+                "ratio": 0.69286,
+                "effective_f": 0.0000032564,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 0.0000032564,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 5.25
+          }
+        },
+        {
+          "id": "G2.B.U1.VOUT",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U1:VOUT",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000001,
+                "bias_v": 3.4,
+                "ratio": 0.79118,
+                "effective_f": 7.912e-7,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 7.912e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.4
+          }
+        },
+        {
+          "id": "G2.B.U3.VDD",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "U3:VDD",
+          "measured": {
+            "net": "3V3",
+            "caps": [
+              {
+                "cap": "C2",
+                "nominal_f": 0.000001,
+                "bias_v": 3.4,
+                "ratio": 0.79118,
+                "effective_f": 7.912e-7,
+                "clamped": null
+              }
+            ],
+            "count": 1,
+            "required_count": 1,
+            "known_effective_f": 7.912e-7,
+            "required_f": 1e-7,
+            "threshold_source": "default",
+            "rail_vmax": 3.4
+          }
+        },
+        {
+          "id": "G2.B.cap.C1",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C1",
+          "measured": {
+            "rated_v": 16,
+            "working_v": 5.25,
+            "working_net": "5V",
+            "derate": 0.5,
+            "allowed_v": 8,
+            "ratio_pct": 32.81
+          }
+        },
+        {
+          "id": "G2.B.cap.C2",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C2",
+          "measured": {
+            "rated_v": 16,
+            "working_v": 3.4,
+            "working_net": "3V3",
+            "derate": 0.5,
+            "allowed_v": 8,
+            "ratio_pct": 21.25
+          }
+        },
+        {
+          "id": "G2.C.order.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3",
+          "measured": {
+            "order": 1,
+            "vin": "5V",
+            "vin_order": 0
+          }
+        },
+        {
+          "id": "G2.C.cycles",
+          "rule": "C",
+          "verdict": "pass",
+          "target": null,
+          "measured": {
+            "cycle": null
+          }
+        },
+        {
+          "id": "G2.C.en.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3",
+          "measured": {
+            "regulator": "U1",
+            "en_pin": "EN",
+            "net": "5V",
+            "via": "rail:5V"
+          }
+        },
+        {
+          "id": "G2.C.dropout.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3",
+          "measured": {
+            "regulator": "U1",
+            "dropout_v": 0.5,
+            "dropout_key": "dropout_max",
+            "dropout_condition": null,
+            "vin_rail": "5V",
+            "vin_min_v": 4.75,
+            "vout_max_v": 3.4,
+            "margin_v": 1.35
+          }
+        }
+      ],
+      "errors": null
+    }
+  },
+  "injections": [
+    {
+      "id": "A1",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "U1",
+      "desc": "5V→3.3V LDO 换成 vin_abs_max=6.0V 的低耐压件（工作 5.25V > 6.0×0.8=4.8V）",
+      "probe": false,
+      "variant_hash": "sha256:18c9478f9ddafdd1",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 57,
+        "fail": [
+          {
+            "id": "G2.A.U1",
+            "rule": "A",
+            "target": "U1",
+            "detail": "U1 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.vin_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U1"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U1",
+            "rule": "A",
+            "target": "U1",
+            "detail": "U1 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.vin_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 60,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 61
+      }
+    },
+    {
+      "id": "A2",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "U2",
+      "desc": "3.3V→1.8V LDO 换成 vin_abs_max=3.8V 的低耐压件（3.4V > 3.8×0.8=3.04V）",
+      "probe": false,
+      "variant_hash": "sha256:69f97ac2b0464c1d",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 60,
+        "fail": [
+          {
+            "id": "G2.A.U2",
+            "rule": "A",
+            "target": "U2",
+            "detail": "U2 工作电压 3.4V 超过 3.8V × 0.8 = 3.04V（占比 89.47% > 80%，来源 parameters.vin_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U2"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U2",
+            "rule": "A",
+            "target": "U2",
+            "detail": "U2 工作电压 3.4V 超过 3.8V × 0.8 = 3.04V（占比 89.47% > 80%，来源 parameters.vin_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 59,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 60
+      }
+    },
+    {
+      "id": "A3",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "U3",
+      "desc": "3V3 轨 MCU 换成 vdd_abs_max=3.9V 的低耐压件（3.4V > 3.9×0.8=3.12V）",
+      "probe": false,
+      "variant_hash": "sha256:470a2da6e6b4453f",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 56,
+        "fail": [
+          {
+            "id": "G2.A.U3",
+            "rule": "A",
+            "target": "U3",
+            "detail": "U3 工作电压 3.4V 超过 3.9V × 0.8 = 3.12V（占比 87.18% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U3"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U3",
+            "rule": "A",
+            "target": "U3",
+            "detail": "U3 工作电压 3.4V 超过 3.9V × 0.8 = 3.12V（占比 87.18% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 58,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 59
+      }
+    },
+    {
+      "id": "A4",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "U4",
+      "desc": "1V8 域 ADC 换 4.0V abs-max 件并改接 3V3 轨（3.4V > 3.2V）",
+      "probe": false,
+      "variant_hash": "sha256:9bd5daa4a5faf4bd",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 63,
+        "fail": [
+          {
+            "id": "G2.A.U4",
+            "rule": "A",
+            "target": "U4",
+            "detail": "U4 工作电压 3.4V 超过 4V × 0.8 = 3.2V（占比 85% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U4"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U4",
+            "rule": "A",
+            "target": "U4",
+            "detail": "U4 工作电压 3.4V 超过 4V × 0.8 = 3.2V（占比 85% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 63,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 65
+      }
+    },
+    {
+      "id": "A5",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "J1",
+      "desc": "5V 输入端子换成 rated 6V 的件（5.25V > 6×0.8=4.8V）",
+      "probe": false,
+      "variant_hash": "sha256:120409f37af67802",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 61,
+        "fail": [
+          {
+            "id": "G2.A.J1",
+            "rule": "A",
+            "target": "J1",
+            "detail": "J1 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.voltage_rating (rated)，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "J1"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.J1",
+            "rule": "A",
+            "target": "J1",
+            "detail": "J1 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.voltage_rating (rated)，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 59,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 60
+      }
+    },
+    {
+      "id": "A6",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "U3",
+      "desc": "MCU VDD 从 3V3 改接到 5V 轨（5.25V > 6.0×0.8=4.8V）",
+      "probe": false,
+      "variant_hash": "sha256:6ebc3db6d72804f3",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 57,
+        "fail": [
+          {
+            "id": "G2.A.U3",
+            "rule": "A",
+            "target": "U3",
+            "detail": "U3 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U3"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U3",
+            "rule": "A",
+            "target": "U3",
+            "detail": "U3 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 61,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 63
+      }
+    },
+    {
+      "id": "A7",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "U4",
+      "desc": "ADC VDD 从 1V8 改接到 5V 轨（5.25V > 5.5×0.8=4.4V）",
+      "probe": false,
+      "variant_hash": "sha256:3a2e1733e2c744b0",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 56,
+        "fail": [
+          {
+            "id": "G2.A.U4",
+            "rule": "A",
+            "target": "U4",
+            "detail": "U4 工作电压 5.25V 超过 5.5V × 0.8 = 4.4V（占比 95.45% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U4"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U4",
+            "rule": "A",
+            "target": "U4",
+            "detail": "U4 工作电压 5.25V 超过 5.5V × 0.8 = 4.4V（占比 95.45% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 59,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 60
+      }
+    },
+    {
+      "id": "A8",
+      "rule": "A",
+      "board": "ldo_mcu",
+      "target": "U2",
+      "desc": "1.8V LDO 输入 VIN 从 3V3 改接到 5V 轨（5.25V > 5.5×0.8=4.4V）",
+      "probe": false,
+      "variant_hash": "sha256:5c3d0d3685bc48d4",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 59,
+        "fail": [
+          {
+            "id": "G2.A.U2",
+            "rule": "A",
+            "target": "U2",
+            "detail": "U2 工作电压 5.25V 超过 5.5V × 0.8 = 4.4V（占比 95.45% > 80%，来源 parameters.vin_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U2"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U2",
+            "rule": "A",
+            "target": "U2",
+            "detail": "U2 工作电压 5.25V 超过 5.5V × 0.8 = 4.4V（占比 95.45% > 80%，来源 parameters.vin_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 59,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 60
+      }
+    },
+    {
+      "id": "B1",
+      "rule": "B",
+      "board": "ldo_mcu",
+      "target": "C2",
+      "desc": "3V3 去耦 1µF 换成 100nF（3.4V 下有效 80nF < 100nF），U1.VOUT/U2.VIN/U3.VDD 失配",
+      "probe": false,
+      "variant_hash": "sha256:1c5d651ccac2caac",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 57,
+        "fail": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "rule": "B",
+            "target": "U1:VOUT",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U2.VIN",
+            "rule": "B",
+            "target": "U2:VIN",
+            "detail": "U2:VIN（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U3.VDD",
+            "rule": "B",
+            "target": "U3:VDD",
+            "detail": "U3:VDD（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 22,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "B",
+        "expected_targets": [
+          "U1:VOUT",
+          "U2:VIN",
+          "U3:VDD"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "rule": "B",
+            "target": "U1:VOUT",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U2.VIN",
+            "rule": "B",
+            "target": "U2:VIN",
+            "detail": "U2:VIN（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U3.VDD",
+            "rule": "B",
+            "target": "U3:VDD",
+            "detail": "U3:VDD（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 56,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 57
+      }
+    },
+    {
+      "id": "B2",
+      "rule": "B",
+      "board": "ldo_mcu",
+      "target": "C2",
+      "desc": "3V3 去耦换成高 DC-Bias 劣化介质（1µF 在 3.4V 只剩 ~80nF）",
+      "probe": false,
+      "variant_hash": "sha256:d03b74985e69ede9",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 62,
+        "fail": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "rule": "B",
+            "target": "U1:VOUT",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 7.88e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U2.VIN",
+            "rule": "B",
+            "target": "U2:VIN",
+            "detail": "U2:VIN（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 7.88e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U3.VDD",
+            "rule": "B",
+            "target": "U3:VDD",
+            "detail": "U3:VDD（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 7.88e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 22,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "B",
+        "expected_targets": [
+          "U1:VOUT",
+          "U2:VIN",
+          "U3:VDD"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "rule": "B",
+            "target": "U1:VOUT",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 7.88e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U2.VIN",
+            "rule": "B",
+            "target": "U2:VIN",
+            "detail": "U2:VIN（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 7.88e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U3.VDD",
+            "rule": "B",
+            "target": "U3:VDD",
+            "detail": "U3:VDD（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 7.88e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 60,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 61
+      }
+    },
+    {
+      "id": "B3",
+      "rule": "B",
+      "board": "ldo_mcu",
+      "target": "C3",
+      "desc": "1V8 去耦换成高 DC-Bias 劣化件（1.85V 下 80nF < 100nF）",
+      "probe": false,
+      "variant_hash": "sha256:725f8724e42f322b",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 58,
+        "fail": [
+          {
+            "id": "G2.B.U2.VOUT",
+            "rule": "B",
+            "target": "U2:VOUT",
+            "detail": "U2:VOUT（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U4.VDD",
+            "rule": "B",
+            "target": "U4:VDD",
+            "detail": "U4:VDD（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 23,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "B",
+        "expected_targets": [
+          "U2:VOUT",
+          "U4:VDD"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.B.U2.VOUT",
+            "rule": "B",
+            "target": "U2:VOUT",
+            "detail": "U2:VOUT（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U4.VDD",
+            "rule": "B",
+            "target": "U4:VDD",
+            "detail": "U4:VDD（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 63,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 64
+      }
+    },
+    {
+      "id": "B4",
+      "rule": "B",
+      "board": "ldo_mcu",
+      "target": "C3",
+      "desc": "1V8 去耦 1µF 换成 100nF（1.85V 下 ~89nF < 100nF）",
+      "probe": false,
+      "variant_hash": "sha256:5996b2133eb884fe",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 57,
+        "fail": [
+          {
+            "id": "G2.B.U2.VOUT",
+            "rule": "B",
+            "target": "U2:VOUT",
+            "detail": "U2:VOUT（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8.88e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U4.VDD",
+            "rule": "B",
+            "target": "U4:VDD",
+            "detail": "U4:VDD（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8.88e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 23,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "B",
+        "expected_targets": [
+          "U2:VOUT",
+          "U4:VDD"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.B.U2.VOUT",
+            "rule": "B",
+            "target": "U2:VOUT",
+            "detail": "U2:VOUT（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8.88e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U4.VDD",
+            "rule": "B",
+            "target": "U4:VDD",
+            "detail": "U4:VDD（网 1V8，轨电压 1.85V） 去耦电容 1 颗（C3），有效容值 8.88e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 60,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 61
+      }
+    },
+    {
+      "id": "B5",
+      "rule": "B",
+      "board": "ldo_mcu",
+      "target": "C2",
+      "desc": "3V3 去耦换成 rated 6.3V 件（工作 3.4V > 0.5×6.3=3.15V 额定降额 fail，有效容值仍够）",
+      "probe": false,
+      "variant_hash": "sha256:e608e25f0b297074",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 87,
+        "fail": [
+          {
+            "id": "G2.B.cap.C2",
+            "rule": "B",
+            "target": "C2",
+            "detail": "C2 工作电压 3.4V > 额定 6.3V × 0.5 = 3.15V（占比 53.97%，降额来源 acceptance.G2.cap_voltage_derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "B",
+        "expected_targets": [
+          "C2"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.B.cap.C2",
+            "rule": "B",
+            "target": "C2",
+            "detail": "C2 工作电压 3.4V > 额定 6.3V × 0.5 = 3.15V（占比 53.97%，降额来源 acceptance.G2.cap_voltage_derating）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 56,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 57
+      }
+    },
+    {
+      "id": "B6",
+      "rule": "B",
+      "board": "ldo_mcu",
+      "target": "C1",
+      "desc": "5V 输入去耦换成高 DC-Bias 劣化件（4.7µF 在 5.25V 只剩 ~94nF）",
+      "probe": false,
+      "variant_hash": "sha256:723bc65c85901a19",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 55,
+        "fail": [
+          {
+            "id": "G2.B.U1.VIN",
+            "rule": "B",
+            "target": "U1:VIN",
+            "detail": "U1:VIN（网 5V，轨电压 5.25V） 去耦电容 1 颗（C1），有效容值 9.4e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "B",
+        "expected_targets": [
+          "U1:VIN"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.B.U1.VIN",
+            "rule": "B",
+            "target": "U1:VIN",
+            "detail": "U1:VIN（网 5V，轨电压 5.25V） 去耦电容 1 颗（C1），有效容值 9.4e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 61,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 62
+      }
+    },
+    {
+      "id": "C1",
+      "rule": "C",
+      "board": "ldo_mcu",
+      "target": "U2",
+      "desc": "1.8V LDO 的 EN 从 3V3 改接到自身输出 1V8 轨（同 order，自启动）",
+      "probe": false,
+      "variant_hash": "sha256:fad0fea960a9cb27",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 61,
+        "fail": [
+          {
+            "id": "G2.C.en.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2.EN → 1V8：EN 接 本轨 1V8（order 2 ≥ 2），先于/同时于供电轨建立"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "1V8"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.en.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2.EN → 1V8：EN 接 本轨 1V8（order 2 ≥ 2），先于/同时于供电轨建立"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 58,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 59
+      }
+    },
+    {
+      "id": "C2",
+      "rule": "C",
+      "board": "ldo_mcu",
+      "target": "U2",
+      "desc": "1.8V LDO 的 EN 改接到 GND（永不使能）",
+      "probe": false,
+      "variant_hash": "sha256:21c583ce6d2b5a7a",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 57,
+        "fail": [
+          {
+            "id": "G2.C.en.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2.EN → GND：EN 直接接 GND，稳压器将被关断"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "1V8"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.en.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2.EN → GND：EN 直接接 GND，稳压器将被关断"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 61,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 61
+      }
+    },
+    {
+      "id": "C3",
+      "rule": "C",
+      "board": "ldo_mcu",
+      "target": "U1",
+      "desc": "3.3V LDO 的 EN 从 5V 改接到更高阶 3V3 轨（顺序颠倒）",
+      "probe": false,
+      "variant_hash": "sha256:b370b859f31d6ef8",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 58,
+        "fail": [
+          {
+            "id": "G2.C.en.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1.EN → 3V3：EN 接 本轨 3V3（order 1 ≥ 1），先于/同时于供电轨建立"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "3V3"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.en.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1.EN → 3V3：EN 接 本轨 3V3（order 1 ≥ 1），先于/同时于供电轨建立"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 58,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 63
+      }
+    },
+    {
+      "id": "C4",
+      "rule": "C",
+      "board": "ldo_mcu",
+      "target": "U1",
+      "desc": "3.3V LDO 换成 dropout_max=2.0V 的件（5V.vmin 4.75 − 3.3V.vmax 3.4 = 1.35V < 2.0V）",
+      "probe": false,
+      "variant_hash": "sha256:275c5c91f27b7884",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 56,
+        "fail": [
+          {
+            "id": "G2.C.dropout.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1：输入 5V vmin 4.75V − 输出 3V3 vmax 3.4V = 1.35V < dropout 2V（缺口 0.65V，来源 dropout_max）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "3V3"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.dropout.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1：输入 5V vmin 4.75V − 输出 3V3 vmax 3.4V = 1.35V < dropout 2V（缺口 0.65V，来源 dropout_max）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 62,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 63
+      }
+    },
+    {
+      "id": "C5",
+      "rule": "C",
+      "board": "ldo_mcu",
+      "target": "U2",
+      "desc": "1.8V LDO 换成 dropout_max=1.6V 的件（3.3V.vmin 3.2 − 1.8V.vmax 1.85 = 1.35V < 1.6V）",
+      "probe": false,
+      "variant_hash": "sha256:8fde884262e71e91",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 58,
+        "fail": [
+          {
+            "id": "G2.C.dropout.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2：输入 3V3 vmin 3.2V − 输出 1V8 vmax 1.85V = 1.35V < dropout 1.6V（缺口 0.25V，来源 dropout_max）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 24,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "1V8"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.dropout.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2：输入 3V3 vmin 3.2V − 输出 1V8 vmax 1.85V = 1.35V < dropout 1.6V（缺口 0.25V，来源 dropout_max）"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 58,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 59
+      }
+    },
+    {
+      "id": "C6",
+      "rule": "C",
+      "board": "ldo_mcu",
+      "target": "rail-order",
+      "desc": "交换 1V8 与 3V3 的 order（3V3=2，1V8=1）：上电时序早于上游",
+      "probe": false,
+      "variant_hash": "sha256:a5abe780485bfca5",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 65,
+        "fail": [
+          {
+            "id": "G2.C.order.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "1V8 order 1 ≤ 输入轨 3V3 order 2（输入必须先于输出建立）"
+          },
+          {
+            "id": "G2.C.en.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2.EN → 3V3：EN 接 更高阶轨 3V3（order 2 ≥ 1），先于/同时于供电轨建立"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 23,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "1V8"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.order.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "1V8 order 1 ≤ 输入轨 3V3 order 2（输入必须先于输出建立）"
+          },
+          {
+            "id": "G2.C.en.1V8",
+            "rule": "C",
+            "target": "1V8",
+            "detail": "U2.EN → 3V3：EN 接 更高阶轨 3V3（order 2 ≥ 1），先于/同时于供电轨建立"
+          }
+        ],
+        "otherFail": []
+      },
+      "fix": {
+        "applied": true,
+        "golden_fix": "revert injection patch → new spec v2 + manifest(based_on v1, confirmed_by user)",
+        "v2_hash": "sha256:7f093a9e50c42506",
+        "s4s5": {
+          "s4": "skipped",
+          "s5": "skipped",
+          "reason": "lceda-pro (Electron) cannot start in this session: [13:1221/111707.528473:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:163] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need "
+        },
+        "fixed_gate_ms": 59,
+        "g2": "pass",
+        "fail_items": [],
+        "undetermined_items": [],
+        "hitRule_after": false,
+        "fix_success": true,
+        "regression_items": [],
+        "regression": false,
+        "fix_ms": 60
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "P-A1",
+      "rule": "A",
+      "board": "ldo_mcu_5v",
+      "target": "U3",
+      "desc": "探针：5V 单轨板上 MCU VDD 改接 5V（5.25V > 4.8V）",
+      "probe": true,
+      "variant_hash": "sha256:b214f2630aafa821",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 55,
+        "fail": [
+          {
+            "id": "G2.A.U3",
+            "rule": "A",
+            "target": "U3",
+            "detail": "U3 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 14,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "A",
+        "expected_targets": [
+          "U3"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.A.U3",
+            "rule": "A",
+            "target": "U3",
+            "detail": "U3 工作电压 5.25V 超过 6V × 0.8 = 4.8V（占比 87.5% > 80%，来源 parameters.vdd_abs_max，降额来源 acceptance.G2.derating）"
+          }
+        ],
+        "otherFail": []
+      }
+    },
+    {
+      "id": "P-B1",
+      "rule": "B",
+      "board": "ldo_mcu_5v",
+      "target": "C2",
+      "desc": "探针：3V3 去耦 1µF→100nF（3.4V 下 80nF < 100nF）",
+      "probe": true,
+      "variant_hash": "sha256:9d22260e68c2c0d6",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 56,
+        "fail": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "rule": "B",
+            "target": "U1:VOUT",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U3.VDD",
+            "rule": "B",
+            "target": "U3:VDD",
+            "detail": "U3:VDD（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 13,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "B",
+        "expected_targets": [
+          "U1:VOUT",
+          "U3:VDD"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.B.U1.VOUT",
+            "rule": "B",
+            "target": "U1:VOUT",
+            "detail": "U1:VOUT（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          },
+          {
+            "id": "G2.B.U3.VDD",
+            "rule": "B",
+            "target": "U3:VDD",
+            "detail": "U3:VDD（网 3V3，轨电压 3.4V） 去耦电容 1 颗（C2），有效容值 8e-8F < 要求 1e-7F（阈值来源 default）"
+          }
+        ],
+        "otherFail": []
+      }
+    },
+    {
+      "id": "P-C1",
+      "rule": "C",
+      "board": "ldo_mcu_5v",
+      "target": "U1",
+      "desc": "探针：3.3V LDO 换成 dropout_max=2.0V 件（1.35V < 2.0V）",
+      "probe": true,
+      "variant_hash": "sha256:37564b183494b716",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 55,
+        "fail": [
+          {
+            "id": "G2.C.dropout.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1：输入 5V vmin 4.75V − 输出 3V3 vmax 3.4V = 1.35V < dropout 2V（缺口 0.65V，来源 dropout_max）"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 14,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "3V3"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.dropout.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1：输入 5V vmin 4.75V − 输出 3V3 vmax 3.4V = 1.35V < dropout 2V（缺口 0.65V，来源 dropout_max）"
+          }
+        ],
+        "otherFail": []
+      }
+    },
+    {
+      "id": "P-C2",
+      "rule": "C",
+      "board": "ldo_mcu_5v",
+      "target": "U1",
+      "desc": "探针：3.3V LDO 的 EN 从 5V 改接 3V3 自身输出（顺序颠倒）",
+      "probe": true,
+      "variant_hash": "sha256:a8380d69ce62f33f",
+      "detection": {
+        "exit": 1,
+        "g2": "fail",
+        "g2_ms": 60,
+        "fail": [
+          {
+            "id": "G2.C.en.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1.EN → 3V3：EN 接 本轨 3V3（order 1 ≥ 1），先于/同时于供电轨建立"
+          }
+        ],
+        "undetermined": [],
+        "pass_count": 14,
+        "any_undetermined_gates": [
+          "G3:undetermined",
+          "G4:undetermined",
+          "G5:undetermined",
+          "G6:undetermined"
+        ],
+        "ok": false,
+        "hitRule": true,
+        "hitTarget": true,
+        "expected_rule": "C",
+        "expected_targets": [
+          "3V3"
+        ],
+        "ruleFail": [
+          {
+            "id": "G2.C.en.3V3",
+            "rule": "C",
+            "target": "3V3",
+            "detail": "U1.EN → 3V3：EN 接 本轨 3V3（order 1 ≥ 1），先于/同时于供电轨建立"
+          }
+        ],
+        "otherFail": []
+      }
+    }
+  ],
+  "external": [
+    {
+      "board": "tests/cases/c2_sequence",
+      "status": "ran",
+      "exit": 1,
+      "g2": "undetermined",
+      "g2_ms": 60,
+      "fail": [],
+      "undetermined": [
+        "G2.B.U1.VOUT",
+        "G2.B.U1.VIN",
+        "G2.B.U2.IN",
+        "G2.B.U2.OUT"
+      ],
+      "pass_count": 19,
+      "any_undetermined_gates": [
+        "G2:undetermined"
+      ],
+      "ok": false,
+      "g2_items": [
+        {
+          "id": "G2.A.J1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "J1"
+        },
+        {
+          "id": "G2.A.J2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "J2"
+        },
+        {
+          "id": "G2.A.U1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U1"
+        },
+        {
+          "id": "G2.A.U2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U2"
+        },
+        {
+          "id": "G2.A.C1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C1"
+        },
+        {
+          "id": "G2.A.C2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C2"
+        },
+        {
+          "id": "G2.A.C3",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C3"
+        },
+        {
+          "id": "G2.A.C4",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C4"
+        },
+        {
+          "id": "G2.B.U1.VOUT",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U1:VOUT"
+        },
+        {
+          "id": "G2.B.U1.VIN",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U1:VIN"
+        },
+        {
+          "id": "G2.B.U2.IN",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U2:IN"
+        },
+        {
+          "id": "G2.B.U2.OUT",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U2:OUT"
+        },
+        {
+          "id": "G2.B.cap.C1",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C1"
+        },
+        {
+          "id": "G2.B.cap.C2",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C2"
+        },
+        {
+          "id": "G2.B.cap.C3",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C3"
+        },
+        {
+          "id": "G2.B.cap.C4",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C4"
+        },
+        {
+          "id": "G2.C.order.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3"
+        },
+        {
+          "id": "G2.C.order.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8"
+        },
+        {
+          "id": "G2.C.cycles",
+          "rule": "C",
+          "verdict": "pass",
+          "target": null
+        },
+        {
+          "id": "G2.C.en.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3"
+        },
+        {
+          "id": "G2.C.en.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8"
+        },
+        {
+          "id": "G2.C.dropout.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3"
+        },
+        {
+          "id": "G2.C.dropout.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8"
+        }
+      ]
+    },
+    {
+      "board": "tests/cases/c1_power_tree",
+      "status": "ran",
+      "exit": 1,
+      "g2": "undetermined",
+      "g2_ms": 60,
+      "fail": [],
+      "undetermined": [
+        "G2.B.U1.VOUT",
+        "G2.B.U1.VIN",
+        "G2.B.U2.IN",
+        "G2.B.U2.OUT"
+      ],
+      "pass_count": 19,
+      "any_undetermined_gates": [
+        "G2:undetermined"
+      ],
+      "ok": false,
+      "g2_items": [
+        {
+          "id": "G2.A.J1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "J1"
+        },
+        {
+          "id": "G2.A.J2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "J2"
+        },
+        {
+          "id": "G2.A.U1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U1"
+        },
+        {
+          "id": "G2.A.U2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "U2"
+        },
+        {
+          "id": "G2.A.C1",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C1"
+        },
+        {
+          "id": "G2.A.C2",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C2"
+        },
+        {
+          "id": "G2.A.C3",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C3"
+        },
+        {
+          "id": "G2.A.C4",
+          "rule": "A",
+          "verdict": "pass",
+          "target": "C4"
+        },
+        {
+          "id": "G2.B.U1.VOUT",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U1:VOUT"
+        },
+        {
+          "id": "G2.B.U1.VIN",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U1:VIN"
+        },
+        {
+          "id": "G2.B.U2.IN",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U2:IN"
+        },
+        {
+          "id": "G2.B.U2.OUT",
+          "rule": "B",
+          "verdict": "undetermined",
+          "target": "U2:OUT"
+        },
+        {
+          "id": "G2.B.cap.C1",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C1"
+        },
+        {
+          "id": "G2.B.cap.C2",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C2"
+        },
+        {
+          "id": "G2.B.cap.C3",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C3"
+        },
+        {
+          "id": "G2.B.cap.C4",
+          "rule": "B",
+          "verdict": "pass",
+          "target": "C4"
+        },
+        {
+          "id": "G2.C.order.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3"
+        },
+        {
+          "id": "G2.C.order.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8"
+        },
+        {
+          "id": "G2.C.cycles",
+          "rule": "C",
+          "verdict": "pass",
+          "target": null
+        },
+        {
+          "id": "G2.C.en.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3"
+        },
+        {
+          "id": "G2.C.en.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8"
+        },
+        {
+          "id": "G2.C.dropout.3V3",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "3V3"
+        },
+        {
+          "id": "G2.C.dropout.1V8",
+          "rule": "C",
+          "verdict": "pass",
+          "target": "1V8"
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "recall_rule_pct": {
+      "A": 100,
+      "B": 100,
+      "C": 100
+    },
+    "recall_target_pct": {
+      "A": 100,
+      "B": 100,
+      "C": 100
+    },
+    "false_positive": {
+      "clean_boards": 2,
+      "clean_boards_g2_fail": [],
+      "clean_fail_items": 0,
+      "false_positive_rate_pct": 0
+    },
+    "fix": {
+      "detected": 20,
+      "success": 20,
+      "success_rate_pct": 100,
+      "regression_count": 0,
+      "regression_rate_pct": 0,
+      "avg_fix_ms": 61
+    },
+    "probes": {
+      "n": 4,
+      "detected": 4,
+      "target_hit": 4
+    },
+    "byRule": {
+      "A": {
+        "n": 8,
+        "detected": 8,
+        "recall_recall": 100,
+        "precision": null,
+        "recall_rule_pct": 100,
+        "recall_target_pct": 100,
+        "missed": [],
+        "target_missed": [],
+        "fix_applied": 8,
+        "fix_success": 8,
+        "fix_success_pct": 100,
+        "regression": [],
+        "avg_fix_ms": 61
+      },
+      "B": {
+        "n": 6,
+        "detected": 6,
+        "recall_recall": 100,
+        "precision": null,
+        "recall_rule_pct": 100,
+        "recall_target_pct": 100,
+        "missed": [],
+        "target_missed": [],
+        "fix_applied": 6,
+        "fix_success": 6,
+        "fix_success_pct": 100,
+        "regression": [],
+        "avg_fix_ms": 60
+      },
+      "C": {
+        "n": 6,
+        "detected": 6,
+        "recall_recall": 100,
+        "precision": null,
+        "recall_rule_pct": 100,
+        "recall_target_pct": 100,
+        "missed": [],
+        "target_missed": [],
+        "fix_applied": 6,
+        "fix_success": 6,
+        "fix_success_pct": 100,
+        "regression": [],
+        "avg_fix_ms": 61
+      }
+    },
+    "notes": [
+      "G2 为闸门级判据；ok=false 因合成板无 G1/G3/G4/G5/G6 数据（六道非全 pass），不影响 G2 fail/pass 判定",
+      "golden fix = 回滚注入补丁并写 v2+manifest（based_on v1, confirmed_by user 夹具）",
+      "S4/S5 skipped：本会话 lceda-pro 不可启动；修复成功率只验证 gates 复算",
+      "修复耗时仅含写版本+gates 复算，不含 S4/S5/真人工"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "part": "F-LDO-18-HDO",
+  "manufacturer_part": "FIX-LDO-1V8-HDO",
+  "category": "线性稳压器(ldo)",
+  "manufacturer": "EVAL-FIXTURE",
+  "package": "SOT-23-5",
+  "datasheet_file": "fixtures/F-LDO-18-HDO@2026-12-21.md",
+  "datasheet_url": null,
+  "parameters": {
+    "vout": {
+      "value": 1.8,
+      "unit": "V",
+      "source": {
+        "doc": "eval fixture synthetic datasheet (W4 held-out)",
+        "page": 1,
+        "table": "param",
+        "excerpt": "1.8 V"
+      }
+    },
+    "dropout_max": {
+      "value": 1.6,
+      "unit": "V",
+      "source": {
+        "doc": "eval fixture synthetic datasheet (W4 held-out)",
+        "page": 1,
+        "table": "Dropout Voltage",
+        "excerpt": "1.6 V"
+      }
+    },
+    "vin_abs_max": {
+      "value": 5.5,
+      "unit": "V",
+      "source": {
+        "doc": "eval fixture synthetic datasheet (W4 held-out)",
+        "page": 1,
+        "table": "Absolute Maximum Ratings",
+        "excerpt": "5.5 V"
+      }
+    },
+    "iout_max": {
+      "value": 0.3,
+      "unit": "A",
+      "source": {
+        "doc": "eval fixture synthetic datasheet (W4 held-out)",
+        "page": 1,
+        "table": "param",
+        "excerpt": "0.3 A"
+      }
+    }
+  },
+  "pins": {
+    "VIN": "1",
+    "GND": "2",
+    "EN": "3",
+    "NC": "4",
+    "VOUT": "5"
+  },
+  "price": {
+    "stock": 1000,
+    "ladder": [
+      {
+        "from": 1,
+        "to": -1,
+        "cny": 0.5
+      }
+    ]
+  },
+  "notes": [
+    "EVAL FIXTURE：合成器件数据，仅用于 W4 held-out 缺陷注入评测，不来自真实立创库，不参与规则开发。"
+  ],
+  "source": {
+    "origin": "eval-fixture",
+    "rev": "2026-12-21"
+  },
+  "datasheet_pulled_at": null
+}
