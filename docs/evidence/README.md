@@ -66,3 +66,8 @@
 - 目标验收表：`docs/验收/目标验收表.md`。
 - 演示视频脚本：`docs/验收/演示视频脚本.md`。
 - 本索引只列证据与归属；设计口径以 `docs/设计/方案总览.md` 为准。
+
+## 五、2026-12-21 发布产物
+
+- 演示视频：`docs/evidence/video/margin-guard-demo-20261221.mp4`（5:47 / 1280×720 / 25fps / h264 / 15.0 MB / 中文字幕烧录无配音）。镜头说明见 `docs/验收/演示视频脚本.md`；全片为真实终端与真实页面（README → bootstrap/check → 干净 clone `npm test` 581 tests → `scripts/gates.mjs` ui-check2 → `eval/run.mjs` → C1/C2/C3 + `selfprove` → MG Web UI @3099 → 限制卡），多厂商 402 阻塞在片中如实说明。
+- 公开仓库：<https://github.com/peng6yu/margin-guard-dsh>（public）。旧私仓 `peng6yu/margin-guard` 不复用、不公开；`.scratch/`、`.dsh-home/`、`vendor/`、`.tmp-*`、凭据均不入库。

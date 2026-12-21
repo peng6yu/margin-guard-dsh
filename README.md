@@ -143,8 +143,8 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 | L8 | 闭环五步：扫→定位→改法→写回→重算证明 | 部分 | S4/S5 写回与重跑链路真机实测（p5：S4 10/10、S5 74/74、DRC 0）；S7 自证引擎已落盘（改前/改后对比、21 用例），但公开案例中『fail→改→全过』的完整演示未出现（C1 如实 G3 fail、C2 G2 undetermined） |
 | L9 | 中文 README（安装、命令、案例预期、验收表、话题标签） | 已达成 | 本文件 |
 | L10 | ≥3 个可运行案例覆盖不同板型 | 部分 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject}/README.md`：C1/C2 真实 S0→S5+gerber+S6 实测（gates exit 1，非全绿如实写；C2 为 5/6 过+G2 undetermined）；C3 三例拒绝（A/B 代码级；C 仅 LLM 对话层、无代码级拒绝码，待验证）；另 4 块公开开源板导入为 review-mode（可跑闸门审阅，非完整跑通）；第三块不同板型仅以拒绝案例呈现 |
-| L11 | 公开 GitHub 仓库 | 未达成 | 本仓库无 remote（`git remote -v` 为空），待 lead/infra 推送 |
-| L12 | 5–8 分钟真实录屏 | 未达成 | 脚本已定稿（`docs/验收/演示视频脚本.md`），待录制 |
+| L11 | 公开 GitHub 仓库 | 已达成 | <https://github.com/peng6yu/margin-guard-dsh>（public，2026-12-21 推送；旧私仓 `peng6yu/margin-guard` 不复用、不公开） |
+| L12 | 5–8 分钟真实录屏 | 已达成 | `docs/evidence/video/margin-guard-demo-20261221.mp4`：5:47（347s，含 20s 片头 + 20s 片尾）、1280×720 / 25fps / h264、15.0 MB、中文字幕烧录无配音；全部为真实终端/真实页面（README→bootstrap/check→干净 clone npm test 581→gates ui-check2→eval→C1/C2/C3+selfprove→MG Web UI→限制卡），402 限制在片中如实说明 |
 | L13 | 统一话题标签 | 部分 | README 并列官方赛事页版与公众号版两版并说明，最终以报名页为准（lead 确认） |
 | L14 | 真接大模型 | 已达成 | 真实对话实测 |
 | L15 | 编辑器/CLI 版本门槛校验 | 部分 | 实测编辑器 4.1.123（`plugin/stage-s4/lib/format.js:30`，≥4.1.118）；`waitForPersistReady`/`waitForAllDocsConsistent` 未接入（grep 无命中）；S4 直写 .eprj3 zip |
@@ -230,8 +230,8 @@ margin-guard-dsh/
 - 赛事：嘉立创EDA AI 硬件开发工具生态热身赛 · AI Agent 赛道
 - 统一话题标签：**#嘉立创EDA CLI API AI硬件开发工具生态热身赛**（官方赛事页版本，主用）
   - 公众号文章版本：`#嘉立创EDA AI生态热身赛`（立项规划书 §十一同时列出两版；最终以报名页/官方公告为准，发布前请核对）。
-- GitHub 仓库：<待推送后补链接>
-- 演示视频：<待录制后补链接>（脚本见 docs/验收/演示视频脚本.md，5–8 分钟真实录屏）
+- GitHub 仓库：<https://github.com/peng6yu/margin-guard-dsh>
+- 演示视频：[`docs/evidence/video/margin-guard-demo-20261221.mp4`](docs/evidence/video/margin-guard-demo-20261221.mp4)（5:47、1280×720、字幕烧录；脚本见 docs/验收/演示视频脚本.md）
 
 ## 许可与归属
 
