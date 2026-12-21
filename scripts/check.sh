@@ -10,7 +10,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DSH_HOME="${MARGINGUARD_DSH_HOME:-$ROOT/.dsh-home}"
 DSH_BIN="$ROOT/vendor/dsh/lib/bin.js"
 
-DUMP="$(mktemp)"
+# Some sandboxes point TMPDIR at a read-only path; fall back to /tmp.
+DUMP="$(mktemp 2>/dev/null || mktemp /tmp/mg-check.XXXXXX)"
 trap 'rm -f "$DUMP"' EXIT
 
 node "$DSH_BIN" --profile web --dump-config >"$DUMP" 2>/dev/null

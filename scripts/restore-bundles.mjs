@@ -8,7 +8,8 @@
  * at packages that do not exist here and the server fails to boot.
  */
 import { copyFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,16 +17,35 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const scope = join(root, 'vendor', 'dsh', 'node_modules', '@deepseek-ai')
 
-const CANDIDATES = [
-  process.env.DSH_SOURCE ?? '',
-  '/home/peng/.nvm/versions/node/v24.22.1/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai',
-  join(scope),
-].filter(Boolean)
+/** $DSH_SOURCE may be the dsh package dir (README/fetch-dsh.sh) or the scope dir. */
+function scopeOf(path) {
+  const abs = resolve(path)
+  if (existsSync(join(abs, 'dsh-base'))) return abs
+  if (existsSync(join(abs, 'node_modules', '@deepseek-ai', 'dsh-base'))) return join(abs, 'node_modules', '@deepseek-ai')
+  return abs
+}
+
+/** Same discovery order as restore-missing.mjs; no machine-specific paths. */
+function candidates() {
+  const list = []
+  if (process.env.DSH_SOURCE) list.push(process.env.DSH_SOURCE)
+  const record = join(root, 'vendor', 'dsh', '.dsh-source')
+  if (existsSync(record)) {
+    try { list.push(readFileSync(record, 'utf8').trim()) } catch { /* ignore */ }
+  }
+  list.push(join(root, 'vendor', 'npm-dsh', 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai'))
+  try {
+    const globalRoot = execFileSync('npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    if (globalRoot) list.push(join(globalRoot, '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai'))
+  } catch { /* npm not on PATH */ }
+  list.push(scope)
+  return [...new Set(list.filter(Boolean).map(p => resolve(scopeOf(p))))]
+}
 
 const wanted = JSON.parse(await readFile(join(root, 'vendor', 'dsh', 'package.json'), 'utf8')).version
 
 let pristine = null
-for (const candidate of CANDIDATES) {
+for (const candidate of candidates()) {
   const manifest = join(candidate, '..', '..', 'package.json')
   if (!existsSync(join(candidate, 'dsh-base', 'cordis.patch.yml'))) continue
   try {

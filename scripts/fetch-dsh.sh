@@ -19,9 +19,19 @@ if [[ -d "$TARGET" ]] && [[ -f "$TARGET/lib/bin.js" ]]; then
 fi
 
 if [[ -n "${DSH_SOURCE:-}" ]] && [[ -f "$DSH_SOURCE/lib/bin.js" ]]; then
+  # The vendored tree is patched and pruned for exactly this release; copying a
+  # different one boots to a broken composition. Fail loudly instead.
+  SRC_VERSION="$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).version)}catch{}' "$DSH_SOURCE/package.json")"
+  if [[ "$SRC_VERSION" != "$VERSION" ]]; then
+    echo "DSH_SOURCE is dsh ${SRC_VERSION:-unknown}, but this repo pins $VERSION." >&2
+    echo "Point DSH_SOURCE at a $VERSION install, or unset it to install $VERSION from npm." >&2
+    exit 1
+  fi
   echo "==> copying dsh from $DSH_SOURCE"
   rm -rf "$TARGET"
   cp -a "$DSH_SOURCE" "$TARGET"
+  # Where bootstrap's restore-missing.mjs may find pristine 0.2.2-rc.5 packages.
+  printf '%s\n' "$(cd "$DSH_SOURCE" && pwd)" > "$TARGET/.dsh-source"
   echo "==> copied $(du -sh "$TARGET" | cut -f1)"
   exit 0
 fi
