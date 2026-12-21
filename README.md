@@ -35,7 +35,7 @@ npm start
 ```
 
 - `fetch-dsh.sh` 会校验 `DSH_SOURCE` 的版本必须等于 `0.2.2-rc.5`；版本不符请换同版本安装或让脚本从 npm 安装（`scripts/fetch-dsh.sh:14`）。**npm 回退路径尚未实测成功**：2026-12-21 测试中下载到 1.5G/2019 个包后 `npm error code ECONNRESET` 并回滚（约 15 分钟）；优先用 `DSH_SOURCE`。
-- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线：**621 项 / 616 pass / 5 skip / 0 fail**（S0–S3 326、S4 86、S5 38、S6 167、外部导入产物复算 4；约 100 s）。
+- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线：**621 项 / 616 pass / 5 skip / 0 fail（有 X 显示口径；无 X 显示时 615 pass / 6 skip，见下表）**（S0–S3 326、S4 86、S5 38、S6 167、外部导入产物复算 4；约 100 s）。
 - 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会因临时目录路径长度失败；`TMPDIR=/tmp npm test` 全绿。
 - `bootstrap.sh` 初始化 `DSH_HOME`（默认仓库内 `.dsh-home/`，可用 `MARGINGUARD_DSH_HOME` 覆盖），并重放全部改造步骤；反代部署时把外部 Host 写入 `MARGINGUARD_TRUSTED_HOSTS`（`scripts/start.sh:13-14`）。
 - 模型接入：`scripts/configure-provider.mjs` 只在用户层缺失时写入 `bench/profile/cordis.patch.yml` 的 `opendesign` provider（baseURL `https://amr-link.open-design.ai/v1`，`apiKeyEnv: OPENDESIGN_API_KEY`，默认模型 `deepseek-v4.1-flash-1214`；含 claude-haiku-5.5 / glm-5.3-flash / glm-5.4 / gpt-6-luna / kimi-k2.7-code / minimax-m4 / deepseek-v4.1-flash）；用户层已存在且没有 opendesign 时**拒绝覆盖**并打印手动步骤（exit 1）。也可在首次启动后于 设置→模型 手动新增供应商。dsh 默认 provider 是 `deepseek-official`（`DEEPSEEK_API_KEY`），只设 `OPENDESIGN_API_KEY` 不会自动出现 opendesign 模型。`bench/run.mjs` 在全新机器无需 web 用户层，回退使用 `bench/profile/cordis.patch.yml`。
@@ -78,7 +78,7 @@ npm start
 | G1 功能 | 引脚覆盖 + 跨页归属（器件↔页绑定、多页板跨页网络 scope=global）+ 典型应用同构（datasheet Typical Application DSL） | 无 `sheets[]` 或无典型应用定义 → `undetermined` |
 | G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout（`vin_min − vout_max − Iout×R_drop ≥ dropout`）与上电时序（EN 链） | 缺手册数值/缺 R_drop 出处 → `undetermined` |
 | G3 精度 | 最坏情况法 + RSS 双口径 vs 输出精度目标 | 缺容差 → `undetermined` |
-| G4 成本 | 阶梯价×数量 + 板面积×单价（`data/fab/pcb-price.json`）≤ 预算；显式 `cost_candidates` 候选比价；跨候选解空间搜索由 `plugin/stage-s6/lib/search.js`（`scripts/search.mjs`，逐闸剪枝取最小成本）提供 | 价格/面积/单价缺失 → `undetermined` |
+| G4 成本 | 阶梯价×数量 + 板面积×单价（`data/fab/pcb-price.json`）≤ 预算；显式 `cost_candidates` 候选比价；跨候选解空间搜索由 `plugin/stage-s6/lib/search.js`（`scripts/search.mjs`，逐闸剪枝取最小成本）提供 | 价格/面积/单价缺失 → `undetermined`；板面积单价为官网起步价 ¥20/5片 ÷ 100cm² 的假设推导（0.04 CNY/cm²，见文件内 `assumptions`），属低置信度估算 |
 | G5 布线规范 | S4 A1–A10 + S5 B1–B8 + DRC 0 + IPC-2221 载流线宽 | — |
 | G6 可制造 | 库存/在售 + 工艺能力（最小线宽/线距/钻孔/板厚） | 缺工艺数据 → `undetermined` |
 
@@ -135,9 +135,9 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 | 编号 | 承诺 | 状态 | 证据/备注 |
 | --- | --- | --- | --- |
 | L1 | 网表/BOM/电源树抽取，网表一致率 100% | 已达成 | 内部 spec→.eprj3：A5 网表 21 网/89 引脚键一致（`docs/evidence/2026-12-18-p5-route-fix.md`）；外部 .eprj3 导入 4 块公开开源板（openemg 139 器件/476 脚、gps-tracker 35/144、ra6e2 35/173、ethbridge 215/800）**网表一致率 4/4 = 100%、差异 0**，Protel2 跨格式、BOM、重导出 sha256 均一致（`tests/imported/README.md`、各 `extract/verification.json`；`docs/设计/外部导入.md`） |
-| L2 | 规则 A 电压域/绝对最大额定 召回≥80% 误报≤10% | 部分 | S6 G2 规则 A 已实现；注入 A 合成 8/8 + 真实 c2_sequence 2/2 = 100%、clean 误报 0/3=0%（`eval/results/w4-results.md`）；4 块公开板已导入 tests/imported（注入评测未在其上跑） |
-| L3 | 规则 B 有效容值不足 召回≥80% 误报≤10% | 部分 | G2 规则 B（去耦/DC-Bias 插值/耐压降额）；注入 B 合成 6/6 + 真实 2/2 = 100%、clean 误报 0/3=0%；真实基底仅 1 块 |
-| L4 | 规则 C 时序/dropout 召回≥80% 误报≤10% | 部分 | G2 规则 C（顺序/EN 门控/LDO 压差含 −Iout×R_drop/环）；注入 C 合成 6/6 + 真实 2/2 = 100%、clean 误报 0/3=0%；真实基底仅 1 块 |
+| L2 | 规则 A 电压域/绝对最大额定 召回≥80% 误报≤10% | 已达成 | S6 G2 规则 A 已实现；注入 A 合成 8/8 + 真实 c2_sequence 2/2 = 100%、clean 误报 0/3=0%（`eval/results/w4-results.md`）；4 块公开板已导入 tests/imported（注入评测未在其上跑） |
+| L3 | 规则 B 有效容值不足 召回≥80% 误报≤10% | 已达成 | G2 规则 B（去耦/DC-Bias 插值/耐压降额）；注入 B 合成 6/6 + 真实 2/2 = 100%、clean 误报 0/3=0%；真实基底仅 1 块 |
+| L4 | 规则 C 时序/dropout 召回≥80% 误报≤10% | 已达成 | G2 规则 C（顺序/EN 门控/LDO 压差含 −Iout×R_drop/环）；注入 C 合成 6/6 + 真实 2/2 = 100%、clean 误报 0/3=0%；真实基底仅 1 块 |
 | L5 | 自动修复并证明改善 成功率≥70% 回归≤10% | 已达成 | golden fix 合成 20/20 + 真实 6/6 = 100%、回归 0、平均 71ms（评测只 gates 复算）；完整闭环 C4 案例：v1 fail → CR → v2 → S4/S5 实跑 → 六道全过 → selfprove ok=true improved（`tests/cases/c4_fixloop/`）；改法由脚本 `fix.mjs` 生成，非 LLM 自动改板 |
 | L6 | 缺陷注入评测集（3–4 基底，A8/B6/C6 + clean baseline，held-out） | 部分 | 2 块合成板（21 合成器件，held-out）+ 1 块真实公开板 c2_sequence：注入 30 个（合成 A8/B6/C6 + 真实 A2/B2/C2）+ clean 3 板 + 4 探针（`eval/results/w4-results.md`）；4 块公开板已导入（`tests/imported/`）但注入评测未在其上跑 |
 | L7 | 多厂商 ≥4 家实测通过 | 未达成 | 通道自测 6 模型全被网关 402 拒（blocked、0 通过、网表一致率 n/a；`bench/results/20261221-selftest-blocked/`）；正式横评待充值后重跑，不写通过 |
@@ -179,7 +179,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 - **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）；爬电距离/电气隔离/保护器件/结温/电池曲线等不在当前自动化范围，相关检查报「无法判定」或不在清单。
 - **外部导入是 review-mode**：`scripts/import.mjs` 把公开 .eprj3 抽成未锁定草稿工作区；多原理图工程只取首张、页归属缺失、器件库外器件报 undetermined；4 块公开板上 G1 因真实悬空脚 fail、G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined，不代表这些板子设计错误（库覆盖有限）。限制与库缺口见 `docs/设计/外部导入.md`、`tests/imported/library-gaps.md`。
 - **C3『不支持此功能块』拒绝已代码级**：S0 功能域白名单（`plugin/stage-s0s2/lib/domain/function-domain.js`）+ 拒绝码 `UNSUPPORTED_FUNCTION_DOMAIN`，在 patchDraft（写 goal）与 advanceStage（S0→S1）两处拒绝；agent 级对话实测仍被网关 402 阻塞（未验证）。A（参数不足 `INTENT_INCOMPLETE`）/B（24V 直驱 `LOCK_BLOCKED`）同样是代码级。
-- **DC-Bias 曲线**：库内 4 颗 MLCC（C15850/C106858/C14663/C100042）已从官方 datasheet 补入真实 DC-Bias 曲线数据点（带出处写入 `data/parts`）；C6119868、C15849 仍无曲线，用到它们的槽位按「容值未知、只增不减」处理或保持 `undetermined`，不编造数据。C2 因此六道全过。
+- **DC-Bias 曲线**：库内 4 颗 MLCC（C15850/C106858/C14663/C100042）已从厂商官方产品页内嵌 datasheetData / K-SIM 仿真工具补入真实 DC-Bias 曲线数据点（带 URL、抓取时间与引文写入 `data/parts`，非 PDF 页码）；C6119868、C15849 仍无曲线，用到它们的槽位按「容值未知、只增不减」处理或保持 `undetermined`，不编造数据。C2 因此六道全过。
 - **合成夹具不是真实案例**：`plugin/stage-s6/test/helpers/fixture.js` 的六道全过基线仅用于单测；真实案例 C2 六道全过、C1 如实 G3 fail、C4 演示 fail→改→全过。
 - 已知：12 项检查中的 `12.risks_reverse_check` 在离线复算时间戳路径尚未通过（不影响已锁版本完整性）；详见 `docs/evidence/2026-12-17-M级项目全流程-案例说明.md`。
 

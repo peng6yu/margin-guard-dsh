@@ -39,4 +39,5 @@ env -u NODE_OPTIONS ELECTRON_DISABLE_SANDBOX=1 LCEDA_PRO_HOME="$PWD/../.lceda-ho
 ## 局限
 
 - v1/v2 的 3V3 精度（G3）、成本（G4）、G5/G6 不变，因此 selfprove 的 3 项 unchanged 是预期结果。
-- 本案例只覆盖 G2.C EN 门控缺陷；G2.B（去耦有效容值）在 C2 仍因 C2/C3/C4 无 DC-Bias 曲线部分 undetermined，见 `docs/验收/目标验收表.md`。
+- 本案例只覆盖 G2.C EN 门控缺陷；C2 的 G2.B 现状是六道全过（C1/C3/C4 已有官方 DC-Bias 曲线；C2 的 22µF C6119868 无曲线，按「容值未知、只增不减」处理），见 `docs/验收/目标验收表.md`。
+- v1 的 S4/S5 报告已随仓库提交：`board/checks/v1-s4-report.json`、`board/checks/v1-s5-report.json`（均为 `ok:true`；v2 报告在 `board/project/s4-report.json`、`board/route/s5-report.json`）。`board/checks/selfprove.json` 是 `.scratch/fixloop/selfprove.json` 的入库副本（`before/after` 工作区指向 `$REPO/.scratch/fixloop/{before,after}`，复跑 `run.mjs` 可重建）。
