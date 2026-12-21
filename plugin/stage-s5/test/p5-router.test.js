@@ -1,0 +1,94 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { padsForPlan } from '../lib/pipeline.js'
+import {
+  planRoutes,
+  padRect,
+  DEFAULT_TRACK_MIL,
+  POWER_TRACK_MIL,
+  VIA_DIAMETER_MIL,
+  HOLE_SPACE_MIL,
+  VIA_HOLE_MIL,
+} from '../lib/router.js'
+
+const pad = (net, x, y, extra = {}) => ({ net, x, y, w: 60, h: 30, rot: 0, ...extra })
+const rectDist = (x, y, r) => {
+  const dx = x < r.minX ? r.minX - x : x > r.maxX ? x - r.maxX : 0
+  const dy = y < r.minY ? r.minY - y : y > r.maxY ? y - r.maxY : 0
+  return Math.hypot(dx, dy)
+}
+
+test('P5 细间距引脚：15mil 电源线自动缩颈（< 15mil）并布通；22mil 余量下会被邻盘封死', () => {
+  // SOT-23-5 / TSSOP 级别的细间距行：19.7mil 间距、11x64mil 焊盘
+  const row = [
+    pad('NC1', 0, 0, { w: 11, h: 64, layer: 1 }),
+    pad('NC2', 19.7, 0, { w: 11, h: 64, layer: 1 }),
+    pad('3V3', 39.4, 0, { w: 11, h: 64, layer: 1 }),
+    pad('NC3', 59.1, 0, { w: 11, h: 64, layer: 1 }),
+    pad('NC4', 78.8, 0, { w: 11, h: 64, layer: 1 }),
+  ]
+  const target = pad('3V3', 300, 200)
+  const outline = { points: [[-100, -150], [400, -150], [400, 300], [-100, 300]] }
+  const r = planRoutes({ pads: [...row, target], outline })
+  assert.equal(r.stats.edges, 1)
+  assert.equal(r.stats.routedEdges, 1)
+  assert.equal(r.stats.unroutedEdges, 0)
+  const segs = r.segments.filter((s) => s.net === '3V3')
+  assert.ok(segs.length > 0)
+  assert.ok(segs.every((s) => s.widthMil <= 11.5), `缩颈后线宽应 <= 11.5mil，实际 ${segs.map((s) => s.widthMil)}`)
+  assert.ok(segs.some((s) => s.widthMil < POWER_TRACK_MIL), '至少一段比电源默认 15mil 窄')
+  // 22mil 余量（旧默认）下：邻盘 halo 覆盖细间距焊盘出口 -> 布不通
+  const r22 = planRoutes({ pads: [...row, target], outline, rules: { clearanceMil: 22 } })
+  assert.equal(r22.stats.unroutedEdges, 1)
+})
+
+test('P5 过孔禁放：过孔不落在 SMD 焊盘铜上，也不落在通孔焊盘孔距内', () => {
+  const wall = []
+  for (let y = -400, i = 0; y <= 400; y += 20, i++) {
+    if (Math.abs(y) < 30) continue // 留一个洞给通孔焊盘
+    wall.push(pad(`WALL_${i}`, 150, y, { w: 30, h: 15, layer: 1 }))
+  }
+  const tht = pad('WALL_THT', 150, 0, { w: 60, h: 60, layer: 'both', holeDia: 36 })
+  const pads = [pad('SIG', 0, 0), ...wall, tht, pad('SIG', 300, 0)]
+  const r = planRoutes({ pads, outline: { points: [[-100, -300], [-100, 400], [400, 400], [400, -300]] } })
+  assert.equal(r.stats.routedEdges, 1)
+  assert.ok(r.vias.length >= 2, '跨墙需要打过孔换层')
+  for (const v of r.vias) {
+    for (const p of pads) {
+      const dist = rectDist(v.x, v.y, padRect(p))
+      assert.ok(dist >= VIA_DIAMETER_MIL / 2, `过孔 (${v.x},${v.y}) 距焊盘 ${p.net} 只有 ${dist}mil`)
+    }
+    const dc = Math.hypot(v.x - tht.x, v.y - tht.y)
+    assert.ok(dc >= tht.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL - 0.01, `过孔距通孔中心 ${dc}mil 太近`)
+  }
+})
+
+test('P5 padsForPlan：MULTI 层(12)焊盘映射为 both（通孔），SMD 仍按顶层/底层', () => {
+  const out = padsForPlan([
+    { desig: 'J2', pin: '1', x: 0, y: 0, w: 20, h: 20, rot: 0, layer: 12, tht: false, holeDia: 36, net: 'GND' },
+    { desig: 'U1', pin: '1', x: 0, y: 0, w: 10, h: 10, rot: 0, layer: 1, tht: false, holeDia: 0, net: '' },
+    { desig: 'R1', pin: '1', x: 0, y: 0, w: 10, h: 10, rot: 0, layer: 2, tht: false, holeDia: 0, net: 'SIG' },
+  ], { nets: [] })
+  assert.equal(out[0].layer, 'both')
+  assert.equal(out[0].holeDia, 36)
+  assert.equal(out[1].layer, 1)
+  assert.equal(out[2].layer, 2)
+})
+
+test('P5 统计自洽：edges/routedEdges/unroutedEdges/netStats 对得上', () => {
+  const pads = [
+    pad('A', 0, 0), pad('A', 300, 0), pad('B', 0, 100), pad('B', 300, 100),
+    pad('3V3', 0, 200), pad('3V3', 300, 200), pad('3V3', 600, 200),
+  ]
+  const r = planRoutes({ pads, outline: { points: [[-100, -100], [-100, 300], [700, 300], [700, -100]] } })
+  const sum = (k) => r.stats.netStats.reduce((n, s) => n + s[k], 0)
+  assert.equal(r.stats.edges, sum('edges'))
+  assert.equal(r.stats.routedEdges, sum('routed'))
+  assert.equal(r.stats.unroutedEdges, r.stats.edges - r.stats.routedEdges)
+  assert.equal(r.stats.edges, 4, 'A:1 + B:1 + 3V3:2')
+  assert.equal(r.stats.routedEdges + r.unrouted.length, r.stats.edges)
+  // 默认 10mil 信号线，电源网默认 15mil（细间距缩颈只影响细间距焊盘）
+  assert.equal(r.stats.netStats.find((s) => s.net === 'A').widthMil, DEFAULT_TRACK_MIL)
+  assert.equal(r.stats.netStats.find((s) => s.net === '3V3').widthMil, POWER_TRACK_MIL)
+})

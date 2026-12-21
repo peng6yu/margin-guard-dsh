@@ -1,0 +1,191 @@
+{
+  "part": "C2877863",
+  "manufacturer_part": "TLV75518PDBVR",
+  "category": "线性稳压器(ldo)",
+  "manufacturer": "TI(德州仪器)",
+  "package": "SOT-23-5",
+  "datasheet_file": "data/datasheets/C2877863.pdf",
+  "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/tlv755p.pdf",
+  "parameters": {
+    "output_configuration": {
+      "value": "正极",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Output Configuration",
+        "excerpt": "正极"
+      }
+    },
+    "voltage_supply": {
+      "value": "5.5V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "5.5V"
+      }
+    },
+    "output_voltage": {
+      "value": "1.8V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Output Voltage",
+        "excerpt": "1.8V"
+      }
+    },
+    "output_current": {
+      "value": "500mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Output Current",
+        "excerpt": "500mA"
+      }
+    },
+    "power_supply_rejection_ratio_psrr": {
+      "value": "46dB@(100kHz)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Power Supply Rejection Ratio (PSRR)",
+        "excerpt": "46dB@(100kHz)"
+      }
+    },
+    "voltage_dropout": {
+      "value": "380mV@(500mA)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Voltage Dropout",
+        "excerpt": "380mV@(500mA)"
+      }
+    },
+    "standby_current": {
+      "value": "33uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "standby current",
+        "excerpt": "33uA"
+      }
+    },
+    "noise": {
+      "value": "71.5uVrms",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Noise",
+        "excerpt": "71.5uVrms"
+      }
+    },
+    "features": {
+      "value": "内置软启动；输入欠压保护；使能控制；短路保护；过流保护；输出放电；热关断",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "内置软启动；输入欠压保护；使能控制；短路保护；过流保护；输出放电；热关断"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃@(Tj)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃@(Tj)"
+      }
+    },
+    "output_type": {
+      "value": "固定",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Output Type",
+        "excerpt": "固定"
+      }
+    },
+    "number_of_outputs": {
+      "value": "1",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2877863（TLV75518PDBVR）",
+        "page": null,
+        "table": "Number of Outputs",
+        "excerpt": "1"
+      }
+    },
+    "vin_abs_max": {
+      "value": 6.0,
+      "unit": "V",
+      "source": {
+        "doc": "TLV75518 datasheet",
+        "page": 4,
+        "quote": "§5.1 Supply voltage, VIN −0.3 … 6.0 V"
+      }
+    }
+  },
+  "pins": {
+    "IN": {
+      "number": "1"
+    },
+    "GND": {
+      "number": "2"
+    },
+    "EN": {
+      "number": "3"
+    },
+    "NC": {
+      "number": "4"
+    },
+    "OUT": {
+      "number": "5"
+    }
+  },
+  "price": {
+    "stock": 255,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 1.2379
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 0.979
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 0.868
+      },
+      {
+        "from": 500,
+        "to": -1,
+        "cny": 0.6987
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C2877863",
+    "fetched_at": "2026-12-16T05:56:16.859Z"
+  },
+  "datasheet_pulled_at": "2026-12-16T06:16:36.218Z"
+}

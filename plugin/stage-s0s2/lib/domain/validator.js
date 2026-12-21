@@ -1,10 +1,22 @@
 /**
- * S1 draft checks and the 13 S2 lock checks.
+ * S1 draft checks and the 24 S2 lock checks（21 硬 / 3 软：8b、15、20）.
  *
  * Ported check-for-check from the locked-in rules (docs/S1-方案草案.md §4.2,
- * docs/S2-锁定内容标准.md §5). Hardness is deliberate: only 8b is soft. The
- * rest gate the lock, because a wrong number locked once is trusted forever.
+ * docs/S2-锁定内容标准.md §5，以及 docs/设计/检查清单.md §四 里 S2 生效的两条：
+ * 18.net_members_defined / 20.sheet_binding). Hardness is deliberate: 8b / 15 / 20
+ * 是软项，其余都闸住锁定——锁进去的错数字之后会被当成事实信任。
+ *
+ * 四态（docs/设计/检查清单.md §一，本文件最硬的规则）：每条检查落在且只落在
+ * `pass` / `fail` / `skipped` / `undetermined` 之一：
+ *   - `pass`            查过，没问题；
+ *   - `fail`            查过，有问题（硬项挡锁；软项用户确认后可放行）；
+ *   - `skipped`         这类板**没有**这项数据，没查（不算失败，也不算通过）；
+ *   - `undetermined`    **该查但缺数据**，无法判定（硬项，视同失败——不能锁）。
+ * `skipped` 只对"板型专属"检查成立：没有电源树报 8a/8b skipped，没有块报
+ * 10/13a/13b/13c skipped。数据存在但残缺，那是 fail 或 undetermined。
+ * `ok` 保留给旧调用方：skipped → ok:true，undetermined → ok:false，verdict 才是判据。
  */
+import { derivationProblems } from './derivation.js'
 import {
   DEVICE_FACT_SOURCES,
   SCHEMA_VERSION,
@@ -18,8 +30,36 @@ import { acceptanceMessage, acceptanceProblems } from './acceptance.js'
 import { electricalSafetyCheck } from './electrical.js'
 import { USER_SOURCES } from './decisions.js'
 
-function result(id, ok, message, details = [], hard = true, inputs = null) {
-  return { id, ok, message, details, hard, inputs }
+/**
+ * 一条检查结果。
+ *
+ * `verdict` 是第七个参数，缺省由 `ok` 推出（ok → pass，否则 fail）；只有
+ * "没查"与"查不了"两种情形需要显式给，用下面的 `skipped()` / `undetermined()`。
+ * `ok` 继续输出，因为面板与 store 的旧代码读它；但 `ok` 单独不足以表达四态，
+ * 新代码请读 `verdict`。
+ */
+function result(id, ok, message, details = [], hard = true, inputs = null, verdict = null) {
+  return { id, ok, message, details, hard, inputs, verdict: verdict ?? (ok ? 'pass' : 'fail') }
+}
+
+/**
+ * 板型专属检查遇到"没有这类数据"：没有电源树、没有块。
+ *
+ * ok 保持 true 是为了不打断只读 `ok` 的旧调用方；`verdict: 'skipped'` 才是真相：
+ * 这条**没查过**，不能算通过（面板与汇总按 skipped 单独呈现）。
+ */
+function skipped(id, message, details = [], hard = true, inputs = null) {
+  return result(id, true, message, details, hard, inputs, 'skipped')
+}
+
+/**
+ * 该查但缺数据：没有器件库、没有快照清单。
+ *
+ * ok:false + verdict:'undetermined'——`summarize()` 把硬项 undetermined 计入
+ * hard_failures，所以"缺数据"锁不住；但 message 说的是缺什么，不是"越界"。
+ */
+function undetermined(id, message, details = [], hard = true, inputs = null) {
+  return result(id, false, message, details, hard, inputs, 'undetermined')
 }
 
 /**
@@ -27,7 +67,7 @@ function result(id, ok, message, details = [], hard = true, inputs = null) {
  *
  * "可追溯"如果只做到"出处写了页码"，用户看到一条 fail 仍然不知道它用了哪些值、
  * 哪些出处。这里给每条检查附 `inputs`：这条结论读了 spec 的哪些路径。
- * 没有 inputs 的检查项不满足 R-T1（见 test/traceability.test.js 的棘轮）。
+ * 没有 inputs 的检查项不满足 R-T1（见 test/validate-lock-contract.test.js 的检查组）。
  *
  * 只记路径，不记值——值会变，路径不会。
  */
@@ -68,8 +108,14 @@ export function followupProblems(spec) {
   return problems
 }
 
+/**
+ * 草案期"挡写入"的检查：硬项里 fail 或 undetermined。
+ *
+ * 与 `summarize()` 同一判据，只是草案期没有软项确认这一步。`skipped` 不算失败
+ * （没查不等于错），`undetermined` 算（缺数据不能当通过）。
+ */
 export function draftBlockingFailures(checks) {
-  return checks.filter(check => check.hard && !check.ok)
+  return checks.filter(check => check.hard && (check.verdict === 'fail' || check.verdict === 'undetermined'))
 }
 
 /** Draft-level checks: lenient except structure and device-fact source. */
@@ -106,7 +152,11 @@ export function validateDraft(maybeSpec) {
   if (!String(spec.goal?.raw ?? '').trim()) problems.push('goal.raw 为空')
   // 被 asArrays 规范化掉的字段要报出来——静默修好等于把问题藏起来。
   for (const key of badTypeFields(maybeSpec)) problems.push(`${key}: 应为数组，实际是 ${typeof maybeSpec[key]}`)
-  checks.push(result('draft.structure', problems.length === 0, problems.length ? '结构非法' : '结构合法', problems))
+  checks.push(result('draft.structure', problems.length === 0, problems.length ? '结构非法' : '结构合法', problems, true, {
+    schema_version: spec.schema_version ?? null,
+    goal_raw: Boolean(String(spec.goal?.raw ?? '').trim()),
+    bad_array_fields: badTypeFields(maybeSpec),
+  }))
 
   // 只查"设计值"这一类：器件事实有 check 5/6 管，价格有快照规则管。
   // 原先只查 power_tree.rails，于是 S0 写的 constraints / acceptance 从不受检——
@@ -134,7 +184,8 @@ export function validateDraft(maybeSpec) {
     if (hasValue) missingSource.push(`${path}: 有数值但缺 source`)
   }
   checks.push(result('draft.source_present', missingSource.length === 0,
-    missingSource.length ? `${missingSource.length} 处有值缺来源` : '所有数值带来源', missingSource, false))
+    missingSource.length ? `${missingSource.length} 处有值缺来源` : '所有数值带来源', missingSource, false,
+    { paths: missingSource.map(line => line.split(':')[0]) }))
 
   const illegal = []
   for (const { part, name, param } of iterPartParams(spec)) {
@@ -142,7 +193,8 @@ export function validateDraft(maybeSpec) {
       illegal.push(`${part.desig}.${name}: ${param.source}（器件事实只允许 datasheet / cli_library）`)
     }
   }
-  checks.push(result('draft.device_fact_source', illegal.length === 0, illegal.length ? '器件事实来源非法' : '器件事实来源合法', illegal))
+  checks.push(result('draft.device_fact_source', illegal.length === 0, illegal.length ? '器件事实来源非法' : '器件事实来源合法', illegal, true,
+    { parts: (spec.parts ?? []).map((part, index) => part?.desig ?? `parts.${index}`) }))
 
   const weak = []
   for (const entry of spec.unresolved ?? []) {
@@ -151,7 +203,8 @@ export function validateDraft(maybeSpec) {
       if (!String(branch.effect ?? '').trim()) weak.push(`${entry.path}/${branch.if}: 缺 effect`)
     }
   }
-  checks.push(result('draft.unresolved_branches', weak.length === 0, weak.length ? '待定项分支不全' : '待定项都有分支', weak, false))
+  checks.push(result('draft.unresolved_branches', weak.length === 0, weak.length ? '待定项分支不全' : '待定项都有分支', weak, false,
+    { unresolved: (spec.unresolved ?? []).map(entry => entry?.path ?? null) }))
 
   const dangling = []
   const rails = spec.power_tree?.rails ?? {}
@@ -167,10 +220,12 @@ export function validateDraft(maybeSpec) {
       dangling.push(`实例 ${instance.desig} 引用了未定义的块 ${instance.block}`)
     }
   }
-  checks.push(result('draft.references', dangling.length === 0, dangling.length ? '存在悬空引用' : '引用完整', dangling))
+  checks.push(result('draft.references', dangling.length === 0, dangling.length ? '存在悬空引用' : '引用完整', dangling, true,
+    { power_tree: 'power_tree.rails', blocks: 'blocks.instances' }))
 
   const followupGaps = followupProblems(spec)
-  checks.push(result('draft.followups', followupGaps.length === 0, followupGaps.length ? '待办项描述不全' : '待办项描述完整', followupGaps, false))
+  checks.push(result('draft.followups', followupGaps.length === 0, followupGaps.length ? '待办项描述不全' : '待办项描述完整', followupGaps, false,
+    { followups: (spec.followups ?? []).map(item => item?.what ?? null) }))
 
   return checks
 }
@@ -216,6 +271,337 @@ function checkPowerTreeOrder(rails) {
     if (rail.kind !== 'input' && !rail.vin) details.push(`${name}: kind=${rail.kind} 但缺 vin`)
   }
   return details
+}
+
+/**
+ * 位号索引：`parts[]` 里登记的位号（去空白）。重复登记由 13b 管，这里只取第一份。
+ */
+function partIndex(spec) {
+  const map = new Map()
+  for (const part of spec.parts ?? []) {
+    if (part === null || typeof part !== 'object') continue
+    const desig = String(part.desig ?? '').trim()
+    if (desig && !map.has(desig)) map.set(desig, part)
+  }
+  return map
+}
+
+/**
+ * 一个器件可用于校验网络成员的引脚键集合；`null` 表示"未录 pins"。
+ *
+ * 返回 `null` 而不是空集合，是因为两者含义不同：
+ *   - `null`（`pins` 缺失 / 不是对象 / 空对象）→ S2 允许还没录脚，**跳过**；
+ *   - 非空集合 → 录了脚，网络成员引用的键必须在这个集合里。
+ * 数据契约 §四 4.2：`pins` 的键在多脚 IC 上是脚名（`VIN`/`SW`），两脚件是
+ * `"1"`/`"2"`；`nets[].members[].pin` 用的是**这个键，不是脚号**（脚号在
+ * `pins.<键>.number`）。
+ */
+function pinKeys(part) {
+  const pins = part?.pins
+  if (pins === null || typeof pins !== 'object' || Array.isArray(pins)) return null
+  const keys = Object.keys(pins)
+  return keys.length ? new Set(keys) : null
+}
+
+/**
+ * 接线层成员是否真实存在（检查 `18.net_members_defined`，S2 生效，硬项）。
+ *
+ * 数据契约 §五「跨层绑定」：
+ *   - 每个成员的 `desig` 必须在 `parts[]` 存在；
+ *   - 每个成员的 `pin` 必须在该器件的 `pins` 里定义过——未录 `pins` 的器件跳过。
+ *
+ * 跳过不是"通过"：它只说明 S2 阶段这条数据还没到（录脚是 S3 的事，见 17）。
+ * 所以这里对未录 pins 的器件既不报错也不计入任何"已核对"数。
+ */
+export function checkNetMembers(spec) {
+  const details = []
+  const parts = partIndex(spec)
+  const nets = Array.isArray(spec.nets) ? spec.nets : []
+  // 全量先扫一遍 `parts[]`：「有型号但缺 pins」不能只在被网络引用时才报
+  // （否则一个没接线的位可以带着型号静默锁过去——§5.4 要堵的正是这个）。
+  for (const part of parts.values()) {
+    const desig = String(part.desig ?? '').trim() || '(无位号)'
+    if (String(part.part_number ?? '').trim() && !pinKeys(part)) {
+      details.push(`${desig} 有型号但缺 pins，不能判成员是否成立`)
+    }
+  }
+  for (const net of nets) {
+    if (net === null || typeof net !== 'object') continue
+    const name = String(net.name ?? '').trim() || '(未命名网络)'
+    const members = Array.isArray(net.members) ? net.members : []
+    for (const member of members) {
+      if (member === null || typeof member !== 'object') continue
+      const desig = String(member.desig ?? '').trim()
+      const pin = String(member.pin ?? '').trim()
+      if (!desig) {
+        details.push(`${name}: 成员缺 desig`)
+        continue
+      }
+      const part = parts.get(desig)
+      if (!part) {
+        details.push(`${name}: 成员 ${desig} 不在 parts[]`)
+        continue
+      }
+      const keys = pinKeys(part)
+      if (!keys) {
+        // 没有 part_number 的位还停在"只写要求"的 S2 合法态，跳过
+        // （有 part_number 缺 pins 的情形上面已全量报过）。
+        continue
+      }
+      if (!pin) {
+        details.push(`${name}: ${desig} 的成员没写 pin`)
+        continue
+      }
+      if (!keys.has(pin)) details.push(`${name}: ${desig}.${pin} 未在 pins 里定义`)
+    }
+  }
+  return details
+}
+
+/**
+ * 网络层不变量（并入 `9.net_names`，硬项）：数据契约 §五「层内不变量」。
+ *
+ * 可判定的三条：
+ *   - `global` 网络名全板唯一；
+ *   - 每条网络的成员数 ≥2，只有 1 个时必须 `allow_single: true`；
+ *   - 与 `power_tree.rails` 同名的网络是电源轨，`scope` 必须是 `global`。
+ *
+ * 第四条「`global` 网络若同名是电源轨，必须在 `power_tree.rails` 里」在纯字符串
+ * 层面不可判定——一个叫 `SW_5V` 的 global 网络可以是电源轨，也可以是开关节点。
+ * 所以只在**能把"是电源轨"证出来**的时候判它：某实例的 `rail` 类型端口连到这条
+ * global 网络，却没有在 `power_tree.rails` 里登记（`checkNets` 从端口一侧也会
+ * 报同一条，两边合起来才说明"这条线被当电源用，但电源树里没有它"）。
+ */
+export function checkNetContract(spec) {
+  const details = []
+  const rails = spec.power_tree?.rails ?? {}
+  const nets = Array.isArray(spec.nets) ? spec.nets : []
+
+  const railTargets = new Set()
+  const definitions = spec.blocks?.definitions ?? {}
+  for (const instance of spec.blocks?.instances ?? []) {
+    const definition = definitions[instance?.block]
+    if (!definition) continue
+    for (const [port, net] of Object.entries(instance.port_map ?? {})) {
+      if (String(definition.ports?.[port] ?? '').trim().toLowerCase() === 'rail') railTargets.add(String(net))
+    }
+  }
+
+  const globals = new Set()
+  for (const net of nets) {
+    if (net === null || typeof net !== 'object') continue
+    const name = String(net.name ?? '').trim()
+    if (!name) {
+      details.push('存在没有 name 的网络')
+      continue
+    }
+    const rawScope = String(net.scope ?? '').trim()
+    const scope = rawScope || 'local'
+    if (rawScope && scope !== 'global' && scope !== 'local') {
+      details.push(`${name}: scope=${rawScope}（只允许 global / local）`)
+    }
+    if (scope === 'global') {
+      if (globals.has(name)) details.push(`global 网络 ${name} 重名（全板唯一）`)
+      globals.add(name)
+    }
+    const members = Array.isArray(net.members) ? net.members : []
+    if (members.length < 2 && net.allow_single !== true) {
+      details.push(`${name}: 只有 ${members.length} 个成员，需 allow_single: true`)
+    }
+    if (rails[name] && scope !== 'global') {
+      details.push(`${name}: 与电源轨同名，scope 应为 global`)
+    } else if (!rails[name] && scope === 'global' && railTargets.has(name)) {
+      details.push(`${name}: 被实例的电源端口连到，但不在 power_tree.rails 里`)
+    }
+  }
+  return details
+}
+
+/**
+ * 分区层绑定（检查 `20.sheet_binding`，S2 生效，**软项**）。
+ *
+ * 为什么软：docs/设计/检查清单.md §四 把"分区层缺页划分"判为软警告——页没分好
+ * 会让出图难读，但不会让数字变错；而 18 那种"线接到不存在的脚"是真错，必须硬拦。
+ *
+ * 数据契约 §三「层内不变量」：
+ *   - 页名全板唯一；
+ *   - `instances[]` 里每个位号都在 `parts[]` 里存在；
+ *   - 一个位号只属于一页（`instances` 之并不得有重复）；
+ *   - 每个实例必须属于一页（§3.2：单页板也要写 `sheets[]`，靠 `instances` 或
+ *     `parts[].sheet` 绑定）。
+ *
+ * 2026-12-13 收紧：只要有 `parts[]`（或块实例）却没写 `sheets[]`，
+ * 就报"缺少 sheets[]"（软项，用户确认后可锁定）。页归属只对 `parts[]` 位号成立。旧版只在"已有页引用但没声明页"
+ * 时报，纯缺失静默放行——那让 G3 的四态名存实亡：一条从没查过的检查顶着"通过"。
+ */
+export function checkSheetBinding(spec) {
+  const details = []
+  const parts = partIndex(spec)
+  const instances = spec.blocks?.instances ?? []
+  const sheets = Array.isArray(spec.sheets) ? spec.sheets : []
+
+  // 页引用：spec 里已经写了"某个东西在某一页"的证据。
+  const pageRefs = []
+  for (const part of spec.parts ?? []) {
+    const declared = String(part?.sheet ?? '').trim()
+    if (declared) pageRefs.push(`${part.desig ?? '?'}.sheet=${declared}`)
+  }
+  for (const [index, fn] of (spec.functions ?? []).entries()) {
+    const declared = String(fn?.sheet ?? '').trim()
+    if (declared) pageRefs.push(`functions.${index}.sheet=${declared}`)
+  }
+  for (const itf of spec.interfaces ?? []) {
+    for (const declared of itf?.sheets ?? []) {
+      if (String(declared ?? '').trim()) pageRefs.push(`interfaces.${itf.name ?? '?'}.sheets=${declared}`)
+    }
+  }
+
+  if (sheets.length === 0) {
+    // 既没有可绑定的对象（没有器件也没有实例）→ 这条不适用（由调用方报 skipped）。
+    if (parts.size === 0 && instances.length === 0) return details
+    // 有可绑定的对象却没有 `sheets[]`：**报**（2026-12-13 收紧）。
+    //
+    // 数据契约 §3.2 的原话是"单页板也要写 `sheets[]`"。旧版在"通篇没提过页"时
+    // 静默放行，理由是 lockDraft 默认不接受软项、而存量夹具都是没有 sheets 的
+    // 最小 spec——那等于为了让夹具过而放宽判据。现在按规矩报：软项，用户确认
+    // 后仍可锁定（acceptSoft），但"通过"必须是真的核对过。
+    //
+    // 位号清单给出"哪些东西在等一页"，人不必回翻 spec 才知道缺谁的页。
+    // 位号清单只列 parts[]：`sheets[].instances` 的位号必须属于 parts[]（数据契约 §三），
+    // 块实例位号（如 PWR1）不是器件位号，进不了页，也就不该在这里点名。
+    const desigs = [...parts.keys()]
+    const shown = desigs.slice(0, 6).join(', ')
+    details.push(`缺少 sheets[]：单页板也要写一页（已有位号：${shown}${desigs.length > 6 ? ' …' : ''}）`)
+    // 有页引用却没有 `sheets[]`：引用悬空，单独再报一条（旧判定保留）。
+    if (pageRefs.length > 0) {
+      details.push(`已有页引用：${pageRefs.slice(0, 5).join(', ')}${pageRefs.length > 5 ? ' …' : ''}`)
+    }
+    return details
+  }
+
+  const pageNames = new Set()
+  const owner = new Map()
+  for (const sheet of sheets) {
+    if (sheet === null || typeof sheet !== 'object') continue
+    const name = String(sheet.name ?? '').trim()
+    if (!name) {
+      details.push('存在没有 name 的页')
+      continue
+    }
+    if (pageNames.has(name)) details.push(`页名 ${name} 重复（页名全板唯一）`)
+    pageNames.add(name)
+    for (const raw of Array.isArray(sheet.instances) ? sheet.instances : []) {
+      const desig = String(raw ?? '').trim()
+      if (!desig) continue
+      if (!parts.has(desig)) details.push(`页 ${name}: 位号 ${desig} 不在 parts[]`)
+      if (!owner.has(desig)) owner.set(desig, [])
+      const pages = owner.get(desig)
+      if (!pages.includes(name)) pages.push(name)
+    }
+  }
+
+  for (const [desig, pages] of owner) {
+    if (pages.length > 1) details.push(`${desig} 同时出现在多页：${pages.join(' / ')}`)
+  }
+
+  const unbound = []
+  for (const [desig, part] of parts) {
+    const declared = String(part.sheet ?? '').trim()
+    const pages = owner.get(desig) ?? []
+    if (declared && !pageNames.has(declared)) details.push(`${desig}: sheet=${declared} 不在 sheets[] 里`)
+    if (declared && pages.length > 0 && !pages.includes(declared)) {
+      details.push(`${desig}: parts[].sheet=${declared} 与 sheets[].instances（${pages.join(' / ')}）不一致`)
+    }
+    if (!declared && pages.length === 0) unbound.push(desig)
+  }
+  // 块实例（blocks.instances[].desig）不是器件位号：它没有自己的页，页归属由
+  // 实例化出来的 parts 承担。这里不再把块实例当"未归页"报，否则 sheets.instances
+  // 永远不可能合法地接收它（它不是 parts → 又会报"不在 parts[]"），判据自相矛盾。
+  if (unbound.length > 0) {
+    details.push(`未归页的实例：${[...new Set(unbound)].join(', ')}（每个实例必须属于一页）`)
+  }
+  return details
+}
+
+/**
+ * 电压解析：接受 5 / "5" / "5V" / "3.3V"；解析不了返回 null（跳过，不猜）。
+ */
+function parseVoltage(raw) {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null
+  if (typeof raw !== 'string') return null
+  const match = raw.trim().match(/^(-?\d+(?:\.\d+)?)\s*(kV|V|mV)?$/i)
+  if (!match) return null
+  const value = Number(match[1])
+  const unit = (match[2] ?? 'V').toLowerCase()
+  if (!Number.isFinite(value)) return null
+  return unit === 'mv' ? value / 1000 : unit === 'kv' ? value * 1000 : value
+}
+
+/**
+ * 21.rail_voltage_consistency（S2 硬项）：电源轨的电压窗口必须自洽。
+ *
+ * 这是拓扑级检查，不依赖器件库：只看用户声明的 `vout/vmin/vmax`。
+ * 判据：三者都是数；vmin ≤ vout ≤ vmax；vout > 0。形如 `{vmin: 3.45, vout: 3.3}` 却不给
+ * `vmax` 的写法不报错（缺的就不判），但一旦给了就必须自洽——否则 S1/S2 的
+ * 上电顺序、接口电平比较都建立在错窗口上。
+ */
+export function checkRailVoltage(spec) {
+  const rails = spec.power_tree?.rails
+  if (rails === null || typeof rails !== 'object' || Object.keys(rails).length === 0) return null
+  const details = []
+  for (const [name, rail] of Object.entries(rails)) {
+    if (rail === null || typeof rail !== 'object' || Array.isArray(rail)) {
+      details.push(`${name}: 电源轨不是对象`)
+      continue
+    }
+    if (rail.vout != null && (typeof rail.vout !== 'number' || !Number.isFinite(rail.vout) || rail.vout <= 0)) {
+      details.push(`${name}: vout=${JSON.stringify(rail.vout)} 不是正数`)
+      continue
+    }
+    const hasWindow = rail.vmin != null || rail.vmax != null
+    if (!hasWindow) continue
+    const vmin = rail.vmin == null ? null : Number(rail.vmin)
+    const vmax = rail.vmax == null ? null : Number(rail.vmax)
+    if (vmin !== null && (!Number.isFinite(vmin))) details.push(`${name}: vmin 不是数`)
+    if (vmax !== null && (!Number.isFinite(vmax))) details.push(`${name}: vmax 不是数`)
+    if (vmin !== null && vmax !== null && vmin > vmax) details.push(`${name}: vmin ${vmin} > vmax ${vmax}`)
+    if (vmin !== null && rail.vout != null && rail.vout < vmin) details.push(`${name}: vout ${rail.vout} < vmin ${vmin}`)
+    if (vmax !== null && rail.vout != null && rail.vout > vmax) details.push(`${name}: vout ${rail.vout} > vmax ${vmax}`)
+  }
+  return details
+}
+
+/**
+ * 22.interface_level_mismatch（S2 硬项）：对外接口声明的电平必须落在它所连电源轨的窗口内。
+ *
+ * 这是拓扑级检查，不依赖器件库：接口 `voltage`（数或 "3.3V"）与同名全局网络的
+ * 电源轨（`power_tree.rails[网络名].vout/vmin/vmax`）比较。找不到同名电源轨的连接
+ * 不算错（可能只是信号线），计入"看过但无法判"，整条检查在无任何可比对时 skipped。
+ * 这正是 3.3V 逻辑直接挂 5V 导轨那类接错的结构闸。
+ */
+export function checkInterfaceLevels(spec) {
+  const interfaces = Array.isArray(spec.interfaces) ? spec.interfaces : []
+  if (interfaces.length === 0) return null
+  const rails = spec.power_tree?.rails && typeof spec.power_tree.rails === 'object' ? spec.power_tree.rails : {}
+  const details = []
+  let compared = 0
+  for (const iface of interfaces) {
+    if (iface === null || typeof iface !== 'object') continue
+    const level = parseVoltage(iface.voltage)
+    if (level == null) continue
+    const pins = Array.isArray(iface.pins) ? iface.pins : []
+    for (const pin of pins) {
+      const rail = rails[String(pin)]
+      if (!rail || typeof rail.vout !== 'number' || !Number.isFinite(rail.vout)) continue
+      const lo = typeof rail.vmin === 'number' ? rail.vmin : rail.vout * 0.9
+      const hi = typeof rail.vmax === 'number' ? rail.vmax : rail.vout * 1.1
+      compared += 1
+      if (level < lo - 1e-9 || level > hi + 1e-9) {
+        details.push(`${iface.name ?? '(未命名接口)'}: 声明 ${level}V 不在 ${pin} 轨窗口 [${lo}, ${hi}]`)
+      }
+    }
+  }
+  return { details, compared }
 }
 
 function checkNets(spec) {
@@ -375,17 +761,170 @@ export function reverseCheckProblems(spec, reverseCheck = null) {
   return problems
 }
 
-/** The 13 S2 lock checks. `manifest` is what makes check 11 answerable. */
-export function validateLock(maybeSpec, manifest = null, reverseCheck = null, library = null) {
+/**
+ * The 24 S2 lock checks（21 硬 / 3 软：8b、15、20）。
+ *
+ * `manifest` 是 check 11 能回答的前提：没有它就 `undetermined`，不是 `fail`。
+ * `library` 是 check 16 的前提：没有器件库同样 `undetermined`。
+ *
+ * 每条都带 `verdict`（pass / fail / skipped / undetermined）与 `inputs`
+ * （结论依赖的字段路径）。板型专属项在没有对应数据时是 `skipped`：
+ * 没有 `power_tree.rails` → 8a/8b；没有 `blocks.instances` → 10/13a/13b/13c；
+ * 还没有任何器件/实例 → 20。`skipped` 不计入失败，但也不冒充通过。
+ */
+/**
+ * S3 引脚事实的枚举（数据契约 §4.2，2026-12-14 定）。
+ *
+ * `nc` 是"未连接"的显式声明：19 要求"每脚有去处"，NC 不能靠"没写"表示，
+ * 必须写成 `pins.<键>.kind: "nc"`。`test_point` / `connector` 走 footprint 档。
+ */
+export const PIN_KINDS = new Set(['power', 'io', 'passive', 'nc', 'test_point', 'connector'])
+const FOOTPRINT_OK_KINDS = new Set(['passive', 'nc', 'test_point', 'connector'])
+const PIN_DETAIL_KEYS = ['doc', 'page', 'table', 'excerpt']
+
+/** `pins` 是对象而不是数组；空/缺失返回 []。 */
+function partPins(part) {
+  const pins = part?.pins
+  return pins && typeof pins === 'object' && !Array.isArray(pins) ? Object.entries(pins) : []
+}
+
+/**
+ * 17.pin_coverage（S3，硬）：说了型号就必须有脚，而且脚必须有出处。
+ *
+ * 两档出处（检查清单 §4.2）：
+ *   - 多脚 IC（含 power / io 脚的器件）：`source: "datasheet"` + 四要素 + snapshot；
+ *   - 两脚无源件 / test_point / connector：`source: "footprint"` + 封装名。
+ * 17 自带四要素校验，不复用 6（6 的数据面不遍历 `pins`）。
+ * 没有 part_number 的位号不归 17 管（25 在 S3 结束时挡），S2 允许只有 requirement。
+ */
+function checkPinCoverage(spec) {
+  const gaps = []
+  for (const part of spec.parts ?? []) {
+    const desig = part?.desig ?? '?'
+    if (String(part?.part_number ?? '').trim() === '') continue
+    const pins = partPins(part)
+    if (pins.length === 0) {
+      gaps.push(`${desig} 有型号 ${part.part_number} 却没有 pins`)
+      continue
+    }
+    const keys = pins.map(([key]) => key)
+    const footprintOnly = pins.every(([, pin]) => FOOTPRINT_OK_KINDS.has(pin?.kind))
+    if (footprintOnly && keys.length === 2 && keys.slice().sort().join(',') !== '1,2') {
+      gaps.push(`${desig} 是两脚件，pins 键必须用 "1"/"2"（现在是 ${keys.join(' / ')}）`)
+    }
+    for (const [key, pin] of pins) {
+      if (pin === null || typeof pin !== 'object' || Array.isArray(pin)) {
+        gaps.push(`${desig}.${key} 不是对象`)
+        continue
+      }
+      if (pin.number === undefined || pin.number === null || String(pin.number).trim() === '') {
+        gaps.push(`${desig}.${key} 缺 number`)
+      }
+      if (!PIN_KINDS.has(pin.kind)) {
+        gaps.push(`${desig}.${key}.kind 非法：${pin.kind ?? '缺失'}（允许 ${[...PIN_KINDS].join(' / ')}）`)
+      }
+      if (pin.source === 'datasheet') {
+        const missing = PIN_DETAIL_KEYS.filter(k => !String(pin.detail?.[k] ?? '').trim())
+        if (!String(pin.snapshot ?? '').trim()) missing.push('snapshot')
+        if (missing.length > 0) gaps.push(`${desig}.${key} 出处缺 ${missing.join(' / ')}（datasheet 要四要素 + snapshot）`)
+      } else if (pin.source === 'footprint') {
+        if (!FOOTPRINT_OK_KINDS.has(pin.kind)) {
+          gaps.push(`${desig}.${key} 是 ${pin.kind ?? '缺失'} 脚，出处必须是 datasheet，不能用 footprint`)
+        }
+        if (!String(pin.footprint ?? '').trim()) gaps.push(`${desig}.${key} footprint 档缺 footprint 名`)
+      } else {
+        gaps.push(`${desig}.${key}.source 必须是 datasheet 或 footprint（现在是 ${pin.source ?? '缺失'}）`)
+      }
+    }
+  }
+  return gaps
+}
+
+/**
+ * 19.pin_used（S3，硬）：录了的脚必须有去处，NC 必须显式声明。
+ *
+ * 判据是 `nets[].members[].pin` 用的是 `pins` 的键（不是脚号）。
+ * 没有 pins 的位号不归 19 管（17 会挡）；nets 为空时，凡是有脚的位号都会被抓。
+ */
+function checkPinUsed(spec) {
+  const members = new Map()
+  for (const net of spec.nets ?? []) {
+    for (const member of net?.members ?? []) {
+      if (!member?.desig || member.pin === undefined || member.pin === null) continue
+      if (!members.has(member.desig)) members.set(member.desig, new Set())
+      members.get(member.desig).add(String(member.pin))
+    }
+  }
+  const gaps = []
+  for (const part of spec.parts ?? []) {
+    const pins = partPins(part)
+    if (pins.length === 0) continue
+    for (const [key, pin] of pins) {
+      if (pin?.kind === 'nc') continue
+      if (!members.get(part?.desig)?.has(String(key))) {
+        gaps.push(`${part?.desig}.${key} 还没接到任何网络，也没有声明 NC`)
+      }
+    }
+  }
+  return gaps
+}
+
+/**
+ * 25.part_selected（S3，硬）：S3 结束时每个位号都必须有型号。
+ *
+ * 为什么单列而不是塞进 17：17 的前提是"已经有型号"（S2 允许没有），
+ * 若让 17 无条件要求型号，S2 锁定就会被它挡（S3 才选型）。13c 只在有块时
+ * 覆盖"未选型位"，单页无块板因此空过——25 把这条对所有板型补上。
+ */
+function checkPartSelected(spec) {
+  const gaps = []
+  for (const part of spec.parts ?? []) {
+    if (String(part?.part_number ?? '').trim() === '') {
+      gaps.push(`${part?.desig ?? '?'} 还没有型号（只有 requirement）`)
+    }
+  }
+  return gaps
+}
+
+export function validateLock(maybeSpec, manifest = null, reverseCheck = null, library = null, options = {}) {
   const spec = asArrays(maybeSpec)
   const checks = []
   const rails = spec.power_tree?.rails ?? {}
+  // 板型专属检查的"有没有这类数据"判据，只在这里算一次：
+  // 没有电源树 → 8a/8b skipped；没有块实例 → 10/13a/13b/13c skipped。
+  // 空对象与缺失同义（`emptySpec()` 就带着 `rails: {}`）。
+  const noRails = rails === null || typeof rails !== 'object' || Object.keys(rails).length === 0
+  const instances = Array.isArray(spec.blocks?.instances) ? spec.blocks.instances : []
+  const noInstances = instances.length === 0
 
   const versionOk = spec.schema_version === SCHEMA_VERSION
-  checks.push(result('1.schema_version', versionOk, `schema_version=${spec.schema_version}${versionOk ? '' : `，期望 ${SCHEMA_VERSION}`}`))
+  checks.push(result(
+    '1.schema_version',
+    versionOk,
+    `schema_version=${spec.schema_version}${versionOk ? '' : `，期望 ${SCHEMA_VERSION}`}`,
+    [],
+    true,
+    ['schema_version'],
+  ))
 
-  const blocking = (spec.architecture ?? []).filter(node => node.blocking && node.state === 'unresolved').map(node => node.path)
-  checks.push(result('2.blocking_architecture', blocking.length === 0, blocking.length ? `${blocking.length} 个阻塞级节点未定` : '阻塞级节点都已定', blocking))
+  // 2 阻塞级节点必须已经定下来（G9 收紧，2026-12-13）。
+  //
+  // 旧判据只看 `state === 'unresolved'`，于是 `state` 缺失、`'pending'`、`'tbd'`
+  // 全都算"已定"——漏写一个字段就能绕过硬门。现在反过来：只有 `decided` 算过。
+  // 只查 `blocking` 的节点；非阻塞节点处在 pending 是正常的，不能顺手误伤。
+  const openBlocking = (spec.architecture ?? [])
+    .filter(node => node?.blocking && node.state !== 'decided')
+    .map(node => `${node.path ?? '(无 path)'}: state=${node.state ?? '缺失'}`)
+  checks.push(result(
+    '2.blocking_architecture',
+    openBlocking.length === 0,
+    openBlocking.length
+      ? `${openBlocking.length} 个阻塞级节点未定（state 必须是 decided）`
+      : '阻塞级节点都已定',
+    openBlocking,
+    true,
+    ['architecture.blocking', 'architecture.state', 'architecture.path'],
+  ))
 
   const branches = []
   for (const entry of spec.unresolved ?? []) {
@@ -394,10 +933,32 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       if (!String(branch.effect ?? '').trim()) branches.push(`${entry.path}/${branch.if}: 缺 effect`)
     }
   }
-  checks.push(result('3.unresolved_branches', branches.length === 0, branches.length ? '待定项分支不完整' : '待定项分支完整', branches))
+  checks.push(result(
+    '3.unresolved_branches',
+    branches.length === 0,
+    branches.length ? '待定项分支不完整' : '待定项分支完整',
+    branches,
+    true,
+    ['unresolved'],
+  ))
 
   const unconfirmed = collectModelDerived(spec)
-  checks.push(result('4.model_derived_confirmed', unconfirmed.length === 0, unconfirmed.length ? `${unconfirmed.length} 个模型推导值未确认` : '模型推导值已确认', unconfirmed))
+  // 推导值不只要"确认过"，还要**算得对**（顶层要求：可复算）。
+  // 结构化 derivation 由公式注册表独立复算；字符串 derivation 只当展示文本。
+  const derivationIssues = derivationProblems(spec)
+  const derivedIssues = [...unconfirmed, ...derivationIssues]
+  // 全树遍历：这条结论读了 spec 的每一个顶层字段（任何带 source/decided_by 的对象）。
+  const wholeSpecInputs = Object.keys(spec).length > 0 ? Object.keys(spec) : ['*']
+  checks.push(result(
+    '4.model_derived_confirmed',
+    derivedIssues.length === 0,
+    derivedIssues.length
+      ? `${derivedIssues.length} 处推导值未确认或复算不符`
+      : '模型推导值已确认且复算一致',
+    derivedIssues,
+    true,
+    wholeSpecInputs,
+  ))
 
   // 13 块里的每个槽位都要落到板上一个真实元件上
   //
@@ -428,17 +989,21 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       }
     }
   }
-  checks.push(result(
-    '13a.slot_coverage',
-    coverage.length === 0,
-    coverage.length ? `${coverage.length} 个槽位没有落到板上元件` : '块内槽位都已登记',
-    coverage,
-  ))
+  checks.push(noInstances
+    ? skipped('13a.slot_coverage', '没有 blocks.instances，这不查', [], true, ['blocks.instances', 'parts'])
+    : result(
+      '13a.slot_coverage',
+      coverage.length === 0,
+      coverage.length ? `${coverage.length} 个槽位没有落到板上元件` : '块内槽位都已登记',
+      coverage,
+      true,
+      ['blocks.instances', 'blocks.definitions', 'parts'],
+    ))
 
   const owners = designatorOwners(spec)
   const bindings = []
-  for (const [desig, instances] of owners) {
-    if (instances.length > 1) bindings.push(`${desig} 被多个实例占用：${instances.join(' / ')}`)
+  for (const [desig, holders] of owners) {
+    if (holders.length > 1) bindings.push(`${desig} 被多个实例占用：${holders.join(' / ')}`)
   }
   const seen = new Map()
   for (const part of spec.parts ?? []) {
@@ -455,34 +1020,46 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
     if (!actual) bindings.push(`${part.desig}: 声明属于块 ${declared}，但没有任何实例引用它`)
     else if (actual !== declared) bindings.push(`${part.desig}: 声明属于块 ${declared}，实际由 ${actual} 引用`)
   }
-  checks.push(result(
-    '13b.binding_consistent',
-    bindings.length === 0,
-    bindings.length ? `${bindings.length} 处位号绑定不一致` : '位号绑定一致',
-    bindings,
-  ))
+  checks.push(noInstances
+    ? skipped('13b.binding_consistent', '没有 blocks.instances，这不查', [], true, ['parts', 'blocks.instances'])
+    : result(
+      '13b.binding_consistent',
+      bindings.length === 0,
+      bindings.length ? `${bindings.length} 处位号绑定不一致` : '位号绑定一致',
+      bindings,
+      true,
+      ['parts', 'blocks.instances', 'blocks.definitions'],
+    ))
 
   const unselected = []
   const pending = []
   const partsList = spec.parts ?? []
-  for (const part of partsList) {
-    const number = String(part.part_number ?? '').trim()
-    const requirement = String(part.requirement ?? '').trim()
-    if (number) continue
-    if (requirement) pending.push(`${part.desig}（${requirement.slice(0, 28)}…）`)
-    else unselected.push(`${part.desig}: 既没有型号也没有要求，无法在 S3 选型`)
+  // 没有块实例时整项 skipped：13c 判的是"块的槽位/位号是否选型到位"，
+  // 板子还没进块层就没有可判的对象（器件清单为空的消息在这里不再冒充结论）。
+  if (!noInstances) {
+    for (const part of partsList) {
+      const number = String(part.part_number ?? '').trim()
+      const requirement = String(part.requirement ?? '').trim()
+      if (number) continue
+      if (requirement) pending.push(`${part.desig}（${requirement.slice(0, 28)}…）`)
+      else unselected.push(`${part.desig}: 既没有型号也没有要求，无法在 S3 选型`)
+    }
+    if (partsList.length === 0) {
+      unselected.push('器件清单为空：至少要登记主控、功率器件和无源件')
+    }
   }
-  if (partsList.length === 0) {
-    unselected.push('器件清单为空：至少要登记主控、功率器件和无源件')
-  }
-  checks.push(result(
-    '13c.part_selection',
-    unselected.length === 0,
-    unselected.length
-      ? `${unselected.length} 个位既无型号也无要求`
-      : (pending.length ? `全部位已登记，${pending.length} 个待 S3 选型` : '器件已全部选型'),
-    [...unselected, ...pending.map(item => `${item} — 待 S3 选型`)],
-  ))
+  checks.push(noInstances
+    ? skipped('13c.part_selection', '没有 blocks.instances，这不查', [], true, ['parts', 'blocks.instances'])
+    : result(
+      '13c.part_selection',
+      unselected.length === 0,
+      unselected.length
+        ? `${unselected.length} 个位既无型号也无要求`
+        : (pending.length ? `全部位已登记，${pending.length} 个待 S3 选型` : '器件已全部选型'),
+      [...unselected, ...pending.map(item => `${item} — 待 S3 选型`)],
+      true,
+      ['parts'],
+    ))
 
   // 14 选了的器件必须有参数
   // 旧的第 5/6 项遍历的是「已有参数」，没有参数的器件一次都没进循环——
@@ -494,7 +1071,7 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       empty.push(`${part.desig}（${part.part_number}）没有任何参数，无法判降额`)
     }
   }
-  checks.push(result('14.part_params_present', empty.length === 0, empty.length ? `${empty.length} 个已选型器件没有参数` : '已选型器件都有参数', empty))
+  checks.push(result('14.part_params_present', empty.length === 0, empty.length ? `${empty.length} 个已选型器件没有参数` : '已选型器件都有参数', empty, true, ['parts.part_number', 'parts.params']))
 
   const illegal = []
   for (const { kind, path, value } of iterStructuredValues(spec)) {
@@ -506,7 +1083,14 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       illegal.push(`${path}: ${value?.source}（价格 / 库存只允许 cli_library）`)
     }
   }
-  checks.push(result('5.device_fact_source', illegal.length === 0, illegal.length ? `${illegal.length} 个器件事实来源非法` : '器件事实来源合法', illegal))
+  checks.push(result(
+    '5.device_fact_source',
+    illegal.length === 0,
+    illegal.length ? `${illegal.length} 个器件事实来源非法` : '器件事实来源合法',
+    illegal,
+    true,
+    ['parts.params', 'thermal.rth_ja', 'thermal.tj_max'],
+  ))
 
   // 约束层必须带来源（2026-12-12 用户裁定）。草稿期 draft.source_present
   // 会报它，但那条是软项；锁定这一关要独立判一次——否则一份裸数组约束
@@ -519,9 +1103,14 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
     if (isObject && (value.source !== undefined || value.decided_by !== undefined)) continue
     unsourcedConstraints.push(`constraints.${key}: ${isObject ? '缺 source' : '写成数组/字符串，没有来源'}`)
   }
-  checks.push(result('5b.constraint_source', unsourcedConstraints.length === 0,
+  checks.push(result(
+    '5b.constraint_source',
+    unsourcedConstraints.length === 0,
     unsourcedConstraints.length ? `${unsourcedConstraints.length} 条约束没有来源` : '约束都带来源',
-    unsourcedConstraints))
+    unsourcedConstraints,
+    true,
+    ['constraints.board', 'constraints.cost', 'constraints.environment'],
+  ))
 
   const lacking = []
   for (const { kind, path, value } of iterStructuredValues(spec)) {
@@ -539,19 +1128,55 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       if (missing.length > 0) lacking.push(`${path}: 缺 ${missing.join('/')}`)
     }
   }
-  checks.push(result('6.detail_four_elements', lacking.length === 0, lacking.length ? `${lacking.length} 个参数出处不全` : '出处完整', lacking))
+  checks.push(result(
+    '6.detail_four_elements',
+    lacking.length === 0,
+    lacking.length ? `${lacking.length} 个参数出处不全` : '出处完整',
+    lacking,
+    true,
+    ['parts.params', 'thermal.rth_ja', 'thermal.tj_max', 'bom.items'],
+  ))
 
   const acceptance = acceptanceProblems(spec.acceptance)
-  checks.push(result('7.acceptance', acceptance.details.length === 0, acceptanceMessage(acceptance), acceptance.details))
+  checks.push(result(
+    '7.acceptance',
+    acceptance.details.length === 0,
+    acceptanceMessage(acceptance),
+    acceptance.details,
+    true,
+    ['acceptance'],
+  ))
 
+  // 8a / 8b 是板型专属：没有电源树（缺失或 `{}`）就没得查 → skipped。
+  // 旧版把"空 rails"报成"电源树无环 / 上电顺序一致"，是四态里最典型的
+  // "把没查说成通过"。
   const cycles = checkPowerTreeCycles(rails)
-  checks.push(result('8a.power_tree_cycle', cycles.length === 0, cycles.length ? '电源树存在环' : '电源树无环', cycles, true))
+  checks.push(noRails
+    ? skipped('8a.power_tree_cycle', '无电源树，这不查', [], true, ['power_tree.rails'])
+    : result('8a.power_tree_cycle', cycles.length === 0, cycles.length ? '电源树存在环' : '电源树无环', cycles, true, ['power_tree.rails']))
 
   const order = checkPowerTreeOrder(rails)
-  checks.push(result('8b.power_tree_order', order.length === 0, order.length ? '上电顺序存在问题' : '上电顺序一致', order, false))
+  checks.push(noRails
+    ? skipped('8b.power_tree_order', '无电源树，这不查', [], false, ['power_tree.rails'])
+    : result('8b.power_tree_order', order.length === 0, order.length ? '上电顺序存在问题' : '上电顺序一致', order, false, ['power_tree.rails']))
 
-  const nets = checkNets(spec)
-  checks.push(result('9.net_names', nets.length === 0, nets.length ? '网络名有冲突' : '网络名无冲突', nets))
+  // 9 原来只查"同一个实例的两个端口映射到同一网络"。数据契约 §五 的层内不变量
+  // （global 唯一 / 成员数 ≥2 或 allow_single / 电源轨同名）此前没有任何检查读它们，
+  // 于是一份成员只有 1 个、scope 写错、global 重名的 nets[] 能一路绿过锁定。
+  const nets = [...checkNets(spec), ...checkNetContract(spec)]
+  checks.push(result(
+    '9.net_names',
+    nets.length === 0,
+    nets.length ? `${nets.length} 处网络定义问题` : '网络定义无冲突',
+    nets,
+    true,
+    [
+      ...(Array.isArray(spec.nets) ? spec.nets : []).map((_, index) => `nets.${index}`),
+      'interfaces',
+      'power_tree.rails',
+      'blocks',
+    ],
+  ))
 
   const ports = []
   for (const instance of spec.blocks?.instances ?? []) {
@@ -567,7 +1192,9 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
     if (missing.length) ports.push(`${instance.desig}: 缺映射 [${missing.join(',')}]`)
     if (extra.length) ports.push(`${instance.desig}: 未知端口 [${extra.join(',')}]`)
   }
-  checks.push(result('10.block_port_map', ports.length === 0, ports.length ? '块端口映射不完整' : '块端口映射完整', ports))
+  checks.push(noInstances
+    ? skipped('10.block_port_map', '没有 blocks.instances，这不查', [], true, ['blocks.instances', 'blocks.definitions'])
+    : result('10.block_port_map', ports.length === 0, ports.length ? '块端口映射不完整' : '块端口映射完整', ports, true, ['blocks.instances', 'blocks.definitions.ports']))
 
   let snapshots
   if (manifest === null) {
@@ -588,15 +1215,34 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       }
     }
   }
-  checks.push(result('11.snapshot_refs', snapshots.length === 0, snapshots.length ? '存在悬空快照引用' : '快照引用可解析', snapshots))
+  // 没有 manifest（快照清单）时这不是 fail 而是 undetermined：
+  // "缺清单"不等于"引用悬空"，但同样不能算通过——硬项，仍然锁不住。
+  const snapshotInputs = ['parts.params', 'thermal.rth_ja', 'thermal.tj_max', 'bom.items', 'manifest.pinned.snapshots']
+  checks.push(manifest === null
+    ? undetermined('11.snapshot_refs', '无快照清单（manifest），无法核对快照引用', snapshots, true, snapshotInputs)
+    : result('11.snapshot_refs', snapshots.length === 0, snapshots.length ? '存在悬空快照引用' : '快照引用可解析', snapshots, true, snapshotInputs))
 
   const riskDetails = reverseCheckProblems(spec, reverseCheck)
-  checks.push(result('12.risks_reverse_check', riskDetails.length === 0, riskDetails.length ? '反向检查或风险清单不完整' : '反向检查已完成且记录了风险', riskDetails))
+  checks.push(result(
+    '12.risks_reverse_check',
+    riskDetails.length === 0,
+    riskDetails.length ? '反向检查或风险清单不完整' : '反向检查已完成且记录了风险',
+    riskDetails,
+    true,
+    ['reverse_checked_at', 'risks', 'reverse_check'],
+  ))
 
   // 15 待办必须写得能执行：哪个阶段、谁做、影响哪条验收。
   // 不阻塞锁定（选型本来就归 S3），但描述不全就不算"已经安排好了"。
   const followupGaps = followupProblems(spec)
-  checks.push(result('15.followups_described', followupGaps.length === 0, followupGaps.length ? `${followupGaps.length} 处待办描述不全` : '待办已写明阶段/负责人/影响面', followupGaps, false))
+  checks.push(result(
+    '15.followups_described',
+    followupGaps.length === 0,
+    followupGaps.length ? `${followupGaps.length} 处待办描述不全` : '待办已写明阶段/负责人/影响面',
+    followupGaps,
+    false,
+    ['followups'],
+  ))
 
   // 16 电气安全：设计值与器件绝对最大额定对撞（K9）。
   //
@@ -615,6 +1261,17 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
   const skippedNote = safety.skipped?.length
     ? `；${safety.skipped.length} 个未选型位跳过（S2 允许）`
     : ''
+  // 显式豁免：datasheet 本身没有电气额定的位号（纯机械/连接件）不编数值，
+  // 由 `parts[i].electrical_exempt` 写明理由与证据后单列，不混进"通过"。
+  const exemptedNote = safety.exempted?.length
+    ? `；${safety.exempted.length} 处显式豁免（无电气额定：${safety.exempted.map(item => item.desig).join('、')}）`
+    : ''
+  // `electrical.js` 自己已经算四态（pass / fail / undetermined），这里必须原样
+  // 传出去：旧版把非 pass 一律压成 ok:false，于是"缺数据"与"越界"在报告里长得一样，
+  // 用户看不出该补数据还是该改设计。
+  const safetyInputs = safety.measured.length > 0
+    ? safety.measured.map(item => `parts.${item.desig}.params`)
+    : ['parts.params', 'parts.part_number', 'library']
   checks.push(result(
     '16.electrical_safety',
     safety.verdict === 'pass',
@@ -622,18 +1279,173 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       ? `电气安全越界：${safety.details.length} 处工作值超过绝对最大额定`
       : safety.verdict === 'undetermined'
         ? `电气安全无法判定（缺数据）：${safety.details.length} 处`
-        : `电气安全：${safety.measured.length} 项工作值均在绝对最大额定内${skippedNote}`,
+        : `电气安全：${safety.measured.length} 项工作值均在绝对最大额定内${skippedNote}${exemptedNote}`,
     safety.details,
     true,
-    safety.measured.map(item => `parts.${item.desig}.params`),
+    safetyInputs,
+    safety.verdict,
   ))
+
+  // 18 网络成员必须真实存在（S2 生效，硬项）。
+  //
+  // 这条是"能不能出图"的第一判据：网络指向一个没有定义的 `{desig, pin}`，
+  // 生成器就拿不到一根能落地的线。它管的是"引用了不存在的脚"；
+  // 17（S3，未实现）管的是"说了用什么器件却没录脚"——两者不重叠
+  // （docs/设计/检查清单.md §四 4.1）。
+  //
+  // 阶段边界：`part.pins` 缺失或为空 → S2 允许还没录脚，跳过。跳过不是通过：
+  // 录脚是 S3 的事，17 会在那里把"有型号却没脚"判出来。但没有 nets 时也
+  // 不能报"网络成员都已定义"——没查过的事只能记 skipped（检查清单 §一）。
+  const memberGaps = checkNetMembers(spec)
+  checks.push((Array.isArray(spec.nets) ? spec.nets : []).length === 0
+    ? (memberGaps.length === 0
+        ? skipped('18.net_members_defined', '没有 nets，这不查', [], true,
+            ['nets', 'parts.pins', 'parts.desig'])
+        : result(
+            '18.net_members_defined',
+            false,
+            `${memberGaps.length} 个网络成员指向不存在的位号或引脚`,
+            memberGaps,
+            true,
+            ['nets', 'parts.pins', 'parts.desig'],
+          ))
+    : result(
+        '18.net_members_defined',
+        memberGaps.length === 0,
+        memberGaps.length
+          ? `${memberGaps.length} 个网络成员指向不存在的位号或引脚`
+          : '网络成员都已定义',
+        memberGaps,
+        true,
+        [
+          ...(Array.isArray(spec.nets) ? spec.nets : []).map((_, index) => `nets.${index}.members`),
+          'parts.pins',
+          'parts.desig',
+        ],
+      ))
+
+  // 20 分区层绑定（S2 生效，软项）。
+  //
+  // 软，不是"忘了设硬"：docs/设计/检查清单.md §四 把"分区层缺页划分"归为软警告——
+  // 页没分好影响出图可读性与后续 PCB 分区，但不会让某个数字变错；
+  // 而 18 那种"线接到不存在的脚"是真错。硬项留给会烧板/会算错的那类。
+  //
+  // 数据契约 §3.2 要求单页板也写 `sheets[]`（隐式默认有真实的坑：将来从 1 页加到
+  // 3 页时原有实例没有 `sheet` 字段，得挨个补）。2026-12-13 起判据是
+  // "**有 parts 或 instances 就必须有 sheets[]**"，不再区分"有没有页引用"——
+  // 上一版只在"有页引用却没 sheets"时报，纯缺失静默放行，等于让没查过的检查
+  // 顶着通过。仍然软：用户确认后可以带这条锁定。
+  //
+  // 板子还没有任何器件/实例时不影响锁定，但也不能报"通过"：那是 skipped。
+  const sheetGaps = checkSheetBinding(spec)
+  const sheetDeclared = Array.isArray(spec.sheets) && spec.sheets.length > 0
+  const nothingToBind = (spec.parts ?? []).length === 0 && instances.length === 0
+  const sheetInputs = [
+    ...(Array.isArray(spec.sheets) ? spec.sheets.map((_, index) => `sheets.${index}`) : []),
+    'parts',
+    'parts.sheet',
+    'blocks.instances',
+  ]
+  checks.push(!sheetDeclared && nothingToBind
+    ? skipped('20.sheet_binding', '没有器件/实例，页绑定不适用', [], false, sheetInputs)
+    : result(
+      '20.sheet_binding',
+      sheetGaps.length === 0,
+      sheetGaps.length
+        ? `${sheetGaps.length} 处分区层绑定问题`
+        : '实例都已归页，页名唯一',
+      sheetGaps,
+      false,
+      sheetInputs,
+    ))
+
+  // 21 / 22：拓扑级电气一致性（2026-12-13 用户要求补，S0–S2 内可查）。
+  // 不依赖器件库，判的是用户声明值的自洽与接口电平 vs 电源轨窗口；
+  // 器件级电气安全仍在 S3。缺少可判对象时 skipped，绝不报"通过"。
+  const railIssues = checkRailVoltage(spec)
+  checks.push(railIssues === null
+    ? skipped('21.rail_voltage_consistency', '无电源树，这不查', [], true, ['power_tree.rails'])
+    : result('21.rail_voltage_consistency', railIssues.length === 0,
+      railIssues.length ? `${railIssues.length} 处电源轨电压窗口不自洽` : '电源轨电压窗口自洽',
+      railIssues, true, ['power_tree.rails.vout', 'power_tree.rails.vmin', 'power_tree.rails.vmax']))
+
+  const levelCheck = checkInterfaceLevels(spec)
+  checks.push(levelCheck === null
+    ? skipped('22.interface_level_mismatch', '无对外接口，这不查', [], true, ['interfaces'])
+    : levelCheck.compared === 0
+      ? skipped('22.interface_level_mismatch', '接口没有可比的电源轨电压，这不查', [], true, ['interfaces.voltage', 'power_tree.rails'])
+      : result('22.interface_level_mismatch', levelCheck.details.length === 0,
+        levelCheck.details.length ? `${levelCheck.details.length} 个接口电平不在所连电源轨窗口内` : '接口电平与所连电源轨一致',
+        levelCheck.details, true, ['interfaces.voltage', 'interfaces.pins', 'power_tree.rails']))
+
+  // 17 / 19 / 25：S3 选型完成后的判据（2026-12-14 实现）。
+  // 只在 stage=S3（第二次锁定）时跑：S2 首次锁定允许"只有 requirement"，
+  // 把 25 放进 24 项会让 S2 永远锁不住（与流程 §5.4 的分级挡法直接冲突）。
+  // S3 阶段：17 管"有型号必须有脚且出处齐全"，19 管"脚有去处/NC 显式"，
+  // 25 管"每个位号都有型号"（补 13c 只覆盖有块板的空档）。
+  if (options.stage === 'S3') {
+    const pinGaps = checkPinCoverage(spec)
+    checks.push((spec.parts ?? []).length === 0
+      ? skipped('17.pin_coverage', '没有位号，引脚覆盖不适用', [], true, ['parts'])
+      : result(
+        '17.pin_coverage',
+        pinGaps.length === 0,
+        pinGaps.length ? `${pinGaps.length} 处位号缺引脚或引脚出处不全` : '有型号的位号都已录脚且出处齐全',
+        pinGaps,
+        true,
+        ['parts.desig', 'parts.part_number', 'parts.pins'],
+      ))
+
+    const usedGaps = checkPinUsed(spec)
+    checks.push((spec.parts ?? []).every(part => partPins(part).length === 0)
+      ? skipped('19.pin_used', '没有已录引脚，这不查', [], true, ['parts.pins', 'nets.members'])
+      : (spec.nets ?? []).length === 0
+        ? result(
+          '19.pin_used',
+          false,
+          `${usedGaps.length} 个已录引脚没有去处（nets 为空，也没有 NC 声明）`,
+          usedGaps,
+          true,
+          ['parts.pins', 'nets.members'],
+        )
+        : result(
+          '19.pin_used',
+          usedGaps.length === 0,
+          usedGaps.length ? `${usedGaps.length} 个已录引脚没有去处（未入网且未声明 NC）` : '每个已录引脚都有去处',
+          usedGaps,
+          true,
+          ['parts.pins', 'nets.members'],
+        ))
+
+    const unselected = checkPartSelected(spec)
+    checks.push((spec.parts ?? []).length === 0
+      ? skipped('25.part_selected', '没有位号，选型覆盖不适用', [], true, ['parts'])
+      : result(
+        '25.part_selected',
+        unselected.length === 0,
+        unselected.length ? `${unselected.length} 个位号在 S3 结束时还没有型号` : '每个位号都已选定型号',
+        unselected,
+        true,
+        ['parts.desig', 'parts.part_number'],
+      ))
+  }
 
   return summarize(checks)
 }
 
+/**
+ * 汇总四态。
+ *
+ * - `hardFailures` = 硬项里 verdict 是 `fail` **或** `undetermined` 的：
+ *   "缺数据"锁不住，与"越界"同等（检查清单 §一）。
+ * - `softFailures` = 软项里 verdict 是 `fail` 的。`skipped` 两边都不算
+ *   （没查 ≠ 错），`undetermined` 目前只出现在硬项（11/16）。
+ * - `can_lock` / `can_lock_accept_soft` 语义不变：硬项全过才能锁；
+ *   软项要用户 acceptSoft 才能带过去。
+ */
 export function summarize(checks) {
-  const hardFailures = checks.filter(check => check.hard && !check.ok)
-  const softFailures = checks.filter(check => !check.hard && !check.ok)
+  const hardFailures = checks.filter(check => check.hard && (check.verdict === 'fail' || check.verdict === 'undetermined'))
+  const softFailures = checks.filter(check => !check.hard && check.verdict === 'fail')
   const canLock = (acceptSoft = false) => hardFailures.length === 0 && (softFailures.length === 0 || acceptSoft)
   const summary = canLock()
     ? '全部通过，可以锁定'
@@ -651,10 +1463,10 @@ export function summarize(checks) {
 }
 
 /**
- * S0 的完成判据：意图六项。
+ * S0 的完成判据：意图五项。
  *
  * 旧版是七问，其中 power_tree / interfaces 是电源板专用——换一块传感板
- * 永远填不满，会把完成度卡在与板型无关的假进度上。六项对任何板都成立。
+ * 永远填不满，会把完成度卡在与板型无关的假进度上。五项对任何板都成立。
  *
  * 键名保持 `goal`（旧版是 `goal.scene`），面板按 key 显示，改键名要同步面板。
  */
@@ -693,9 +1505,16 @@ export function intentStatus(maybeSpec) {
   const acceptanceOk = acceptanceProblems(spec.acceptance).details.length === 0
   return {
     goal: Boolean(String(spec.goal?.structured?.scene ?? '').trim()),
-    constraints: [spec.constraints?.board, spec.constraints?.cost, spec.constraints?.environment].some(v => v !== null && v !== undefined),
+    // 至少要有一项**真写了值**：`{value: null, source: 'user_stated'}` 只是把键填上，
+    // 门要的是"谈过这一项"，不是"提到过这个键"（2026-12-13 收口）。
+    constraints: [spec.constraints?.board, spec.constraints?.cost, spec.constraints?.environment].some(v => {
+      if (v === null || v === undefined) return false
+      if (typeof v !== 'object') return String(v).trim() !== ''
+      return v.value !== null && v.value !== undefined
+    }),
     acceptance: acceptanceOk,
-    exclusions: (spec.exclusions ?? []).length > 0,
+    // 空字符串不是"说不做"：`['']` 曾经能通关（审计 s0 实测）。
+    exclusions: (spec.exclusions ?? []).some(item => typeof item === 'string' && item.trim() !== ''),
     // 有待定项 → 每项都要有分支；完全没有待定项 → 也算想清楚了。
     // 不要求"必须有待定项"：那会逼人编一个。
     unresolved: (spec.unresolved ?? []).every(entry =>

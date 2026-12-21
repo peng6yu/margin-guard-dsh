@@ -44,6 +44,10 @@ export function emptySpec(goalRaw = '') {
     thermal: {},
     bom: { items: [], total: null },
     constraints: { board: null, cost: null, environment: null },
+    // PCB 机械约束（2026-12-16 加）：板框宽高/单位/层数，S4 生成工程时读它。
+    // 与 constraints.board（板级约束，含 layers 等）并行：constraints 是"约束声明"，
+    // pcb 是"物理尺寸"，S4 buildProject 优先读 pcb.board。
+    pcb: { board: null },
     acceptance: { G1: null, G2: null, G3: null, G4: null, G5: null, G6: null },
     unresolved: [],
     exclusions: [],
@@ -110,6 +114,14 @@ export function setPath(object, path, value) {
   let node = object
   for (let i = 0; i < keys.length - 1; i += 1) {
     const key = keys[i]
+    // 数组只能按下标写。`parts.U1.requirement` 这种写法会在数组上挂一个属性，
+    // JSON.stringify 时静默丢掉，patchDraft 却用内存对象回读值——调用方看到
+    // ok:true，重读草案却什么都没有（2026-12-13 审计实测）。
+    if (Array.isArray(node) && !/^\d+$/.test(key)) {
+      const error = new Error(`数组只能按下标写：${keys.slice(0, i + 1).join('.')} 不是数字下标。`)
+      error.code = 'ARRAY_KEY'
+      throw error
+    }
     const current = node[key]
     if (current === undefined || current === null) {
       node[key] = /^\d+$/.test(keys[i + 1]) ? [] : {}
@@ -120,6 +132,11 @@ export function setPath(object, path, value) {
       throw error
     }
     node = node[key]
+  }
+  if (Array.isArray(node) && !/^\d+$/.test(keys[keys.length - 1])) {
+    const error = new Error(`数组只能按下标写：${path} 的最后一段不是数字下标。`)
+    error.code = 'ARRAY_KEY'
+    throw error
   }
   node[keys[keys.length - 1]] = value
   return object

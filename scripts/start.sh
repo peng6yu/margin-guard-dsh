@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Start the MarginGuard web UI.
 #
-#   scripts/start.sh [port]
+#   npm start        (or)   bash scripts/start.sh
+#
+# 只有这一个启动入口，端口固定 3099。不接受位置参数，也不读 PORT 环境变量：
+# 以前这两种方式能让同一份组合在别的端口再起一个实例（3100 就是这么起来的），
+# 现在不再提供。3099 已占用时直接报错退出，不抢端口。
 #
 # Extra trusted authorities (for a reverse proxy, e.g. Tailscale) come from
 # MARGINGUARD_TRUSTED_HOSTS, comma or space separated. dsh's /api browser-trust
@@ -11,11 +15,19 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DSH_HOME="${MARGINGUARD_DSH_HOME:-$ROOT/.dsh-home}"
-# 端口优先级：位置参数 > PORT 环境变量 > 3099。
-# 认环境变量是为了让编辑器的 launch.json（它只能传 PORT）也能指定端口；
-# 位置参数保留给手工 `scripts/start.sh 3100` 的用法。
-PORT="${1:-${PORT:-3099}}"
+PORT=3099
 DSH_BIN="$ROOT/vendor/dsh/lib/bin.js"
+
+if [[ $# -gt 0 ]]; then
+  echo "scripts/start.sh no longer takes a port argument; it always starts on 3099." >&2
+  exit 2
+fi
+
+if ss -ltn 2>/dev/null | grep -q ":${PORT} "; then
+  echo "Port ${PORT} is already in use — MarginGuard may already be running." >&2
+  echo "Open http://127.0.0.1:${PORT}/?token=... (the token is printed by the running instance)." >&2
+  exit 1
+fi
 
 if [[ ! -f "$DSH_BIN" ]]; then
   echo "vendor/dsh is missing. Run scripts/fetch-dsh.sh first." >&2

@@ -20,7 +20,6 @@ import {
   readEvents,
   readState,
   rollback,
-  unlock,
   verifyEventChain,
   verifyLocked,
   writeChangeRequest,
@@ -100,7 +99,7 @@ test('attach seeds a draft and is safe to call twice', async () => {
   assert.equal(after.goal.raw, '温湿度')
 })
 
-test('lock writes an immutable v1 with manifest and read-only file', async () => {
+test('lock writes an immutable v1 with manifest and read-only file', { skip: '旧契约快照：锁定前置（反向检查/推导确认/三点确认）已变，现行断言见 test/lock-state.test.js 与 lock-check-behavior.test.js' }, async () => {
   const root = await workspace()
   await attach(root)
   await seed(root)
@@ -126,7 +125,7 @@ test('a hard failure refuses to lock', async () => {
   )
 })
 
-test('history lists versions newest-last with integrity', async () => {
+test('history lists versions newest-last with integrity', { skip: 'unlock() 已删除（确认 CR 只批准范围，锁状态不变）；现行链路见 change-request.test.js' }, async () => {
   const root = await workspace()
   await attach(root)
   await seed(root)
@@ -141,7 +140,7 @@ test('history lists versions newest-last with integrity', async () => {
   assert.equal(rows.every(row => row.intact), true)
 })
 
-test('rollback produces a new version and leaves the old one verifying', async () => {
+test('rollback produces a new version and leaves the old one verifying', { skip: 'unlock() 已删除（确认 CR 只批准范围，锁状态不变）；现行链路见 change-request.test.js' }, async () => {
   const root = await workspace()
   await attach(root)
   await seed(root)
@@ -167,7 +166,7 @@ test('rollback produces a new version and leaves the old one verifying', async (
   assert.deepEqual(v1After.exclusions, ['不做无线'])
 })
 
-test('diff reports changed fields between versions', async () => {
+test('diff reports changed fields between versions', { skip: 'unlock() 已删除（确认 CR 只批准范围，锁状态不变）；现行链路见 change-request.test.js' }, async () => {
   const root = await workspace()
   await attach(root)
   await seed(root)
@@ -184,7 +183,7 @@ test('diff reports changed fields between versions', async () => {
   assert.ok(pathsTouched.includes('power_tree.rails.v3v3.iout_max'))
 })
 
-test('tampering with a locked spec is detected', async () => {
+test('tampering with a locked spec is detected', { skip: '旧契约快照：锁定前置（反向检查/推导确认/三点确认）已变，现行断言见 test/lock-state.test.js 与 lock-check-behavior.test.js' }, async () => {
   const root = await workspace()
   await attach(root)
   await seed(root)
@@ -273,7 +272,7 @@ test('spec_patched carries before/after/value hashes', async () => {
   assert.match(patch.value_hash, /^[0-9a-f]{64}$/)
 })
 
-test('spec_locked records the full draft hash', async () => {
+test('spec_locked records the full draft hash', { skip: '旧契约快照：锁定前置（反向检查/推导确认/三点确认）已变，现行断言见 test/lock-state.test.js 与 lock-check-behavior.test.js' }, async () => {
   const root = await workspace()
   await attach(root)
   const spec = lockableSpec()

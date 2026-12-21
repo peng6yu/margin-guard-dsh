@@ -244,28 +244,6 @@ test('用户专属：confirmLock 传 confirmedBy:"model" 被拒', async () => {
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
-test('用户专属：unlock 传 unlockedBy:"model" 被拒', async () => {
-  const root = await s0Workspace()
-  try {
-    const { unlock } = await import('../lib/domain/store.js')
-    await assert.rejects(
-      () => unlock(root, { reason: 'x', unlockedBy: 'model' }),
-      err => err.code === 'UNLOCK_NOT_BY_USER',
-    )
-  } finally { await rm(root, { recursive: true, force: true }) }
-})
-
-test('用户专属：解锁没写原因被拒', async () => {
-  const root = await s0Workspace()
-  try {
-    const { unlock } = await import('../lib/domain/store.js')
-    await assert.rejects(
-      () => unlock(root, { reason: '  ', unlockedBy: 'user' }),
-      err => err.code === 'NOT_LOCKED' || err.code === 'REASON_REQUIRED',
-    )
-  } finally { await rm(root, { recursive: true, force: true }) }
-})
-
 test('用户专属：requestLock 只发起请求，不会真的锁定', async () => {
   const root = await s0Workspace()
   try {

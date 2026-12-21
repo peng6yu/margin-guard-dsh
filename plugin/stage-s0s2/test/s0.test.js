@@ -194,7 +194,7 @@ test('intent items do not require a power tree, interfaces, or functions', () =>
   // functions 的 metrics 是设计参数，属于 S1，也不该卡 S0 的完成度。
   const spec = emptySpec('电平转换')
   spec.goal.structured.scene = '板内'
-  spec.constraints.board = { width_max: 20, height_max: 20, layers: 2, unit: 'mm' }
+  spec.constraints.board = { value: { width_max: 20, height_max: 20, layers: 2, unit: 'mm' }, source: 'user_stated' }
   spec.acceptance = {
     G1: { required: true, items: [
       { id: 'G1.1', check: '电平方向一致', method: '网表对照', fail_if: '方向反接', executor: 'auto' },
@@ -623,7 +623,7 @@ async function readySpec() {
   const root = await mkdtemp(join(tmpdir(), 'mg-adv-'))
   await attach(root, { title: 't', goalRaw: '测温度' })
   await patchDraft(root, { path: 'goal.structured.scene', value: '室内' })
-  await patchDraft(root, { path: 'constraints.board', value: { width_max: 30, source: 'user_stated' } })
+  await patchDraft(root, { path: 'constraints.board', value: { value: { width_max: 30 }, source: 'user_stated' } })
   await patchDraft(root, { path: 'acceptance', value: {
     G1: { required: true, decided_by: 'user', items: [{ id: 'G1.1', check: 'c', method: 'm', fail_if: 'f', executor: 'auto' }] },
     G2: { required: true, derating: 0.8, decided_by: 'user', items: [{ id: 'G2.1', check: 'c', method: 'm', fail_if: 'f', executor: 'auto' }] },
@@ -663,6 +663,20 @@ test('advanceStage refuses skipping straight to S2', async () => {
     assert.equal(err.code, 'STAGE_SKIP')
     return true
   })
+})
+
+test('constraints 判据看实际值，不只看键存在', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { intentStatus } = await import('../lib/domain/validator.js')
+  const base = { goal: { structured: { scene: 'x' } }, acceptance: {
+    G1: { required: true, items: [{ id: 'G1.1', check: 'c', method: 'm', fail_if: 'f', executor: 'auto' }] },
+    G2: { required: true, derating: 0.8, items: [{ id: 'G2.1', check: 'c', method: 'm', fail_if: 'f', executor: 'auto' }] },
+    G3: { required: false }, G4: { required: false }, G5: { required: false }, G6: { required: false },
+  }, exclusions: ['SI'], unresolved: [] }
+  const nulls = { ...base, constraints: { board: { value: null, source: 'user_stated' }, cost: null, environment: null } }
+  assert.equal(intentStatus(nulls).constraints, false, '只写键、值为 null 不算谈过')
+  const real = { ...base, constraints: { board: { value: { width_max: 30 }, source: 'user_stated' }, cost: null, environment: null } }
+  assert.equal(intentStatus(real).constraints, true)
 })
 
 test('advanceStage moves S0 to S1 and unlocks functions', async () => {

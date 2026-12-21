@@ -30,7 +30,8 @@ import {
   verifyLocked,
   writeReverseCheck,
 } from '../lib/domain/store.js'
-import { userConfirmation } from './fixtures.js'
+import { userConfirmation, enterS3, selectLdo, FIXTURE_SNAPSHOT,
+} from './fixtures.js'
 
 /**
  * 走真实流程锁一版。
@@ -60,6 +61,9 @@ async function lockedWorkspace() {
     definitions: { power: { version: 1, ports: { vin: { dir: 'in' } }, parts: [{ id: 'U1', kind: 'ic', requirement: 'LDO 3.3V' }] } },
     instances: [{ block: 'power', desig: 'PWR1', slots: { U1: 'U1' }, port_map: { vin: 'vin5' } }],
   })
+  // 分区层：单页板也要写 sheets[]（数据契约 §3.2）。块实例 PWR1 不是器件位号，
+  // 不进 sheets[]——20.sheet_binding 的页归属只对 parts[] 位号成立。
+  await P('sheets', [{ name: 'main', instances: ['U1'] }])
   await P('risks', [{ what: 'LDO 发热', why: '压差大', mitigation: '加铜皮' }])
 
   // 反向检查必须在最后一次改草案之后：改任何非 confirmed_at 的路径都会作废它。
@@ -71,10 +75,13 @@ async function lockedWorkspace() {
   })
   await P('reverse_checked_at', artifact.checked_at)
 
+  await enterS3(root)
+  await selectLdo(root)
   const request = await requestLock(root, { requestedBy: 'user' })
   const result = await confirmLock(root, {
     requestId: request.request_id,
     confirmation: userConfirmation(),
+    availableSnapshots: [FIXTURE_SNAPSHOT],
   })
   return { root, version: result.version, manifestPath: join(root, 'board', 'spec', `v${result.version}.manifest.json`) }
 }
@@ -255,6 +262,8 @@ test('K11: confirmLock reports the sealed manifest, so the caller never sees a s
       definitions: { power: { version: 1, ports: { vin: { dir: 'in' } }, parts: [{ id: 'U1', kind: 'ic', requirement: 'LDO 3.3V' }] } },
       instances: [{ block: 'power', desig: 'PWR1', slots: { U1: 'U1' }, port_map: { vin: 'vin5' } }],
     })
+    // 同上：单页板也写 sheets[]，页里只列 parts[] 位号（U1）。
+    await P('sheets', [{ name: 'main', instances: ['U1'] }])
     await P('risks', [{ what: 'LDO 发热', why: '压差大', mitigation: '加铜皮' }])
     const artifact = await writeReverseCheck(root, {
       checked_by: 'user',
@@ -264,8 +273,10 @@ test('K11: confirmLock reports the sealed manifest, so the caller never sees a s
     })
     await P('reverse_checked_at', artifact.checked_at)
 
+    await enterS3(root)
+    await selectLdo(root)
     const request = await requestLock(root, { requestedBy: 'user' })
-    const result = await confirmLock(root, { requestId: request.request_id, confirmation: userConfirmation() })
+    const result = await confirmLock(root, { requestId: request.request_id, confirmation: userConfirmation(), availableSnapshots: [FIXTURE_SNAPSHOT] })
     assert.ok(existsSync(join(root, 'board', 'spec', `v${result.version}.manifest.json`)))
     assert.equal(result.manifest.manifest_hash, manifestHash(result.manifest))
   } finally {

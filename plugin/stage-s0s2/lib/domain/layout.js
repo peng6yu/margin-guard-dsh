@@ -34,6 +34,8 @@ export const DIRECTORIES = [
   'board/doc',
   'board/change-requests',
   'board/source',
+  'board/project',
+  'board/route',
   '.marginguard',
 ]
 
@@ -45,6 +47,8 @@ const ALLOWED_FILES = {
   'board/doc': [/^plan-v\d+\.md$/],
   'board/change-requests': [/^CR-\d{3}\.json$/],
   'board/source': null, // anything: imported files keep their own names
+  'board/project': null, // S4 输出：.eprj3 工程目录（写入口禁写，见 s4-build）
+  'board/route': null, // S5 输出：routes.json / s5-report.json / gerber/（只由 S5 流水线写）
   '.marginguard': [/^project\.json$/, /^events\.jsonl$/, /^structure\.jsonl$/, /^lock-state\.json$/, /^reverse-check\.json$/],
 }
 
@@ -88,6 +92,9 @@ export async function inspect(root) {
   for (const [dir, allowed] of Object.entries(ALLOWED_FILES)) {
     if (!existsSync(join(root, dir))) continue
     for (const entry of await readdir(join(root, dir), { withFileTypes: true })) {
+      // null = opaque owned directory (board/source imported files, board/project S4 输出):
+      // anything inside, files or subdirectories, belongs to that product, not the layout.
+      if (allowed === null) continue
       if (entry.isDirectory()) {
         // A subdirectory is fine only when the layout itself owns it.
         if (!DIRECTORIES.includes(`${dir}/${entry.name}`)) unexpected.push(`${dir}/${entry.name} (directory)`)

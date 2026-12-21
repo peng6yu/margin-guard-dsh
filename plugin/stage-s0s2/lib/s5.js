@@ -1,0 +1,114 @@
+// S5 出板：布线 + 制版文件。工具层薄适配，真正的活在 plugin/stage-s5 里。
+//
+// 前置：S4 已经把锁定的 vN 生成成 .eprj3 工程（board/project/<name>.eprj3）。
+// 产物：board/route/routes.json（几何）、s5-report.json（报告）、gerber/（制版文件）。
+import { existsSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+
+import { appendEvent, readState } from './domain/store.js'
+import { withActor, normalizeActor } from './domain/attribution.js'
+import { lockedSpecOf, projectDirFor, BUILD_FILE } from './s4.js'
+import { runS5, exportFabrication, REPORT_FILE, ROUTES_FILE, GERBER_DIR } from '../../stage-s5/lib/pipeline.js'
+
+function readJson(file) {
+  try {
+    return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+  } catch {
+    return null
+  }
+}
+
+export function routeDirFor(root) {
+  return join(root, 'board', 'route')
+}
+
+/** 面板/工具都用它读 S5 现状。 */
+export async function s5State(root) {
+  const dir = routeDirFor(root)
+  const build = readJson(join(projectDirFor(root), BUILD_FILE))
+  return {
+    built: Boolean(build),
+    project: build?.project ?? null,
+    report: readJson(join(dir, REPORT_FILE)),
+    routes: existsSync(join(dir, ROUTES_FILE)),
+    gerber: ['gerber.zip', 'pick-and-place.csv', 'bom.csv'].filter((f) => existsSync(join(dir, GERBER_DIR, f))),
+  }
+}
+
+/** 工程文件绝对路径；没出图就返回 null。 */
+function projectFileOf(root) {
+  const build = readJson(join(projectDirFor(root), BUILD_FILE))
+  if (!build?.project) return null
+  const abs = join(root, build.project)
+  return existsSync(abs) ? abs : null
+}
+
+/**
+ * 跑一次布线：网络标签 -> 导入 -> 规划 -> 落线 -> DRC -> 保存 -> 出制版文件。
+ */
+export async function routeS5(workspace, { rules = {}, actor } = {}) {
+  const who = normalizeActor(actor)
+  const locked = await lockedSpecOf(workspace)
+  if (!locked) return { ok: false, code: 'LOCK_REQUIRED', next: '先在 S3 完成一次锁定（生成 vN）。' }
+  if (locked.error) return { ok: false, code: 'LOCKED_SPEC_MISSING', next: `锁定的 ${locked.lock.version}.json 不存在，先恢复文件。` }
+  const projectFile = projectFileOf(workspace)
+  if (!projectFile) {
+    return { ok: false, code: 'PROJECT_NOT_BUILT', next: '还没有可布线的工程：先调用 mg_build_project 出图。' }
+  }
+  const state = await readState(workspace)
+  if (state?.stage && state.stage !== 'S5' && !state?.lock?.status) {
+    return { ok: false, code: 'STAGE_GATE', next: '当前不在 S5；先进入 S5 再布线。' }
+  }
+
+  const result = await runS5({ workspace, spec: locked.spec, projectFile, rules })
+  const report = result.report
+  report.spec_version = locked.lock.version
+  const { writeFileSync } = await import('node:fs')
+  writeFileSync(join(routeDirFor(workspace), REPORT_FILE), JSON.stringify(report, null, 2))
+
+  appendEvent(workspace, withActor({
+    type: 'board_routed',
+    version: locked.lock.version,
+    routed: report.plan.stats.routedEdges,
+    edges: report.plan.stats.edges,
+    unrouted: report.plan.stats.unroutedEdges,
+    drc: report.after?.drc?.failedItems ?? null,
+    ok: report.ok,
+  }, who))
+
+  if (!report.ok) {
+    const why = []
+    if (report.plan.stats.unroutedEdges > 0) why.push(`${report.plan.stats.unroutedEdges} 条连接没布通`)
+    const failed = report.after?.drc?.failedItems
+    if (failed > 0) why.push(`DRC 报 ${failed} 处问题`)
+    return {
+      ok: false,
+      code: 'ROUTE_INCOMPLETE',
+      next: `${why.join('，') || '布线未通过'}。看 board/route/s5-report.json 的 plan.unrouted / after.drc，调整器件摆放（spec.pcb.placements）后重跑。`,
+      report,
+    }
+  }
+  return { ok: true, report, routesFile: result.routesFile, dir: routeDirFor(workspace) }
+}
+
+/** 只出制版文件（不动走线）。 */
+export async function fabS5(workspace, { actor } = {}) {
+  const who = normalizeActor(actor)
+  const projectFile = projectFileOf(workspace)
+  if (!projectFile) return { ok: false, code: 'PROJECT_NOT_BUILT', next: '先出图并布线，再导出制版文件。' }
+  const outDir = join(routeDirFor(workspace), GERBER_DIR)
+  let out
+  try {
+    out = await exportFabrication(projectFile, outDir, { name: 'board' })
+  } catch (error) {
+    return { ok: false, code: 'FAB_EXPORT_FAILED', next: `制版文件导出失败：${error.message}` }
+  }
+  const files = (out.written ?? []).map((w) => relative(workspace, w.file))
+  appendEvent(workspace, withActor({ type: 'fabrication_exported', files }, who))
+  if (!files.length) {
+    return { ok: false, code: 'FAB_EMPTY', next: `编辑器没吐出文件（${out.raw?.gerberErr || '原因未知'}）。先在面板里确认 PCB 已保存。` }
+  }
+  return { ok: true, files, dir: relative(workspace, outDir) }
+}
+
+export default { routeS5, fabS5, s5State, routeDirFor }

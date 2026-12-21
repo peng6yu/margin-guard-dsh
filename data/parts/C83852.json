@@ -1,0 +1,152 @@
+{
+  "part": "C83852",
+  "manufacturer_part": "SS14",
+  "category": "肖特基二极管",
+  "manufacturer": "onsemi(安森美)",
+  "package": "SMA(DO-214AC)",
+  "datasheet_file": "data/datasheets/C83852.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/SS14/85019.html",
+  "parameters": {
+    "diode_configuration": {
+      "value": "1个独立式",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Diode Configuration",
+        "excerpt": "1个独立式"
+      }
+    },
+    "voltage_forward_vf_if": {
+      "value": "500mV@1A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Voltage - Forward(Vf@If)",
+        "excerpt": "500mV@1A"
+      }
+    },
+    "voltage_dc_reverse_vr": {
+      "value": "40V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Voltage - DC Reverse(Vr)",
+        "excerpt": "40V"
+      }
+    },
+    "current_rectified": {
+      "value": "1A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Current - Rectified",
+        "excerpt": "1A"
+      }
+    },
+    "reverse_leakage_current_ir": {
+      "value": "200uA@40V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Reverse Leakage Current (Ir)",
+        "excerpt": "200uA@40V"
+      }
+    },
+    "operating_junction_temperature_range": {
+      "value": "-65℃~+125℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Operating Junction Temperature Range",
+        "excerpt": "-65℃~+125℃"
+      }
+    },
+    "non_repetitive_peak_forward_surge_current": {
+      "value": "40A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Non-Repetitive Peak Forward Surge Current",
+        "excerpt": "40A"
+      }
+    },
+    "power_dissipation": {
+      "value": "1.1W",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C83852（SS14）",
+        "page": null,
+        "table": "Power Dissipation",
+        "excerpt": "1.1W"
+      }
+    },
+    "vrrm_abs_max": {
+      "value": 40,
+      "unit": "V",
+      "source": {
+        "doc": "SS14 datasheet",
+        "page": 3,
+        "quote": "Absolute Maximum Ratings - VRRM，SS14 40V"
+      }
+    }
+  },
+  "pins": {
+    "A": {
+      "number": "2"
+    },
+    "K": {
+      "number": "1"
+    }
+  },
+  "price": {
+    "stock": 26478,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 0.6547
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 0.5322
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 0.4692
+      },
+      {
+        "from": 500,
+        "to": 2495,
+        "cny": 0.4173
+      },
+      {
+        "from": 2500,
+        "to": 7495,
+        "cny": 0.3214
+      },
+      {
+        "from": 7500,
+        "to": null,
+        "cny": 0.3092
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C83852",
+    "fetched_at": "2026-12-16T05:56:17.472Z"
+  },
+  "datasheet_pulled_at": "2026-12-16T07:04:19.085Z"
+}

@@ -1,0 +1,166 @@
+{
+  "part": "C2500",
+  "manufacturer_part": "BAV99,215",
+  "category": "开关二极管",
+  "manufacturer": "Nexperia(安世)",
+  "package": "SOT-23",
+  "datasheet_file": "data/datasheets/C2500.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/BAV99%252C215/2877.html",
+  "pdf_path": "/upload/public/pdf/source/20240724/430887A8EFD634F78AF569AC019F12F6.pdf",
+  "parameters": {
+    "diode_configuration": {
+      "value": "1对串联式",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Diode Configuration",
+        "excerpt": "1对串联式"
+      }
+    },
+    "pd_power_dissipation": {
+      "value": "250mW",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Pd - Power Dissipation",
+        "excerpt": "250mW"
+      }
+    },
+    "current_rectified": {
+      "value": "125mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Current - Rectified",
+        "excerpt": "125mA"
+      }
+    },
+    "voltage_dc_reverse_vr": {
+      "value": "100V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Voltage - DC Reverse(Vr)",
+        "excerpt": "100V"
+      }
+    },
+    "voltage_forward_vf_if": {
+      "value": "1.25V@150mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Voltage - Forward(Vf@If)",
+        "excerpt": "1.25V@150mA"
+      }
+    },
+    "non_repetitive_peak_forward_surge_current": {
+      "value": "4A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Non-Repetitive Peak Forward Surge Current",
+        "excerpt": "4A"
+      }
+    },
+    "reverse_leakage_current_ir": {
+      "value": "500nA@80V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Reverse Leakage Current (Ir)",
+        "excerpt": "500nA@80V"
+      }
+    },
+    "reverse_recovery_time_trr": {
+      "value": "4ns",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Reverse Recovery Time (trr)",
+        "excerpt": "4ns"
+      }
+    },
+    "operating_junction_temperature_range": {
+      "value": "-",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2500（BAV99,215）",
+        "page": null,
+        "table": "Operating Junction Temperature Range",
+        "excerpt": "-"
+      }
+    },
+    "vr_abs_max": {
+      "value": 100,
+      "unit": "V",
+      "source": {
+        "doc": "BAV99 datasheet",
+        "page": 3,
+        "quote": "Table 5 Limiting values - VR 100 V"
+      }
+    }
+  },
+  "pins": {
+    "1": {
+      "number": "1"
+    },
+    "2": {
+      "number": "2"
+    },
+    "3": {
+      "number": "3"
+    }
+  },
+  "price": {
+    "stock": 22179,
+    "ladder": [
+      {
+        "from": 50,
+        "to": 450,
+        "cny": 0.0658
+      },
+      {
+        "from": 500,
+        "to": 2950,
+        "cny": 0.0494
+      },
+      {
+        "from": 3000,
+        "to": 5950,
+        "cny": 0.0421
+      },
+      {
+        "from": 6000,
+        "to": 23950,
+        "cny": 0.0367
+      },
+      {
+        "from": 24000,
+        "to": 50950,
+        "cny": 0.0345
+      },
+      {
+        "from": 51000,
+        "to": -50,
+        "cny": 0.033
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C2500",
+    "fetched_at": "2026-12-16T07:29:53.451Z"
+  },
+  "datasheet_pulled_at": "2026-12-16T07:30:04.561Z"
+}

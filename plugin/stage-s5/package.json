@@ -1,0 +1,17 @@
+{
+  "name": "@marginguard/stage-s5",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MarginGuard S5: deterministic 2-layer routing on the EasyEDA Pro PCB (own router + DRC as verdict), plus Gerber/pick-and-place export",
+  "main": "lib/router.js",
+  "exports": {
+    ".": "./lib/router.js",
+    "./router": "./lib/router.js",
+    "./pipeline": "./lib/pipeline.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

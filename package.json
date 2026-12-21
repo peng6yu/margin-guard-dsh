@@ -8,8 +8,10 @@
     "start": "bash scripts/start.sh",
     "icons": "node scripts/make-icons.mjs",
     "check": "bash scripts/check.sh",
-    "test": "node --test \"plugin/stage-s0s2/test/*.test.js\"",
-    "test:all": "node --test \"plugin/stage-s0s2/test/*.test.js\" \"plugin/stage-s0s2/test-archive/*.test.js\""
+    "test": "node --test --test-concurrency=1 \"plugin/stage-s0s2/test/*.test.js\" \"plugin/stage-s4/test/*.test.js\" \"plugin/stage-s5/test/*.test.js\"",
+    "test:s4": "node plugin/stage-s4/test/project.check.mjs && node plugin/stage-s4/test/bridge.check.mjs",
+    "test:all": "node --test \"plugin/stage-s0s2/test/*.test.js\"",
+    "test:archive": "node --test \"plugin/stage-s0s2/test-archive/*.test.js\""
   },
   "license": "MIT"
 }

@@ -5,6 +5,10 @@ MarginGuard 是一个面向硬件方案的证据化设计 Agent。本仓库不�
 保留它的 Agent Loop、会话与工作区、工具系统、模型适配、Web UI、沙箱与审批，
 只去掉三样东西，再把品牌换成 MarginGuard。
 
+> **顶层定位（2026-12-18）**：MarginGuard 是**以 dsh 为基座的独立 Agent**——有自己的身份、会话、
+> `mg_*` 工具链与规范，用户只与它对话，它能独立把一块板子从需求做到制版文件；lead 不是产品执行回路的一部分。
+> 与之配套的最高规范是「全流程自跑」：板子相关的一切必须由 MG 自己经 `mg_*` 工具跑出（见《总体设计》§2.0/§2.8、K14）。
+
 > 方向变更（2026-12-08）：上一版手写的 `margin-guard/` 暂停使用，保留在原处
 > 作为领域逻辑参考（spec、13 项锁定校验、器件快照等）。新的基座是本仓库。
 
@@ -55,10 +59,8 @@ DSH_SOURCE=/path/to/node_modules/@deepseek-ai/dsh scripts/fetch-dsh.sh
 # 2) 生成 profile、安装品牌插件、裁剪预设、替换静态资源
 npm run bootstrap
 
-# 3) 启动（默认 3099 端口）
+# 3) 启动（固定 3099 端口，`npm start` 与 `bash scripts/start.sh` 等价）
 npm start
-# 或指定端口
-bash scripts/start.sh 3100
 ```
 
 启动后终端会打印带 token 的地址，例如：
@@ -81,8 +83,8 @@ margin-guard-dsh/
 ├── plugin/stage-s0s2/          S0–S2 这一个「步骤」的插件
 │   ├── lib/index.js            宿主：工具 + 面板用的 /marginguard 接口
 │   ├── lib/client.js           浏览器：侧栏「方案」页
-│   ├── lib/domain/             schema / 19 项校验 / 哈希 / 会话存储
-│   └── test/                   node:test，S0 78 项（全量 201 项见 test-archive/）
+│   ├── lib/domain/             schema / 锁定校验（24 项断言） / 哈希 / 会话存储
+│   └── test/                   node:test，当前 288 项（含 S0 拒绝路径 31 项）；归档见 test-archive/（`npm run test:archive`，按当时契约，未并入 `test:all`）
 ├── data/                       器件快照与 datasheet（从旧项目迁来）
 ├── scripts/
 │   ├── fetch-dsh.sh            获取 dsh 运行时到 vendor/dsh
@@ -99,12 +101,14 @@ margin-guard-dsh/
 ├── web-overrides/              MarginGuard 的 SVG / PNG 图标
 ├── docs/
 │   ├── 设计/
-│   │   ├── 总体设计.md         唯一的总体设计（先读它）
+│   │   ├── 方案总览.md         当前口径一页纸（先读它）
+│   │   ├── 总体设计.md         唯一的总体设计
 │   │   ├── 数据契约.md         四层字段形状
 │   │   ├── 流程与阶段.md       S0–S9 做什么、锁什么
 │   │   ├── 检查清单.md         全部检查的唯一清单
 │   │   ├── 规则分层.md         内核不变式与剖面
 │   │   ├── 版本与留痕.md       五条版本轴、哈希链、二次开发
+│   │   ├── 批准版本模型.md     （草案）无锁 + 批准快照的要求
 │   │   └── 执行路线.md         排期
 │   ├── 参考/                   赛事规则、竞品调研、官方工具、开发标准
 │   ├── evidence/               实验证据，只增不改

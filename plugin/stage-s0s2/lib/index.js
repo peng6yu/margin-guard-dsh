@@ -17,26 +17,33 @@ import { execFile } from 'node:child_process'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { readFile, readdir, stat } from 'node:fs/promises'
-import { isAbsolute, join, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { isAbsolute, join, relative, resolve } from 'node:path'
 import { promisify } from 'node:util'
 
 import { initialise, inspect, requireProject } from './domain/layout.js'
 import { boardGuard } from './domain/guard.js'
 import { MARGINGUARD_SECTION, MARGINGUARD_SECTION_ORDER, guidanceForWorkspace } from './domain/guidance.js'
 import { datasheetSnapshotId, priceFor, priceSnapshot } from './domain/catalog.js'
+import { pullDatasheet, pullPart, searchParts } from './domain/pull.js'
 import {
   MAX_QUESTIONS_PER_ROUND, MAX_STALLED_ROUNDS,
   askingView, clearAskBlock, decisionCounts, unconfirmedDecisions, registerAsk,
 } from './domain/s0.js'
 import { withNext } from './domain/refusal.js'
+import { actorForTool, panelActor } from './domain/attribution.js'
 import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
+import { buildS4, checkS4, previewS4, s4State, projectDirFor, projectZipFile } from './s4.js'
+import { routeS5, fabS5, s5State } from './s5.js'
+import { dirname as dirPath } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { schematicSvg, schematicViewerHtml } from './schematic.js'
 import {
   LockBlocked,
   LockRefused,
   advanceStage,
   attach,
   auditWorkspace,
+  confirmChangeRequest,
   confirmLock,
   diff,
   history,
@@ -48,9 +55,9 @@ import {
   readState,
   recordChangeRequest,
   recordLockCheck,
+  rejectChangeRequest,
   requestLock,
   rollback,
-  unlock,
   verifyLocked,
   writeReverseCheck,
   writeState,
@@ -66,6 +73,7 @@ const objective = {
 }
 
 const str = description => ({ type: 'string', description })
+const num = description => ({ type: 'number', description })
 
 function tool(name, description, properties, required, execute) {
   return {
@@ -231,6 +239,18 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  /**
+   * CR 确认 / 拒绝记进账本的客户端证据。
+   *
+   * 与锁定同一个口径：以请求头（`clientEvidence`）为准，body 里的 `client`
+   * 只当"面板自报的标签"附在 `panel` 上——它是调用方可写的字符串，
+   * 不能拿来当"这次是人点的"的证据，但留着便于与面板日志对上。
+   */
+  function changeRequestClient(req, declared = null) {
+    const evidence = clientEvidence(req)
+    if (declared === null || declared === undefined || declared === '') return evidence
+    return { ...evidence, panel: String(declared).slice(0, 120) }
+  }
 
   /**
    * The workspace a call belongs to. dsh owns both the workspace and the
@@ -272,6 +292,7 @@ export function apply(ctx, config = {}) {
     return {
       ...view(state, draft),
       lock: state?.lock ?? null,
+      change_requests: await listChangeRequests(ws),
       reverse_check: await readReverseCheck(ws),
       draft_validation: draft ? validateDraft(draft) : null,
       // S0 纪律：提问轮次、是否该停止追问、AI 未确认的决策明细。
@@ -292,10 +313,31 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  /**
+   * 写入一个字段。
+   *
+   * `patchDraft` 对 CR 闸门（写入越出批准范围）是**抛** `LockRefused`，
+   * 对 LOCKED / 形状错误则是**返回** `{ok:false}`。前者若放任抛出，模型看到的
+   * 是一条工具异常（还可能带堆栈），既拿不到 code 也拿不到下一步。所以工具边界
+   * 统一翻成三段式：`{ ok:false, blocked:true, code, path, message, next }`，
+   * 与 LOCKED 分支同一个形状；`next` 复用 refusal.js 的默认提示表，说法不漂移。
+   * 非 LockRefused 的异常（EACCES、磁盘满这类真的坏了）仍然照抛，不当成拒绝。
+   */
   async function patch({ workspace, path, value, actor = 'model' }, exec) {
     const ws = workspaceOf({ workspace }, exec)
     await ensured(ws)
-    return patchDraft(ws, { path, value, actor })
+    try {
+      return await patchDraft(ws, { path, value, actor })
+    } catch (error) {
+      if (!(error instanceof LockRefused)) throw error
+      return withNext({
+        ok: false,
+        blocked: true,
+        code: error.code ?? null,
+        path,
+        message: String(error.message ?? error),
+      })
+    }
   }
 
   /**
@@ -353,11 +395,17 @@ export function apply(ctx, config = {}) {
     return advanceStage(ws, { to, by })
   }
 
-  async function lockCheck({ workspace }, exec) {
+  async function lockCheck({ workspace, by = 'panel' }, exec) {
     const ws = workspaceOf({ workspace }, exec)
     const { state, draft } = await ensured(ws)
     if (draft === null) throw new Error('no draft')
-    if (state?.lock?.status === 'locked') {
+    // 锁定态下只有两件事能走到校验：用户/模型在 S2 重入时重跑校验
+    // （锁定后确认了 CR、草案已改，lock_checked 是 assertReentryComplete 要的证据），
+    // 其余情况直接答"已锁定"。早期这里无条件早退，导致 S2 级生成新版本永远
+    // REENTRY_INCOMPLETE——校验被挡在门外，证据永远补不上。
+    // S3 是"锁定之后继续改"的阶段：即使还没有 CR，面板也要能跑第二次锁定的
+    // 27 项检查，否则用户看不到选型还差什么（2026-12-14 实测发现）。
+    if (state?.lock?.status === 'locked' && !state?.lock?.change_request && state?.stage !== 'S3') {
       return {
         ok: true,
         locked: true,
@@ -374,8 +422,12 @@ export function apply(ctx, config = {}) {
       reverseCheck,
       // K9：电气安全要拿设计值撞器件库的绝对最大额定。没有库就判 undetermined。
       await loadLibrary(snapshotsDir),
+      // 第二次锁定（S3 选型后）要跑 17 / 19 / 25；首次仍是 24 项。
+      { stage: state?.stage ?? 'S2' },
     )
-    await recordLockCheck(ws, { by: 'panel' })
+    // 谁触发的这次校验要分得清：模型自检与用户点面板都写 'panel'，
+    // 审计时就分不出"这次锁定依据是模型自己跑的，还是用户盯着的"（审计 s2）。
+    await recordLockCheck(ws, { by: by === 'model' ? 'model' : 'panel' })
     return { ...report, lock: state.lock, reverse_check: reverseCheck }
   }
 
@@ -406,17 +458,16 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  async function unlockVersion({ workspace, reason, reentry_stage = 'S1', unlocked_by = null }, exec) {
-    const ws = workspaceOf({ workspace }, exec)
-    await requireProject(ws)
-    return { ok: true, ...await unlock(ws, { reason, reentryStage: reentry_stage, unlockedBy: unlocked_by }) }
-  }
-
   async function reverseCheck({ workspace, questions, risks = [], followups = [], checked_by = 'model' }, exec) {
     const ws = workspaceOf({ workspace }, exec)
     const { state } = await ensured(ws)
-    if (state?.lock?.status === 'locked') {
-      throw new LockRefused('LOCKED', '已锁定，先解锁再改反向检查。')
+    // 锁定态但挂着已确认的 CR（`lock.change_request` 有值）：允许重做反向检查。
+    // 确认 CR 只批准范围、不换锁状态（仍是 locked），而任何 scope 内改动都会清
+    // `reverse_checked_at`，生成新版本又要求 check 12——一律按 locked 拒，就把"确认 CR →
+    // 改 scope 内 → 生成新版本"这条闭环彻底堵死（审计 G1）。
+    // 没有 CR 的锁定态仍然拒：那是"想绕过锁定"，不是"走完批准过的修改"。
+    if (state?.lock?.status === 'locked' && !state?.lock?.change_request) {
+      throw new LockRefused('LOCKED', '已锁定且没有已确认的 CR：要改反向检查先提交 CR 并由用户确认。')
     }
     const artifact = await writeReverseCheck(ws, { questions, risks, checked_by })
     await patchDraft(ws, { path: 'risks', value: risks })
@@ -467,9 +518,23 @@ export function apply(ctx, config = {}) {
     return { events: await readEvents(ws) }
   }
 
-  async function changeRequest({ workspace, trigger, changes, invalidated = [], preserved = [] }, exec) {
+  /**
+   * 提交一张待用户确认的变更请求（CR）。
+   *
+   * 这是模型唯一能做的 CR 动作：只登记 pending，不动方案数据，也不改锁状态。
+   * store 的拒绝（NOT_LOCKED / CR_SCOPE_REQUIRED / CR_ALREADY_ACTIVE /
+   * REENTRY_INVALID）是抛 `LockRefused`，工具外壳的 `withNext` 只管返回值、
+   * 管不到异常，所以这里先翻成 `{ok:false, blocked:true, code, message}`，
+   * 再由外壳补 `next`。
+   */
+  async function changeRequest({ workspace, trigger, scope, changes, invalidated = [], preserved = [] }, exec) {
     const ws = workspaceOf({ workspace }, exec)
-    return recordChangeRequest(ws, { trigger, changes, invalidated, preserved })
+    try {
+      return await recordChangeRequest(ws, { trigger, scope, changes, invalidated, preserved })
+    } catch (error) {
+      if (!(error instanceof LockRefused)) throw error
+      return withNext({ ok: false, blocked: true, code: error.code ?? null, message: String(error.message ?? error) })
+    }
   }
 
   async function structure({ workspace }, exec) {
@@ -501,6 +566,50 @@ export function apply(ctx, config = {}) {
     if (!existsSync(pricesFile)) return { ok: false, error: 'no price snapshot on disk' }
     const record = JSON.parse(await readFile(pricesFile, 'utf8'))
     return priceFor(record, wanted, Number(qty) || 1)
+  }
+
+  /**
+   * 本地库查不到器件时，去嘉立创 EDA 官方库拉一次并落盘。
+   * 不碰 draft：这里只补快照，选型与锁定仍走 S3 的正常路径。
+   */
+  async function searchPartsAction({ keyword, limit }) {
+    try {
+      return await searchParts({ keyword, limit })
+    } catch (error) {
+      return { ok: false, error: String(error?.message ?? error) }
+    }
+  }
+
+  async function pullDatasheetAction({ lcsc, url }) {
+    try {
+      return await pullDatasheet({
+        lcsc,
+        url,
+        partsDir: snapshotsDir,
+        datasheetsDir,
+        datasheetIndexFile,
+      })
+    } catch (error) {
+      return { ok: false, error: String(error?.message ?? error) }
+    }
+  }
+
+  async function pullOrSearchAction({ lcsc, keyword, limit }) {
+    const code = typeof lcsc === 'string' ? lcsc.trim() : ''
+    const text = typeof keyword === 'string' ? keyword.trim() : ''
+    if (!code && !text) return { ok: false, error: '给 lcsc 拉快照，或给 keyword 列候选（二选一）' }
+    try {
+      if (text) return await searchParts({ keyword: text, limit })
+      return await pullPart({
+        lcsc: code,
+        partsDir: snapshotsDir,
+        pricesFile,
+        datasheetsDir,
+        datasheetIndexFile,
+      })
+    } catch (error) {
+      return { ok: false, error: String(error?.message ?? error) }
+    }
   }
 
   async function extractPdfPage(file, page) {
@@ -599,6 +708,89 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  // ---- S4 出图：把锁定的 vN 翻译成 .eprj3，并跑十项检查（A1–A10） ----
+  async function s4Build({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    return buildS4(ws, { actor: actorForTool(exec, 'mg_build_project') })
+  }
+
+  async function s4Check({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    return checkS4(ws, { actor: actorForTool(exec, 'mg_check_project') })
+  }
+
+  async function s4Preview({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    return previewS4(ws)
+  }
+
+  async function s4StateView({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    return s4State(ws)
+  }
+
+  // ---- S5 出板：布线 + 制版文件 ----
+
+  /**
+   * EasyEDA 的 command space 是"一次一个"的：上一次渲染没退干净时，新的 open
+   * 会等 20 s 然后报 BRIDGE_NOT_READY(command-space-missing)。面板是最容易被
+   * 这个问题咬到的入口（它跑在长驻进程里，前面可能刚有别的地方开过工程）。
+   * 这里做一次有意义的补救：把同路径残留的 alive 会话关掉，再试一次；仍失败就
+   * 把"怎么办"写进 next，而不是把一句英文原因丢给用户。
+   */
+  async function s5WithBridgeRetry(ws, run) {
+    try {
+      return await run()
+    } catch (error) {
+      if (!error || error.code !== 'BRIDGE_NOT_READY') throw error
+      try {
+        const { listSessions, closeSession } = await import('../../stage-s4/lib/bridge.js')
+        const target = resolve(join(projectDirFor(ws), 'Board', 'Board.eprj3'))
+        for (const row of await listSessions()) {
+          if (row.status === 'alive' && row.path && resolve(row.path) === target) {
+            await closeSession(row.sessionId)
+          }
+        }
+      } catch {
+        // 清理是尽力而为：拿不到会话列表不影响下面的重试
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      try {
+        return await run()
+      } catch (again) {
+        if (again && again.code === 'BRIDGE_NOT_READY') {
+          return {
+            ok: false,
+            code: 'BRIDGE_NOT_READY',
+            error: 'EasyEDA 的渲染窗口卡住了：它没能把命令通道交给这次操作。',
+            next: '关掉 EasyEDA（或退出它的所有窗口）后，再点一次「布线并校验」；也可以在终端跑 node scripts/s5-route.mjs <工作区路径>。',
+          }
+        }
+        throw again
+      }
+    }
+  }
+
+  async function s5Route({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    return s5WithBridgeRetry(ws, () => routeS5(ws, { actor: actorForTool(exec, 'mg_route_board') }))
+  }
+
+  async function s5Fab({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    await ensured(ws)
+    return s5WithBridgeRetry(ws, () => fabS5(ws, { actor: actorForTool(exec, 'mg_export_fab') }))
+  }
+
+  async function s5StateView({ workspace }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    return s5State(ws)
+  }
+
   const WS = { workspace: str('工作区绝对路径。省略则用当前会话的工作目录。') }
   const tools = [
     tool(
@@ -609,7 +801,7 @@ export function apply(ctx, config = {}) {
       setup,
     ),
     tool('mg_structure', '查看工作区结构是否合规：缺哪些目录、多出哪些不符合布局的条目。只读。', WS, [], structure),
-    tool('mg_state', '读取当前方案：阶段、草案、七问完成度、质量指标。', WS, [], stateView),
+    tool('mg_state', '读取当前方案：阶段、草案、五项意图完成度（goal/constraints/acceptance/exclusions/unresolved）、质量指标。', WS, [], stateView),
     tool(
       'mg_spec_patch',
       '按点分路径改草案的一个字段，改完自动跑草案校验。结构与器件事实来源错误会拒绝保存。',
@@ -617,7 +809,8 @@ export function apply(ctx, config = {}) {
       ['path'],
       patch,
     ),
-    tool('mg_lock_check', '对当前草案跑 18 项锁定校验。', WS, [], lockCheck),
+    tool('mg_lock_check', '对当前草案跑锁定校验（S2 24 项；S3 选型后 27 项，含 17/19/25）。', WS, [],
+      (args, exec) => lockCheck({ ...args, by: 'model' }, exec)),
     tool(
       'mg_request_lock',
       '发起锁定请求。模型只能请求，不能锁定；用户在方案面板确认后才生效。',
@@ -660,17 +853,58 @@ export function apply(ctx, config = {}) {
     ),
     tool('mg_versions', '列出所有已锁定版本及完整性，附变更请求列表。等价于 git log。', WS, [], versions),
     tool('mg_audit', '验证事件哈希链、各版本完整性和当前草案是否等于最后一次 patch/lock 的哈希。只读。', WS, [], audit),
+    tool('mg_build_project', '把锁定的 vN 方案生成嘉立创EDA工程（.eprj3）：原理图 + PCB 摆放 + 封装/符号。只读锁定版本，不改 spec。', WS, [], s4Build),
+    tool('mg_check_project', '对已生成的工程跑 S4 十项检查（A1–A10：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/功能分区可读性）并导出预览图。有 fail/skipped/undetermined 都不算通过。', WS, [], s4Check),
+    tool('mg_project_preview', '导出工程原理图预览 PNG（面板预览失败或想要新图时手动重跑）。只读。', WS, [], s4Preview),
+    tool(
+      'mg_route_board',
+      'S5 布线：把锁定方案的网络标签落到原理图、导入 PCB、按确定性两层路由布线，再用 DRC 独立复验，最后出制版文件。'
+      + '有未布通的连接或 DRC 不通过都返回 ok:false，原因写在 board/route/s5-report.json。',
+      WS,
+      [],
+      s5Route,
+    ),
+    tool('mg_export_fab', 'S5 出图：只导出制版文件（Gerber zip / 坐标文件 / BOM）到 board/route/gerber/，不动走线。', WS, [], s5Fab),
+
     tool('mg_verify', '重算某个锁定版本的哈希，检测文件是否被改过。', { ...WS, version: { type: 'number' } }, ['version'], verify),
     tool('mg_diff', '比较两个锁定版本的字段差异。', { ...WS, from: { type: 'number' }, to: { type: 'number' } }, ['from', 'to'], compare),
     tool('mg_events', '读取只追加的事件日志。', WS, [], events),
     tool(
       'mg_change_request',
-      '记录一次变更请求：改了什么、失效了什么、保留了什么。',
-      { ...WS, trigger: {}, changes: {}, invalidated: {}, preserved: {} },
-      ['trigger', 'changes'],
+      '提交待用户确认的变更请求（CR）；用户确认=批准范围，锁状态不变。'
+      + '只登记 pending：不改方案、不改锁状态。scope 必填（没有范围的 CR 不能被确认）；'
+      + '确认之后只放行 scope 覆盖到的路径，改完由用户生成新版本。锁上已有一张'
+      + '活跃 CR 时会被 CR_ALREADY_ACTIVE 拒绝（一次只允许一张）。',
+      {
+        ...WS,
+        trigger: {},
+        scope: {
+          type: 'array',
+          items: { type: 'string' },
+          description: '批准的改动路径范围，如 architecture.0 / constraints.board',
+        },
+        changes: {},
+        invalidated: {},
+        preserved: {},
+      },
+      ['trigger', 'scope', 'changes'],
       changeRequest,
     ),
     tool('mg_part', '在随仓库的器件库里查一个器件。返回的参数带 datasheet 出处，这是器件事实的唯一合法来源。', { lcsc: str('立创编号，例如 C6186。') }, ['lcsc'], partLookup),
+    tool(
+      'mg_pull_part',
+      '从嘉立创 EDA 官方库拉器件：给 lcsc 拉快照（型号/封装/引脚/参数/价格/库存，写 data/parts）；给 keyword 只列候选（lcsc/型号/封装/库存），挑好再按 lcsc 拉。参数是立创营销属性，只作选型初筛，判定仍用 mg_datasheet 读 datasheet。',
+      { lcsc: str('立创编号，例如 C6186。'), keyword: str('关键词搜索（与 lcsc 二选一），例如 "22uF 0603"、"BAV99"。'), limit: num('搜索返回条数上限，默认 8。') },
+      [],
+      pullOrSearchAction,
+    ),
+    tool(
+      'mg_pull_datasheet',
+      '把一个公开 datasheet 地址（PDF 或含 PDF 链接的页面）下载进器件库，并把 part 快照指向它。URL 由你给，取回与入库由 MG 做；之后再 mg_datasheet 读原文。',
+      { lcsc: str('立创编号，例如 C37593。'), url: str('datasheet 的 http(s) 地址，例如 https://www.ti.com/lit/ds/symlink/ads1115.pdf。') },
+      ['lcsc', 'url'],
+      pullDatasheetAction,
+    ),
     tool(
       'mg_price',
       '查本地价格快照。返回 price_cny / stock / fetched_at / snapshot；模型不得自己填价格。',
@@ -752,7 +986,9 @@ export function apply(ctx, config = {}) {
           try {
             resolve(JSON.parse(raw))
           } catch (error) {
-            reject(new Error(`invalid json body: ${error.message}`))
+            const wrapped = new Error(`invalid json body: ${error.message}`)
+            wrapped.code = 'INVALID_BODY'
+            reject(wrapped)
           }
         })
         req.on('error', reject)
@@ -781,6 +1017,82 @@ export function apply(ctx, config = {}) {
               return send(res, { token: panelToken })
             }
             if (req.method === 'GET' && route === '/state') return send(res, await stateView({ workspace }))
+            if (req.method === 'GET' && route === '/s4/state') return send(res, await s4StateView({ workspace }))
+            if (req.method === 'GET' && route === '/s4/preview.png') {
+              const ws = workspaceOf({ workspace })
+              const base = projectDirFor(ws)
+              // P2：多图页时 preview.png=第一页，其余页是 preview-<n>.png；?page=N 取第 N 页（1 起）。
+              const pageNo = Number(url.searchParams.get('page') ?? '1') || 1
+              const candidates = pageNo > 1
+                ? [join(base, `preview-${pageNo}.png`), join(base, 'preview.png')]
+                : [join(base, 'preview.png')]
+              const file = [...candidates, join(base, 'Board', 'preview', 'schematic.png'), join(base, 'preview', 'schematic.png')]
+                .find(candidate => existsSync(candidate))
+              if (!file) return send(res, { ok: false, code: 'NO_PREVIEW' }, 404)
+              res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' })
+              res.end(await readFile(file))
+              return undefined
+            }
+            if (req.method === 'GET' && route === '/s4/viewer-app') {
+              const file = join(dirPath(fileURLToPath(import.meta.url)), '..', 'assets', 'easyeda-viewer.html')
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+              res.end(await readFile(file))
+              return undefined
+            }
+            if (req.method === 'GET' && route === '/s4/project.zip') {
+              const ws = workspaceOf({ workspace })
+              const z = projectZipFile(ws)
+              if (z.error) return send(res, { ok: false, code: z.error }, 404)
+              res.writeHead(200, { 'content-type': 'application/zip', 'cache-control': 'no-store' })
+              res.end(await readFile(z.file))
+              return undefined
+            }
+            if (req.method === 'GET' && route === '/s4/schematic.svg') {
+              const ws = workspaceOf({ workspace })
+              res.writeHead(200, { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'no-store' })
+              res.end(await schematicSvg(ws))
+              return undefined
+            }
+            if (req.method === 'GET' && route === '/s4/viewer') {
+              const ws = workspaceOf({ workspace })
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+              res.end(schematicViewerHtml(ws))
+              return undefined
+            }
+            if (req.method === 'POST' && route === '/s4/build') {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
+                return send(res, { ok: false, code: 'PANEL_ONLY', error: '出图只能由用户在方案面板发起。' }, 403)
+              }
+              return send(res, await s4Build({ workspace }, { actor: panelActor() }))
+            }
+            if (req.method === 'POST' && route === '/s4/check') {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
+                return send(res, { ok: false, code: 'PANEL_ONLY', error: '出图检查只能由用户在方案面板发起。' }, 403)
+              }
+              return send(res, await s4Check({ workspace }, { actor: panelActor() }))
+            }
+            if (req.method === 'GET' && route === '/s5/state') return send(res, await s5StateView({ workspace }))
+            if (req.method === 'GET' && route === '/s5/gerber.zip') {
+              const ws = workspaceOf({ workspace })
+              const file = join(ws, 'board', 'route', 'gerber', 'gerber.zip')
+              if (!existsSync(file)) return send(res, { ok: false, code: 'NO_GERBER' }, 404)
+              res.writeHead(200, { 'content-type': 'application/zip', 'cache-control': 'no-store' })
+              res.end(await readFile(file))
+              return undefined
+            }
+            if (req.method === 'POST' && route === '/s5/route') {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
+                return send(res, { ok: false, code: 'PANEL_ONLY', error: '布线只能由用户在方案面板发起。' }, 403)
+              }
+              return send(res, await s5Route({ workspace }, { actor: panelActor() }))
+            }
+            if (req.method === 'POST' && route === '/s5/fab') {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
+                return send(res, { ok: false, code: 'PANEL_ONLY', error: '导出制版文件只能由用户在方案面板发起。' }, 403)
+              }
+              return send(res, await s5Fab({ workspace }, { actor: panelActor() }))
+            }
+
             if (req.method === 'GET' && route === '/structure') return send(res, await structure({ workspace }))
             if (req.method === 'GET' && route === '/lock-check') return send(res, await lockCheck({ workspace }))
             if (req.method === 'GET' && route === '/versions') return send(res, await versions({ workspace }))
@@ -791,13 +1103,31 @@ export function apply(ctx, config = {}) {
             if (req.method === 'GET' && route === '/part') return send(res, await partLookup({ lcsc: url.searchParams.get('lcsc') }))
             if (req.method === 'POST' && route === '/setup') return send(res, await setup({ workspace, title: body.title }))
             if (req.method === 'POST' && route === '/patch') {
-              // 面板带令牌 → 是用户自己改的，账本记 actor='user'；
-              // 不带令牌的（模型经工具走的是 patch() 而非这条路由）保守记 'model'。
-              const actor = panelTokenOk(req.headers['x-mg-panel']) ? 'user' : 'model'
-              return send(res, await patch({ workspace, path: body.path, value: body.value, actor }))
+              // 2026-12-14：这条路由以前没有面板令牌也能写（actor 记 'model'），
+              // 等于任何本机进程都能冒充模型改草案。模型改草案的正路是进程内
+              // `mg_spec_patch` 工具，所以这里改成和锁定同级：只允许面板发起。
+              if (!panelTokenOk(req.headers['x-mg-panel'])) {
+                return send(res, {
+                  ok: false,
+                  code: 'PANEL_ONLY',
+                  error: '改草案只能由用户在方案面板发起；模型请用 mg_spec_patch 工具。',
+                }, 403)
+              }
+              if (!isBrowserPanel(req)) {
+                return send(res, {
+                  ok: false,
+                  code: 'PANEL_ONLY',
+                  error: '改草案只能由用户在方案面板发起；模型请用 mg_spec_patch 工具。',
+                }, 403)
+              }
+              return send(res, await patch({ workspace, path: body.path, value: body.value, actor: 'user' }))
             }
             if (req.method === 'POST' && route === '/lock-request') {
-              return send(res, await requestLock(workspace, { requestedBy: body.requested_by ?? 'user', note: body.note ?? '' }))
+              // 带面板令牌才算用户请求；模型直连这条路由只记 'model'，不冒名。
+              return send(res, await requestLock(workspace, {
+                requestedBy: panelTokenOk(req.headers['x-mg-panel']) ? 'user' : 'model',
+                note: body.note ?? '',
+              }))
             }
             if (req.method === 'POST' && route === '/advance-stage') {
               // 和锁定同级：只能由面板发起。模型推不了阶段，
@@ -831,15 +1161,35 @@ export function apply(ctx, config = {}) {
                 client: clientEvidence(req),
               }))
             }
-            if (req.method === 'POST' && route === '/unlock') {
+            if (req.method === 'POST' && route === '/change-request/confirm') {
+              // 确认 CR = 批准 scope，锁状态不变（不是解锁）。和 /lock 同一道门：
+              // 没有面板令牌、或不是浏览器面板发起的一律不认——模型只能提交 CR。
               if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
-                return send(res, { ok: false, code: 'PANEL_TOKEN_REQUIRED', error: '解锁必须由方案面板发起。' }, 403)
+                return send(res, {
+                  ok: false,
+                  code: 'PANEL_TOKEN_REQUIRED',
+                  error: '确认变更请求必须由方案面板发起（缺少面板令牌）。模型只能 mg_change_request 提交。',
+                }, 403)
               }
-              return send(res, await unlockVersion({
-                workspace,
-                reason: body.reason,
-                reentry_stage: body.reentry_stage ?? 'S1',
-                unlocked_by: body.unlocked_by ?? null,
+              return send(res, await confirmChangeRequest(workspace, {
+                id: body.change_request_id ?? null,
+                confirmedBy: 'user',
+                client: changeRequestClient(req, body.client ?? null),
+              }))
+            }
+            if (req.method === 'POST' && route === '/change-request/reject') {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
+                return send(res, {
+                  ok: false,
+                  code: 'PANEL_TOKEN_REQUIRED',
+                  error: '拒绝变更请求必须由方案面板发起（缺少面板令牌）。',
+                }, 403)
+              }
+              return send(res, await rejectChangeRequest(workspace, {
+                id: body.change_request_id ?? null,
+                rejectedBy: 'user',
+                reason: body.reason ?? null,
+                client: changeRequestClient(req, body.client ?? null),
               }))
             }
             if (req.method === 'POST' && route === '/rollback') {
@@ -855,7 +1205,13 @@ export function apply(ctx, config = {}) {
             }
             return send(res, { ok: false, error: `no route ${req.method} ${route}` }, 404)
           } catch (error) {
-            return send(res, { ok: false, code: error?.code ?? null, error: String(error?.message ?? error) }, 400)
+            const code = error?.code ?? null
+            const result = { ok: false, code, error: String(error?.message ?? error), report: error?.report ?? null }
+            if (code && typeof code === 'string' && /^[A-Z][A-Z0-9_]*$/.test(code)) {
+              const withStep = withNext(result)
+              return send(res, withStep, 400)
+            }
+            return send(res, result, 400)
           }
         },
       }),

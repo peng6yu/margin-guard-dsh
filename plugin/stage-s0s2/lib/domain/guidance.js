@@ -45,7 +45,7 @@ function stageOf(cwd) {
   } catch {
     fromFile = null
   }
-  const rank = { S0: 0, S1: 1, S2: 2 }
+  const rank = { S0: 0, S1: 1, S2: 2, S3: 3 }
   const stages = [fromFile, fromEvent].filter(s => s in rank)
   if (stages.length === 0) return 'S0'
   return stages.reduce((best, s) => (rank[s] > rank[best] ? s : best), 'S0')
@@ -111,12 +111,20 @@ ${layoutTable()}
 
 - 改草案：只用 mg_spec_patch（或 POST /marginguard/patch）。
   禁止 write / edit / bash 直接改 board/draft/working.json、board/spec/*、board/doc/*、.marginguard/*。
+- 已锁定后要改：先 mg_change_request 提交 CR（写清 scope），再由用户在面板确认
+  （确认=只批准这批路径，锁状态不变）；之后只许改 scope 里的路径，越界会被 CR_SCOPE_VIOLATION 拒绝。
+  改完由人生成新版本生成新版本；模型不能自己确认 CR，也不能自己生成新版本。
 - 查器件：mg_part；查 datasheet 页：mg_datasheet；查价格/库存：mg_price。
   器件事实不得凭记忆写；价格不得自己填。
 - 看状态/校验/审计：mg_state / mg_lock_check / mg_audit。
   不要用 bash 读这些文件来代替工具。
-- 方案文档由 spec 和面板渲染；不要手写 plan-vN.md。
+- 方案文档（board/doc/plan-vN.md）由 spec 渲染、面板展示；不要手写它——手写会让文档与数据结构各说一套。
 
+## 全流程自跑（K14，2026-12-17 顶级规范）
+
+板子相关的一切产出——规格、构建工程、S4 检查、布线、DRC、制版文件导出——都必须**由你自己在本会话里用 mg_* 工具跑出来**。
+不要用 bash / 脚本直接调用内部函数代跑，也不要接受别人（lead 脚本、外部工具）代跑出来的结果当证据。
+工具不好用就报告工具缺口（缺什么能力、哪一步失败），由人补工具；你的任务是用工具把板子做完，而不是绕开工具。
 ## 拒绝怎么读、怎么改（R-S1）
 
 每次拒绝都返回 code / reason / next 三段。
@@ -212,7 +220,7 @@ export const S1_GUIDANCE = `# MarginGuard S1：写设计数据
 | 「power_tree.rails.<名>.source」 | 对象 「{type, derivation?, confirmed_at?}」，**和数值同级单独写** |
 | 「constraints.board」 / 「.cost」 / 「.environment」 | 对象 「{value, source}」，**必须带 source**；裸数组/字符串不合规 |
 | 「interfaces」 | 数组，每项 「{name, pins, voltage?, constraints?, sheets?}」 |
-| 「parts」 | 数组，每项 「{desig, requirement, part_number?, lcsc?, params?, pins?}」 |
+| 「parts」 | 数组，每项 「{desig, requirement}」；**part_number / lcsc / params / pins 是器件事实，到 S3 才写，S1 写了会被阶段门拒绝（清空 null / [] 仍可）** |
 | 「blocks.definitions.<名>」 | 对象 「{version, ports, parts[], ...}」 |
 | 「blocks.instances」 | 数组，每项 「{block, desig, port_map, slots?}」 |
 | 「acceptance」 | 对象 「{G1..G6}」，每项 「{required: bool, ...}」；G1/G2 必须 required 且带 items |
@@ -231,13 +239,17 @@ export const S1_GUIDANCE = `# MarginGuard S1：写设计数据
 **规则**：
 - 数值没有 source，mg_state 会列为"未标来源"。
 - model_derived 必须带 derivation；锁定前必须带 confirmed_at。
-- 器件事实必须 datasheet / cli_library + 四要素（doc/page/table/excerpt）+ snapshot。
+  推导值要能**复算**：derivation 写成 {formula, inputs:{名:{value,unit,source}}, result:{value,unit}, tolerance}，
+  formula 用注册表 id（ohm_power / ohm_current / ohm_voltage / resistor_power / ldo_loss / efficiency / tj_calc / sum_cost），
+  系统会独立复算，不符即 check 4 失败；纯字符串 derivation 只当展示。
+- 器件事实（S3 写）必须 datasheet / cli_library + 四要素（doc/page/table/excerpt）+ snapshot；
+  S1 只写 requirement，用文字说"要什么"即可。
 - 价格/库存必须 cli_library + snapshot + fetched_at。
 - 器件分两层：「blocks.definitions」里的是**槽位**（每块各有一套 U1/R1），
   板上元件的**位号**登记在「parts」。同一个块实例化两次时，必须给每个实例写
   「slots: {槽位: 位号}」，否则两个实例会撞同一个位号。
 
-## 反向检查（S2 锁定前必做）
+## 反向检查（锁定前必做）
 
 mg_reverse_check 写四问、risks 和 followups；不要只写一个时间戳。
 - 「risks」= 方案本身的代价（失效路径 / 未验证假设 / 取舍），归因给设计，不是"还没干的活"。
@@ -248,9 +260,9 @@ mg_reverse_check 写四问、risks 和 followups；不要只写一个时间戳�
 - 不要为了凑一条风险，把待办或使用边界塞进 risks；边界写进 exclusions 或 architecture 的 reason。`
 
 /**
- * S2：锁定前的最后一道。
+ * S2：定稿检查（不锁；全程唯一一次锁定在 S3）。
  */
-export const S2_GUIDANCE = `# MarginGuard S2：检查与锁定
+export const S2_GUIDANCE = `# MarginGuard S2：定稿检查（不锁）
 
 ## 电气安全（K9，最硬的一条）
 
@@ -267,18 +279,50 @@ export const S2_GUIDANCE = `# MarginGuard S2：检查与锁定
 
 ## 锁定流程
 
-1. mg_lock_check 跑全部检查；失败项按返回的 path 修复，
-   **不要改 decided_by 标签绕过检查**。
+1. 本阶段只跑草案六项结构检查（validateDraft）；24 项锁定检查延后到 S3 唯一锁定。结构有硬性问题时面板会拒绝推进（S2_INCOMPLETE）。
+   **不要改 decided_by 标签绕过检查**。看每项的 verdict：skipped（没数据可查）和
+   undetermined（查不清）都不等于通过；硬项的这两态都会挡住锁定。
 2. 13a/13b/13c 核对槽位：每个槽位都落到真实位号、位号全板唯一、
    「parts[].block」与实例映射一致。
 3. 13c 只要求「型号或要求至少有一个」：part_number 为空但 requirement 完整是合法状态
    （选型是 S3 的事），校验会列为「待 S3 选型」但不阻塞锁定。
-4. 确认就绪后 mg_request_lock 发起请求。
+4. 草案六项无硬性问题后，请用户在面板点「进入 S3 选型」；本阶段不锁定、不产生版本，mg_request_lock 留到 S3 收尾时再发。
 5. **锁定只能由用户在面板确认；模型不得自锁，也不得调用 /marginguard/lock。**
-6. 锁定后要改方案：先让用户解锁，走变更请求（CR），生成 vN+1；不动已锁的 vN。`
+6. 等 S3 收尾时才锁定（全程唯一一次）；锁定后要改方案：先 mg_change_request 提交 CR（写清 scope）→ 用户在面板确认
+   （确认只批准 scope，锁状态不变）→ 只改 scope 内路径，越界会被 CR_SCOPE_VIOLATION 拒绝
+   → 由人生成新版本生成 vN+1，不动已锁的 vN。**没有确认过的 CR，锁定态一个字节都写不进去**。`
+
+/**
+ * S3：选型阶段（唯一一次锁定在这里）。
+ */
+export const S3_GUIDANCE = `# MarginGuard S3：选型
+
+S3 只做一件事：**给每个位号定型号、取参数、录引脚**，做完由用户在面板锁定一次（全程唯一一次）。
+
+## 写入纪律
+
+- S3 在锁定前是未锁定状态，选型直接写；锁定后若要改，才受理 CR 约束（scope 至少含 parts / nets）。
+  再逐位号写。没有确认的 CR，锁定态一个字节都写不进去。
+- 只写器件事实与接线：part_number / lcsc / params / pins / footprint / symbol / nets.members。
+  不改 goal / acceptance / exclusions / unresolved / architecture 的结构。
+- pins 每个脚都要有 number、kind、source。kind 取 power / io / passive / nc / test_point /
+  connector；NC 写成 kind: "nc"，不能靠"没写就是 NC"。power / io 脚必须有 datasheet 四要素 + snapshot；
+  passive / nc / test_point / connector 可以用 footprint 档。
+- nets.members[].pin 用的是 pins 的键（不是脚号）。每个非 NC 脚都必须接到某条网络。
+- 不能替器件编参数：params 的每个值都要 source + detail + snapshot；查不到就报缺什么。
+
+## 唯一一次锁定
+
+1. mg_lock_check 跑 27 项（24 + 17 引脚覆盖 / 19 脚有去处 / 25 每位号有型号）。
+2. 17 挡：有 part_number 却没有 pins、脚缺 number/kind、datasheet 缺四要素。
+3. 19 挡：录了脚却没接到任何网络，也没有声明 NC。
+4. 25 挡：某个位号还没有型号（只有 requirement）。
+5. 16 此时不再跳过：已选型器件的工值必须能撞绝对最大额定。
+6. 都过之后 mg_request_lock 发起锁定；确认仍只能由用户在面板点。
+7. 锁定产 v1；锁定之后 CR 改完生成新版本产 v2，manifest 的 based_on 指向 v1；v1 永远可验。`
 
 /** 阶段 → 该阶段专属的那一段。 */
-const BY_STAGE = { S0: S0_GUIDANCE, S1: S1_GUIDANCE, S2: S2_GUIDANCE }
+const BY_STAGE = { S0: S0_GUIDANCE, S1: S1_GUIDANCE, S2: S2_GUIDANCE, S3: S3_GUIDANCE }
 
 /**
  * 组装某个阶段要注入的规范：公共段 + 阶段专属段。

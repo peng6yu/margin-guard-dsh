@@ -63,6 +63,16 @@ const CONTAINER_RULES = [
   { pattern: /^blocks\.definitions\.[^.]+\.parts\.\d+\.requirement$/, allow: ['string', 'null'] },
   { pattern: /^parts\.\d+\.pins\.[^.]+$/, allow: ['object'] },
   { pattern: /^functions$/, allow: ['array', 'null'], note: 'functions 是数组' },
+  // 2026-12-13：分区层 sheets 之前不在白名单里，S1/S2 写页永远 SHAPE_UNKNOWN_ROOT，
+  // 导致 20.sheet_binding 只能在"接收风险"下过。页是分区层的数据，S1 起可写。
+  { pattern: /^sheets$/, allow: ['array', 'null'], note: 'sheets 是数组' },
+  // 2026-12-13：接线层骨架（nets）之前不在白名单里，S1/S2 写网络永远
+  // SHAPE_UNKNOWN_ROOT，与 流程与阶段.md §四「接线层只写骨架」冲突（审计 s1 实测）。
+  { pattern: /^nets$/, allow: ['array', 'null'], note: 'nets 是数组（接线层骨架，S1 起可写）' },
+  // 2026-12-16：pcb 机械约束（板框宽高/单位/层数）之前不在白名单，
+  // S3 无法把 PCB 尺寸写进规格，S4 只能按默认 2000×2000 mil 铺器件，
+  // 31 位号的板装不下、S5 报 40 处间距违规（实测）。S3 起可写。
+  { pattern: /^pcb(\.[^.]+)*$/, allow: ['object', 'array', 'string', 'number', 'boolean', 'null'], note: 'PCB 机械约束（pcb.board.width/height/unit/layers）' },
 ]
 
 /** The root keys `emptySpec` knows. A path outside these is a typo or a bypass. */
@@ -70,9 +80,12 @@ const KNOWN_ROOTS = new Set([
   'schema_version', 'spec', 'origin', 'goal', 'architecture', 'power_tree', 'interfaces',
   'blocks', 'parts', 'design_estimates', 'thermal', 'bom', 'constraints', 'acceptance',
   'unresolved', 'exclusions', 'risks', 'followups', 'reverse_checked_at', 'revisions', 'quality',
-  // 意图六项之一。设计里 S0 要写功能层，但原先不在白名单里——
+  // functions 不在意图五项里（S0 只谈意图），它属于 S1；原先不在白名单里——
   // 实测 2026-12-10 发现，导致 S0 永远填不满 functions。
   'functions',
+  'sheets',
+  'nets',
+  'pcb',
   // fields this project writes during locking / rendering
   'locked_at', 'locked_by',
 ])

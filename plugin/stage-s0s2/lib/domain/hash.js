@@ -78,7 +78,7 @@ export function specHash(spec) {
  *
  * `spec` carries `vN` in a locked snapshot, so two locks of identical content
  * would hash differently. This key answers "did anything except the version
- * number change?", which is what a re-lock after unlock needs to know.
+ * number change?", which is what a re-lock after a confirmed change needs to know.
  */
 export function contentKey(spec) {
   const payload = canonicalPayload(spec)

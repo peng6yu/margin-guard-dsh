@@ -1,0 +1,406 @@
+// S5 流水线：原理图网络标签 -> PCB 导入网络 -> 布线 -> DRC -> 保存 / 出图。
+//
+// 分工：本模块只负责"和编辑器打交道"，几何决策在 router.js（纯函数，可单测）。
+// 失败语义与其它阶段一致：{ok:false, code, next}。
+//
+// 为什么网络标签要在这里做：S4 生成的原理图只有图形没有网络（焊盘 net 为空），
+// PCB 拿不到连接关系就没法布线。标签是"连接关系"的唯一可导入载体，所以 S5 第一步
+// 就是把 spec.nets 落成标签再 importChanges。这一步幂等：已有同名标签的引脚会跳过。
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+
+import * as bridge from '../../stage-s4/lib/bridge.js'
+import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
+import { planRoutes, outlineBox, fitOutline, routingBox, DEFAULT_CLEARANCE_MIL } from './router.js'
+
+export const REPORT_FILE = 's5-report.json'
+export const ROUTES_FILE = 'routes.json'
+export const GERBER_DIR = 'gerber'
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const invoke = bridge.invoke
+
+/** 打开文档 + 等就绪 + 取三类名单，几乎是所有脚本的前缀。 */
+export const PRELUDE = `
+const __sleep = ms => new Promise(r => setTimeout(r, ms))
+for (let i = 0; i < 60; i++) { if (await eda.dmt_Project.waitForReady()) break; await __sleep(250) }
+let pages = [], pcbs = [], schs = []
+for (let i = 0; i < 100; i++) {
+  pages = (await eda.dmt_Schematic.getAllSchematicPagesInfo()) || []
+  pcbs = (await eda.dmt_Pcb.getAllPcbsInfo()) || []
+  schs = (await eda.dmt_Schematic.getAllSchematicsInfo()) || []
+  if (pages.length && pcbs.length) break
+  await __sleep(250)
+}
+const __openSch = async () => {
+  const tab = await eda.dmt_EditorControl.openDocument(pages[0].uuid)
+  await eda.dmt_EditorControl.waitForDocumentReady(tab)
+  await eda.dmt_EditorControl.activateDocument(tab)
+  return tab
+}
+const __openPcb = async () => {
+  const tab = await eda.dmt_EditorControl.openDocument(pcbs[0].uuid)
+  await eda.dmt_EditorControl.waitForDocumentReady(tab)
+  await eda.dmt_EditorControl.activateDocument(tab)
+  return tab
+}
+`
+
+/**
+ * spec.nets -> {'U1.3': 'VIN'}；成员写得不全就跳过，不猜。
+ * P1：成员名要经 libgeo 映射成编辑器返回的脚号（pinNumber），
+ * 一个名字可展开成多个脚（J1.VBUS -> A4B9 / B4A9）。
+ */
+export function pinNetMap(spec) {
+  // 统一走 adapter：原始 lock spec 的成员名经 libgeo 映射成编辑器脚号；
+  // 没有 libgeo 几何的器件退回原名（不猜、不编造）。
+  return pinNetMapFromLocked(spec)
+}
+
+/** 规划用的焊盘清单：优先用 PCB 自己报的网络，没有就用 spec 映射。 */
+export function padsForPlan(pcbPads, spec) {
+  const map = pinNetMap(spec)
+  return (pcbPads ?? []).map((p) => {
+    const key = `${p.desig}.${p.pin}`
+    const net = String(p.net || '').trim() || map[key] || ''
+    return {
+      net,
+      x: Number(p.x),
+      y: Number(p.y),
+      w: Number(p.w ?? 60),
+      h: Number(p.h ?? 30),
+      rot: Number(p.rot ?? 0),
+      // P5：EPCB_LayerId.MULTI=12 是通孔焊盘（getState_PadType 是数字枚举，不能拿来判通孔）。
+      layer: p.layer === 2 ? 2 : p.layer === 12 || p.tht ? 'both' : 1,
+      holeDia: Number(p.holeDia ?? 0),
+      desig: String(p.desig ?? ''),
+      pin: String(p.pin ?? ''),
+    }
+  })
+}
+
+/** 从板框折线里取点（mil）。polygon 形如 [x,y,'L',x,y,...]，命令串要跳过。 */
+export function outlineFromPolyline(polyline) {
+  const pts = []
+  for (const seg of polyline ?? []) {
+    let p = seg?.polygon ?? seg
+    if (!Array.isArray(p) && p && Array.isArray(p.polygon)) p = p.polygon
+    if (!Array.isArray(p)) continue
+    const nums = p.filter((v) => typeof v === 'number' && Number.isFinite(v))
+    for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]])
+  }
+  return { points: pts }
+}
+
+/** 第 1 步：原理图打网络标签 + PCB 导入。幂等。 */
+export async function labelAndImport(sessionId, spec) {
+  const map = pinNetMap(spec)
+  const code = `
+${PRELUDE}
+const want = ${JSON.stringify(map)}
+const out = { labeled: 0, skipped: [], failures: [], alreadyWired: 0 }
+await __openSch()
+// 已经有带网络的导线端点在引脚上时不再补标签：重复标签会把不同网络并成一个。
+const wired = new Set()
+for (const w of (await eda.sch_PrimitiveWire.getAll()) || []) {
+  if (!w || !w.net || !Array.isArray(w.line) || w.line.length < 4) continue
+  wired.add(String(w.line[0]) + ',' + String(w.line[1]))
+  wired.add(String(w.line[2]) + ',' + String(w.line[3]))
+}
+const proj = await eda.dmt_Project.getCurrentProjectInfo()
+const sch = await eda.dmt_Schematic.getCurrentSchematicInfo()
+const page = await eda.dmt_Schematic.getCurrentSchematicPageInfo()
+const comps = await eda.sch_PrimitiveComponent.getAll()
+for (const c of comps) {
+  const d = c.getState_Designator()
+  const geo = await eda.sch_SourcePin.getGeometry({ projectId: proj.uuid, schematicName: sch.name, pageName: page.name, primitiveId: c.getState_PrimitiveId() })
+  const items = (geo && geo.ok && geo.value) || []
+  for (const g of items) {
+    const net = want[d + '.' + String(g.pinNumber)]
+    if (!net) { out.skipped.push(d + '.' + g.pinNumber); continue }
+    if (wired.has(String(g.x) + ',' + String(g.y))) { out.alreadyWired++; continue }
+    try { await eda.sch_PrimitiveAttribute.createNetLabel(g.x, g.y, net); out.labeled++ }
+    catch (e) { out.failures.push({ pin: d + '.' + g.pinNumber, error: String((e && e.message) || e).slice(0, 160) }) }
+  }
+}
+out.savedSch = await eda.sch_Document.save()
+await __openPcb()
+// 2026-12-17：importChanges 的 true 参数只有在原理图/PCB 的 uniqueId 对不上时
+// 才会把器件按原理图坐标重摆（uid 修好后实测器件位置不动）；true 才能消掉 DRC 的
+// Netlist Error / Import Changes。
+try { out.imported = await eda.pcb_Document.importChanges(undefined, true) } catch (e) { out.importErr = String((e && e.message) || e).slice(0, 200) }
+out.savedPcb = await eda.pcb_Document.save()
+await __sleep(1200)
+out.nets = await eda.pcb_Net.getAllNetsName()
+return out
+`
+  return invoke(sessionId, code, { timeoutMs: 600_000 })
+}
+
+/** 第 2 步：读焊盘与板框（几何规划用）。 */
+export async function readGeometry(sessionId) {
+  const code = `
+${PRELUDE}
+await __openPcb()
+const pads = []
+for (const c of await eda.pcb_PrimitiveComponent.getAll()) {
+  const desig = c.getState_Designator()
+  for (const p of await c.getAllPins()) {
+    const shape = p.getState_Pad()
+    // 2026-12-18 真板实测：getState_PadType() 返回 EPCB_PrimitivePadType 数字枚举
+    // （NORMAL=0 / TEST=1 / MARK_POINT=2），永远不含 'H'，判通孔不能用它。
+    // 通孔焊盘在 EPCB_LayerId.MULTI(12)，或带非空 hole（[type, diameter, ...]）。
+    const layer = Number(p.getState_Layer ? p.getState_Layer() : 1)
+    const hole = p.getState_Hole ? p.getState_Hole() : null
+    const holeDia = Array.isArray(hole) ? Number(hole[1] ?? 0) : 0
+    const tht = layer === 12 || holeDia > 0
+    let w = Array.isArray(shape) ? Number(shape[1] ?? 60) : 60
+    const h = Array.isArray(shape) ? Number(shape[2] ?? 30) : 30
+    // 通孔圆盘 getState_Pad 会报出很窄的宽（J2/J3/J4 实测 1.7/1.524mil，盘径约 60/66.9），
+    // 取另一轴兜底，避免把通孔盘算小、让走线/过孔贴着孔边过。
+    if (tht && w > 0 && w < 5 && h > 5) w = h
+    pads.push({
+      desig,
+      pin: String(p.getState_PadNumber()),
+      x: p.getState_X(), y: p.getState_Y(),
+      w,
+      h,
+      rot: Number(p.getState_Rotation ? p.getState_Rotation() : 0),
+      layer,
+      tht,
+      holeDia,
+      net: String(p.getState_Net ? p.getState_Net() || '' : ''),
+    })
+  }
+}
+// 板框是 layer 11 的折线；getAll 的 layer 过滤不可靠，取全量再按 getState_Layer 筛。
+const polylines = []
+try {
+  for (const pl of (await eda.pcb_PrimitivePolyline.getAll()) || []) {
+    const layer = pl.getState_Layer ? pl.getState_Layer() : null
+    if (Number(layer) !== 11) continue
+    const poly = pl.getState_Polygon ? pl.getState_Polygon() : null
+    // 实测 getState_Polygon() 返回 { polygon: [x, y, 'L', ...] }；也有实现直接给数组。
+    const arr = Array.isArray(poly) ? poly : poly && Array.isArray(poly.polygon) ? poly.polygon : null
+    if (arr) polylines.push({ polygon: arr, layer: 11 })
+  }
+} catch (e) { /* 没有板框层就退回焊盘外扩，Box 会标记 source */ }
+return { pads, polylines }
+`
+  return invoke(sessionId, code, { timeoutMs: 300_000 })
+}
+
+/** 第 3 步：把规划好的线段/过孔写进画布。 */
+export async function applyRoutes(sessionId, plan) {
+  const segments = plan.segments
+  const vias = plan.vias
+  const code = `
+${PRELUDE}
+await __openPcb()
+const out = { lines: 0, vias: 0, failures: [], cleared: { lines: 0, vias: 0 } }
+// 重跑幂等：先清掉上一次的走线与过孔（只动线，不动焊盘/板框/丝印）。
+// 删除是静态方法 + 图元 id（实例上没有 delete）。
+const idOf = (p) => { try { return p.getState_PrimitiveId ? p.getState_PrimitiveId() : p.primitiveId } catch { return null } }
+// 2026-12-17：delete 后 getAll 的列表会滞后一拍，单轮删完还剩十几条旧线，
+// 它们留在板上导致 DRC 报 Track-Track 间距违规（旧线是 8mil 间距布出来的）。
+// 反复删到 0 为止（最多 8 轮）。
+for (let round = 0; round < 8; round++) {
+  const lines = (await eda.pcb_PrimitiveLine.getAll()) || []
+  if (!lines.length) break
+  for (const l of lines) {
+    const id = idOf(l)
+    if (!id) { out.failures.push({ kind: 'clear-line', error: 'no-id' }); continue }
+    try { await eda.pcb_PrimitiveLine.delete(id); out.cleared.lines++ } catch (e) { out.failures.push({ kind: 'clear-line', error: String((e && e.message) || e).slice(0, 120) }) }
+  }
+  await __sleep(300)
+}
+for (let round = 0; round < 8; round++) {
+  const vias = (await eda.pcb_PrimitiveVia.getAll()) || []
+  if (!vias.length) break
+  for (const v of vias) {
+    const id = idOf(v)
+    if (!id) { out.failures.push({ kind: 'clear-via', error: 'no-id' }); continue }
+    try { await eda.pcb_PrimitiveVia.delete(id); out.cleared.vias++ } catch (e) { out.failures.push({ kind: 'clear-via', error: String((e && e.message) || e).slice(0, 120) }) }
+  }
+  await __sleep(300)
+}
+for (const s of ${JSON.stringify(segments)}) {
+  try { await eda.pcb_PrimitiveLine.create(s.net, s.layer, s.x1, s.y1, s.x2, s.y2, s.widthMil, false); out.lines++ }
+  catch (e) { out.failures.push({ kind: 'line', net: s.net, error: String((e && e.message) || e).slice(0, 160) }) }
+}
+for (const v of ${JSON.stringify(vias)}) {
+  try { await eda.pcb_PrimitiveVia.create(v.net, v.x, v.y, Number.isFinite(v.holeMil) ? v.holeMil : 12, Number.isFinite(v.diameterMil) ? v.diameterMil : 24); out.vias++ }
+  catch (e) { out.failures.push({ kind: 'via', net: v.net, error: String((e && e.message) || e).slice(0, 160) }) }
+}
+const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
+out.drc = { state: drc.state, failedItems: drc.failedItems, totalCount: drc.totalCount,
+  types: [...new Set((drc.violations || []).map(x => x.errorType))].slice(0, 12) }
+out.saved = await eda.pcb_Document.save()
+out.ratlines = (await eda.pcb_Document.getRatlines({}) || {}).total
+return out
+`
+  return invoke(sessionId, code, { timeoutMs: 900_000 })
+}
+
+/** 第 4 步：DRC 独立复验（重新读文件后再跑一次，不复用内存结果）。 */
+export async function drcAfterSave(eprj3File) {
+  return bridge.withProject(eprj3File, async (sessionId) => {
+    const code = `
+${PRELUDE}
+await __openPcb()
+const out = {}
+const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
+out.drc = { state: drc.state, failedItems: drc.failedItems, totalCount: drc.totalCount,
+  violations: (drc.violations || []).map(v => ({ type: v.errorType, rule: v.ruleName || '' })).slice(0, 40) }
+out.lines = (await eda.pcb_PrimitiveLine.getAll()).length
+out.vias = (await eda.pcb_PrimitiveVia.getAll()).length
+out.nets = await eda.pcb_Net.getAllNetsName()
+out.ratlines = (await eda.pcb_Document.getRatlines({}) || {}).total
+return out
+`
+    return invoke(sessionId, code, { timeoutMs: 600_000 })
+  })
+}
+
+/** 第 5 步：出制版文件（Gerber zip + 坐标文件 ），写到 board/route/gerber/。 */
+/**
+ * 把编辑器返回的制版文件落到 `board/route/gerber/` 之外的工作目录：
+ * gerber.zip（base64 → 二进制）、pick-and-place.csv（坐标文件）、bom.csv。
+ *
+ * 三件缺一件就意味着不能交给板厂（用户要的"三件导出物"）。抽成纯函数
+ * 是为了能在单测里用假 raw 断言「哪件写了、多大」，不必起编辑器。
+ */
+export function writeFabOutputs(raw, outDir) {
+  const written = []
+  const write = (item, file) => {
+    const abs = join(outDir, file)
+    mkdirSync(outDir, { recursive: true })
+    writeFileSync(abs, Buffer.from(item.b64, 'base64'))
+    written.push({ file: abs, bytes: item.size ?? null })
+    return abs
+  }
+  if (raw?.gerber) write(raw.gerber, 'gerber.zip')
+  if (raw?.pnp) write(raw.pnp, 'pick-and-place.csv')
+  if (raw?.bom?.text) {
+    const abs = join(outDir, 'bom.csv')
+    mkdirSync(outDir, { recursive: true })
+    writeFileSync(abs, raw.bom.text, 'utf8')
+    written.push({ file: abs, bytes: raw.bom.text.length })
+  }
+  return written
+}
+
+export async function exportFabrication(eprj3File, outDir, { name = 'board' } = {}) {
+  mkdirSync(outDir, { recursive: true })
+  return bridge.withProject(eprj3File, async (sessionId) => {
+    const code = `
+${PRELUDE}
+await __openPcb()
+const out = {}
+const grab = async (file) => {
+  if (!file) return null
+  const buf = new Uint8Array(await file.arrayBuffer())
+  const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+  let b64 = '', i = 0
+  for (; i + 2 < buf.length; i += 3) {
+    const n = (buf[i] << 16) | (buf[i + 1] << 8) | buf[i + 2]
+    b64 += CH[(n >> 18) & 63] + CH[(n >> 12) & 63] + CH[(n >> 6) & 63] + CH[n & 63]
+  }
+  const rest = buf.length - i
+  if (rest === 1) { const n = buf[i] << 16; b64 += CH[(n >> 18) & 63] + CH[(n >> 12) & 63] + '==' }
+  else if (rest === 2) { const n = (buf[i] << 16) | (buf[i + 1] << 8); b64 += CH[(n >> 18) & 63] + CH[(n >> 12) & 63] + CH[(n >> 6) & 63] + '=' }
+  return { name: file.name, size: file.size, b64 }
+}
+try {
+  const g = await eda.pcb_ManufactureData.getGerberFile(${JSON.stringify(name + '-gerber')})
+  out.gerber = await grab(g)
+} catch (e) { out.gerberErr = String((e && e.message) || e).slice(0, 240) }
+try {
+  const p = await eda.pcb_ManufactureData.getPickAndPlaceFile(${JSON.stringify(name + '-pos')}, 'csv', 'mm')
+  out.pnp = await grab(p)
+} catch (e) { out.pnpErr = String((e && e.message) || e).slice(0, 240) }
+try {
+  const b = await eda.pcb_ManufactureData.getBomFile(${JSON.stringify(name + '-bom')}, 'csv')
+  out.bom = b ? { name: b.name, text: await b.text() } : null
+} catch (e) { out.bomErr = String((e && e.message) || e).slice(0, 240) }
+return out
+`
+    const raw = await invoke(sessionId, code, { timeoutMs: 900_000 })
+    const written = writeFabOutputs(raw, outDir)
+    // 不能把 undefined 放进返回值：DSH 工具结果要求 lossless JSON（undefined 会被判成
+    // "value is not lossless JSON"，尽管 JSON.stringify 会悄悄丢掉它）。没有错误就是 null。
+    return { written, raw: { gerberErr: raw?.gerberErr ?? null, pnpErr: raw?.pnpErr ?? null, bomErr: raw?.bomErr ?? null } }
+  })
+}
+
+/**
+ * 端到端跑一次 S5。
+ * @param {object} opts
+ * @param {string} opts.workspace 工作区根
+ * @param {object} opts.spec 锁定的 spec
+ * @param {string} opts.projectFile .eprj3 绝对路径
+ * @param {boolean} [opts.export=true] 是否顺手出制版文件
+ */
+export async function runS5({ workspace, spec, projectFile, export: doExport = true, rules = {} }) {
+  const outDir = join(workspace, 'board', 'route')
+  mkdirSync(outDir, { recursive: true })
+
+  const steps = []
+  const t0 = Date.now()
+  const result = await bridge.withProject(projectFile, async (sessionId) => {
+    const label = await labelAndImport(sessionId, spec)
+    steps.push({ step: 'label', ...label })
+
+    const geo = await readGeometry(sessionId)
+    steps.push({ step: 'geometry', pads: geo.pads.length, outlines: geo.polylines.length })
+
+    const pads = padsForPlan(geo.pads, spec)
+    const fitted = fitOutline(outlineFromPolyline(geo.polylines), pads)
+    const outline = fitted.outline
+    const box = { ...routingBox(outline, pads), mirrored: fitted.mirrored }
+    const plan = planRoutes({
+      pads,
+      outline,
+      rules: {
+        layers: Array.isArray(rules.layers) && rules.layers.length ? rules.layers : [1, 2],
+        clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL,
+        // trackMil 不设默认值：设了就会把 GND/电源的加宽也压成同一个宽度。
+        ...(Number(rules.trackMil) > 0 ? { trackMil: Number(rules.trackMil) } : {}),
+        ...rules,
+      },
+    })
+    steps.push({ step: 'plan', stats: plan.stats, box })
+
+    const applied = await applyRoutes(sessionId, plan)
+    steps.push({ step: 'apply', ...applied })
+    return { plan, applied, box, lineCount: applied.lines, viaCount: applied.vias }
+  })
+
+  const after = await drcAfterSave(projectFile).catch((error) => ({ error: String(error?.message || error) }))
+
+  let fab = null
+  if (doExport) {
+    fab = await exportFabrication(projectFile, join(outDir, GERBER_DIR), { name: 'board' }).catch((error) => ({
+      error: String(error?.message || error),
+    }))
+  }
+
+  const report = {
+    ran_at: new Date().toISOString(),
+    duration_ms: Date.now() - t0,
+    spec_version: null,
+    project: relative(workspace, projectFile),
+    box: result.box,
+    plan: { stats: result.plan.stats, unrouted: result.plan.unrouted },
+    steps,
+    after,
+    fabrication: fab,
+    ok: Boolean(after?.drc && after.drc.failedItems === 0 && result.plan.unrouted.length === 0),
+  }
+  writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias }, null, 2))
+  writeFileSync(join(outDir, REPORT_FILE), JSON.stringify(report, null, 2))
+  return { ok: report.ok, report, dir: outDir, routesFile: join(outDir, ROUTES_FILE) }
+}
+
+export default { runS5, labelAndImport, readGeometry, applyRoutes, drcAfterSave, exportFabrication, padsForPlan, pinNetMap, outlineFromPolyline }

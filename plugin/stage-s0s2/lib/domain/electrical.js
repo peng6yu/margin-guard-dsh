@@ -41,6 +41,17 @@ export function absMaxOf(record) {
     const value = entry?.value ?? entry?.max ?? entry
     push(entry?.source ?? null, value, entry?.unit, key)
   }
+
+  // 电容这类两脚件，datasheet 给的是「额定电压」而不是「绝对最大额定」。
+  // 额定电压本身就是上限（超过它就没有安全余量），拿来当安全上限是保守方向，
+  // 不是猜；只有库里确实没有 abs_max 时才用，避免和真正的绝对最大额定混用。
+  if (found.length === 0) {
+    for (const [key, entry] of Object.entries(record.parameters ?? {})) {
+      if (!/^(voltage_rating|rating_voltage|rated_voltage)$/i.test(key)) continue
+      const value = entry?.value ?? entry?.max ?? entry
+      push(entry?.source ?? null, value, entry?.unit, key.replace(/_/g, ' '))
+    }
+  }
   return found
 }
 
@@ -79,6 +90,31 @@ export function workingVoltageOf(part, spec = null) {
 }
 
 /**
+ * 显式豁免：某些器件本身没有"电压绝对最大额定"这个概念（纯机械/连接件，
+ * datasheet 只有尺寸图与材料，没有电气额定表）。这类位号既不能编一个数值，
+ * 也不该把整块板的锁定永久卡住，所以允许 `parts[i].electrical_exempt` 显式声明：
+ *
+ *   { reason: '…', evidence: '…' }
+ *
+ * 两条都必填且不能是敷衍的一句话（≥8 字符）——缺少任一条就不算豁免，
+ * 仍然判 undetermined。豁免项在报告里单列，不混进"通过"。
+ *
+ * 2026-12-16 用户裁决：库条目没有额定值时，改用显式豁免，不编数值。
+ */
+const EXEMPT_MIN_LEN = 8
+
+export function exemptionOf(part) {
+  const ex = part?.electrical_exempt
+  if (!ex || typeof ex !== 'object' || Array.isArray(ex)) return null
+  // 必须是文本：防止用数字/布尔糊弄过「8 字」这条线（2026-12-16 收紧）。
+  if (typeof ex.reason !== 'string' || typeof ex.evidence !== 'string') return null
+  const reason = ex.reason.trim()
+  const evidence = ex.evidence.trim()
+  if (reason.length < EXEMPT_MIN_LEN || evidence.length < EXEMPT_MIN_LEN) return null
+  return { reason, evidence }
+}
+
+/**
  * K9 主体。返回 `{ verdict, details, measured }`：
  *   verdict: 'pass' | 'fail' | 'undetermined'
  *
@@ -98,6 +134,7 @@ export function electricalSafetyCheck(spec, library) {
   const details = []
   const measured = []
   const skipped = []
+  const exempted = []
   let worst = 'pass'
 
   const escalate = level => {
@@ -127,7 +164,13 @@ export function electricalSafetyCheck(spec, library) {
 
     const limits = absMaxOf(record)
     if (limits.length === 0) {
-      details.push(`${desig}: 器件库没有绝对最大额定字段，无法核对`)
+      const exemption = exemptionOf(part)
+      if (exemption) {
+        exempted.push({ desig, reason: exemption.reason, evidence: exemption.evidence })
+        details.push(`${desig}: 无电气额定，按显式豁免跳过（${exemption.reason}）`)
+        continue
+      }
+      details.push(`${desig}: 器件库没有绝对最大额定（或额定电压）字段，无法核对`)
       escalate('undetermined')
       continue
     }
@@ -161,5 +204,5 @@ export function electricalSafetyCheck(spec, library) {
     }
   }
 
-  return { verdict: worst, details, measured, skipped }
+  return { verdict: worst, details, measured, skipped, exempted }
 }

@@ -29,8 +29,13 @@ export function lockableSpec() {
           snapshot: SNAPSHOT,
         },
       },
+      // S2 允许还没选型的位不写 pins；但一旦写了 part_number，「有型号没脚」
+      // 就不能锁（流程与阶段 5.4），所以这份"能锁"的夹具必须给出脚。
+      pins: { VIN: {}, VOUT: {}, GND: {} },
     },
   ]
+  // 18 只在有 nets 时能判；能锁的夹具给一条最小网络（单成员需显式 allow_single）。
+  spec.nets = [{ name: 'v3v3', scope: 'global', allow_single: true, members: [{ desig: 'U2', pin: 'VOUT' }] }]
   // R0–R8: every gate must be declared explicitly; G1/G2 must be required with
   // at least one criterion each; every criterion carries a 5th field `executor`.
   spec.acceptance = {
@@ -70,4 +75,63 @@ export function reverseCheckFor(spec, overrides = {}) {
 
 export function userConfirmation() {
   return { function_matches: true, constraints_accepted: true, risks_accepted: true }
+}
+
+/** 夹具专用：把阶段直接推到 S3（不跑 S2 检查），用于锁在 S3 的用例。 */
+export async function enterS3(root) {
+  const { readState, writeState } = await import('../lib/domain/store.js')
+  const state = await readState(root)
+  if (state.stage === 'S3') return state
+  return writeState(root, { ...state, stage: 'S3' })
+}
+
+/**
+ * 夹具：把 U1 选成一颗库里有绝对最大额定的器件，并接进网络。
+ *
+ * 全程只锁一次以后，锁定发生在 S3 选型之后，25/17/19 都会生效；
+ * 夹具不选型就锁不住。这里用 passive + footprint 出处，避开
+ * datasheet 四要素与快照清单，保持夹具最小。
+ */
+export const FIXTURE_SNAPSHOT = 'datasheets/fixture@2026-01-01'
+
+export async function selectLdo(root, desig = 'U1') {
+  const { patchDraft } = await import('../lib/domain/store.js')
+  const P = (path, value) => patchDraft(root, { path, value, actor: 'user' })
+  await P('parts', [{
+    desig,
+    requirement: 'LDO 3.3V',
+    part_number: 'C7593',
+    footprint: 'SOT-23-5',
+    symbol: 'C7593',
+    params: {
+      vin: { value: 5, unit: 'V', source: 'datasheet', snapshot: FIXTURE_SNAPSHOT, detail: { doc: 'fixture datasheet', page: '1', table: 'electrical characteristics', excerpt: 'Vin 5V' } },
+      vout: { value: 3.3, unit: 'V', source: 'datasheet', snapshot: FIXTURE_SNAPSHOT, detail: { doc: 'fixture datasheet', page: '1', table: 'electrical characteristics', excerpt: 'Vout 3.3V' } },
+    },
+    pins: {
+      1: { number: '1', kind: 'passive', source: 'footprint', footprint: 'SOT-23-5' },
+      2: { number: '2', kind: 'passive', source: 'footprint', footprint: 'SOT-23-5' },
+      3: { number: '3', kind: 'passive', source: 'footprint', footprint: 'SOT-23-5' },
+    },
+  }])
+  await P('nets', [
+    { name: 'vin_net', scope: 'global', allow_single: true, members: [{ desig, pin: '1' }] },
+    { name: 'v3v3_net', scope: 'global', allow_single: true, members: [{ desig, pin: '2' }] },
+    { name: 'gnd_net', scope: 'global', allow_single: true, members: [{ desig, pin: '3' }] },
+  ])
+  const railsResult = await P('power_tree', {
+    rails: {
+      vin5: { kind: 'input', vout: 5, vmin: 4.75, vmax: 5.25, source: 'user_stated' },
+      v3v3: { kind: 'ldo', vin: 'vin5', vout: 3.3, vmin: 3.2, vmax: 3.4, source: 'user_stated' },
+    },
+  })
+  if (!railsResult.ok) console.error('selectLdo rails failed:', railsResult.code, railsResult.message)
+  // 任何 patch 都会让反向检查作废；夹具在选型后重跑一次，保证 12 仍能过。
+  const { readReverseCheck, writeReverseCheck } = await import('../lib/domain/store.js')
+  const before = await readReverseCheck(root)
+  if (before) {
+    const draft = await (await import('../lib/domain/store.js')).readDraft(root)
+    await P('reverse_checked_at', null)
+    await writeReverseCheck(root, { ...before, checked_at: new Date().toISOString(), risks: draft.risks })
+    await P('reverse_checked_at', (await readReverseCheck(root)).checked_at)
+  }
 }

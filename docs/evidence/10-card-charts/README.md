@@ -76,4 +76,4 @@ cd plugin/stage-s0s2
 npm test
 ```
 
-界面：`scripts/start.sh 3099`，打开 `eda` 工作区的会话，右侧栏“方案”。
+界面：`npm start`（固定 3099），打开 `eda` 工作区的会话，右侧栏“方案”。

@@ -1,0 +1,1570 @@
+// S5 布线：确定性两层路由器。
+//
+// 为什么不调内置 autoRouting：CLI 无头会话里它会静默返回 0/0 或直接挂死
+// （重复板框会挂；传 RoutingNets 会内部报 null.map）。我们要的是可复现、
+// 可审计、能被 DRC 独立验收的走线，所以自己算：
+//
+//   1. 按网络分组焊盘，网络内做最小生成树（Prim，确定性排序）；
+//   2. 每条边尝试 L 形两种走法：先横后竖 / 先竖后横；
+//   3. 用 5mil 栅格记录占用，碰到别的网络（焊盘 + 已布走线 + 过孔）就换一种走法；
+//   4. 顶层两种都冲突就下到底层（两端各打一个过孔），底层两种都冲突才判未布通。
+//
+// 输出只是几何：段与过孔。写入画布、DRC 复验、落盘由 pipeline 负责。
+// 本模块不依赖 lceda-pro，可单测。
+
+// 2026-12-18 P5：真板 DRC 的 Safe Spacing 表实测 track-track / track-SMD pad 都是
+// 0.1524mm ≈ 6mil；SOT-23-5（间距 19.7mil）/ TSSOP-20（25.6mil）细间距引脚在 22mil 余量下
+// halo 互相封死（顶层 21 个焊盘出不来线）。6mil 是 DRC 下限，配合 2.5mil 栅格与逐边缩颈
+// （edgeWidth）后 74/74 全布通；线宽 10/15mil、过孔 12/24 仍满足 DRC 默认值。
+export const DEFAULT_CELL_MIL = 2.5
+export const DEFAULT_CLEARANCE_MIL = 6
+// rules.legacy === true 走旧轴对齐算法时保留 5mil / 22mil 的旧参数，保证新旧对比可比。
+export const LEGACY_CELL_MIL = 5
+export const LEGACY_CLEARANCE_MIL = 22
+export const DEFAULT_TRACK_MIL = 10
+export const POWER_TRACK_MIL = 15
+// 换层过孔统一规格（mil）：12/24 与 pipeline.applyRoutes 原来写死的调用一致。
+export const VIA_HOLE_MIL = 12
+export const VIA_DIAMETER_MIL = 24
+export const HOLE_SPACE_MIL = 12 // 孔边到孔边最小间距（真板 DRC hole2Hole 0.3mm ≈ 11.81mil）
+
+const POWER_NET = /^\+?(?:gnd|agnd|pgnd|vcc|vdd|vbus|vin|vout|pwr|v\d|\d+v)/i
+
+export function isPowerNet(name) {
+  return POWER_NET.test(String(name ?? '').trim())
+}
+
+export function trackWidthFor(net, rules = {}) {
+  if (Number.isFinite(rules.trackMil) && rules.trackMil > 0) return rules.trackMil
+  // P4：大电流网络可显式指定（如 power_tree 的 input 轨 20mil）；
+  // 未指定时沿用既有分级：电源 15mil / 信号 10mil。
+  const table = rules.netWidths && typeof rules.netWidths === 'object' ? rules.netWidths : null
+  if (table) {
+    const v = table[String(net ?? '')]
+    if (Number.isFinite(v) && v > 0) return v
+  }
+  return isPowerNet(net) ? POWER_TRACK_MIL : DEFAULT_TRACK_MIL
+}
+
+/** 焊盘外形 -> 轴对齐矩形（mil）。rot 只处理 0/90/180/270 的整数倍。 */
+export function padRect(pad) {
+  const w = Number(pad?.w ?? 60)
+  const h = Number(pad?.h ?? 30)
+  const rot = ((Number(pad?.rot ?? 0) % 360) + 360) % 360
+  const [rw, rh] = rot === 90 || rot === 270 ? [h, w] : [w, h]
+  const x = Number(pad.x)
+  const y = Number(pad.y)
+  return { minX: x - rw / 2, maxX: x + rw / 2, minY: y - rh / 2, maxY: y + rh / 2 }
+}
+
+/**
+ * PCB 的 Y 轴与原理图/规格书相反（实测：器件摆在 y=+216，焊盘报 -216.9）。
+ * 板框和焊盘不在同一象限时，把板框沿 X 轴镜像一次；镜像后才包住焊盘的才算对。
+ */
+export function fitOutline(outline, pads) {
+  const box = outlineBox(outline, pads)
+  if (box.source !== 'outline') return { outline, mirrored: false }
+  const rs = (pads ?? []).map(padRect)
+  if (!rs.length) return { outline, mirrored: false }
+  const padMinX = Math.min(...rs.map((r) => r.minX))
+  const padMaxX = Math.max(...rs.map((r) => r.maxX))
+  const padMinY = Math.min(...rs.map((r) => r.minY))
+  const padMaxY = Math.max(...rs.map((r) => r.maxY))
+  const fits = (b) => padMinX >= b.minX && padMaxX <= b.maxX && padMinY >= b.minY && padMaxY <= b.maxY
+  if (fits(box)) return { outline, mirrored: false }
+  const flipped = {
+    points: (outline.points ?? []).map((p) => (Array.isArray(p) ? [Number(p[0]), -Number(p[1])] : { x: Number(p.x), y: -Number(p.y) })),
+  }
+  const flippedBox = outlineBox(flipped, pads)
+  if (flippedBox.source === 'outline' && fits(flippedBox)) return { outline: flipped, mirrored: true }
+  return { outline, mirrored: false }
+}
+
+/** 焊盘包围盒。 */
+export function padsBox(pads) {
+  const rs = (pads ?? []).map(padRect)
+  if (!rs.length) return null
+  return {
+    minX: Math.min(...rs.map((r) => r.minX)),
+    maxX: Math.max(...rs.map((r) => r.maxX)),
+    minY: Math.min(...rs.map((r) => r.minY)),
+    maxY: Math.max(...rs.map((r) => r.maxY)),
+  }
+}
+
+/**
+ * 布线边界：板框能包住所有焊盘就用板框，包不住就用"板框 ∪ 焊盘"。
+ * 器件跑到板框外是上游摆放的问题，这里不偷偷裁掉器件，只把边界放大 100mil
+ * 并在 box.source 上如实标记，让调用方看得到。
+ */
+export function routingBox(outline, pads) {
+  const base = outlineBox(outline, pads)
+  const pb = padsBox(pads)
+  if (!pb) return base
+  const inside =
+    pb.minX >= base.minX && pb.maxX <= base.maxX && pb.minY >= base.minY && pb.maxY <= base.maxY
+  if (inside) return base
+  return {
+    minX: Math.min(base.minX, pb.minX) - 100,
+    maxX: Math.max(base.maxX, pb.maxX) + 100,
+    minY: Math.min(base.minY, pb.minY) - 100,
+    maxY: Math.max(base.maxY, pb.maxY) + 100,
+    source: base.source === 'outline' ? 'outline+pads' : base.source,
+  }
+}
+
+/** 板框点集 -> 包围盒；没有板框时按焊盘外扩 200mil 兜底。 */
+export function outlineBox(outline, pads) {
+  const pts = []
+  if (outline && Array.isArray(outline.points)) {
+    for (const p of outline.points) {
+      if (Array.isArray(p)) pts.push([Number(p[0]), Number(p[1])])
+      else if (p && Number.isFinite(p.x)) pts.push([Number(p.x), Number(p.y)])
+    }
+  }
+  if (pts.length >= 3) {
+    return {
+      minX: Math.min(...pts.map((p) => p[0])),
+      maxX: Math.max(...pts.map((p) => p[0])),
+      minY: Math.min(...pts.map((p) => p[1])),
+      maxY: Math.max(...pts.map((p) => p[1])),
+      source: 'outline',
+    }
+  }
+  const rs = (pads ?? []).map(padRect)
+  if (!rs.length) return { minX: 0, maxX: 1000, minY: 0, maxY: 1000, source: 'fallback' }
+  return {
+    minX: Math.min(...rs.map((r) => r.minX)) - 200,
+    maxX: Math.max(...rs.map((r) => r.maxX)) + 200,
+    minY: Math.min(...rs.map((r) => r.minY)) - 200,
+    maxY: Math.max(...rs.map((r) => r.maxY)) + 200,
+    source: 'pads+200mil',
+  }
+}
+
+class Grid {
+  constructor(box, cell, marginMil, clearance = 0) {
+    this.cell = cell
+    this.clearance = clearance
+    this.ox = Math.floor((box.minX - marginMil) / cell)
+    this.oy = Math.floor((box.minY - marginMil) / cell)
+    this.nx = Math.ceil((box.maxX + marginMil) / cell) - this.ox + 1
+    this.ny = Math.ceil((box.maxY + marginMil) / cell) - this.oy + 1
+    this.cells = new Map()
+    this.box = box
+  }
+
+  key(cx, cy) {
+    return cx * 100003 + cy
+  }
+
+  cellOf(x, y) {
+    return [Math.floor(x / this.cell) - this.ox, Math.floor(y / this.cell) - this.oy]
+  }
+
+  inside(x, y) {
+    return x >= this.box.minX && x <= this.box.maxX && y >= this.box.minY && y <= this.box.maxY
+  }
+
+  /** 写入/移除一个矩形区块里某网络的占用计数（P4：rip-up 要能只撤掉走线，
+   *  不能把同一网络上焊盘的占用一起清掉，所以按 (格, 网) 记引用次数）。 */
+  _addRect(rect, net, delta) {
+    const [x0, y0] = this.cellOf(rect.minX, rect.minY)
+    const [x1, y1] = this.cellOf(rect.maxX, rect.maxY)
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        this._addCell(this.key(cx, cy), net, delta)
+      }
+    }
+  }
+
+  _addCell(k, net, delta) {
+    let m = this.cells.get(k)
+    if (!m) {
+      if (delta <= 0) return
+      this.cells.set(k, (m = new Map()))
+    }
+    const next = (m.get(net) || 0) + delta
+    if (next <= 0) m.delete(net)
+    else m.set(net, next)
+    if (m.size === 0) this.cells.delete(k)
+  }
+
+  markRect(rect, net) { this._addRect(rect, net, 1) }
+  clearRect(rect, net) { this._addRect(rect, net, -1) }
+
+  _addPoint(x, y, radiusCells, net, delta) {
+    const [cx0, cy0] = this.cellOf(x - radiusCells * this.cell, y - radiusCells * this.cell)
+    const [cx1, cy1] = this.cellOf(x + radiusCells * this.cell, y + radiusCells * this.cell)
+    for (let cx = cx0; cx <= cx1; cx++) {
+      for (let cy = cy0; cy <= cy1; cy++) {
+        this._addCell(this.key(cx, cy), net, delta)
+      }
+    }
+  }
+
+  markPoint(x, y, radiusCells, net) { this._addPoint(x, y, radiusCells, net, 1) }
+  clearPoint(x, y, radiusCells, net) { this._addPoint(x, y, radiusCells, net, -1) }
+
+  /** 某点是否被别的网络占用。 */
+  conflictAt(x, y, net) {
+    const [cx, cy] = this.cellOf(x, y)
+    const m = this.cells.get(this.key(cx, cy))
+    if (!m) return false
+    for (const n of m.keys()) if (n !== net) return true
+    return false
+  }
+
+  /**
+   * 网格 BFS：从 a 到 b 找一条不碰其它网络的折线。
+   * 2026-12-17 加：candidateShapes 只给 L 形和三条带的绕行，器件密排时
+   * 剩余 16 条边 blocked(conflicts 1~6) 全是"所有候选都擦到别的网"。
+   * 用网格搜索补第三种解法——代价是折点多，但能把"布不通"变成"布通"。
+   */
+  bfsPath(a, b, net, budget = 400000, widthMil = DEFAULT_TRACK_MIL) {
+    const [ax, ay] = this.cellOf(a.x, a.y)
+    const [bx, by] = this.cellOf(b.x, b.y)
+    if (!this.inside(a.x, a.y) || !this.inside(b.x, b.y)) return null
+    const start = this.key(ax, ay)
+    const goal = this.key(bx, by)
+    if (start === goal) return [{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }]
+    const prev = new Map([[start, null]])
+    const q = [[ax, ay]]
+    let head = 0
+    let found = false
+    while (head < q.length && prev.size < budget) {
+      const [cx, cy] = q[head++]
+      if (this.key(cx, cy) === goal) { found = true; break }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx
+        const ny = cy + dy
+        if (nx < 0 || ny < 0 || nx >= this.nx || ny >= this.ny) continue
+        const nk = this.key(nx, ny)
+        if (prev.has(nk)) continue
+        const wx = (nx + this.ox) * this.cell + this.cell / 2
+        const wy = (ny + this.oy) * this.cell + this.cell / 2
+        // 2026-12-17：BFS 原来只查格子中心，但走线有宽度（±w/2 会跨进相邻格），
+        // 末尾 segmentConflicts 复核时整条路径被判冲突 → 返回 null（正是 9 条
+        // 未布通的成因）。这里提前按 ±w/2 采样四边，和复核口径一致。
+        if (nk !== goal) {
+          const half = Math.max(0, Number(widthMil) || 0) / 2
+          if (this.conflictAt(wx, wy, net)) continue
+          if (half > 0 && (
+            this.conflictAt(wx + half, wy, net) || this.conflictAt(wx - half, wy, net) ||
+            this.conflictAt(wx, wy + half, net) || this.conflictAt(wx, wy - half, net)
+          )) continue
+        }
+        prev.set(nk, [cx, cy])
+        q.push([nx, ny])
+      }
+    }
+    if (!found) return null
+    if (this._debug) this._debug.found = q.length
+    const chain = []
+    let cur = [bx, by]
+    while (cur) {
+      chain.push(cur)
+      cur = prev.get(this.key(cur[0], cur[1]))
+    }
+    chain.reverse()
+    const pts = chain.map(([cx, cy]) => ({
+      x: (cx + this.ox) * this.cell + this.cell / 2,
+      y: (cy + this.oy) * this.cell + this.cell / 2,
+    }))
+    pts[0] = { x: a.x, y: a.y }
+    pts[pts.length - 1] = { x: b.x, y: b.y }
+    const tidy = [pts[0]]
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i]
+      const last = tidy[tidy.length - 1]
+      if (p.x !== last.x && p.y !== last.y) tidy.push({ x: p.x, y: last.y })
+      if (p.x !== last.x || p.y !== last.y) tidy.push(p)
+    }
+    const segs = []
+    for (let i = 1; i < tidy.length; i++) {
+      const p0 = tidy[i - 1]
+      const p1 = tidy[i]
+      if (p0.x === p1.x && p0.y === p1.y) continue
+      segs.push({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y })
+    }
+    if (!segs.length) return null
+    // cell 是粗网格，可能从半格宽的缝里钻过去——按 1mil 步进复核一遍，
+    // 有任何一个样本点压到别的网就作废（否则会"布通"一条物理上不够间距的线）。
+    for (const seg of segs) if (this.segmentConflicts(seg, net, widthMil) > 0) return null
+    return segs
+  }
+
+  /** 走一条直线段（轴对齐或 45°）的冲突数；缺省 1mil 步进。
+   *  2026-12-17：按线宽横向采样（±w/2），否则中心线不冲突、实际铜皮已经压线。
+   *  P4：斜线也按法线方向采样 ±w/2（原来只查中心线，45° 走线会斜穿间距）。 */
+  segmentConflicts(seg, net, widthMil = DEFAULT_TRACK_MIL) {
+    const { x1, y1, x2, y2 } = seg
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    const half = Math.max(0, Number(widthMil) || 0) / 2
+    if (len === 0) return this.conflictAt(x1, y1, net) ? 1 : 0
+    const steps = Math.max(1, Math.ceil(len / 1))
+    const nx = -(y2 - y1) / len
+    const ny = (x2 - x1) / len
+    const offs = half > 0 ? [-half, 0, half] : [0]
+    let hits = 0
+    const counted = new Set()
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps
+      const x = x1 + (x2 - x1) * t
+      const y = y1 + (y2 - y1) * t
+      if (!this.inside(x, y)) return Number.POSITIVE_INFINITY
+      for (const off of offs) {
+        const sx = x + nx * off
+        const sy = y + ny * off
+        if (!this.inside(sx, sy)) return Number.POSITIVE_INFINITY
+        const [cx, cy] = this.cellOf(sx, sy)
+        const k = this.key(cx, cy)
+        if (counted.has(k)) continue
+        counted.add(k)
+        if (this.conflictAt(sx, sy, net)) hits++
+      }
+    }
+    return hits
+  }
+
+  /** P4 性能：只判有没有冲突、碰到第一个就返回（不做去重与计数，不建 Set）。 */
+  segmentFree(seg, net, widthMil = DEFAULT_TRACK_MIL) {
+    const { x1, y1, x2, y2 } = seg
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    const half = Math.max(0, Number(widthMil) || 0) / 2
+    if (len === 0) return !this.conflictAt(x1, y1, net)
+    const steps = Math.max(1, Math.ceil(len / 1))
+    const nx = -(y2 - y1) / len
+    const ny = (x2 - x1) / len
+    const offs = half > 0 ? [-half, 0, half] : [0]
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps
+      const x = x1 + (x2 - x1) * t
+      const y = y1 + (y2 - y1) * t
+      if (!this.inside(x, y)) return false
+      for (const off of offs) {
+        const sx = x + nx * off
+        const sy = y + ny * off
+        if (!this.inside(sx, sy)) return false
+        if (this.conflictAt(sx, sy, net)) return false
+      }
+    }
+    return true
+  }
+
+  /** 沿线段走廊收集占用它的网络名（排除 net 自己）。给 rip-up 找阻挡者用。 */
+  segmentNets(seg, net, widthMil = DEFAULT_TRACK_MIL) {
+    const { x1, y1, x2, y2 } = seg
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    const half = Math.max(0, Number(widthMil) || 0) / 2
+    const out = new Set()
+    const nx = len > 0 ? -(y2 - y1) / len : 0
+    const ny = len > 0 ? (x2 - x1) / len : 1
+    const steps = Math.max(1, Math.ceil(len / (this.cell || 5)))
+    const offs = half > 0 ? [-half, 0, half] : [0]
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps
+      const x = x1 + (x2 - x1) * t
+      const y = y1 + (y2 - y1) * t
+      for (const off of offs) {
+        const [cx, cy] = this.cellOf(x + nx * off, y + ny * off)
+        const m = this.cells.get(this.key(cx, cy))
+        if (!m) continue
+        for (const n of m.keys()) if (n !== net) out.add(n)
+      }
+    }
+    return out
+  }
+
+  /** 标记线段走廊：按采样点画半径 clearance + 半线宽的方块。
+   *  P4：轴对齐时与旧 bbox 标记等价；斜线时是保守的斜带（bbox 会误封半个板）。 */
+  markSegment(seg, net) {
+    const half = (Number(seg.widthMil) || DEFAULT_TRACK_MIL) / 2
+    const pad = this.clearance + half
+    const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1)
+    const step = Math.max(1, (this.cell || 5) / 2)
+    const n = Math.max(1, Math.ceil(len / step))
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const x = seg.x1 + (seg.x2 - seg.x1) * t
+      const y = seg.y1 + (seg.y2 - seg.y1) * t
+      this.markRect({ minX: x - pad, maxX: x + pad, minY: y - pad, maxY: y + pad }, net)
+    }
+  }
+
+  /** 与 markSegment 完全镜像：rip-up 时撤掉一条走线的占用（P4）。 */
+  clearSegment(seg, net) {
+    const half = (Number(seg.widthMil) || DEFAULT_TRACK_MIL) / 2
+    const pad = this.clearance + half
+    const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1)
+    const step = Math.max(1, (this.cell || 5) / 2)
+    const n = Math.max(1, Math.ceil(len / step))
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const x = seg.x1 + (seg.x2 - seg.x1) * t
+      const y = seg.y1 + (seg.y2 - seg.y1) * t
+      this.clearRect({ minX: x - pad, maxX: x + pad, minY: y - pad, maxY: y + pad }, net)
+    }
+  }
+}
+
+/** 同层折线的贪心视线压缩：两点直连不碰障碍（segmentConflicts===0）就跳过去。
+ *  把 A* 在 5mil 栅格上的一串短台阶压成长直段（可为任意角度/45°/轴向）。 */
+function simplifyLayerRun(pts, layer, grid, net, widthMil) {
+  if (!pts || pts.length <= 2) return pts
+  const out = [pts[0]]
+  const octi = (dx, dy) => dx === 0 || dy === 0 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 1e-6
+  const free = (x1, y1, x2, y2) =>
+    grid.segmentFree({ x1, y1, x2, y2 }, net, widthMil)
+  // 八方向约束：直连只接受水平/垂直/45°；非八方向拆成「45°+HV」或「HV+45°」两段，
+  // 两段都无碰撞才收（PCB 走线只能是八方向）。
+  const connect = (a, b) => {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    if (dx === 0 && dy === 0) return []
+    if (octi(dx, dy)) return free(a.x, a.y, b.x, b.y) ? [b] : null
+    const sx = Math.sign(dx)
+    const sy = Math.sign(dy)
+    const m = Math.min(Math.abs(dx), Math.abs(dy))
+    const mids = [
+      { x: a.x + sx * m, y: a.y + sy * m },
+      { x: b.x - sx * m, y: b.y - sy * m },
+    ]
+    for (const mid of mids) {
+      if (free(a.x, a.y, mid.x, mid.y) && free(mid.x, mid.y, b.x, b.y)) return [mid, b]
+    }
+    return null
+  }
+  let i = 0
+  while (i < pts.length - 1) {
+    let picked = null
+    // 防 O(n²) 爆炸：最多回看 48 个顶点；正常 A* 折线每层拐点远多于这个也能连通，
+    // 走不动时下一轮从落点继续，最坏退化为原路径。
+    for (let j = Math.min(pts.length - 1, i + 48); j > i; j--) {
+      const c = connect(pts[i], pts[j])
+      if (c) { picked = { j, via: c }; break }
+    }
+    if (!picked) {
+      // 走不动就按原顶点前进一格，保证不丢点
+      out.push(pts[i + 1])
+      i += 1
+      continue
+    }
+    for (const q of picked.via) out.push(q)
+    i = picked.j
+  }
+  return out
+}
+
+/** 按「同层且首尾相接」切成折线，逐条做视线压缩，再展开成线段。 */
+function simplifyPathSegments(segments, net, grids, widthMil) {
+  const out = []
+  let pts = null
+  let layer = null
+  const flush = () => {
+    if (!pts) return
+    const g = grids.get(layer)
+    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthMil) : pts
+    for (let i = 1; i < simp.length; i++) {
+      const a = simp[i - 1]
+      const b = simp[i]
+      if (a.x === b.x && a.y === b.y) continue
+      out.push({ layer, x1: a.x, y1: a.y, x2: b.x, y2: b.y })
+    }
+    pts = null
+  }
+  for (const s of segments) {
+    const last = pts ? pts[pts.length - 1] : null
+    if (layer !== s.layer || !last || last.x !== s.x1 || last.y !== s.y1) {
+      flush()
+      layer = s.layer
+      pts = [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }]
+    } else {
+      pts.push({ x: s.x2, y: s.y2 })
+    }
+  }
+  flush()
+  return out
+}
+
+/**
+ * 两层网格 A*（带换层过孔）：在给定的一组网格上找一条从 a 到 b 的轴对齐折线。
+ * 状态是 (层, 格 x, 格 y)；换层一步代价 viaCost；越界/占用/压到别的网都不可走。
+ * 返回 { segments:[{layer,x1,y1,x2,y2}], vias:[{x,y}] }，或 null。
+ * 2026-12-17 加：旧 BFS 每次只在单层里找，找不到再换另一层（去程/回程各打一个
+ * 过孔），等于只能"全程顶层"或"全程底层"。顶层的 L/绕行被占满时它两层都无解，
+ * 于是 8 条边 blocked。两层联合搜索后这 8 条都能"顶-底-顶"绕过去。
+ */
+const ORTHO_STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+const DIAG_STEPS = [[1, 1], [1, -1], [-1, 1], [-1, -1]]
+
+export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
+  const top = layers[0]
+  const gTop = grids.get(top)
+  const half = Math.max(0, Number(widthMil) || 0) / 2
+  const viaCost = Number(opts.viaCost) > 0 ? Number(opts.viaCost) : 60
+  // P4：允许 45° 八角步进（cost √2），并禁止穿角（两个相邻正交点都必须空）；
+  // 缺省 false 以保持旧算法（rules.legacy）逐字节可比。
+  const diag = opts.diag === true
+  const [ax, ay] = gTop.cellOf(a.x, a.y)
+  const [bx, by] = gTop.cellOf(b.x, b.y)
+  if (!gTop.inside(a.x, a.y) || !gTop.inside(b.x, b.y)) return null
+  const W = gTop.nx
+  const H = gTop.ny
+  const K = W * H
+  const idx = (li, cx, cy) => li * K + cy * W + cx
+  const goalIdx = by * W + bx
+  const gAt = (li) => grids.get(layers[li])
+  const cellX = (g, cx) => (cx + g.ox) * cell + cell / 2
+  const cellY = (g, cy) => (cy + g.oy) * cell + cell / 2
+  // P4 性能：一次 A* 期间网格不变，把每格的 isFree/viaOk 结果缓存下来，
+  // 否则同一个格会被 8 个邻居反复探测、每次 5~9 次 grid 采样，v4 规模下直接超时。
+  const cacheSize = layers.length * K
+  const freeCache = new Int8Array(cacheSize) // 0 未知 / 1 可走 / 2 不可走
+  const viaCache = new Int8Array(cacheSize)
+  const isFree = (li, cx, cy) => {
+    if (cx < 0 || cy < 0 || cx >= W || cy >= H) return false
+    const ci = li * K + cy * W + cx
+    const cached = freeCache[ci]
+    if (cached) return cached === 1
+    const g = gAt(li)
+    const x = cellX(g, cx)
+    const y = cellY(g, cy)
+    let ok = true
+    if (!g.inside(x, y) || g.conflictAt(x, y, net)) ok = false
+    else if (half > 0 && (
+      g.conflictAt(x + half, y, net) || g.conflictAt(x - half, y, net) ||
+      g.conflictAt(x, y + half, net) || g.conflictAt(x, y - half, net)
+    )) ok = false
+    else if (diag && half > 0) {
+      const q = half * 0.7071
+      if (
+        g.conflictAt(x + q, y + q, net) || g.conflictAt(x + q, y - q, net) ||
+        g.conflictAt(x - q, y + q, net) || g.conflictAt(x - q, y - q, net)
+      ) ok = false
+    }
+    freeCache[ci] = ok ? 1 : 2
+    return ok
+  }
+  // 过孔：直径 12mil + 间距 24mil 的圆，两层都要空。
+  const placedVias = Array.isArray(opts.placedVias) ? opts.placedVias : []
+  const viaSpace = Number(opts.viaSpace) > 0 ? Number(opts.viaSpace) : 0
+  const viaOk = (li, cx, cy) => {
+    const ci = li * K + cy * W + cx
+    const cached = viaCache[ci]
+    if (cached) return cached === 1
+    const g = gAt(li)
+    const x = cellX(g, cx)
+    const y = cellY(g, cy)
+    let ok = true
+    // 2026-12-17：已放下的过孔（含同网）也占位，孔-孔必须留够 viaSpace。
+    if (viaSpace > 0 && placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)) ok = false
+    // 2026-12-18 P5：过孔铜环不能压在 SMD 焊盘上、不能压通孔盘/孔（真板 DRC 实测 SMD Pad vs Via / Hole vs Hole 违规）。
+    else if (typeof opts.viaBlocked === 'function' && opts.viaBlocked(x, y)) ok = false
+    else {
+      // P5：探测半径 = 过孔铜半径（旧算法把 clearance 又加了一次，等于间距算两遍）。
+      // 16 方向探测覆盖 22.5° 斜向，避免小焊盘角从 8 方向缝隙里漏掉。
+      const R = Number(opts.viaRadius) > 0 ? Number(opts.viaRadius) : 6
+      const probes = [[0, 0]]
+      for (let i = 0; i < 16; i += 1) {
+        const t = (Math.PI * i) / 8
+        probes.push([R * Math.cos(t), R * Math.sin(t)])
+      }
+      for (const [dx, dy] of probes) if (g.conflictAt(x + dx, y + dy, net)) { ok = false; break }
+    }
+    viaCache[ci] = ok ? 1 : 2
+    return ok
+  }
+  const startIdx = idx(0, ax, ay)
+  // P4 性能：dist/parent 用定长 TypedArray（3 层 × v4 网格 ~50 万格），比 Map 快一个量级。
+  const dist = new Float64Array(cacheSize).fill(Infinity)
+  const parent = new Int32Array(cacheSize).fill(-1)
+  dist[startIdx] = 0
+  const heap = [] // [f, idx]
+  const push = (f, i) => {
+    heap.push([f, i])
+    let c = heap.length - 1
+    while (c > 0) {
+      const p = (c - 1) >> 1
+      if (heap[p][0] <= heap[c][0]) break
+      ;[heap[p], heap[c]] = [heap[c], heap[p]]
+      c = p
+    }
+  }
+  const pop = () => {
+    const topItem = heap[0]
+    const last = heap.pop()
+    if (heap.length) {
+      heap[0] = last
+      let c = 0
+      for (;;) {
+        const l = c * 2 + 1
+        const r = l + 1
+        let m = c
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r
+        if (m === c) break
+        ;[heap[m], heap[c]] = [heap[c], heap[m]]
+        c = m
+      }
+    }
+    return topItem
+  }
+  const h = (i) => {
+    const li = Math.floor(i / K)
+    const rem = i - li * K
+    const cx = rem % W
+    const cy = Math.floor(rem / W)
+    void li
+    const dx = Math.abs(cx - bx)
+    const dy = Math.abs(cy - by)
+    if (!diag) return dx + dy
+    return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy)
+  }
+  push(h(startIdx), startIdx)
+  let found = false
+  let guard = 0
+  while (heap.length && guard++ < 4000000) {
+    const [, cur] = pop()
+    const curLi = Math.floor(cur / K)
+    const curRem = cur - curLi * K
+    const cx = curRem % W
+    const cy = Math.floor(curRem / W)
+    if (curLi === 0 && curRem === goalIdx) { found = true; break }
+    const d0 = dist[cur]
+    if (d0 === Infinity) continue
+    const relax = (nextIdx, nextLi, nx, ny, cost) => {
+      if (!isFree(nextLi, nx, ny)) return
+      const nd = d0 + cost
+      if (nd < dist[nextIdx]) {
+        dist[nextIdx] = nd
+        parent[nextIdx] = cur
+        push(nd + h(nextIdx), nextIdx)
+      }
+    }
+    for (const [dx, dy] of ORTHO_STEPS) {
+      relax(idx(curLi, cx + dx, cy + dy), curLi, cx + dx, cy + dy, 1)
+    }
+    if (diag) {
+      for (const [dx, dy] of DIAG_STEPS) {
+        const nx = cx + dx
+        const ny = cy + dy
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue
+        // 禁止穿角：对角步进要求两个相邻正交点都可用，避免斜穿间距/障碍角。
+        if (!isFree(curLi, nx, cy) || !isFree(curLi, cx, ny)) continue
+        relax(idx(curLi, nx, ny), curLi, nx, ny, Math.SQRT2)
+      }
+    }
+    for (let li = 0; li < layers.length; li++) {
+      if (li === curLi) continue
+      if (viaOk(curLi, cx, cy) && viaOk(li, cx, cy)) {
+        relax(idx(li, cx, cy), li, cx, cy, viaCost)
+        // 若 isFree 对换层终点不通过则放弃这条路（isFree 里已含中心/边采样）
+      }
+    }
+  }
+  if (!found) return null
+  // 回溯
+  const chain = []
+  let cur = goalIdx
+  while (cur >= 0) {
+    const li = Math.floor(cur / K)
+    const rem = cur - li * K
+    chain.push({ li, cx: rem % W, cy: Math.floor(rem / W) })
+    cur = parent[cur]
+  }
+  chain.reverse()
+  // 转坐标：每层一个子路径
+  const pts = chain.map((c) => {
+    const g = gAt(c.li)
+    return { li: c.li, x: c.li === 0 && c.cx === ax && c.cy === ay ? a.x : cellX(g, c.cx), y: c.li === 0 && c.cx === ax && c.cy === ay ? a.y : cellY(g, c.cy) }
+  })
+  if (pts.length > 1) {
+    const last = pts[pts.length - 1]
+    const prev = pts[pts.length - 2]
+    if (prev.li !== last.li) {
+      // 换层点正好落在终点格：保留换层点（过孔位置），再补一段到焊盘中心，
+      // 否则最后一段被吃掉、过孔和焊盘中心不连通。
+      pts.push({ li: last.li, x: b.x, y: b.y })
+    } else {
+      last.x = b.x
+      last.y = b.y
+    }
+  }
+  // P4：斜向模式下，端点接进格心那一步可能是任意角度（焊盘坐标不在格心），
+  // 把它拆成「45° + 轴向」或「轴向 + 45°」两种顺序，取第一条全程零冲突的。
+  // 中间步进本来就是 45°/轴向，不做改动。
+  let pathPts = pts
+  if (diag) {
+    const segFree = (g, p0, p1) =>
+      g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthMil) === 0
+    const fixed = [pts[0]]
+    for (let i = 1; i < pts.length; i++) {
+      const prev = fixed[fixed.length - 1]
+      const cur = pts[i]
+      if (prev.li !== cur.li) { fixed.push(cur); continue }
+      const dx = cur.x - prev.x
+      const dy = cur.y - prev.y
+      const adx = Math.abs(dx)
+      const ady = Math.abs(dy)
+      if (dx === 0 || dy === 0 || Math.abs(adx - ady) < 1e-6) { fixed.push(cur); continue }
+      const g = gAt(prev.li)
+      const sx = Math.sign(dx)
+      const sy = Math.sign(dy)
+      const m = Math.min(adx, ady)
+      const candidates = adx > ady
+        ? [
+            [{ x: prev.x + sx * m, y: prev.y + sy * m }, cur],
+            [{ x: cur.x - sx * m, y: prev.y }, cur],
+          ]
+        : [
+            [{ x: prev.x + sx * m, y: prev.y + sy * m }, cur],
+            [{ x: prev.x, y: cur.y - sy * m }, cur],
+          ]
+      let chosen = null
+      for (const cand of candidates) {
+        if (segFree(g, prev, cand[0]) && segFree(g, cand[0], cand[1])) { chosen = cand; break }
+      }
+      if (!chosen) return null
+      fixed.push({ li: prev.li, x: chosen[0].x, y: chosen[0].y })
+      fixed.push({ li: prev.li, x: chosen[1].x, y: chosen[1].y })
+    }
+    pathPts = fixed
+  }
+  // 拆段：同一层连续点合成一条多段折线，换层处记 via。
+  const segments = []
+  const vias = []
+  let run = [pathPts[0]]
+  const flush = () => {
+    for (let i = 1; i < run.length; i++) {
+      const p0 = run[i - 1]
+      const p1 = run[i]
+      if (p0.x === p1.x && p0.y === p1.y) continue
+      if (p0.x !== p1.x && p0.y !== p1.y) {
+        if (diag) {
+          // P4：斜向模式保留 45° 段本身
+          segments.push({ layer: layers[run[0].li], x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y })
+          continue
+        }
+        // 旧算法：任意角度拆成两段轴对齐
+        segments.push({ layer: layers[run[0].li], x1: p0.x, y1: p0.y, x2: p1.x, y2: p0.y })
+        segments.push({ layer: layers[run[0].li], x1: p1.x, y1: p0.y, x2: p1.x, y2: p1.y })
+      } else {
+        segments.push({ layer: layers[run[0].li], x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y })
+      }
+    }
+  }
+  for (let i = 1; i < pathPts.length; i++) {
+    if (pathPts[i].li !== run[run.length - 1].li) {
+      // 换层：run 到上一个点结束，via 在该点
+      flush()
+      const v = run[run.length - 1]
+      vias.push({ x: v.x, y: v.y })
+      run = [pathPts[i]]
+    } else {
+      run.push(pathPts[i])
+    }
+  }
+  flush()
+  if (!segments.length) return null
+  for (const seg of segments) {
+    const g = grids.get(seg.layer)
+    if (g.segmentConflicts(seg, net, widthMil) > 0) return null
+  }
+  const finalSegments = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthMil) : segments
+  return { segments: finalSegments, vias }
+}
+
+/** 两种 L 形走法（顺序固定：先横后竖、先竖后横）。 */
+export function lShapes(a, b) {
+  if (a.x === b.x || a.y === b.y) {
+    return [[{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }]]
+  }
+  return [
+    [
+      { x1: a.x, y1: a.y, x2: b.x, y2: a.y },
+      { x1: b.x, y1: a.y, x2: b.x, y2: b.y },
+    ],
+    [
+      { x1: a.x, y1: a.y, x2: a.x, y2: b.y },
+      { x1: a.x, y1: b.y, x2: b.x, y2: b.y },
+    ],
+  ]
+}
+
+/**
+ * 绕行走法：绕到某条"横带"或"竖带"上过去，用来越过挡在直线上的器件/走线。
+ * k 是让开的距离（mil），s 是方向。产出的段一定轴对齐，拐角干净。
+ */
+export function detourShapes(a, b, k, s) {
+  const out = []
+  const bandY = a.y + s * k
+  if (bandY !== a.y && bandY !== b.y) {
+    out.push([
+      { x1: a.x, y1: a.y, x2: a.x, y2: bandY },
+      { x1: a.x, y1: bandY, x2: b.x, y2: bandY },
+      { x1: b.x, y1: bandY, x2: b.x, y2: b.y },
+    ])
+  }
+  for (const base of [a.x, b.x]) {
+    const bandX = base + s * k
+    if (bandX !== a.x && bandX !== b.x) {
+      out.push([
+        { x1: a.x, y1: a.y, x2: bandX, y2: a.y },
+        { x1: bandX, y1: a.y, x2: bandX, y2: b.y },
+        { x1: bandX, y1: b.y, x2: b.x, y2: b.y },
+      ])
+    }
+  }
+  return out
+}
+
+/** 一条边的候选走法：先 L，再逐级让开绕行。顺序固定 => 结果确定性。 */
+export function candidateShapes(a, b, { clearance = DEFAULT_CLEARANCE_MIL } = {}) {
+  const shapes = lShapes(a, b).map((s) => ({ shape: s, kind: 'l' }))
+  // 2026-12-16：31 位号板实测 19 条边 blocked(conflicts=1/2)，原 k 上限 256mil
+  // 小于器件间距（300+），绕不过去。扩到 1024mil。
+  // 2026-12-17：v2 板（331 器件/80 边）实测剩 3 条 blocked(conflicts=1/2)，
+  // k 到 1024mil 仍绕不过去——把绕行带扩到 4096mil（板宽 3346 可覆盖全板）。
+  const steps = [2, 4, 8, 16, 32, 64, 128, 256, 512].map((m) => Math.max(4, Math.round(clearance * m)))
+  for (const k of steps) {
+    for (const s of [1, -1]) {
+      for (const shape of detourShapes(a, b, k, s)) shapes.push({ shape, kind: 'detour', k, s })
+    }
+  }
+  return shapes
+}
+
+/** 网络内最小生成树：按位号+引脚号确定性排序后用 Prim。 */
+export function mstEdges(pads) {
+  const nodes = pads
+    .map((p) => ({ ...p }))
+    .sort((a, b) => `${a.desig ?? ''}.${a.pin ?? ''}`.localeCompare(`${b.desig ?? ''}.${b.pin ?? ''}`))
+  if (nodes.length < 2) return []
+  const inTree = new Set([0])
+  const edges = []
+  while (inTree.size < nodes.length) {
+    let best = null
+    for (const i of inTree) {
+      for (let j = 0; j < nodes.length; j++) {
+        if (inTree.has(j)) continue
+        const d = Math.abs(nodes[i].x - nodes[j].x) + Math.abs(nodes[i].y - nodes[j].y)
+        if (!best || d < best.d || (d === best.d && (i < best.i || (i === best.i && j < best.j)))) {
+          best = { i, j, d }
+        }
+      }
+    }
+    inTree.add(best.j)
+    edges.push({ from: nodes[best.i], to: nodes[best.j], lengthMil: best.d })
+  }
+  return edges
+}
+
+/**
+ * 规划布线。
+ * @param {object} input
+ * @param {Array<{net:string,x:number,y:number,w?:number,h?:number,rot?:number,desig?:string,pin?:string}>} input.pads
+ * @param {{points:Array}} [input.outline]
+ * @param {{cellMil?:number,clearanceMil?:number,trackMil?:number,layers?:number[]}} [input.rules]
+ * @returns {{segments:Array,vias:Array,unrouted:Array,stats:object,box:object}}
+ */
+/** 合并共线、同层、同宽、同网且首尾相接的碎段（P4）。零长度段直接丢弃。 */
+export function mergeCollinearSegments(segs) {
+  const out = []
+  const seen = new Set()
+  const near = (a, b) => Math.abs(a - b) < 1e-6
+  for (const s of segs) {
+    if (near(s.x1, s.x2) && near(s.y1, s.y2)) continue
+    // 完全重复的段只留一条（方向无关）
+    const key = [s.net, s.layer, s.widthMil, Math.round(s.x1 * 1000), Math.round(s.y1 * 1000), Math.round(s.x2 * 1000), Math.round(s.y2 * 1000)].join('|')
+    const rkey = [s.net, s.layer, s.widthMil, Math.round(s.x2 * 1000), Math.round(s.y2 * 1000), Math.round(s.x1 * 1000), Math.round(s.y1 * 1000)].join('|')
+    if (seen.has(key) || seen.has(rkey)) continue
+    seen.add(key)
+    const last = out[out.length - 1]
+    if (last) {
+      const collinear = near((last.x2 - last.x1) * (s.y2 - s.y1), (last.y2 - last.y1) * (s.x2 - s.x1))
+      const sameDir = (last.x2 - last.x1) * (s.x2 - s.x1) + (last.y2 - last.y1) * (s.y2 - s.y1) > 0
+      if (
+        last.net === s.net && last.layer === s.layer && last.widthMil === s.widthMil &&
+        near(last.x2, s.x1) && near(last.y2, s.y1) && collinear && sameDir
+      ) {
+        last.x2 = s.x2
+        last.y2 = s.y2
+        // 合并后端点可能反转重复检查：新端点不得再前进到已有节点
+        continue
+      }
+    }
+    out.push({ ...s })
+  }
+  return out
+}
+
+/**
+ * 规划布线（P4：45° 优先 + 线宽分级 + 过孔统一 + rip-up & reroute）。
+ *
+ * 每条 MST 边先跑两层 diag A*（8 方向、对角步进 √2、禁穿角）：
+ *   1) 先单层（顶层、底层）——能一层走完就少打过孔；
+ *   2) 单层不行再两层联合（顶-底-顶）；
+ *   3) diag 全部失败才退回旧候选（L/绕行）+ 轴对齐 A*，保证布通率不低于旧算法。
+ * 某条边仍布不通时，沿直线/候选形状找出挡路网络，临时撤掉它们的走线与过孔
+ * （Grid 占用按引用计数递减），先重布本边，再重布被撤的网络（最多 rules.ripupRounds 轮）。
+ * 全部走线按网络合并共线碎段后输出；rules.legacy === true 时走旧的轴对齐算法。
+ */
+export function planRoutes(input = {}) {
+  const { pads, outline, rules = {} } = input
+  if (rules.legacy === true) return planRoutesLegacy(input)
+  const cell = Number(rules.cellMil) > 0 ? Number(rules.cellMil) : DEFAULT_CELL_MIL
+  const clearance = Number(rules.clearanceMil) >= 0 ? Number(rules.clearanceMil) : DEFAULT_CLEARANCE_MIL
+  const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers.slice(0, 2) : [1, 2]
+  const top = layers[0]
+  const bottom = layers.length > 1 ? layers[1] : layers[0]
+
+  const list = (pads ?? []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+  const box = routingBox(outline, list)
+  const grids = new Map(layers.map((l) => [l, new Grid(box, cell, clearance * 2, clearance)]))
+  const byNet = new Map()
+  const padBlocks = [] // P5：过孔避让用（焊盘铜矩形 + 通孔孔径）
+  for (const p of list) {
+    const net = String(p.net ?? '')
+    const obstacleNet = net || '__NC__'
+    if (net) {
+      if (!byNet.has(net)) byNet.set(net, [])
+      byNet.get(net).push(p)
+    }
+    const r = padRect(p)
+    const halo = {
+      minX: r.minX - clearance,
+      maxX: r.maxX + clearance,
+      minY: r.minY - clearance,
+      maxY: r.maxY + clearance,
+    }
+    const padLayer = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
+    padBlocks.push({ cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: Number(p.holeDia ?? 0) })
+    for (const [l, g] of grids) {
+      if (padLayer === 'both' || padLayer === l) g.markRect(halo, obstacleNet)
+    }
+  }
+
+  // P5：细间距引脚（TSSOP-20 间距 25.6mil / SOT-23-5 间距 19.7mil）的 15mil 电源线在 cell 量化后
+  // 中心可用区间为负，永远出不来。按左右/上下邻盘 halo 的净间隙给每条边限宽：不够就缩到 10mil（或更窄）。
+  const escapeCap = (pad) => {
+    const r = padRect(pad)
+    const net = String(pad.net ?? '')
+    let cap = Infinity
+    for (const q of list) {
+      if (q === pad) continue
+      const qnet = String(q.net ?? '')
+      if (net && qnet === net) continue
+      const qr = padRect(q)
+      if (qr.minY < r.maxY && qr.maxY > r.minY) {
+        const dx = Math.abs((qr.minX + qr.maxX) / 2 - (r.minX + r.maxX) / 2)
+        const half = (qr.maxX - qr.minX) / 2
+        cap = Math.min(cap, 2 * (dx - half - clearance - cell))
+      }
+      if (qr.minX < r.maxX && qr.maxX > r.minX) {
+        const dy = Math.abs((qr.minY + qr.maxY) / 2 - (r.minY + r.maxY) / 2)
+        const half = (qr.maxY - qr.minY) / 2
+        cap = Math.min(cap, 2 * (dy - half - clearance - cell))
+      }
+    }
+    return cap
+  }
+  // 真板 DRC trackWidth min = 0.127mm ≈ 5mil；再窄就不合规则了。
+  const MIN_TRACK_MIL = 5
+  const edgeWidth = (edge, netWidth) => {
+    let w = netWidth
+    for (const p of [edge.from, edge.to]) {
+      if (!p || !Number.isFinite(Number(p.x))) continue
+      const cap = escapeCap(p)
+      if (cap < w) w = Math.max(MIN_TRACK_MIL, Math.floor(cap * 2) / 2)
+    }
+    return w
+  }
+
+  const mstLen = (n) => mstEdges(byNet.get(n)).reduce((acc, e) => acc + e.lengthMil, 0)
+  const baseNames = [...byNet.keys()]
+  const order = rules.order || 'length'
+  let netNames
+  if (order === 'length') netNames = baseNames.sort((a, b) => mstLen(a) - mstLen(b) || a.localeCompare(b))
+  else if (order === 'signal') netNames = baseNames.sort((a, b) => Number(isPowerNet(a)) - Number(isPowerNet(b)) || a.localeCompare(b))
+  else if (order === 'signal-length') netNames = baseNames.sort((a, b) => Number(isPowerNet(a)) - Number(isPowerNet(b)) || mstLen(a) - mstLen(b))
+  // P5：电源网先走（细间距引脚旁的 15mil 走廊先占），信号 10mil 后走可以贴边绕。
+  else if (order === 'power') netNames = baseNames.sort((a, b) => Number(isPowerNet(b)) - Number(isPowerNet(a)) || mstLen(a) - mstLen(b))
+  else if (order === 'desc') netNames = baseNames.sort().reverse()
+  else netNames = baseNames.sort()
+
+  const viaSpace = Math.max(
+    Number(rules.viaHoleSpaceMil) || 0,
+    (Number(rules.viaHoleMil) || VIA_HOLE_MIL) + 2 * Number(rules.viaClearanceMil ?? clearance ?? 0),
+    // P5：真板 DRC Other Spacing hole2Hole = 0.3mm ≈ 11.81mil，孔边到孔边至少留 12mil。
+    (Number(rules.viaHoleMil) || VIA_HOLE_MIL) + HOLE_SPACE_MIL,
+  )
+  const viaCells = Math.ceil((VIA_DIAMETER_MIL / 2 + clearance) / cell)
+  const ripupRounds = Number.isFinite(Number(rules.ripupRounds)) ? Math.max(0, Math.min(2, Number(rules.ripupRounds))) : 1
+  // P5：过孔是通孔，不能落在任何焊盘铜上（真板 DRC：SMD Pad vs Via / Hole vs Hole）。
+  // 焊盘铜 + 间距 >= 过孔半径 + clearance 即挡；通孔盘还要留 hole2Hole 的孔边间距。
+  const viaRadius = VIA_DIAMETER_MIL / 2
+  // 过孔禁放格在布局阶段一次算好（O(焊盘格数)），A* 里 viaBlocked 就是 O(1) 查表；
+  // 否则每个 A* 弹出格都遍历 115 个焊盘，单次布线会慢 5~10 倍。
+  const g0 = grids.get(layers[0])
+  const viaPadCells = new Set()
+  for (const pb of padBlocks) {
+    const reach = Math.max(viaRadius + clearance, pb.holeDia > 0 ? pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL : 0) + cell
+    const [x0, y0] = g0.cellOf(pb.minX - reach, pb.minY - reach)
+    const [x1, y1] = g0.cellOf(pb.maxX + reach, pb.maxY + reach)
+    for (let cy = y0; cy <= y1; cy++) {
+      for (let cx = x0; cx <= x1; cx++) {
+        const px = (cx + g0.ox) * cell + cell / 2
+        const py = (cy + g0.oy) * cell + cell / 2
+        const dx = px < pb.minX ? pb.minX - px : px > pb.maxX ? px - pb.maxX : 0
+        const dy = py < pb.minY ? pb.minY - py : py > pb.maxY ? py - pb.maxY : 0
+        let blocked = Math.hypot(dx, dy) < viaRadius + clearance
+        if (!blocked && pb.holeDia > 0 && Math.hypot(px - pb.cx, py - pb.cy) < pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL) blocked = true
+        if (blocked) viaPadCells.add(cy * 100000 + cx)
+      }
+    }
+  }
+  const viaBlocked = (x, y) => {
+    const [cx, cy] = g0.cellOf(x, y)
+    return viaPadCells.has(cy * 100000 + cx)
+  }
+  const viaOkAt = (x, y) => !viaBlocked(x, y) && !placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)
+  const placedVias = [] // {x,y,net}
+  const seenVias = new Set()
+  const netRoutes = new Map() // net -> [{segs, vias, kind}]
+  const netEdges = new Map() // net -> edges
+  const netRouted = new Map()
+  const netUnrouted = new Map()
+  const netWidths = new Map()
+  const netPadCount = new Map()
+  let ripups = 0
+  // P5：rip-up 是递归的——被撤网络重布时若又被挡，允许它再撤别人（受深度与总预算约束，
+  // 否则「主边撤 4 个网 → 重布时撞墙」的失败会永久留在 netUnrouted 里，比如 3V3@U3.4）。
+  const ripupDepth = Number.isFinite(Number(rules.ripupDepth)) ? Math.max(0, Math.min(3, Number(rules.ripupDepth))) : 1
+  let ripupBudget = Number(rules.maxRipups) > 0 ? Number(rules.maxRipups) : 300
+  // P5：正在路由的网（含嵌套重布的网）不允许被撤——否则外层循环会把它已经重布过的边再提交一遍，
+  // netRouted 计数翻倍（routedEdges 75 > edges 74），也避免递归撤来撤去死循环。
+  const activeNets = new Set()
+
+  const addVia = (net, v) => {
+    const key = `${net}@${Math.round(v.x)},${Math.round(v.y)}`
+    if (seenVias.has(key)) return
+    if (!viaOkAt(v.x, v.y)) return
+    seenVias.add(key)
+    placedVias.push({ x: v.x, y: v.y, net })
+    for (const g of grids.values()) g.markPoint(v.x, v.y, viaCells, net)
+  }
+
+  const commitRoute = (net, entry) => {
+    for (const s of entry.segs) {
+      grids.get(s.layer).markSegment(s, net)
+    }
+    for (const v of entry.vias) addVia(net, v)
+    if (!netRoutes.has(net)) netRoutes.set(net, [])
+    netRoutes.get(net).push(entry)
+    netRouted.set(net, (netRouted.get(net) || 0) + 1)
+  }
+
+  const clearViasAt = (x, y) => {
+    const idx = placedVias.findIndex((p) => Math.abs(p.x - x) < 1e-6 && Math.abs(p.y - y) < 1e-6)
+    if (idx < 0) return null
+    const [v] = placedVias.splice(idx, 1)
+    seenVias.delete(`${v.net}@${Math.round(v.x)},${Math.round(v.y)}`)
+    for (const g of grids.values()) g.clearPoint(v.x, v.y, viaCells, v.net)
+    return v
+  }
+
+  const ripUpNet = (net) => {
+    const entries = netRoutes.get(net) || []
+    for (const entry of entries) {
+      for (const s of entry.segs) grids.get(s.layer).clearSegment(s, net)
+      for (const v of entry.vias) clearViasAt(v.x, v.y)
+    }
+    netRoutes.delete(net)
+    netRouted.set(net, 0)
+    netUnrouted.delete(net)
+  }
+
+  /** 单条边的候选求解（不落盘）：返回 {segs,vias,kind} 或 {reason}。 */
+  const solveEdge = (net, edge, width) => {
+    const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
+    const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}) }
+    // 端点只有顶层 SMD 焊盘才需要「从顶层打孔下到底层」；通孔('both')两面直通、底层焊盘本来就在底层。
+    const needsVia = (p) => (p.layer === 2 ? false : p.layer === 'both' ? false : true)
+    // 0) 直线直达：轴对齐或恰好 45°、零冲突时一条段走完（不绕网格，也不产生端头小台阶）。
+    const ddx = b.x - a.x
+    const ddy = b.y - a.y
+    if ((ddx === 0 || ddy === 0 || Math.abs(Math.abs(ddx) - Math.abs(ddy)) < 1e-6)) {
+      const direct = { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
+      // 只在顶层直达：底层直达要打两个孔，让 A* 的 viaCost 与旧算法「同层能绕就不过孔」
+      // 的偏好去决定（否则会为了少走几步从底层直穿，破坏旧测试的同层绕行语义）。
+      if (grids.get(top).segmentConflicts(direct, net, width) === 0) {
+        return { segs: [{ layer: top, ...direct }], vias: [], kind: 'direct' }
+      }
+    }
+    // 1) diag A*：两层联合优先（换层代价 viaCost 让「顶层绕很远」输给「底层直走+2 孔」），
+    //    再单层（顶层、底层），保证单层可达时也不额外打孔。
+    {
+      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true })
+      if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar45' }
+    }
+    for (const layer of [top, bottom]) {
+      if (layer === bottom && top === bottom) continue
+      const path = astarPath(a, b, net, grids, [layer], cell, width, { ...astarOpts, diag: true, simplify: true })
+      if (path && path.segments.length) {
+        const segs = path.segments.map((s) => ({ ...s, layer: s.layer ?? layer }))
+        let vias = []
+        if (layer === bottom) {
+          if (needsVia(edge.from)) vias.push({ x: a.x, y: a.y })
+          if (needsVia(edge.to)) vias.push({ x: b.x, y: b.y })
+          if (vias.some((v) => !viaOkAt(v.x, v.y))) continue
+        }
+        return { segs, vias, kind: 'astar45' }
+      }
+    }
+    // 2) 退回旧候选（L 形 + 绕行）与轴对齐 A*，保证布通率不低于旧算法
+    const shapes = candidateShapes(a, b, { clearance })
+    let bestFallback = null
+    for (const layer of [top, bottom]) {
+      const grid = grids.get(layer)
+      for (const cand of shapes) {
+        let score = 0
+        let outOfBoard = false
+        for (const s of cand.shape) {
+          const c = grid.segmentConflicts(s, net, width)
+          if (!Number.isFinite(c)) { outOfBoard = true; break }
+          score += c
+        }
+        if (outOfBoard) continue
+        const entry = {
+          segs: cand.shape.map((s) => ({ layer, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 })),
+          vias: layer === top ? [] : [
+            ...(needsVia(edge.from) ? [{ x: a.x, y: a.y }] : []),
+            ...(needsVia(edge.to) ? [{ x: b.x, y: b.y }] : []),
+          ],
+          kind: cand.kind,
+        }
+        if (entry.vias.some((v) => !viaOkAt(v.x, v.y))) continue
+        if (score === 0) return entry
+        if (!bestFallback || score < bestFallback.score) bestFallback = { ...entry, score }
+      }
+    }
+    {
+      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: false, simplify: true })
+      if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar' }
+    }
+    return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape' }
+  }
+
+  /** 找挡路网络：直线走廊 + 旧候选形状沿线的占用者，确定性排序。 */
+  const findBlockers = (net, edge, width) => {
+    const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
+    const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
+    const found = new Set()
+    const shapes = [{ shape: [{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }] }, ...candidateShapes(a, b, { clearance }).slice(0, 6)]
+    for (const cand of shapes) {
+      for (const s of cand.shape) {
+        for (const g of grids.values()) {
+          for (const n of g.segmentNets(s, net, width)) {
+            if (n === net || n === '__NC__') continue
+            if ((netRoutes.get(n) || []).length) found.add(n)
+          }
+        }
+      }
+    }
+    return [...found].sort((x, y) => netNames.indexOf(x) - netNames.indexOf(y))
+  }
+
+  const routeEdgeWithRipup = (net, edge, width, edgeIdx, depth = 0) => {
+    const allowRipup = depth <= ripupDepth && ripupBudget > 0
+    const ew = edgeWidth(edge, width)
+    activeNets.add(net)
+    let res = solveEdge(net, edge, ew)
+    let rounds = 0
+    const rippedLog = []
+    while (!res.segs && allowRipup && rounds < ripupRounds) {
+      const blockers = findBlockers(net, edge, ew).filter((n) => n !== net && !activeNets.has(n))
+      if (!blockers.length) break
+      // P5：一次只撤 2 个挡路网时，SDA 这类被 5 个网络包住的细间距引脚永远让不出来。
+      // 按「边数少的先撤」排序后最多撤 4 个——小网络重布代价低，也更容易绕回去。
+      const chosen = blockers
+        .slice()
+        .sort((a, b) => ((netEdges.get(a) || []).length - (netEdges.get(b) || []).length) || (netNames.indexOf(a) - netNames.indexOf(b)))
+        .slice(0, Math.min(4, blockers.length))
+      for (const n of chosen) rippedLog.push(n)
+      for (const n of chosen) ripUpNet(n)
+      ripupBudget--
+      // 先重试当前边
+      res = solveEdge(net, edge, ew)
+      if (res.segs) {
+        for (const s of res.segs) if (s.widthMil === undefined) s.widthMil = ew
+        commitRoute(net, { segs: res.segs, vias: res.vias, kind: res.kind })
+        res.committed = true
+        // 再重布被撤掉的网络（不再触发嵌套 rip-up，避免循环）
+        for (const n of chosen) {
+          const eList = netEdges.get(n) || []
+          const wN = netWidths.get(n) ?? trackWidthFor(n, rules)
+          netUnrouted.set(n, [])
+          for (let i = 0; i < eList.length; i++) {
+            const r = routeEdgeWithRipup(n, eList[i], wN, i, depth + 1)
+            if (r.segs) {
+              if (r.committed) continue
+              commitRoute(n, { segs: r.segs, vias: r.vias, kind: r.kind })
+            } else {
+              if (!netUnrouted.has(n)) netUnrouted.set(n, [])
+              netUnrouted.get(n).push({
+                net: n,
+                from: `${eList[i].from.desig ?? '?'}.${eList[i].from.pin ?? '?'}`,
+                to: `${eList[i].to.desig ?? '?'}.${eList[i].to.pin ?? '?'}`,
+                reason: r.reason,
+                edgeIdx: i,
+              })
+            }
+          }
+        }
+        ripups++
+        if (typeof rules.onRipup === 'function') rules.onRipup({ net, edge: edgeIdx, blockers: chosen })
+        activeNets.delete(net)
+        return { ...res, ripped: chosen }
+      }
+      if (typeof rules.onRipupRetry === 'function') rules.onRipupRetry({ net, edge: edgeIdx, chosen, reason: res.reason })
+      rounds++
+      // 本轮重试仍失败：先把被撤的网络恢复（重布），然后看还有没有下一轮
+      for (const n of chosen) {
+        const eList = netEdges.get(n) || []
+        const wN = netWidths.get(n) ?? trackWidthFor(n, rules)
+        netUnrouted.set(n, [])
+        for (let i = 0; i < eList.length; i++) {
+          const r2 = routeEdgeWithRipup(n, eList[i], wN, i, depth + 1)
+          if (r2.segs) {
+            if (!r2.committed) commitRoute(n, { segs: r2.segs, vias: r2.vias, kind: r2.kind })
+          }
+          else {
+            if (!netUnrouted.has(n)) netUnrouted.set(n, [])
+            netUnrouted.get(n).push({
+              net: n,
+              from: `${eList[i].from.desig ?? '?'}.${eList[i].from.pin ?? '?'}`,
+              to: `${eList[i].to.desig ?? '?'}.${eList[i].to.pin ?? '?'}`,
+              reason: r2.reason,
+              edgeIdx: i,
+            })
+          }
+        }
+      }
+      ripups++
+      if (typeof rules.onRipup === 'function') rules.onRipup({ net, edge: edgeIdx, blockers: chosen })
+    }
+    if (!res.segs && typeof rules.onFail === 'function') {
+      rules.onFail({ net, from: edge.from, to: edge.to, reason: res.reason, blockers: findBlockers(net, edge, ew).filter((n) => n !== net) })
+    }
+    if (res.segs) for (const s of res.segs) if (s.widthMil === undefined) s.widthMil = ew
+    activeNets.delete(net)
+    return res
+  }
+
+  for (const net of netNames) {
+    const netPads = byNet.get(net)
+    const width = trackWidthFor(net, rules)
+    netWidths.set(net, width)
+    netPadCount.set(net, netPads.length)
+    if (netPads.length < 2) continue
+    const edges = mstEdges(netPads)
+    netEdges.set(net, edges)
+    netRouted.set(net, 0)
+    netUnrouted.set(net, [])
+    for (let i = 0; i < edges.length; i++) {
+      const r = routeEdgeWithRipup(net, edges[i], width, i, 0)
+      if (r.segs) {
+        if (!r.committed) commitRoute(net, { segs: r.segs, vias: r.vias, kind: r.kind })
+      } else {
+        netUnrouted.get(net).push({
+          net,
+          from: `${edges[i].from.desig ?? '?'}.${edges[i].from.pin ?? '?'}`,
+          to: `${edges[i].to.desig ?? '?'}.${edges[i].to.pin ?? '?'}`,
+          reason: r.reason,
+          edgeIdx: i,
+        })
+      }
+    }
+  }
+
+  // P5：收尾修复轮——主循环/重布后仍剩的未布边，在最终占用状态下再试一次（允许再次 rip-up）。
+  // 次数由 rules.repairPasses 控制（默认 2）；预算耗尽后自动停。
+  const repairPasses = Number.isFinite(Number(rules.repairPasses)) ? Math.max(0, Math.min(4, Number(rules.repairPasses))) : 2
+  for (let pass = 0; pass < repairPasses; pass++) {
+    let progress = false
+    for (const net of netNames) {
+      const list0 = netUnrouted.get(net) || []
+      if (!list0.length) continue
+      const edges = netEdges.get(net) || []
+      const width = netWidths.get(net) ?? trackWidthFor(net, rules)
+      const still = []
+      for (const u of list0) {
+        const i = Number.isInteger(u.edgeIdx) ? u.edgeIdx : -1
+        const edge = i >= 0 ? edges[i] : null
+        if (!edge) { still.push(u); continue }
+        const r = routeEdgeWithRipup(net, edge, width, i, 0)
+        if (r.segs) {
+          if (!r.committed) commitRoute(net, { segs: r.segs, vias: r.vias, kind: r.kind })
+          progress = true
+        } else {
+          still.push({ ...u, reason: r.reason })
+        }
+      }
+      netUnrouted.set(net, still)
+    }
+    if (!progress) break
+  }
+
+  // 汇总：按网络顺序输出，合并同网共线碎段
+  const segments = []
+  const vias = []
+  const seenViaOut = new Set()
+  const netStats = []
+  let rawSegments = 0
+  for (const net of netNames) {
+    const width = netWidths.get(net) ?? trackWidthFor(net, rules)
+    const padCount = netPadCount.get(net) ?? (byNet.get(net) || []).length
+    const edges = netEdges.get(net) || []
+    if (padCount < 2) {
+      netStats.push({ net, pads: padCount, edges: 0, routed: 0, widthMil: width, note: 'single-pad' })
+      continue
+    }
+    const entries = netRoutes.get(net) || []
+    const raw = []
+    for (const entry of entries) {
+      for (const s of entry.segs) raw.push({ net, layer: s.layer, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, widthMil: s.widthMil ?? width, viaKind: entry.kind })
+      for (const v of entry.vias) {
+        const key = `${net}@${Math.round(v.x)},${Math.round(v.y)}`
+        if (seenViaOut.has(key)) continue
+        seenViaOut.add(key)
+        vias.push({ net, x: v.x, y: v.y, holeMil: VIA_HOLE_MIL, diameterMil: VIA_DIAMETER_MIL })
+      }
+    }
+    rawSegments += raw.length
+    const merged = mergeCollinearSegments(raw)
+    for (const s of merged) segments.push(s)
+    netStats.push({ net, pads: padCount, edges: edges.length, routed: netRouted.get(net) || 0, widthMil: width })
+  }
+  const unrouted = netNames.flatMap((n) => netUnrouted.get(n) || [])
+  const totalEdges = netStats.reduce((n, s) => n + s.edges, 0)
+  const routedEdges = netStats.reduce((n, s) => n + s.routed, 0)
+  const totalLengthMil = Math.round(segments.reduce((acc, s) => acc + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0) * 1000) / 1000
+  const diagonalSegments = segments.filter((s) => s.x1 !== s.x2 && s.y1 !== s.y2).length
+  return {
+    segments,
+    vias,
+    unrouted,
+    box,
+    stats: {
+      nets: netStats.length,
+      multiPadNets: netStats.filter((s) => s.edges > 0).length,
+      edges: totalEdges,
+      routedEdges,
+      unroutedEdges: totalEdges - routedEdges,
+      segments: segments.length,
+      rawSegments,
+      mergedSegments: rawSegments - segments.length,
+      totalLengthMil,
+      diagonalSegments,
+      writeLengthMil: totalLengthMil,
+      ripups,
+      vias: vias.length,
+      netStats,
+    },
+  }
+}
+
+export function planRoutesLegacy({ pads, outline, rules = {} } = {}) {
+  const cell = Number(rules.cellMil) > 0 ? Number(rules.cellMil) : LEGACY_CELL_MIL
+  const clearance = Number(rules.clearanceMil) >= 0 ? Number(rules.clearanceMil) : LEGACY_CLEARANCE_MIL
+  const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers.slice(0, 2) : [1, 2]
+  const top = layers[0]
+  const bottom = layers.length > 1 ? layers[1] : layers[0]
+
+  const list = (pads ?? []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+  // 边界用 routingBox：板框包不住焊盘时放大成并集，而不是把器件判成"板外"。
+  const box = routingBox(outline, list)
+
+  const grids = new Map(layers.map((l) => [l, new Grid(box, cell, clearance * 2, clearance)]))
+  // 先按网络归组；占用表一开始只放焊盘（含间距环）。
+  // 贴片焊盘只挡自己那一面（默认顶层），通孔焊盘两面都挡——这决定了两层板能不能绕开。
+  const byNet = new Map()
+  for (const p of list) {
+    const net = String(p.net ?? '')
+    // 2026-12-17：没有网络的焊盘（J1.DP1/U3.PA7 这类空脚）原来是直接跳过的，
+    // 走线从它们上面穿过去，DRC 报 Track vs SMD Pad 间距 0。
+    // 用一个不可能和任何网络相同的名字把它们标成障碍。
+    const obstacleNet = net || '__NC__'
+    if (net) {
+      if (!byNet.has(net)) byNet.set(net, [])
+      byNet.get(net).push(p)
+    }
+    const r = padRect(p)
+    const halo = {
+      minX: r.minX - clearance,
+      maxX: r.maxX + clearance,
+      minY: r.minY - clearance,
+      maxY: r.maxY + clearance,
+    }
+    const padLayer = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
+    for (const [l, g] of grids) {
+      if (padLayer === 'both' || padLayer === l) g.markRect(halo, obstacleNet)
+    }
+  }
+
+  const segments = []
+  const vias = []
+  const unrouted = []
+  const netStats = []
+  // 2026-12-17：扫 order × clearance 后，length（按 MST 总长度升序）+ 22mil 间距
+  // 稳定 68/68（两次重跑结果一致：2880 段、52 过孔）。
+  // rules.order 可选：length（默认）/ alpha / signal（非电源网先布）/ signal-length / desc
+  const mstLen = (n) => mstEdges(byNet.get(n)).reduce((acc, e) => acc + e.lengthMil, 0)
+  const baseNames = [...byNet.keys()]
+  const order = rules.order || 'length'
+  let netNames
+  if (order === 'length') netNames = baseNames.sort((a, b) => mstLen(a) - mstLen(b) || a.localeCompare(b))
+  else if (order === 'signal') netNames = baseNames.sort((a, b) => Number(isPowerNet(a)) - Number(isPowerNet(b)) || a.localeCompare(b))
+  else if (order === 'signal-length') netNames = baseNames.sort((a, b) => Number(isPowerNet(a)) - Number(isPowerNet(b)) || mstLen(a) - mstLen(b))
+  else if (order === 'desc') netNames = baseNames.sort().reverse()
+  else netNames = baseNames.sort()
+  const seenVias = new Set()
+  // 2026-12-17：seenVias 只按同一坐标去重，挡不住"相邻孔"——两个 GND 过孔排在
+  // (1302.5,827.5) 和 (1302.5,837.5) 这种 10mil 内，DRC 报 Hole vs Hole
+  //（实测 3 处）。这里维护已放孔列表，放孔前要求与任意已有孔圆心距 >= viaSpace。
+  const placedVias = []
+  const viaSpace = Math.max(
+    Number(rules.viaHoleSpaceMil) || 0,
+    (Number(rules.viaHoleMil) || VIA_HOLE_MIL) + 2 * Number(rules.viaClearanceMil ?? clearance ?? 0),
+  )
+
+  for (const net of netNames) {
+    const netPads = byNet.get(net)
+    const width = trackWidthFor(net, rules)
+    if (netPads.length < 2) {
+      netStats.push({ net, pads: netPads.length, edges: 0, routed: 0, widthMil: width, note: 'single-pad' })
+      continue
+    }
+    const edges = mstEdges(netPads)
+    let routed = 0
+    for (const edge of edges) {
+      const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
+      const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
+      const shapes = candidateShapes(a, b, { clearance })
+      let chosen = null
+      let bestFallback = null
+      for (const layer of [top, bottom]) {
+        const grid = grids.get(layer)
+        for (const cand of shapes) {
+          let score = 0
+          let outOfBoard = false
+          for (const s of cand.shape) {
+            const c = grid.segmentConflicts(s, net, width)
+            if (!Number.isFinite(c)) {
+              outOfBoard = true
+              break
+            }
+            score += c
+          }
+          if (outOfBoard) continue
+          const entry = {
+            layer,
+            shape: cand.shape,
+            score,
+            kind: cand.kind,
+            vias: layer === top ? [] : [{ net, x: a.x, y: a.y }, { net, x: b.x, y: b.y }],
+          }
+          // 打过孔的候选（底层 L 形在 a、b 各放一个孔）必须先过孔-孔间距检查。
+          if (entry.vias.some((v) => placedVias.some((p) => Math.hypot(p.x - v.x, p.y - v.y) < viaSpace))) continue
+          if (score === 0) {
+            chosen = entry
+            break
+          }
+          if (!bestFallback || score < bestFallback.score) bestFallback = entry
+        }
+        if (chosen) break
+      }
+      if (!chosen) {
+        // 兜底 2：两层联合 A*（换层打孔），把"顶-底-顶"这类绕行也算进搜索空间。
+        const path = astarPath(a, b, net, grids, layers, cell, width, { clearance, viaRadius: 6, placedVias, viaSpace })
+        if (path) {
+          chosen = {
+            layer: path.segments[0]?.layer ?? top,
+            shape: path.segments,
+            score: 0,
+            kind: 'astar',
+            vias: path.vias.map((v) => ({ net, x: v.x, y: v.y })),
+          }
+        }
+      }
+      if (!chosen) {
+        unrouted.push({
+          net,
+          from: `${edge.from.desig ?? '?'}.${edge.from.pin ?? '?'}`,
+          to: `${edge.to.desig ?? '?'}.${edge.to.pin ?? '?'}`,
+          reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape',
+        })
+        continue
+      }
+      for (const s of chosen.shape) {
+        const layer = s.layer ?? chosen.layer
+        const seg = { net, layer, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, widthMil: width, viaKind: chosen.kind }
+        segments.push(seg)
+        grids.get(layer).markSegment(seg, net)
+      }
+      if (chosen.vias.some((v) => placedVias.some((p) => Math.hypot(p.x - v.x, p.y - v.y) < viaSpace))) {
+        unrouted.push({
+          net,
+          from: `${edge.from.desig ?? '?'}.${edge.from.pin ?? '?'}`,
+          to: `${edge.to.desig ?? '?'}.${edge.to.pin ?? '?'}`,
+          reason: 'via-space',
+        })
+        continue
+      }
+      for (const v of chosen.vias) {
+        // 2026-12-17：同一焊盘会被同一网络的多个 MST 边重复当端点，原来每个边都放
+        // 一个过孔，同一个坐标叠 2~3 个孔，DRC 报 Hole vs Hole（间距 0）。
+        const key = `${v.net}@${Math.round(v.x)},${Math.round(v.y)}`
+        if (seenVias.has(key)) continue
+        seenVias.add(key)
+        placedVias.push({ x: v.x, y: v.y })
+        vias.push(v)
+        // 过孔贯穿，两层都要占；半径 6mil + 间距 24mil = 30mil ≈ 6 格
+        const viaCells = Math.ceil((6 + clearance) / cell)
+        for (const g of grids.values()) g.markPoint(v.x, v.y, viaCells, net)
+      }
+      routed++
+    }
+    netStats.push({ net, pads: netPads.length, edges: edges.length, routed, widthMil: width })
+  }
+
+  const totalEdges = netStats.reduce((n, s) => n + s.edges, 0)
+  const routedEdges = netStats.reduce((n, s) => n + s.routed, 0)
+  return {
+    segments,
+    vias,
+    unrouted,
+    box,
+    stats: {
+      nets: netStats.length,
+      multiPadNets: netStats.filter((s) => s.edges > 0).length,
+      edges: totalEdges,
+      routedEdges,
+      unroutedEdges: totalEdges - routedEdges,
+      segments: segments.length,
+      rawSegments: segments.length,
+      mergedSegments: 0,
+      totalLengthMil: Math.round(segments.reduce((acc, s) => acc + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0) * 1000) / 1000,
+      diagonalSegments: segments.filter((s) => s.x1 !== s.x2 && s.y1 !== s.y2).length,
+      writeLengthMil: Math.round(segments.reduce((acc, s) => acc + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0) * 1000) / 1000,
+      ripups: 0,
+      vias: vias.length,
+      netStats,
+    },
+  }
+}
+
+export { Grid }
+export default { planRoutes, planRoutesLegacy, mergeCollinearSegments, mstEdges, lShapes, padRect, outlineBox, trackWidthFor, isPowerNet }

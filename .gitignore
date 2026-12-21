@@ -1,8 +1,15 @@
 .dsh-home/
 dsh-base/
 vendor/dsh/
+vendor/npm-dsh/
 node_modules/
 *.log
+
+# 临时工作目录与本地工具配置（2026-12-21 W5）：1.4GB 的临时 HOME、IDE 启动配置、
+# 核查/计划草稿都不能进仓库。
+.tmp-*/
+.claude/
+.scratch/
 
 # 插件在工作区里生成的本地运行状态（草案、锁定 spec、事件链）。
 # 真实板子在 /home/peng/peng_workspace/eda，不在本仓库里。

@@ -226,6 +226,8 @@ window.__ModuleLoader__.load({
       chipRow: { display: 'flex', flexWrap: 'wrap', gap: 4, minWidth: 0 },
       chipOk: { fontSize: 9.5, lineHeight: 1.5, padding: '0 5px', borderRadius: 6, border: '1px solid #16a34a', color: '#15803d' },
       chipBad: { fontSize: 9.5, lineHeight: 1.5, padding: '0 5px', borderRadius: 6, border: '1px solid #dc2626', color: '#b91c1c' },
+      chipWarn: { fontSize: 9.5, lineHeight: 1.5, padding: '0 5px', borderRadius: 6, border: '1px solid #d97706', color: '#b45309' },
+      chipSkip: { fontSize: 9.5, lineHeight: 1.5, padding: '0 5px', borderRadius: 6, border: '1px dashed #94a3b8', color: '#64748b' },
       chipMuted: { fontSize: 9.5, lineHeight: 1.5, padding: '0 5px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', color: 'var(--dsw-alias-label-secondary)' },
       meterGrid2: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(132px, 1fr))', gap: 5, minWidth: 0 },
     }
@@ -241,9 +243,24 @@ window.__ModuleLoader__.load({
       return panelToken
     }
 
+    /**
+     * 哪些路由必须带面板令牌（`x-mg-panel`）：锁定、解锁、回退、变更请求、
+     * 阶段推进、越界补写、S4 生成/检查。面板令牌只在浏览器进程内存里，
+     * 模型从磁盘读不到 —— 「谁发起的」因此可被服务端区分（§2.3.1）。
+     * 规则与 lib/domain/panelRoutes.js 保持同一份（那份可被单测直接跑）。
+     */
+    function needsPanelToken(path) {
+      return (
+        typeof path === 'string' &&
+        /\/marginguard\/(lock|rollback|change-request|advance-stage|patch|s4\/(build|check))(?=\/|\?|$)/.test(path)
+      )
+    }
+
     async function call(path, body) {
       const headers = { 'content-type': 'application/json' }
-      if (typeof path === 'string' && /\/(lock|unlock|rollback)(\?|$)/.test(path)) {
+      // 需要面板令牌的路由：锁定、解锁、回退、变更请求、阶段推进。
+      // miss 一个，那个按钮就会 403 PANEL_TOKEN_REQUIRED（2026-12-13 实测：advance-stage 漏了）。
+      if (needsPanelToken(path)) {
         headers['x-mg-panel'] = await token()
       }
       const response = await fetch(path, body === undefined ? {} : {
@@ -252,7 +269,12 @@ window.__ModuleLoader__.load({
         body: JSON.stringify(body),
       })
       const payload = await response.json()
-      if (!response.ok || payload.error) throw new Error(payload.error ?? `HTTP ${response.status}`)
+      if (!response.ok || payload.error) {
+        const failure = new Error(payload.error ?? `HTTP ${response.status}`)
+        failure.code = payload.code ?? null
+        failure.report = payload.report ?? null
+        throw failure
+      }
       return payload
     }
 
@@ -274,6 +296,47 @@ window.__ModuleLoader__.load({
 
     function sourceLabel(source) {
       return SOURCE_LABELS[source] ?? ''
+    }
+
+    /**
+     * 收集「模型推导但还没被确认」的值，供锁定卡上一键确认。
+     *
+     * check 4（`4.model_derived_confirmed`）扫全 spec：带 `source.type ===
+     * 'model_derived'` 或 `decided_by` 不是用户、且没有 `confirmed_at` 的对象
+     * 都算未确认。面板原来只给 `architecture[]` 一个确认按钮，constraints /
+     * power_tree.rails / design_estimates 里的模型值没有入口——这个函数补上
+     * 那条路：返回每个待确认对象的 **spec 路径**（patch 时在它下面写
+     * `confirmed_at` 即可，不碰值本身）。
+     */
+    function collectUnconfirmedModelValues(spec) {
+      const found = []
+      const seen = new Set()
+      const walk = (node, path) => {
+        if (!node || typeof node !== 'object') return
+        if (Array.isArray(node)) {
+          node.forEach((value, index) => walk(value, `${path}.${index}`))
+          return
+        }
+        const sourceObj = typeof node.source === 'object' && node.source !== null ? node.source : null
+        const confirmed = String(node.confirmed_at ?? sourceObj?.confirmed_at ?? '').trim()
+        const src = sourceObj ? (sourceObj.type ?? sourceObj.source) : node.source
+        const decidedByModel = node.decided_by
+          && !DIRECT_USER_DECIDED.has(node.decided_by)
+          && !String(node.confirmed_at ?? '').trim()
+        if (!confirmed && (src === 'model_derived' || decidedByModel)) {
+          const label = node.path ? `${path}（${node.path}）` : path
+          if (!seen.has(path)) {
+            seen.add(path)
+            found.push({ specPath: path, label })
+          }
+        }
+        for (const [key, value] of Object.entries(node)) {
+          if (key === 'source' || key === 'confirmed_at') continue
+          walk(value, path ? `${path}.${key}` : key)
+        }
+      }
+      walk(spec, '')
+      return found
     }
 
     function layoutForWidth(width) {
@@ -580,6 +643,252 @@ window.__ModuleLoader__.load({
       process: '流程/供货',
     }
 
+    // ── 锁定前的两页：§5.5 反向检查 / §5.6 用户视角最后一问 ──────────────
+    // 浏览器端只能 require 注进来的包（react 与 ui-*），拿不到宿主侧的 ESM
+    // （lib/domain/validator.js），所以四问在这里保留一份。
+    // 顺序与 key 必须与 validator.js 的 `REVERSE_QUESTIONS` 一致：
+    // ['failure_mode', 'unverified_assumptions', 'tradeoffs', 'boundary']。
+    // 改一边就改另一边，否则面板摆的问题和锁定校验 12 查的不是同一组。
+    const REVERSE_QUESTIONS_UI = [
+      { key: 'failure_mode', ask: '如果这块板失败了，最可能因为什么？' },
+      { key: 'unverified_assumptions', ask: '哪些假设是没验证的？' },
+      { key: 'tradeoffs', ask: '哪里有取舍，代价是什么？' },
+      { key: 'boundary', ask: '什么情况下这个方案会彻底不成立？' },
+    ]
+
+    // §5.9：锁定边界只用一句小注，不另开一块。
+    const LOCK_SCOPE_NOTE = '锁定：目标、架构、电源树、接口、块、功能要求、设计约束、验收判据、待定+分支、不做。'
+      + '不锁：备选展开、候选清单、走线路径、布局坐标、C 编号、实际价格、闸门结果、UI 状态。'
+
+    /** 风险有两种写法：字符串，或 {kind, text, impact, mitigation}。都摊平成同一组字段。 */
+    function riskFields(risk) {
+      if (risk === null || risk === undefined) return null
+      if (typeof risk !== 'object') return { kind: '', text: asText(risk), impact: '', mitigation: '', alias: '' }
+      return {
+        kind: asText(risk.kind),
+        text: asText(risk.text ?? risk.what ?? risk.statement),
+        impact: asText(risk.impact),
+        mitigation: asText(risk.mitigation),
+        alias: asText(risk.question ?? risk.id),
+      }
+    }
+
+    // 四问的 key 是复数（tradeoffs / unverified_assumptions），RISK_LABELS 里的
+    // kind 是单数（tradeoff / unverified_assumption）。去掉非字母与词尾 s 后再比，
+    // 两边就落在同一个字符串上；`question` / `id` 里直接写四问 key 也认。
+    const questionKeyOf = value => String(value ?? '').toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, '')
+
+    function riskQuestionKey(risk) {
+      const fields = riskFields(risk)
+      if (fields === null) return null
+      for (const candidate of [fields.alias, fields.kind]) {
+        const normalized = questionKeyOf(candidate)
+        if (!normalized) continue
+        const hit = REVERSE_QUESTIONS_UI.find(question => questionKeyOf(question.key) === normalized)
+        if (hit) return hit.key
+      }
+      return null
+    }
+
+    /** 逐条验收：acceptance[G].items[]（现结构）或 checks（旧/手写结构）。只读已有字段。 */
+    function collectAcceptanceRows(spec) {
+      const rows = []
+      const acceptance = spec?.acceptance
+      if (acceptance === null || acceptance === undefined || typeof acceptance !== 'object') return rows
+      for (const [gate, entry] of Object.entries(acceptance)) {
+        if (entry === null || entry === undefined) continue
+        if (typeof entry !== 'object') {
+          const text = asText(entry)
+          if (text) rows.push({ key: gate, id: gate, text })
+          continue
+        }
+        const items = Array.isArray(entry.items) ? entry.items : []
+        for (const [index, item] of items.entries()) {
+          if (item === null || item === undefined) continue
+          const id = typeof item === 'object' ? asText(item.id) : ''
+          const text = typeof item === 'object'
+            ? asText(item.check ?? item.statement ?? item.method)
+            : asText(item)
+          if (!id && !text) continue
+          rows.push({ key: `${gate}-item-${index}`, id: id || `${gate}.${index + 1}`, text })
+        }
+        // 没有 items 但写了 checks 的（旧数据）：照样列出来，不补任何数字。
+        if (items.length === 0) {
+          const checks = entry.checks
+          if (Array.isArray(checks)) {
+            for (const [index, check] of checks.entries()) {
+              const text = asText(check?.check ?? check?.statement ?? check)
+              if (text) rows.push({ key: `${gate}-check-${index}`, id: `${gate}.${index + 1}`, text })
+            }
+          } else if (asText(checks)) {
+            rows.push({ key: `${gate}-checks`, id: gate, text: asText(checks) })
+          }
+        }
+      }
+      return rows
+    }
+
+    /** ② 花多少 / 多大 / 多久：只读 constraints 里已经写下的值，不补默认值。 */
+    function collectConstraintRows(spec) {
+      const constraints = spec?.constraints
+      if (constraints === null || constraints === undefined || typeof constraints !== 'object') return []
+      return [
+        ['board', '板框'],
+        ['cost', '成本'],
+        ['deadline', '工期'],
+        ['environment', '环境'],
+      ].map(([field, label]) => {
+        const text = asText(constraints[field])
+        return text ? { key: field, label, text } : null
+      }).filter(Boolean)
+    }
+
+    /** ③ 妥协：risks 的 kind / 影响，加上 exclusions 的「不做」。 */
+    function collectCompromiseRows(spec) {
+      const risks = (spec?.risks ?? []).map((risk, index) => {
+        const fields = riskFields(risk)
+        if (fields === null || (!fields.text && !fields.impact)) return null
+        return {
+          key: `risk-${index}`,
+          label: RISK_LABELS[fields.kind] || fields.kind || '风险',
+          text: fields.text || fields.impact,
+          note: fields.text && fields.impact ? `影响：${fields.impact}` : '',
+        }
+      }).filter(Boolean)
+      const exclusions = (spec?.exclusions ?? []).map((item, index) => {
+        const text = asText(item)
+        return text ? { key: `exclusion-${index}`, label: '不做', text, note: '' } : null
+      }).filter(Boolean)
+      return { risks, exclusions }
+    }
+
+    /**
+     * 反向检查逐问：先在 spec.risks 里找针对这一问的答案（kind / question / id），
+     * 找不到就退回反向检查记录里的问答（.marginguard/reverse-check.json）；
+     * 两处都没有就是「未答」。
+     */
+    function collectReverseRows(spec, reverseCheck) {
+      const risks = (spec?.risks ?? [])
+        .map(risk => ({ risk, fields: riskFields(risk) }))
+        .filter(entry => entry.fields !== null)
+      return REVERSE_QUESTIONS_UI.map(question => {
+        const matched = risks.filter(entry => riskQuestionKey(entry.risk) === question.key)
+        if (matched.length > 0) {
+          const answer = matched.map(entry => entry.fields.text).filter(Boolean).join('；')
+          const note = matched
+            .map(entry => [
+              entry.fields.impact ? `影响：${entry.fields.impact}` : '',
+              entry.fields.mitigation ? `缓解：${entry.fields.mitigation}` : '',
+            ].filter(Boolean).join(' · '))
+            .filter(Boolean)
+            .join('；')
+          return { key: question.key, ask: question.ask, answer, note }
+        }
+        const artifact = reverseCheck?.questions?.[question.key]
+        const answer = asText(artifact?.answer)
+        const basis = asText(artifact?.basis)
+        return { key: question.key, ask: question.ask, answer, note: basis ? `依据：${basis}` : '' }
+      })
+    }
+
+    /**
+     * 锁定前给用户看的两块（§5.5 + §5.6），纯展示：
+     * 数据只来自 state.draft / state.reverse_check，不发请求、不写状态、不放按钮。
+     * 两块都没有内容时返回 null，不渲染空块。
+     */
+    function LockReview({ spec, reverseCheck, compact }) {
+      const acceptanceRows = collectAcceptanceRows(spec)
+      const constraintRows = collectConstraintRows(spec)
+      const { risks, exclusions } = collectCompromiseRows(spec)
+      const compromiseRows = [...risks.slice(0, 6), ...exclusions.slice(0, 6)]
+      const hiddenCompromises = Math.max(0, risks.length - 6) + Math.max(0, exclusions.length - 6)
+      const reverseRows = collectReverseRows(spec, reverseCheck)
+      const answered = reverseRows.filter(row => row.answer).length
+      if (acceptanceRows.length + constraintRows.length + compromiseRows.length + answered === 0) return null
+
+      const box = compact
+        ? { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, padding: '9px 10px', marginTop: 10, background: 'var(--dsw-alias-bg-secondary)' }
+        : CSS.pgCard
+      const head = compact ? { display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 6 } : CSS.pgCardHead
+      const title = compact ? { fontSize: 12, fontWeight: 600 } : CSS.pgCardTitle
+      const meta = compact ? { fontSize: 10, color: 'var(--dsw-alias-label-secondary)' } : CSS.pgCardCount
+      const hint = compact
+        ? { fontSize: 10.5, lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary)', marginBottom: 5 }
+        : { ...CSS.pgHint, marginBottom: 8 }
+      const group = { marginTop: 7 }
+      const groupTitle = { fontSize: compact ? 11 : 11.5, fontWeight: 600, marginBottom: 3 }
+      const row = { display: 'flex', gap: 8, alignItems: 'baseline', fontSize: compact ? 11 : 12.5, lineHeight: 1.55, minWidth: 0 }
+      const rowLabel = { flex: '0 0 auto', maxWidth: '48%', fontSize: compact ? 10 : 11.5, color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' }
+      const rowValue = { flex: '1 1 auto', minWidth: 0, overflowWrap: 'anywhere' }
+      const muted = { fontSize: compact ? 10.5 : 11.5, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.5 }
+      const listRow = (key, label, value, note) => h('div', { key, style: row },
+        label ? h('span', { style: rowLabel }, label) : null,
+        h('div', { style: rowValue },
+          h('div', null, value),
+          note ? h('div', { style: muted }, note) : null,
+        ),
+      )
+      const more = count => h('div', { style: muted }, `另有 ${count} 条，见上面的分区。`)
+
+      const summary = h('div', { key: 'lock-summary', style: box },
+        h('div', { style: head },
+          h('span', { style: title }, '方案摘要'),
+          h('span', { style: meta }, '锁定前最后一问'),
+        ),
+        h('div', { style: hint }, '只回答三件事：你要的东西这个方案能给吗、会花多少钱多大多久、有哪些需要接受的妥协。'),
+        h('div', { style: group },
+          h('div', { style: groupTitle }, '① 你要的东西，这个方案能给吗'),
+          acceptanceRows.length === 0
+            ? h('div', { style: muted }, 'spec 里还没有验收判据。')
+            : acceptanceRows.slice(0, 8).map(item => listRow(`acc-${item.key}`, item.id, item.text)),
+          acceptanceRows.length > 8 ? more(acceptanceRows.length - 8) : null,
+        ),
+        h('div', { style: group },
+          h('div', { style: groupTitle }, '② 会花多少钱、多大、多久'),
+          constraintRows.length === 0
+            ? h('div', { style: muted }, 'constraints 里没有写板框 / 成本 / 工期 / 环境。')
+            : constraintRows.map(item => listRow(`con-${item.key}`, item.label, item.text)),
+        ),
+        h('div', { style: group },
+          h('div', { style: groupTitle }, '③ 需要接受的妥协'),
+          compromiseRows.length === 0
+            ? h('div', { style: muted }, '没有写风险，也没有写「不做」。')
+            : compromiseRows.map(item => listRow(`cmp-${item.key}`, item.label, item.text, item.note)),
+          hiddenCompromises > 0 ? more(hiddenCompromises) : null,
+        ),
+        h('div', {
+          style: { ...muted, marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--dsw-alias-border-l1)' },
+        }, LOCK_SCOPE_NOTE),
+      )
+
+      const reverse = h('div', { key: 'lock-reverse', style: box },
+        h('div', { style: head },
+          h('span', { style: title }, '反向检查'),
+          h('span', { style: meta }, `${answered} / ${reverseRows.length} 已答`),
+        ),
+        h('div', { style: hint }, '锁前先把这四问摆到台面上。答案是模型判断，只作评审文字；风险仍须你勾选接受（第三项）。'),
+        reverseRows.map((item, index) => h('div', {
+          key: item.key,
+          style: {
+            paddingTop: index === 0 ? 4 : 7,
+            marginTop: index === 0 ? 0 : 7,
+            borderTop: index === 0 ? 'none' : '1px dashed var(--dsw-alias-border-l3)',
+          },
+        },
+          h('div', { style: { display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' } },
+            h('span', { style: { fontSize: compact ? 11 : 12, fontWeight: 600, minWidth: 0, overflowWrap: 'anywhere' } }, `${index + 1}. ${item.ask}`),
+            h('span', { style: CSS.tag }, item.answer ? '模型判断 · 需你接受' : '未答'),
+          ),
+          h('div', { style: { ...rowValue, marginTop: 2, fontSize: compact ? 11 : 12.5, lineHeight: 1.55, overflowWrap: 'anywhere' } },
+            item.answer || '未答：spec 的风险清单与反向检查记录里都没有这一问的答案。',
+          ),
+          item.note ? h('div', { style: muted }, item.note) : null,
+        )),
+      )
+
+      return h(react.Fragment, null, summary, reverse)
+    }
+
     function buildRiskCounts(spec) {
       if (spec === null || spec === undefined) return []
       const counts = new Map()
@@ -709,19 +1018,115 @@ window.__ModuleLoader__.load({
       return '其他'
     }
 
+    // 校验四态。validator 的 `verdict` 是判据；`ok` 只为老数据/测试保留
+    // （skipped → ok:true，undetermined → ok:false），所以先读 verdict，缺了才按 ok 推断。
+    const CHECK_VERDICTS = {
+      pass: { label: '通过', mark: '✓', color: '#16a34a' },
+      fail: { label: '未过', mark: '✗', color: '#dc2626' },
+      skipped: { label: '未查', mark: '·', color: '#94a3b8' },
+      undetermined: { label: '无法判定', mark: '?', color: '#d97706' },
+    }
+
+    function checkVerdict(check) {
+      const declared = String(check?.verdict ?? '').trim().toLowerCase()
+      if (CHECK_VERDICTS[declared]) return declared
+      // 兼容：没有 verdict 的老数据/测试按 ok 推断（ok → pass，否则 fail）。
+      return check?.ok ? 'pass' : 'fail'
+    }
+
+    function checkMeta(check) {
+      return CHECK_VERDICTS[checkVerdict(check)]
+    }
+
+    /** 失败计数只数 fail / undetermined；skipped 是「没查」，不算失败也不算通过。 */
+    function checkFails(check) {
+      const verdict = checkVerdict(check)
+      return verdict === 'fail' || verdict === 'undetermined'
+    }
+
+    /** 硬项才有否决权；软项失败只是建议（标「建议项」，不把整块染红）。 */
+    function checkHard(check) {
+      return check?.hard === undefined ? true : Boolean(check.hard)
+    }
+
+    function checkColor(check) {
+      if (checkVerdict(check) === 'fail' && !checkHard(check)) return '#b45309'
+      return checkMeta(check).color
+    }
+
+    function checkBadge(check) {
+      const meta = checkMeta(check)
+      return `${meta.mark} ${meta.label}`
+    }
+
+    function buildVerdictCounts(checks) {
+      const list = checks ?? []
+      const counts = { total: list.length, pass: 0, fail: 0, skipped: 0, undetermined: 0 }
+      for (const check of list) counts[checkVerdict(check)] += 1
+      counts.failures = counts.fail + counts.undetermined
+      return counts
+    }
+
+    // 旧返回形状保持不变（total / passed / failed / categories），四态明细另走 breakdown，
+    // 免得只读这两个数的老调用方与归档测试跟着改。
     function buildValidationSummary(checks) {
       const list = checks ?? []
+      const counts = buildVerdictCounts(list)
       const categories = new Map()
       for (const check of list) {
         const label = checkCategory(check.id)
         const current = categories.get(label) ?? { label, passed: 0, failed: 0, total: 0 }
         current.total += 1
-        if (check.ok) current.passed += 1
-        else current.failed += 1
+        if (checkVerdict(check) === 'pass') current.passed += 1
+        else if (checkFails(check)) current.failed += 1
         categories.set(label, current)
       }
-      const passed = list.filter(check => check.ok).length
-      return { total: list.length, passed, failed: list.length - passed, categories: [...categories.values()] }
+      return { total: counts.total, passed: counts.pass, failed: counts.failures, categories: [...categories.values()] }
+    }
+
+    /** 四态分类明细，给堆叠条和面板用。 */
+    function buildValidationBreakdown(checks) {
+      const list = checks ?? []
+      const categories = new Map()
+      for (const check of list) {
+        const verdict = checkVerdict(check)
+        const label = checkCategory(check.id)
+        const current = categories.get(label)
+          ?? { label, passed: 0, fail: 0, skipped: 0, undetermined: 0, total: 0 }
+        current.total += 1
+        if (verdict === 'pass') current.passed += 1
+        else current[verdict] += 1
+        categories.set(label, current)
+      }
+      const counts = buildVerdictCounts(list)
+      return {
+        total: counts.total,
+        passed: counts.pass,
+        fail: counts.fail,
+        skipped: counts.skipped,
+        undetermined: counts.undetermined,
+        failures: counts.failures,
+        categories: [...categories.values()],
+      }
+    }
+
+    function checkSummaryText(summary) {
+      const parts = [`${summary.passed} 通过`]
+      if (summary.fail > 0) parts.push(`${summary.fail} 未过`)
+      if (summary.undetermined > 0) parts.push(`${summary.undetermined} 无法判定`)
+      if (summary.skipped > 0) parts.push(`${summary.skipped} 未查`)
+      return `${parts.join(' · ')} / 共 ${summary.total} 项`
+    }
+
+    /** 四态堆叠条：pass 绿 / fail 红 / undetermined 琥珀 / skipped 灰。 */
+    function checkSegments(summary) {
+      const total = summary.total || 1
+      return [
+        { key: 'pass', width: summary.passed / total * 100, color: '#16a34a' },
+        { key: 'fail', width: summary.fail / total * 100, color: '#dc2626' },
+        { key: 'undetermined', width: summary.undetermined / total * 100, color: '#d97706' },
+        { key: 'skipped', width: summary.skipped / total * 100, color: '#94a3b8' },
+      ].filter(segment => segment.width > 0)
     }
 
     function num(value) {
@@ -736,14 +1141,14 @@ window.__ModuleLoader__.load({
 
     function buildCardMetrics(state, report) {
       const checks = report?.checks?.length ? report.checks : (state?.draft_validation ?? [])
-      const passed = checks.filter(check => check.ok).length
+      const counts = buildVerdictCounts(checks)
       const quality = state?.quality ?? {}
       const risks = state?.draft?.risks ?? []
       const mitigated = risks.filter(risk => String(risk.mitigation ?? '').trim()).length
       return {
         completeness: num(quality.completeness),
         traceability: num(quality.traceability),
-        checks: { total: checks.length, passed },
+        checks: { total: counts.total, passed: counts.pass, failures: counts.failures, skipped: counts.skipped },
         risks: { total: risks.length, mitigated },
       }
     }
@@ -884,6 +1289,12 @@ window.__ModuleLoader__.load({
         audit.evidence
           ? h('div', { style: CSS.small }, `最后证据：${audit.evidence.type} · ${audit.evidence.at}`)
           : h('div', { style: { ...CSS.small, ...CSS.bad } }, '没有可校验的 patch/lock 证据'),
+        audit.attribution
+          ? h('div', { style: { ...CSS.small, ...(audit.attribution.ok ? {} : CSS.bad) } },
+              audit.attribution.ok
+                ? `触发者归属：${audit.attribution.trusted}/${audit.attribution.total} 条为 MG 工具证据`
+                : `触发者归属失真：${audit.attribution.violations.map(v => `#${v.seq} ${v.type} ${v.reason}`).join('；')}`)
+          : null,
         audit.gaps?.length
           ? h('div', { style: { ...CSS.small, ...CSS.bad } },
               `已知缺口：${audit.gaps.map(gap => `${gap.reason ?? '未说明'}（${gap.change_request ?? '无 CR'}）`).join('；')}`)
@@ -892,16 +1303,28 @@ window.__ModuleLoader__.load({
     }
 
     function LockFailurePanel({ report, error }) {
-      const failed = (report?.checks ?? []).filter(check => !check.ok)
+      const checks = report?.checks ?? []
+      // 失败 = fail + undetermined；skipped 是「没查」，只提示，不算未过。
+      const failed = checks.filter(checkFails)
+      const skipped = checks.filter(check => checkVerdict(check) === 'skipped').length
       if (!error && failed.length === 0) return null
       return h('div', { style: { ...CSS.warn, marginTop: 10, marginBottom: 10, borderColor: '#dc2626' } },
         h('div', { style: { fontWeight: 600, color: '#dc2626', marginBottom: 6 } },
           error ?? `锁定被拒绝：${report?.summary ?? ''}`),
         failed.length > 0
-          ? h('ul', { style: CSS.list }, failed.map(check => h('li', { key: check.id, style: CSS.bad },
-              `${check.id} · ${check.message}`,
-              check.details?.length ? h('div', { style: { ...CSS.hint, marginBottom: 0 } }, check.details.join('；')) : null,
-            )))
+          ? h('ul', { style: CSS.list }, failed.map(check => {
+              const hard = checkHard(check)
+              return h('li', { key: check.id, style: { color: hard ? '#dc2626' : '#b45309' } },
+                h('span', { style: { color: checkMeta(check).color, fontWeight: 600 } }, checkBadge(check)),
+                ` · ${check.id} · ${check.message}`,
+                hard ? null : h('span', { style: { ...CSS.tag, color: '#b45309', borderColor: '#d97706' } }, '建议项'),
+                check.details?.length ? h('div', { style: { ...CSS.hint, marginBottom: 0 } }, check.details.join('；')) : null,
+              )
+            }))
+          : null,
+        skipped > 0
+          ? h('div', { style: { ...CSS.hint, marginBottom: 0 } },
+              `${skipped} 项未查：没有数据可核对，不计入失败，也不当作通过。`)
           : null,
       )
     }
@@ -1278,11 +1701,19 @@ window.__ModuleLoader__.load({
     function ValidationPanel({ report, draftValidation }) {
       const checks = report?.checks?.length ? report.checks : (draftValidation ?? [])
       if (checks.length === 0) return h('div', { style: CSS.dashHint }, '还没有校验结果。')
-      const summary = buildValidationSummary(checks)
+      const summary = buildValidationBreakdown(checks)
+      const categoryTone = category => category.fail > 0
+        ? '#dc2626'
+        : category.undetermined > 0
+          ? '#d97706'
+          : category.skipped > 0 ? '#94a3b8' : '#16a34a'
       return h('div', null,
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 } },
-          h('div', { style: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden', background: 'var(--dsw-alias-bg-secondary)' } },
-            h('div', { style: { width: `${summary.total > 0 ? summary.passed / summary.total * 100 : 0}%`, height: '100%', background: '#16a34a' } }),
+          h('div', { style: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden', display: 'flex', background: 'var(--dsw-alias-bg-secondary)' } },
+            checkSegments(summary).map(segment => h('div', {
+              key: segment.key,
+              style: { width: `${segment.width}%`, height: '100%', background: segment.color },
+            })),
           ),
           h('span', { style: { fontSize: 11, whiteSpace: 'nowrap' } }, `${summary.passed}/${summary.total}`),
         ),
@@ -1294,17 +1725,24 @@ window.__ModuleLoader__.load({
               },
                 h('span', null, category.label),
                 h('div', { style: { display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', background: 'var(--dsw-alias-bg-secondary)' } },
-                  h('div', { style: { width: `${category.passed / category.total * 100}%`, background: '#16a34a' } }),
-                  h('div', { style: { width: `${category.failed / category.total * 100}%`, background: '#dc2626' } }),
+                  checkSegments(category).map(segment => h('div', {
+                    key: segment.key,
+                    style: { width: `${segment.width}%`, background: segment.color },
+                  })),
                 ),
-                h('span', { style: { textAlign: 'right', color: category.failed > 0 ? '#dc2626' : '#16a34a' } }, `${category.passed}/${category.total}`),
+                h('span', { style: { textAlign: 'right', color: categoryTone(category) } }, `${category.passed}/${category.total}`),
               )))
           : null,
-        h('div', { style: CSS.dashHint }, report?.summary ?? `${summary.failed} 项未过 / ${summary.total} 项`),
+        h('div', { style: CSS.dashHint }, report?.summary ?? checkSummaryText(summary)),
         h('div', { style: CSS.checkGrid }, checks.map(check => h('div', {
           key: check.id,
-          style: { ...CSS.checkItem, color: check.ok ? '#16a34a' : '#dc2626' },
-        }, `${check.ok ? '✓' : '✗'} ${check.id} · ${check.message}`))),
+          style: { ...CSS.checkItem, color: checkColor(check) },
+        },
+          `${checkBadge(check)} ${check.id} · ${check.message}`,
+          checkVerdict(check) === 'fail' && !checkHard(check)
+            ? h('span', { style: { ...CSS.tag, color: '#b45309', borderColor: '#d97706' } }, '建议项')
+            : null,
+        ))),
       )
     }
 
@@ -1382,7 +1820,8 @@ window.__ModuleLoader__.load({
           value: metrics.checks.passed / metrics.checks.total,
           label: lockChecks ? '锁定校验' : '草案校验',
           text: `${metrics.checks.passed}/${metrics.checks.total}`,
-          tone: metrics.checks.passed === metrics.checks.total ? '#16a34a' : '#dc2626',
+          // 失败（含无法判定）才红；只有未查时染灰，别把「没查」说成通过。
+          tone: metrics.checks.failures > 0 ? '#dc2626' : metrics.checks.skipped > 0 ? '#94a3b8' : '#16a34a',
         })
       }
       if (metrics.risks.total > 0) {
@@ -1584,33 +2023,46 @@ window.__ModuleLoader__.load({
       const checks = report?.checks?.length ? report.checks : (state?.draft_validation ?? [])
       if (checks.length === 0) return null
       const lockChecks = Boolean(report?.checks?.length)
-      const summary = buildValidationSummary(checks)
-      const failed = checks.filter(check => !check.ok)
+      const summary = buildValidationBreakdown(checks)
+      const failed = checks.filter(check => checkFails(check))
+      const hardFailed = failed.filter(checkHard)
       return h('div', {
         style: CSS.chartBlock,
         role: 'group',
-        'aria-label': `${lockChecks ? '锁定校验' : '草案校验'}通过 ${summary.passed} 项，共 ${summary.total} 项`,
+        'aria-label': `${lockChecks ? '锁定校验' : '草案校验'}${checkSummaryText(summary)}`,
       },
         h('div', { style: { display: 'flex', gap: 7, alignItems: 'flex-start', minWidth: 0 } },
           h(MiniRing, {
             value: summary.passed / summary.total,
             label: lockChecks ? '锁定校验' : '草案校验',
             text: `${summary.passed}/${summary.total}`,
-            tone: summary.failed > 0 ? '#dc2626' : '#16a34a',
+            tone: summary.failures > 0 ? '#dc2626' : summary.skipped > 0 ? '#94a3b8' : '#16a34a',
           }),
           h('div', { style: { flex: 1, minWidth: 0 } }, summary.categories.map(category => h('div', { key: category.label, style: CSS.meterRow },
             h('span', { style: CSS.meterLabel }, category.label),
             h('div', { style: { ...CSS.meterTrack, display: 'flex', gap: 2 } },
-              h('div', { style: { width: `${category.passed / category.total * 100}%`, background: '#16a34a', borderRadius: 4 } }),
-              category.failed > 0 ? h('div', { style: { width: `${category.failed / category.total * 100}%`, background: '#dc2626', borderRadius: 4 } }) : null,
+              checkSegments(category).map(segment => h('div', {
+                key: segment.key,
+                style: { width: `${segment.width}%`, background: segment.color, borderRadius: 4 },
+              })),
             ),
             h('span', { style: CSS.meterValue }, `${category.passed}/${category.total}`),
           ))),
         ),
         failed.length > 0
           ? h('div', { style: { ...CSS.chipRow, marginTop: 4 } },
-              failed.slice(0, 8).map(check => h('span', { key: check.id, style: CSS.chipBad, title: check.message }, check.id)),
-              summary.failed > 8 ? h('span', { style: CSS.chipMuted }, `+${summary.failed - 8}`) : null,
+              failed.slice(0, 8).map(check => h('span', {
+                key: check.id,
+                style: checkVerdict(check) === 'undetermined' ? CSS.chipWarn : checkHard(check) ? CSS.chipBad : CSS.chipWarn,
+                title: `${checkBadge(check)} · ${check.message}${checkHard(check) ? '' : '（建议项）'}`,
+              }, `${check.id}${checkHard(check) ? '' : '（建议）'}`)),
+              summary.failures > 8 ? h('span', { style: CSS.chipMuted }, `+${summary.failures - 8}`) : null,
+            )
+          : null,
+        summary.skipped > 0
+          ? h('div', { style: { ...CSS.chipRow, marginTop: 4 } },
+              h('span', { style: CSS.chipSkip }, `${summary.skipped} 项未查`),
+              hardFailed.length === 0 ? h('span', { style: CSS.chipMuted }, '未查不阻塞锁定') : null,
             )
           : null,
         report?.summary ? h('div', { style: CSS.chartCaption }, report.summary) : null,
@@ -1646,7 +2098,7 @@ window.__ModuleLoader__.load({
         h('div', { style: CSS.chartCaption },
           lock?.status === 'locked'
             ? `当前 ${lock.version} 已锁定（${lock.locked_by ?? '?'}）；旧版本只读，改动只能生成新版本。`
-            : '未锁定；版本是历史快照，解锁后重锁会生成新版本。'),
+            : '未锁定；版本是历史快照，生成新版本会生成新版本。'),
       )
     }
 
@@ -1774,15 +2226,16 @@ window.__ModuleLoader__.load({
       const [report, setReport] = react.useState(null)
       const [structure, setStructure] = react.useState(null)
       const [versions, setVersions] = react.useState([])
+      const [s4, setS4] = react.useState(null)
+      const [s5, setS5] = react.useState(null)
       const [error, setError] = react.useState(null)
       const [busy, setBusy] = react.useState(false)
       const [confirmation, setConfirmation] = react.useState({
         function_matches: false,
         constraints_accepted: false,
         risks_accepted: false,
+        soft_accepted: false,
       })
-      const [unlockReason, setUnlockReason] = react.useState('')
-      const [reentryStage, setReentryStage] = react.useState('S1')
       const [cardWidth, setCardWidth] = react.useState(0)
       const [pageWidth, setPageWidth] = react.useState(0)
       const pageRef = react.useRef(null)
@@ -1792,8 +2245,11 @@ window.__ModuleLoader__.load({
       const [editing, setEditing] = react.useState(null)
       const [editValue, setEditValue] = react.useState('')
       const [editError, setEditError] = react.useState(null)
-      const [showUnlock, setShowUnlock] = react.useState(false)
       const [audit, setAudit] = react.useState(null)
+      // 驳回 CR 的内联输入：同一时刻只开一张卡片，理由与错误都不弹 window.prompt。
+      const [rejectingId, setRejectingId] = react.useState(null)
+      const [rejectReason, setRejectReason] = react.useState('')
+      const [rejectError, setRejectError] = react.useState(null)
 
       react.useEffect(() => {
         const element = cardRef.current
@@ -1838,8 +2294,37 @@ window.__ModuleLoader__.load({
           setStructure(null)
         }
         try {
-          setState(await call(query))
+          const next = await call(query)
+          setState(next)
+          // 进入锁定阶段或待确认锁定：面板一打开就把校验结果拉回来，
+          // 锁定卡才有硬/软项与「接受建议项」勾选框（不能只靠用户先点跑校验）。
+          if (next?.lock?.status === 'lock_requested' || next?.stage === 'S2') {
+            try {
+              setReport(await call(`/marginguard/lock-check?workspace=${encodeURIComponent(dir)}`))
+            } catch {
+              setReport(null)
+            }
+          }
           setVersions((await call(`/marginguard/versions?workspace=${encodeURIComponent(dir)}`)).versions ?? [])
+          if (next?.stage === 'S3' && next?.lock?.status === 'locked') {
+            let s4State = null
+            try {
+              s4State = await call(`/marginguard/s4/state?workspace=${encodeURIComponent(dir)}`)
+              setS4(s4State)
+            } catch {
+              setS4(null)
+            }
+            try {
+              setS5(s4State?.build
+                ? await call(`/marginguard/s5/state?workspace=${encodeURIComponent(dir)}`)
+                : null)
+            } catch {
+              setS5(null)
+            }
+          } else {
+            setS4(null)
+            setS5(null)
+          }
         } catch {
           // Not a project yet: the structure card offers to create it.
           setState(null)
@@ -1859,6 +2344,7 @@ window.__ModuleLoader__.load({
           setReport(await call(`/marginguard/lock-check?workspace=${encodeURIComponent(workspace)}`))
         } catch (failure) {
           setError(String(failure.message ?? failure))
+          if (failure?.report) setReport(failure.report)
         } finally {
           setBusy(false)
         }
@@ -1886,6 +2372,8 @@ window.__ModuleLoader__.load({
         try {
           await call('/marginguard/lock-request', { workspace, requested_by: 'user' })
           await refresh(workspace)
+          // 请求锁定后立即跑一次校验：锁定卡要按最新 report 显示软项勾选框。
+          setReport(await call(`/marginguard/lock-check?workspace=${encodeURIComponent(workspace)}`))
         } catch (failure) {
           setError(String(failure.message ?? failure))
         } finally {
@@ -1907,7 +2395,7 @@ window.__ModuleLoader__.load({
           })
           setReport(result.report ?? null)
           if (!result.ok) setError(result.report?.summary ?? '锁定被拒绝')
-          else setConfirmation({ function_matches: false, constraints_accepted: false, risks_accepted: false })
+          else setConfirmation({ function_matches: false, constraints_accepted: false, risks_accepted: false, soft_accepted: false })
           await refresh(workspace)
         } catch (failure) {
           setError(String(failure.message ?? failure))
@@ -1916,23 +2404,12 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const unlockBoard = async () => {
-        if (!workspace) return
-        if (!unlockReason.trim()) {
-          setError('解锁必须说明原因。')
-          return
-        }
+      const confirmChangeRequest = async id => {
+        if (!workspace || !id) return
         setBusy(true)
         setError(null)
         try {
-          await call('/marginguard/unlock', {
-            workspace,
-            reason: unlockReason,
-            reentry_stage: reentryStage,
-            unlocked_by: 'user',
-          })
-          setUnlockReason('')
-          setConfirmation({ function_matches: false, constraints_accepted: false, risks_accepted: false })
+          await call('/marginguard/change-request/confirm', { workspace, change_request_id: id })
           await refresh(workspace)
         } catch (failure) {
           setError(String(failure.message ?? failure))
@@ -1941,8 +2418,104 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const rollbackTo = async version => {
-        if (!window.confirm(`回退到 v${version} 会生成一个新版本，确认？`)) return
+      // 驳回 CR（audit G5）。call() 只保留 message，会把服务端的 code/next 丢掉，
+      // 这里直接 fetch：失败也拿回 {code, message, next}，显示在卡片里。
+      const rejectChangeRequestForUser = async id => {
+        if (!workspace || !id) return
+        const reason = String(rejectReason ?? '').trim()
+        if (!reason) {
+          setRejectError({
+            code: 'REASON_REQUIRED',
+            message: '驳回要写理由，它会记入变更历史。',
+            next: '在输入框里写一句为什么驳回，再点「确认驳回」。',
+          })
+          return
+        }
+        setBusy(true)
+        setRejectError(null)
+        try {
+          let status = 0
+          let payload = null
+          try {
+            const response = await fetch('/marginguard/change-request/reject', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-mg-panel': await token() },
+              body: JSON.stringify({ workspace, change_request_id: id, reason }),
+            })
+            status = response.status
+            payload = await response.json()
+          } catch (failure) {
+            payload = { code: 'NETWORK', error: String(failure?.message ?? failure) }
+          }
+          if (status >= 400 || payload?.error) {
+            setRejectError({
+              code: payload?.code ?? `HTTP ${status || '?'}`,
+              message: payload?.error ?? payload?.message ?? '驳回失败',
+              next: payload?.next ?? '刷新面板看 CR 状态；仍失败就查后端日志。',
+            })
+            return
+          }
+          cancelReject()
+          await refresh(workspace)
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const openReject = id => {
+        setRejectingId(id)
+        setRejectReason('')
+        setRejectError(null)
+      }
+
+      const cancelReject = () => {
+        setRejectingId(null)
+        setRejectReason('')
+        setRejectError(null)
+      }
+
+      // 「确认 CR」旁的驳回入口：内联输入理由，不用 window.prompt。
+      const rejectEditor = id => h('div', { style: { ...CSS.stack, marginTop: 6 } },
+        h('textarea', {
+          style: {
+            ...CSS.editInput,
+            height: 52,
+            minHeight: 40,
+            padding: '5px 6px',
+            resize: 'vertical',
+            fontFamily: 'inherit',
+            lineHeight: 1.5,
+          },
+          placeholder: '驳回理由（会记入变更历史）',
+          value: rejectReason,
+          autoFocus: true,
+          disabled: busy,
+          onChange: event => setRejectReason(event.target.value),
+          onKeyDown: event => {
+            if (event.key === 'Escape') cancelReject()
+            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) rejectChangeRequestForUser(id)
+          },
+        }),
+        rejectError
+          ? h('div', { style: { ...CSS.small, ...CSS.bad } },
+              `驳回失败（${rejectError.code}）：${rejectError.message}`,
+              rejectError.next
+                ? h('div', { style: { color: 'var(--dsw-alias-label-secondary)' } }, `下一步：${rejectError.next}`)
+                : null,
+            )
+          : null,
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+          h('button', {
+            style: CSS.primary,
+            disabled: busy || String(rejectReason ?? '').trim() === '',
+            onClick: () => rejectChangeRequestForUser(id),
+          }, '确认驳回'),
+          h('button', { style: CSS.button, disabled: busy, onClick: cancelReject }, '取消'),
+        ),
+      )
+
+      const rollbackTo = async (version, softAccepted = false) => {
+        if (!softAccepted && !window.confirm(`回退到 v${version} 会生成一个新版本，确认？`)) return
         setBusy(true)
         setError(null)
         try {
@@ -1950,11 +2523,21 @@ window.__ModuleLoader__.load({
             workspace,
             version,
             confirmed_by: 'user',
-            confirmation: { function_matches: true, constraints_accepted: true, risks_accepted: true },
+            confirmation: { function_matches: true, constraints_accepted: true, risks_accepted: true, soft_accepted: softAccepted },
           })
           await refresh(workspace)
         } catch (failure) {
-          setError(String(failure.message ?? failure))
+          const report = failure?.report ?? failure?.data?.report ?? null
+          const onlySoft = report && (report.hard_failures ?? []).length === 0 && (report.soft_failures ?? []).length > 0
+          if (!softAccepted && onlySoft) {
+            const ids = report.soft_failures.join('、')
+            if (window.confirm(`回退到 v${version} 会带上这些建议项未过：${ids}。\n它们不是硬项，但必须你明确接受。仍要回退？`)) {
+              setBusy(false)
+              return rollbackTo(version, true)
+            }
+          } else {
+            setError(String(failure.message ?? failure))
+          }
         } finally {
           setBusy(false)
         }
@@ -1990,7 +2573,7 @@ window.__ModuleLoader__.load({
         try {
           const result = await call('/marginguard/patch', { workspace, path: item.path, value })
           if (!result.ok) {
-            const failed = (result.validation ?? []).find(check => !check.ok)
+            const failed = (result.validation ?? []).find(check => checkFails(check))
             setEditError(result.message ?? failed?.message ?? '保存失败')
             return
           }
@@ -2015,7 +2598,7 @@ window.__ModuleLoader__.load({
             value: new Date().toISOString(),
           })
           if (!result.ok) {
-            const failed = (result.validation ?? []).find(check => !check.ok)
+            const failed = (result.validation ?? []).find(check => checkFails(check))
             setEditError(result.message ?? failed?.message ?? '确认失败')
             return
           }
@@ -2061,6 +2644,34 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // 一键确认「模型推导值」（constraints / power_tree.rails / design_estimates
+      // 等）——给 check 4 补上面板入口。只写 confirmed_at，值本身不动。
+      const confirmAllDerivedValues = async () => {
+        if (!workspace || derivedUnconfirmed.length === 0) return
+        setBusy(true)
+        setError(null)
+        try {
+          const now = new Date().toISOString()
+          for (const item of derivedUnconfirmed) {
+            const result = await call('/marginguard/patch', {
+              workspace,
+              path: `${item.specPath}.confirmed_at`,
+              value: now,
+            })
+            if (!result.ok) {
+              setError(result.message ?? '确认失败')
+              break
+            }
+          }
+          setReport(null)
+          await refresh(workspace)
+        } catch (failure) {
+          setError(String(failure.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+
       if (!workspace) {
         if (variant === 'card') {
           return h('div', { style: CSS.card },
@@ -2078,8 +2689,10 @@ window.__ModuleLoader__.load({
 
       const seven = state?.intent_items ?? state?.seven_questions ?? {}
       const checks = report?.checks ?? []
-      // 项数不写死：检查条数会随版本变化，写死就会像"18 项"那样过期。
-      const checkLabel = checks.length > 0 ? `重跑 ${checks.length} 项校验` : '跑锁定校验'
+      // 项数不写死：检查条数会随阶段变化（S2 定稿 24、S3 锁定 27），写死就会过期。
+      const expectedChecks = state?.stage === 'S3' ? 27 : 24
+      const checkLabel = checks.length > 0 && checks.length === expectedChecks
+        ? `重跑 ${checks.length} 项校验` : (state?.stage === 'S3' ? '跑锁定校验（27 项）' : '跑锁定校验（24 项）')
       // 意图五项全绿才允许推进：这是阶段门的判据，面板只是提前告诉用户。
       const intentAllGreen = Object.keys(seven).length > 0 && Object.values(seven).every(Boolean)
 
@@ -2103,7 +2716,14 @@ window.__ModuleLoader__.load({
         node.decided_by
         && !DIRECT_USER_DECIDED.has(node.decided_by)
         && !String(node.confirmed_at ?? '').trim()).length
-      const confirmationReady = Object.values(confirmation).every(Boolean)
+      const derivedUnconfirmed = collectUnconfirmedModelValues(state?.draft)
+      // soft_accepted 只在确实有软项未过时才需要勾；否则它在初始状态就是 false，
+      // 会让"三项已勾齐"的锁定按钮永远不可点（2026-12-14 E2E 抓到的真实缺陷）。
+      const softNeeded = ((error?.report ?? report)?.soft_failures?.length ?? 0) > 0
+      const confirmationReady = confirmation.function_matches
+        && confirmation.constraints_accepted
+        && confirmation.risks_accepted
+        && (!softNeeded || confirmation.soft_accepted)
       const checkbox = (key, label) => h('label', { style: CSS.checkRow },
         h('input', {
           type: 'checkbox',
@@ -2116,7 +2736,12 @@ window.__ModuleLoader__.load({
       if (variant === 'card') {
         const plan = state?.draft ?? null
         const sections = buildPlanSections(plan)
-        if (reverseCheck) {
+        // 锁定前那一屏（§5.5 + §5.6）：只在还能锁的时候出现——已锁就不必再劝一次。
+        const showLockReview = Boolean(plan) && lock?.status !== 'locked'
+          && (lock?.status === 'lock_requested' || state?.stage === 'S2')
+        // 这一屏自己有逐问的版本（四问原文 + risks 对应 + 「模型判断」标签），
+        // 所以锁前不重复推那个短标签分区；锁完之后它仍是可查的证据，照旧显示。
+        if (reverseCheck && !showLockReview) {
           const questions = [
             ['failure_mode', '失效路径'],
             ['unverified_assumptions', '未验证假设'],
@@ -2138,7 +2763,8 @@ window.__ModuleLoader__.load({
         const headline = plan?.goal?.structured?.main_function || plan?.goal?.raw || '还没有方案'
         const quality = state?.quality
         const validation = state?.draft_validation ?? []
-        const hardFailures = validation.filter(check => check.hard && !check.ok)
+        // 硬项 fail / undetermined 才算否决；软项失败只作建议。
+        const hardFailures = validation.filter(check => checkHard(check) && checkFails(check))
         const lockChip = lock?.status === 'locked'
           ? `已锁定 ${lock.version}`
           : lock?.status === 'lock_requested'
@@ -2461,29 +3087,40 @@ window.__ModuleLoader__.load({
                   h(ValidationChart, { state, report }),
                 )
               : null,
+            // 锁定前要用户看的两块，放在确认区（cardFoot）上面：只读、无按钮。
+            showLockReview ? h(LockReview, { spec: plan, reverseCheck, compact: true }) : null,
           ),
           h('div', { style: CSS.cardFoot },
             lock?.status === 'locked'
-              ? h('div', { style: CSS.stack },
-                  h('div', { style: CSS.cardMeta }, `${lock.version} 只读；解锁后按阶段重走，再锁生成新版本。`),
-                  h('button', { style: CSS.button, disabled: busy, onClick: () => setShowUnlock(value => !value) }, showUnlock ? '取消解锁' : '解锁'),
-                  showUnlock
-                    ? h('div', { style: CSS.stack },
-                        h('input', {
-                          style: CSS.editInput,
-                          placeholder: '解锁原因（必填）',
-                          value: unlockReason,
-                          onChange: event => setUnlockReason(event.target.value),
-                        }),
-                        h('select', {
-                          style: CSS.editInput,
-                          value: reentryStage,
-                          onChange: event => setReentryStage(event.target.value),
-                        }, ['S1', 'S2', 'S0'].map(stage => h('option', { key: stage, value: stage }, `回到 ${stage}`))),
-                        h('button', { style: CSS.primary, disabled: busy, onClick: unlockBoard }, '确认解锁'),
-                      )
-                    : null,
-                )
+              ? (() => {
+                  const pending = (state?.change_requests ?? []).filter(entry => entry.status === 'pending')
+                  const active = lock.change_request
+                    ? (state?.change_requests ?? []).find(entry => entry.id === lock.change_request)
+                    : null
+                  return h('div', { style: CSS.stack },
+                    h('div', { style: CSS.cardMeta }, `${lock.version} 只读；改方案先提交修改请求（CR），确认只批准范围，改完生成新版本生成新版本。`),
+                    pending.length > 0
+                      ? h('div', { style: CSS.stack },
+                          pending.map(entry => h('div', { key: entry.id, style: CSS.stack },
+                            h('div', { style: CSS.cardMeta }, `${entry.id} 待确认 · scope: ${(entry.scope ?? []).join('、') || '—'}`),
+                            h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                              h('button', { style: CSS.primary, disabled: busy, onClick: () => confirmChangeRequest(entry.id) }, `确认 ${entry.id}（只批准范围）`),
+                              rejectingId === entry.id
+                                ? null
+                                : h('button', {
+                                    style: CSS.button,
+                                    disabled: busy,
+                                    onClick: () => openReject(entry.id),
+                                  }, `驳回 ${entry.id}`),
+                            ),
+                            rejectingId === entry.id ? rejectEditor(entry.id) : null,
+                          )))
+                      : null,
+                    active
+                      ? h('div', { style: CSS.cardMeta }, `${active.id} 已确认：只允许改 scope 内的路径；改完由你生成新版本。`)
+                      : null,
+                  )
+                })()
               : lock?.status === 'lock_requested'
                 ? h('div', { style: CSS.stack },
                     h('div', { style: CSS.cardMeta }, '模型请求锁定，请确认：'),
@@ -2491,10 +3128,16 @@ window.__ModuleLoader__.load({
                     unconfirmedCount > 0
                       ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllSystemValues }, `确认 ${unconfirmedCount} 个系统建议值`)
                       : null,
+                    derivedUnconfirmed.length > 0
+                      ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllDerivedValues }, `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
+                      : null,
                     checkbox('function_matches', '功能与需求一致'),
                     checkbox('constraints_accepted', '尺寸/成本/工期可接受'),
                     checkbox('risks_accepted', '已阅读并接受风险'),
-                    h('button', { style: CSS.primary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(false) }, '确认锁定'),
+                    ((error?.report ?? report)?.soft_failures?.length ?? 0) > 0
+                      ? checkbox('soft_accepted', `接受 ${(error?.report ?? report).soft_failures.length} 项建议项未过（仅软项；硬项不能接受）`)
+                      : null,
+                    h('button', { style: CSS.primary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(confirmation.soft_accepted) }, lock?.change_request ? '生成新版本' : '确认锁定'),
                   )
                 : h('div', { style: CSS.stack },
                     h('div', { style: CSS.cardMeta }, '先跑校验，再由你发起锁定请求并确认三点。'),
@@ -2504,6 +3147,9 @@ window.__ModuleLoader__.load({
                       unconfirmedCount > 0
                         ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllSystemValues }, `确认 ${unconfirmedCount} 个系统建议值`)
                         : null,
+                      derivedUnconfirmed.length > 0
+                        ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllDerivedValues }, `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
+                        : null,
                       h('button', { style: CSS.primary, disabled: busy, onClick: requestLockForUser }, '请求锁定'),
                     ),
                   ),
@@ -2511,11 +3157,21 @@ window.__ModuleLoader__.load({
         )
       }
 
+      // ── 阶段：只显示当前阶段该看的东西 ──────────────────────────
+      // 放在分区之前：锁定前那一屏（§5.5 + §5.6）要按阶段决定要不要出现。
+      const stage = state?.stage ?? 'S0'
+      const STAGE_ORDER = ['S0', 'S1', 'S2', 'S3']
+      const STAGE_NAME = { S0: '需求', S1: '方案', S2: '锁定', S3: '选型' }
+      // 已锁就不再劝一次；lock_requested 也算"锁前"，因为用户正被要求确认。
+      const showLockReview = Boolean(state?.draft) && lock?.status !== 'locked'
+        && (lock?.status === 'lock_requested' || stage === 'S2' || stage === 'S3')
+
       // 方案分区：page 分支自己算一份（card 分支那份在它自己的作用域里）。
       // 所有显示都从这里生成，不由模型写展示文字。
       const sections = buildPlanSections(state?.draft ?? null)
       // 反向检查是一份独立产物（.marginguard/reverse-check.json），补成一个分区。
-      if (reverseCheck) {
+      // 锁前那一屏已有逐问版本，这里不重复；锁完之后它仍是可查的证据。
+      if (reverseCheck && !showLockReview) {
         sections.push({
           id: 'reverse-check',
           title: '反向检查',
@@ -2532,11 +3188,6 @@ window.__ModuleLoader__.load({
           })),
         })
       }
-
-      // ── 阶段：只显示当前阶段该看的东西 ──────────────────────────
-      const stage = state?.stage ?? 'S0'
-      const STAGE_ORDER = ['S0', 'S1', 'S2']
-      const STAGE_NAME = { S0: '需求', S1: '方案', S2: '锁定' }
 
       const lockChip = (() => {
         if (lock?.status === 'locked') return h('span', { style: { ...CSS.pgChip, color: '#34d399', borderColor: 'rgba(52,211,153,.4)' } }, `${lock.version} · 已锁定`)
@@ -2780,41 +3431,235 @@ window.__ModuleLoader__.load({
         ),
       )
 
+      // ── S5 出板卡：S4 出图之后出现（布线 / DRC / 制版文件）────
+      const S5Card = () => {
+        const report = s5?.report ?? null
+        const drc = report?.after?.drc ?? null
+        const stats = report?.plan?.stats ?? null
+        const unrouted = report?.plan?.unrouted ?? []
+        const fab = report?.fabrication?.written ?? []
+        const run = async (path) => {
+          setBusy(true)
+          setError(null)
+          try {
+            await call(path, { workspace })
+            await refresh(workspace)
+          } catch (failure) {
+            setError(String(failure.message ?? failure))
+          } finally {
+            setBusy(false)
+          }
+        }
+        const verdict = !report
+          ? '未布线'
+          : report.ok
+            ? '已布通 · DRC 通过'
+            : `未通过 · ${(stats?.unroutedEdges ?? 0)} 条未布通 / DRC ${drc?.failedItems ?? '?'} 处`
+        return h('div', { style: CSS.pgCard },
+          h('div', { style: CSS.pgCardHead },
+            h('span', { style: CSS.pgCardTitle }, '出板与制版'),
+            h('span', { style: CSS.pgCardCount }, verdict),
+          ),
+          h('div', { style: CSS.pgHint }, report
+            ? `布线 ${stats?.routedEdges ?? 0}/${stats?.edges ?? 0} 条连接（${stats?.segments ?? 0} 段、${stats?.vias ?? 0} 个过孔），DRC ${drc?.state ?? '?'}。制版文件：${fab.length ? fab.map(f => String(f.file).split('/').pop()).join(' / ') : '未导出'}。`
+            : '把原理图的网络标到 PCB 上，按确定性两层规则布线，再用 DRC 独立复验，最后出 Gerber / 坐标文件 / BOM。有未布通或 DRC 不通过都不会算通过。'),
+          h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
+            h('button', { style: CSS.pgPrimary, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/route') },
+              report ? '重新布线' : '布线并校验'),
+            h('button', { style: CSS.pgBtn, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/fab') }, '导出制版文件'),
+            s5?.gerber?.includes('gerber.zip')
+              ? h('a', {
+                  style: CSS.pgBtn,
+                  href: `/marginguard/s5/gerber.zip?workspace=${encodeURIComponent(workspace)}`,
+                  target: '_blank',
+                  rel: 'noreferrer',
+                }, '下载 Gerber')
+              : null,
+          ),
+          unrouted.length
+            ? h('div', { style: { ...CSS.stack, marginTop: 8 } },
+                unrouted.slice(0, 6).map((u, i) => h('div', {
+                  key: `${u.net}-${i}`,
+                  style: { fontSize: 12, color: '#f87171' },
+                }, `${u.net}：${u.from} → ${u.to} 没布通（${u.reason}）`)))
+            : null,
+          drc && drc.failedItems > 0
+            ? h('div', { style: { ...CSS.stack, marginTop: 8 } },
+                (drc.violations || []).slice(0, 6).map((v, i) => h('div', {
+                  key: `${v.type}-${i}`,
+                  style: { fontSize: 12, color: '#f87171' },
+                }, `DRC ${v.type}${v.rule ? ` · ${v.rule}` : ''}`)))
+            : null,
+        )
+      }
+
+      // ── S4 工程卡：只在已锁定的 S3 出现（出图/检查/预览）────
+      const S4Card = () => {
+        const built = s4?.build ?? null
+        const report = s4?.report ?? null
+        const summary = report?.summary ?? null
+        const [preview, setPreview] = react.useState(null)
+        const [previewError, setPreviewError] = react.useState(null)
+        const [previewPage, setPreviewPage] = react.useState(1)
+        const [tick, setTick] = react.useState(0)
+        // P2：多图页预览（s4.previewPages 由 /s4/state 给出；旧单页工程为空）。
+        const previewPages = Array.isArray(s4?.previewPages) ? s4.previewPages : []
+        react.useEffect(() => {
+          if (!built) return undefined
+          const id = setInterval(() => setTick(x => x + 1), 3000)
+          return () => clearInterval(id)
+        }, [built])
+        const openPreview = async (pageNo = previewPage) => {
+          setPreviewError(null)
+          setPreviewPage(pageNo)
+          try {
+            const headers = { 'x-mg-panel': await token() }
+            const response = await fetch(`/marginguard/s4/preview.png?workspace=${encodeURIComponent(workspace)}&page=${pageNo}`, { headers })
+            if (!response.ok) throw new Error(response.status === 404 ? '还没有预览，先生成工程' : `HTTP ${response.status}`)
+            setPreview(URL.createObjectURL(await response.blob()))
+          } catch (failure) {
+            setPreviewError(String(failure.message ?? failure))
+          }
+        }
+        const run = async (path) => {
+          setBusy(true)
+          setError(null)
+          try {
+            await call(path, { workspace })
+            await refresh(workspace)
+          } catch (failure) {
+            setError(String(failure.message ?? failure))
+          } finally {
+            setBusy(false)
+          }
+        }
+        return h('div', { style: CSS.pgCard },
+          h('div', { style: CSS.pgCardHead },
+            h('span', { style: CSS.pgCardTitle }, '工程文件'),
+            h('span', { style: CSS.pgCardCount }, built
+              ? (report
+                ? (report.ok ? '已检查 · 全部通过' : `已检查 · ${(report.checks || []).filter(c => c.verdict !== 'pass').length} 项未通过`)
+                : '已出图 · 未检查')
+              : '未生成'),
+          ),
+          h('div', { style: CSS.pgHint }, built
+            ? `工程：${built.project_dir}；生成于 ${built.built_at ?? '?'}。S4 把锁定的 ${lock.version} 翻译成 .eprj3（原理图 + PCB 摆放），不布线、不导出 Gerber。`
+            : '锁定之后可以把方案生成嘉立创EDA工程：原理图 + PCB（已摆好），并检查结构 / 网表 / BOM / 预览。'),
+          h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
+            h('button', { style: CSS.pgPrimary, disabled: busy, onClick: () => run('/marginguard/s4/build') },
+              built ? '重新生成工程' : '生成工程'),
+            h('button', { style: CSS.pgBtn, disabled: busy || !built, onClick: () => run('/marginguard/s4/check') }, '检查工程'),
+            h('button', { style: CSS.pgBtn, disabled: busy || !built, onClick: () => openPreview(previewPage) }, '看预览图'),
+          ),
+          previewPages.length > 1
+            ? h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 6 } },
+                h('span', { style: CSS.pgHint }, '图页：'),
+                previewPages.map((p, i) => h('button', {
+                  key: `preview-page-${i}`,
+                  style: i + 1 === previewPage ? CSS.pgPrimary : CSS.pgBtn,
+                  disabled: busy,
+                  onClick: () => openPreview(i + 1),
+                }, p.name || `页 ${i + 1}`)))
+            : null,
+          h('div', { style: { marginTop: 10 } },
+            h('div', { style: { ...CSS.pgHint, marginBottom: 6 } },
+              '实时渲染：官方 EasyEDA viewer（只读），工程变化后自动重载。'),
+            h('iframe', {
+              key: 'viewer',
+              src: `/marginguard/s4/viewer?workspace=${encodeURIComponent(workspace)}`,
+              title: 'EDA 实时渲染',
+              style: { width: '100%', height: 460, border: '1px solid #1e293b', borderRadius: 6, background: '#0b1117' },
+            }),
+          ),
+          report
+            ? h('div', { style: { ...CSS.stack, marginTop: 8 } },
+                (report.checks || []).map((check) => h('div', {
+                  key: check.id,
+                  style: { display: 'flex', gap: 8, fontSize: 12, alignItems: 'baseline', color: check.verdict === 'pass' ? '#34d399' : check.verdict === 'fail' ? '#f87171' : '#fbbf24' },
+                },
+                h('span', { style: { minWidth: 34 } }, check.id),
+                h('span', { style: { minWidth: 64 } }, check.verdict),
+                check.detail ? h('span', { style: { color: '#94a3b8', flex: 1 } }, String(check.detail).slice(0, 120)) : null)))
+            : null,
+          previewError ? h('div', { style: { ...CSS.pgHint, color: '#f87171' } }, previewError) : null,
+          preview ? h('img', { src: preview, style: { maxWidth: '100%', marginTop: 10, borderRadius: 6 } }) : null,
+        )
+      }
+
       // ── 锁定面板：只在 S2 出现 ───────────────────────────
       const lockPanel = lock?.status === 'locked'
-        ? h('div', { style: CSS.pgCard },
-            h('div', { style: CSS.pgCardHead },
-              h('span', { style: CSS.pgCardTitle }, '已锁定'),
-              h('span', { style: CSS.pgCardCount }, `${lock.version} · ${lock.hash}`),
-            ),
-            h('div', { style: CSS.pgHint },
-              `由 ${lock.locked_by ?? 'user'} 确认；${lock.version} 只读。要改方案必须先解锁，重走阶段后锁定会生成新版本，旧版本保留且哈希仍可验。`),
-            h('div', { style: CSS.pgRow },
-              h('input', { style: CSS.pgInput, placeholder: '解锁原因（必填）', value: unlockReason, onChange: e => setUnlockReason(e.target.value) }),
-              h('select', { style: CSS.pgInput, value: reentryStage, onChange: e => setReentryStage(e.target.value) },
-                STAGE_ORDER.slice().reverse().map(st => h('option', { key: st, value: st }, `回到 ${st}`))),
-              h('button', { style: CSS.pgBtn, disabled: busy, onClick: unlockBoard }, '解锁'),
-            ),
-          )
+        ? (() => {
+            const pending = (state?.change_requests ?? []).filter(entry => entry.status === 'pending')
+            const active = lock.change_request
+              ? (state?.change_requests ?? []).find(entry => entry.id === lock.change_request)
+              : null
+            const olderVersions = (versions ?? [])
+              .filter(entry => String(entry.version).replace(/^v/, '') !== String(lock.version).replace(/^v/, '') && entry.intact !== false)
+            return h('div', { style: CSS.pgCard },
+              h('div', { style: CSS.pgCardHead },
+                h('span', { style: CSS.pgCardTitle }, '已锁定'),
+                h('span', { style: CSS.pgCardCount }, `${lock.version} · ${lock.hash}`),
+              ),
+              h('div', { style: CSS.pgHint },
+                `由 ${lock.locked_by ?? 'user'} 确认；${lock.version} 只读。改方案先让模型提交修改请求（CR），确认只批准范围，改完生成新版本生成新版本，旧版本保留且哈希仍可验。`),
+              olderVersions.length > 0
+                ? h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap' } },
+                    olderVersions.map(entry => h('button', {
+                      key: `rollback-${entry.version}`,
+                      style: CSS.pgBtn,
+                      disabled: busy,
+                      onClick: () => rollbackTo(entry.version),
+                    }, `回退到 v${entry.version}（生成新版本）`)))
+                : null,
+              pending.length > 0
+                ? h('div', { style: CSS.stack },
+                    pending.map(entry => h('div', { key: entry.id, style: { ...CSS.pgRow, flexWrap: 'wrap' } },
+                      h('button', {
+                        style: CSS.pgBtn,
+                        disabled: busy,
+                        onClick: () => confirmChangeRequest(entry.id),
+                      }, `确认 ${entry.id}（scope: ${(entry.scope ?? []).join('、') || '—'}）`),
+                      rejectingId === entry.id
+                        ? null
+                        : h('button', {
+                            style: CSS.pgBtn,
+                            disabled: busy,
+                            onClick: () => openReject(entry.id),
+                          }, `驳回 ${entry.id}`),
+                    )),
+                    rejectingId !== null ? rejectEditor(rejectingId) : null)
+                : h('div', { style: CSS.pgHint },
+                    active ? `${active.id} 已确认：只允许改 scope 内的路径；改完由你生成新版本。` : '没有待确认的修改请求。'),
+            )
+          })()
         : lock?.status === 'lock_requested'
           ? h('div', { style: CSS.pgCard },
               h('div', { style: CSS.pgCardHead },
                 h('span', { style: CSS.pgCardTitle }, '模型请求锁定'),
                 h('span', { style: CSS.pgCardCount }, `request ${String(lock.request_id ?? '').slice(0, 8)}…`),
               ),
-              h('div', { style: CSS.pgHint }, '确认这三件事后才会锁定。锁定后方案只读，改动需解锁重走。'),
+              h('div', { style: CSS.pgHint }, '确认这三件事后才会锁定。锁定后方案只读；改动先提交修改请求（CR），确认后按 scope 改，再锁定生成新版本。'),
               h(LockFailurePanel, { report, error }),
               unconfirmedCount > 0
                 ? h('button', { style: { ...CSS.pgBtn, marginTop: 8 }, disabled: busy, onClick: confirmAllSystemValues },
                     `确认 ${unconfirmedCount} 个系统建议值`)
+                : null,
+              derivedUnconfirmed.length > 0
+                ? h('button', { style: { ...CSS.pgBtn, marginTop: 8 }, disabled: busy, onClick: confirmAllDerivedValues },
+                    `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
                 : null,
               h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
                 checkbox('function_matches', '功能与需求一致'),
                 checkbox('constraints_accepted', '尺寸 / 成本 / 工期可接受'),
                 checkbox('risks_accepted', '已阅读并接受风险'),
               ),
-              h('button', { style: CSS.pgPrimary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(false) },
-                confirmationReady ? '确认锁定' : '请先勾选以上三项'),
+              ((error?.report ?? report)?.soft_failures?.length ?? 0) > 0
+                ? h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 6 } },
+                    checkbox('soft_accepted', `接受 ${(error?.report ?? report).soft_failures.length} 项建议项未过（仅软项；硬项不能接受）`),
+                  )
+                : null,
+              h('button', { style: CSS.pgPrimary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(confirmation.soft_accepted) },
+                confirmationReady ? (lock?.change_request ? '生成新版本' : '确认锁定') : '请先勾选以上三项'),
             )
           : h('div', { style: CSS.pgCard },
               h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '锁定')),
@@ -2826,6 +3671,10 @@ window.__ModuleLoader__.load({
               unconfirmedCount > 0
                 ? h('button', { style: { ...CSS.pgBtn, marginTop: 10 }, disabled: busy, onClick: confirmAllSystemValues },
                     `确认 ${unconfirmedCount} 个系统建议值`)
+                : null,
+              derivedUnconfirmed.length > 0
+                ? h('button', { style: { ...CSS.pgBtn, marginTop: 10 }, disabled: busy, onClick: confirmAllDerivedValues },
+                    `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
                 : null,
               h('button', { style: { ...CSS.pgPrimary, marginTop: 10 }, disabled: busy, onClick: requestLockForUser }, '请求锁定'),
             )
@@ -2876,9 +3725,64 @@ window.__ModuleLoader__.load({
         ),
       )
 
+      // S1 → S2：同样只能由用户点。漏了这个，S1 就永远停在草案，
+      // 锁定的入口（stage==='S2' 才渲染）也就永远不出现。
+      const advanceS2Card = stage === 'S1'
+        ? h('div', { style: CSS.pgCard },
+            h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '方案定稿检查')),
+            h('div', { style: CSS.pgHint }, 'S1 草案校验通过后，由你在面板把阶段推到 S2（定稿检查）；模型不能自己跳阶段。全程只在 S3 选型后锁一次。'),
+            h('button', {
+              style: { ...CSS.pgPrimary, marginTop: 10 },
+              disabled: busy,
+              onClick: async () => {
+                setBusy(true)
+                setError(null)
+                try {
+                  await call('/marginguard/advance-stage', { workspace, to: 'S2' })
+                  await refresh(workspace)
+                } catch (failure) {
+                  setError(String(failure.message ?? failure))
+                } finally {
+                  setBusy(false)
+                }
+              },
+            }, '进入定稿检查 →'),
+          )
+        : null
+
+      // S2 → S3：全程只锁一次，锁定在 S3 选型之后；"进 S3"只能由用户点。
+      const advanceS3Card = stage === 'S2'
+        ? h('div', { style: CSS.pgCard },
+            h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '进入选型阶段')),
+            h('div', { style: CSS.pgHint }, 'S2 定稿检查通过后进入 S3：选型（型号 / 参数 / 引脚）在 S3 做，全部做完后在面板锁定一次（全程只锁一次）。'),
+            h('button', {
+              style: { ...CSS.pgPrimary, marginTop: 10 },
+              disabled: busy,
+              onClick: async () => {
+                setBusy(true)
+                setError(null)
+                try {
+                  await call('/marginguard/advance-stage', { workspace, to: 'S3' })
+                  await refresh(workspace)
+                } catch (failure) {
+                  setError(String(failure.message ?? failure))
+                } finally {
+                  setBusy(false)
+                }
+              },
+            }, '进入 S3 选型 →'),
+          )
+        : null
+
       const detailBody = h('div', { style: CSS.pgBody },
         sections.filter(s => s.id !== 'goal').map(renderSimpleSection),
-        stage === 'S2' ? lockPanel : null,
+        advanceS2Card,
+        advanceS3Card,
+        // 锁定卡片上方：先把"能给你什么 / 花多少 / 要接受什么"和四问摆出来。
+        showLockReview ? h(LockReview, { spec: state?.draft ?? null, reverseCheck, compact: false }) : null,
+        stage === 'S3' ? lockPanel : null,
+        stage === 'S3' && lock?.status === 'locked' ? h(S4Card) : null,
+        stage === 'S3' && lock?.status === 'locked' && s4?.build ? h(S5Card) : null,
         setupCard,
       )
 
@@ -2937,10 +3841,19 @@ window.__ModuleLoader__.load({
       buildRiskCounts,
       buildRiskCoverage,
       buildThermalGauge,
+      buildValidationBreakdown,
       buildValidationSummary,
+      buildVerdictCounts,
+      checkFails,
+      checkHard,
+      checkSummaryText,
+      checkVerdict,
       layoutForWidth,
       visibleItems,
       sourceLabel,
+      ValidationPanel,
+      ValidationChart,
+      LockFailurePanel,
     }
     return module.exports
   },

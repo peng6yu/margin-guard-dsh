@@ -87,8 +87,9 @@ const PRODUCT_OWNED_FILES = new Set([
 /** Endpoints that create or destroy a lock: the user, never the model, calls them. */
 const USER_ONLY_ENDPOINTS = [
   /\/marginguard\/lock(?!-)/,
-  /\/marginguard\/unlock/,
   /\/marginguard\/rollback/,
+  /\/marginguard\/unlock/,
+  /\/marginguard\/change-request\/(?:confirm|reject)/,
 ]
 
 /** Filename rules inside our directories; `null` means "any name is fine". */
@@ -381,7 +382,7 @@ function scriptCandidates(command) {
  * model that can fetch it and then present it defeats the whole "only the
  * panel can lock" rule in two commands.
  */
-const LOCK_REACH = /marginguard\/(?:lock|unlock|rollback|advance-stage|token)(?![\w-])/
+const LOCK_REACH = /marginguard\/(?:lock|unlock|rollback|advance-stage|token|change-request)(?![\w-])/
 
 function pathsInCommand(command) {
   if (typeof command !== 'string') return []
@@ -481,12 +482,12 @@ export function boardGuard(workspaceOf) {
       const args = exec.arguments ?? {}
       const command = String(args.command ?? args.cmd ?? '')
       if (USER_ONLY_ENDPOINTS.some(pattern => pattern.test(command))) {
-        return '锁定、解锁和回退只能由用户在方案面板确认，模型不能调用这些接口。'
+        return '锁定、确认/驳回修改请求和回退只能由用户在方案面板操作，模型不能调用这些接口。'
       }
       // The token is what actually stops a self-lock; this is the second lock
       // on the same door, and it covers the case where the token leaks.
       if (LOCK_REACH.test(command)) {
-        return '锁定、解锁和回退只能由方案面板发起（面板令牌），bash 里的任何调用都不算用户确认。'
+        return '锁定、确认/驳回修改请求和回退只能由方案面板发起（面板令牌），bash 里的任何调用都不算用户确认。'
       }
       // `bash /tmp/x.sh` used to be a way around the string match. Read the
       // script if the command names one; a glob names no single file.
