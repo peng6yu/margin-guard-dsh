@@ -21,7 +21,7 @@
 (Xvfb :97 -screen 0 1280x800x24 -ac -extension GLX >/dev/null 2>&1 &)
 env -u NODE_OPTIONS ELECTRON_DISABLE_SANDBOX=1 LCEDA_PRO_HOME="$PWD/../.lceda-home" TMPDIR=/tmp DISPLAY=:97 \
   node tests/cases/c4_fixloop/run.mjs
-# 退出码 0 = selfprove ok=true；日志见 .scratch/dbg/c4-run.log
+# 退出码 0 = selfprove ok=true
 ```
 
 单步：`node tests/cases/c4_fixloop/build.mjs`（v1）→ `node tests/cases/run-s4s5.mjs tests/cases/c4_fixloop all` →
@@ -39,5 +39,6 @@ env -u NODE_OPTIONS ELECTRON_DISABLE_SANDBOX=1 LCEDA_PRO_HOME="$PWD/../.lceda-ho
 ## 局限
 
 - v1/v2 的 3V3 精度（G3）、成本（G4）、G5/G6 不变，因此 selfprove 的 3 项 unchanged 是预期结果。
+- spec 的 `risks` 文本仍是锁定时的记录（写「G2.B 缺 DC-Bias 曲线标 undetermined」）；w1 补曲线后 G2.B 已 pass，以 `board/checks/s6-report.json` 为准。
 - 本案例只覆盖 G2.C EN 门控缺陷；C2 的 G2.B 现状是六道全过（C1/C3/C4 已有官方 DC-Bias 曲线；C2 的 22µF C6119868 无曲线，按「容值未知、只增不减」处理），见 `docs/验收/目标验收表.md`。
 - v1 的 S4/S5 报告已随仓库提交：`board/checks/v1-s4-report.json`、`board/checks/v1-s5-report.json`（均为 `ok:true`；v2 报告在 `board/project/s4-report.json`、`board/route/s5-report.json`）。`board/checks/selfprove.json` 是 `.scratch/fixloop/selfprove.json` 的入库副本（`before/after` 工作区指向 `$REPO/.scratch/fixloop/{before,after}`，复跑 `run.mjs` 可重建）。

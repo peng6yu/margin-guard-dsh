@@ -66,8 +66,8 @@ export const SUPPORTED_FUNCTION_DOMAINS = [
  * 明确识别出的库外功能块（器件库无对应器件/功能块）。
  *
  * 只放「典型措辞」且不会被现有支持愿望误命中的词；不在这里的功能（例如
- * 射频/无线）因为现有测试夹具与 C1/C2 措辞未必命中，暂不列为库外，
- * 见 .scratch/refusal/report.md 的未决问题。
+ * 射频/无线）因为现有测试夹具与 C1/C2 措辞未必命中，暂不列为库外；
+ * 未决问题见 tests/cases/c3_reject/README.md 的「C 的边界」。
  */
 export const UNSUPPORTED_FUNCTION_DOMAINS = [
   {

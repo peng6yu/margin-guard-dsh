@@ -16,7 +16,7 @@ TMPDIR=/tmp DISPLAY=:97 node tests/cases/run-s4s5.mjs tests/cases/c1_power_tree 
 # 3) S6 六道闸门（写 board/checks/s6-report.json）
 node scripts/gates.mjs tests/cases/c1_power_tree --json
 ```
-实测退出码：build `0`，S4/S5 `0`，gates `1`（G3 fail）。S4/S5 完整 JSON 见 `.scratch/tmp/case-eng/c1-s45.json`（不入库），产物已落盘：`board/spec/v1.json`、`board/spec/v1.manifest.json`、`board/draft/working.json`、`board/project/Board/Board.eprj3`、`board/project/{s4-build.json,s4-report.json}`、`board/route/{routes.json,s5-report.json}`、`board/route/gerber/{gerber.zip,bom.csv,pick-and-place.csv}`、`board/checks/s6-report.json`、`build-log.json`。
+实测退出码：build `0`，S4/S5 `0`，gates `1`（G3 fail）。S4/S5 报告见 `board/project/s4-report.json`、`board/route/s5-report.json`；产物已落盘：`board/spec/v1.json`、`board/spec/v1.manifest.json`、`board/draft/working.json`、`board/project/Board/Board.eprj3`、`board/project/{s4-build.json,s4-report.json}`、`board/route/{routes.json,s5-report.json}`、`board/route/gerber/{gerber.zip,bom.csv,pick-and-place.csv}`、`board/checks/s6-report.json`、`build-log.json`。
 
 ## 设计（8 器件 / 6 网）
 | 位号 | 器件 | LCSC | 作用 |
@@ -60,6 +60,7 @@ SS14 压降（0.5V@1A）会把 VIN_RAW vmin 拉到约 4.25–4.45V → 4.25−3.
 ## 已知限制 / 未决
 - **12V ±5%（12.6V）会超 G2A 80% 降额**（12.6/15=84%）；spec 按标称 12.0V 口径（12.0/15=80.0% 恰好卡线），已写入 risks 与 reverse-check。
 - **G2B 的 DC-Bias 曲线**：C15850、C106858、C14663、C100042 四颗已入库官方产品页内嵌 datasheetData/K-SIM 曲线（带 source）；库内 C6119868、C15849 仍无曲线，按「容值未知、只增不减」处理（不计入下界，不编造、不合成）。
+- spec 的 `risks` 文本仍是锁定时的记录（写「G2.B 缺 DC-Bias 曲线标 undetermined」）；w1 补曲线后 G2.B 已 pass，以 `board/checks/s6-report.json` 为准。
 - 3V3 电流上限 0.1A 时 U1 功耗 (12.0−3.3)×0.1≈0.87W，SOT-223 温升偏高，已在 risks 说明。
 - MG 自跑（LLM 驱动）通道当前被网关 QUOTA 402 阻塞（bench/results/20261221-selftest-blocked/），本案例由脚本按真实 store API 执行并记 actor=user/script；事件日志 `.marginguard/events.jsonl` 中 `by` 字段可审计。
 

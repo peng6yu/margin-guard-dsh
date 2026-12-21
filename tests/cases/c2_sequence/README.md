@@ -45,6 +45,7 @@ S4/S5 数字：S4 build 4 files、Schematic1/PCB1、网表 labeled；check 10/10
 G2B 要求每颗 IC 电源脚对地至少 1 颗有效容值 ≥1e-7F 的去耦电容，有效容值由 DC-Bias 曲线插值。C15850、C106858、C14663、C100042 四颗已入库官方产品页内嵌 datasheetData/K-SIM 曲线（带 source）；C2 的 22µF C6119868 库内无曲线，按「容值未知、只增不减」处理、不计入下界。已确定部分下界 ≥1e-7F，故 G2 判 pass 并在 detail 注明另有 1 颗容值未知但只会增加总容值。
 
 ## 已知限制 / 未决
+- spec 的 `risks` 文本仍是锁定时的记录（写「G2.B 缺 DC-Bias 曲线标 undetermined」）；w1 补曲线后 G2.B 已 pass，以 `board/checks/s6-report.json` 为准。
 - 3V3 精度 4.06%（AMS1117 全温 ±3%）在 5% 容差内但余量约 1%；愿望只提时序，未提精度，G3 容差取 5%。
 - 5V_IN 4.75V 时 AMS1117 headroom 1.35V ≥ 1.3V 刚好通过；3.3V 负载 0.1A、1.8V 负载 0.05A 为估算值。
 - 未实测上电波形（愿望 G1.seq 为 manual 判据）；EN 由 3V3 斜坡驱动可能在 VHI 阈值附近缓慢开启，写入 risks。
