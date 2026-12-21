@@ -142,3 +142,68 @@ test('G1 pass/fail on requirement endpoint port_map', async () => {
   })
   assert.equal(findItem(rep, 'G1.block.CB2').verdict, 'pass')
 })
+test('G1 sheet: baseline single-sheet board passes sheet ownership', async () => {
+  const rep = await run({})
+  const it = findItem(rep, 'G1.sheet')
+  assert.equal(it.verdict, 'pass')
+  assert.match(it.detail, /1 页/)
+})
+
+test('G1 sheet: parts without sheets[] -> undetermined (never pass)', async () => {
+  const rep = await run((s) => { delete s.sheets })
+  const it = findItem(rep, 'G1.sheet')
+  assert.equal(it.verdict, 'undetermined')
+  assert.match(it.detail, /sheets/)
+  assert.equal(gateOf(rep, 'G1').verdict, 'undetermined')
+})
+
+test('G1 sheet: part sheet not declared in sheets[] -> fail', async () => {
+  const rep = await run((s) => { s.parts[0].sheet = 'nope' })
+  const it = findItem(rep, 'G1.sheet')
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /U1/)
+  assert.match(it.detail, /nope/)
+})
+
+test('G1 sheet: part missing from its sheet instances -> fail', async () => {
+  const rep = await run((s) => { s.sheets[0].instances = s.sheets[0].instances.filter((d) => d !== 'C2') })
+  const it = findItem(rep, 'G1.sheet')
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /C2/)
+})
+
+test('G1 sheet: part without sheet field -> fail', async () => {
+  const rep = await run((s) => { delete s.parts[1].sheet })
+  const it = findItem(rep, 'G1.sheet')
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /未声明 sheet/)
+})
+
+test('G1 sheet: sheet instances referencing unknown part -> fail', async () => {
+  const rep = await run((s) => { s.sheets[0].instances.push('U99') })
+  const it = findItem(rep, 'G1.sheet')
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /U99/)
+})
+
+test('G1 sheet: multi-sheet board cross-page net must be scope=global', async () => {
+  const edit = (scope) => (s) => {
+    s.parts.forEach((p) => { if (['U1', 'U2', 'CIN', 'C1', 'C2', 'C3'].includes(p.desig)) p.sheet = 'power' })
+    s.sheets = [
+      { name: 'power', instances: ['U1', 'U2', 'CIN', 'C1', 'C2', 'C3'] },
+      { name: 'main', instances: ['U3'] },
+    ]
+    s.nets.find((n) => n.name === '3V3').scope = scope
+    s.nets.find((n) => n.name === '5V').scope = 'global'
+    s.nets.find((n) => n.name === '1V8').scope = 'global'
+    s.nets.find((n) => n.name === 'GND').scope = 'global'
+  }
+  const ok = await run(edit('global'))
+  assert.equal(findItem(ok, 'G1.sheet').verdict, 'pass')
+  assert.match(findItem(ok, 'G1.sheet').detail, /跨页网络均标 global/)
+  const bad = await run(edit('local'))
+  const it = findItem(bad, 'G1.sheet')
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /3V3/)
+  assert.match(it.detail, /global/)
+})

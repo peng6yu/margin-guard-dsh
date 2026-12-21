@@ -2,7 +2,7 @@
 // 规则 C（电源树顺序 + EN 门控 + LDO 压差）。全部确定性计算，数据缺失一律 undetermined。
 import {
   isObj, isNum, isNonEmptyString, item, makeGate, idPart, evidenceFrom, pct, round,
-  parseVolts, parseFarads, parsePercent, readParam,
+  parseVolts, parseFarads, parsePercent, parseAmps, parseQuantity, readParam,
 } from '../util.js'
 
 const EPS = 1e-9
@@ -848,6 +848,56 @@ function dropoutCandidates(lib) {
   // also tolerate a structured param not named *dropout* but nested (skip)
   return out
 }
+// 规则 C 压差判据里的负载电流：优先 rail.iout_max，其次与 G3/G5 同义的电流字段。
+const IOUT_KEYS = ['iout_max', 'iout', 'current_max_a', 'load_current_a', 'current_max', 'current_a']
+function railLoadCurrent(rail) {
+  if (!isObj(rail)) return null
+  for (const k of IOUT_KEYS) {
+    if (rail[k] === undefined || rail[k] === null) continue
+    const a = parseAmps(rail[k])
+    if (a !== null && a >= 0) return { value: a, key: k }
+  }
+  return null
+}
+// R_drop（负载调整等效电阻，Ω）：优先器件库 r_drop_ohm / load_regulation_v_per_a；
+// 都没有时仅当有 load_reg_pct 才按 load_reg_pct/100 × vout / iout_max 推导（写推导式与来源）；
+// 缺参数或缺来源 → ok:false（调用方记 undetermined，不默认 0）。
+function resolveRDrop(lib, rail) {
+  const params = lib && lib.record && isObj(lib.record.parameters) ? lib.record.parameters : {}
+  const hasSource = (entry) => isObj(entry) && entry.source !== undefined && entry.source !== null && entry.source !== ''
+  for (const k of ['r_drop_ohm', 'load_regulation_ohm', 'r_drop']) {
+    if (params[k] === undefined) continue
+    if (!hasSource(params[k])) return { ok: false, key: k, reason: k + ' 缺少来源记录（source）' }
+    const q = parseQuantity(params[k], 'resistance')
+    if (!q || q.family !== 'resistance' || !(q.value >= 0)) return { ok: false, key: k, reason: k + ' 无法解析为电阻值' }
+    return { ok: true, ohm: q.value, key: k, entry: params[k], how: 'lib:' + k,
+      derivation: '库参数 ' + k + ' = ' + q.value + ' Ω（直接取值）' }
+  }
+  for (const k of ['load_regulation_v_per_a', 'load_reg_v_per_a']) {
+    if (params[k] === undefined) continue
+    if (!hasSource(params[k])) return { ok: false, key: k, reason: k + ' 缺少来源记录（source）' }
+    const q = parseQuantity(params[k], 'v_per_a')
+    if (!q || q.family !== 'v_per_a' || !(q.value >= 0)) return { ok: false, key: k, reason: k + ' 无法解析为 V/A 值' }
+    return { ok: true, ohm: q.value, key: k, entry: params[k], how: 'lib:' + k,
+      derivation: '库参数 ' + k + ' = ' + q.value + ' V/A = ' + q.value + ' Ω（直接取值）' }
+  }
+  const pctEntry = params.load_reg_pct
+  if (pctEntry !== undefined) {
+    if (!hasSource(pctEntry)) return { ok: false, key: 'load_reg_pct', reason: 'load_reg_pct 缺少来源记录（source）' }
+    const pctVal = parsePercent(pctEntry)
+    if (pctVal === null || pctVal < 0) return { ok: false, key: 'load_reg_pct', reason: 'load_reg_pct 无法解析为百分比' }
+    const vout = parseVolts(rail && rail.vout) ?? parseVolts(params.vout)
+    const ioutDevRaw = params.iout_max !== undefined ? params.iout_max
+      : (params.output_current !== undefined ? params.output_current : params.max_output_current)
+    const ioutDev = parseAmps(ioutDevRaw)
+    if (vout === null || vout <= 0) return { ok: false, key: 'load_reg_pct', reason: 'load_reg_pct 推导 R_drop 需要 vout（rail.vout 或库 vout），缺失' }
+    if (ioutDev === null || ioutDev <= 0) return { ok: false, key: 'load_reg_pct', reason: 'load_reg_pct 推导 R_drop 需要器件库 iout_max，缺失' }
+    const ohm = (pctVal / 100) * vout / ioutDev
+    return { ok: true, ohm, key: 'load_reg_pct', entry: pctEntry, how: 'derived:load_reg_pct',
+      derivation: 'load_reg_pct=' + pctVal + '% → R_drop = ' + pctVal + '/100 × ' + vout + 'V ÷ ' + ioutDev + 'A = ' + round(ohm, 6) + ' Ω' }
+  }
+  return { ok: false, key: null, reason: '器件库无 r_drop_ohm / load_regulation_v_per_a / load_reg_pct 参数' }
+}
 function ruleCItems(ctx) {
   const spec = ctx.spec
   const items = []
@@ -970,10 +1020,10 @@ function ruleCItems(ctx) {
       part.desig + '.' + enPin + ' → ' + net + '：' + res.reason, ev,
       { rule: 'C', target: name, measured: { regulator: part.desig, en_pin: enPin, net, via: res.via || null } }))
   }
-  // 4) dropout items
+  // 4) dropout items：vin_min − vout_max − Iout×R_drop ≥ dropout
   for (const { name, rail } of regRails) {
     const baseId = 'G2.C.dropout.' + idPart(name)
-    const checkText = '规则 C：LDO 输入轨 vmin − 输出轨 vmax ≥ dropout（有来源）'
+    const checkText = '规则 C：LDO 输入轨 vmin − 输出轨 vmax − Iout×R_drop ≥ dropout（有来源）'
     const found = findRegulatorPart(spec, name, rail)
     if (!found.part) {
       items.push(item(baseId, checkText, 'undetermined',
@@ -1017,9 +1067,27 @@ function ruleCItems(ctx) {
         { rule: 'C', target: name, measured: { dropout_v: maxDrop.v, dropout_key: maxDrop.key } }))
       continue
     }
-    const margin = vinMin - voutMax
+    const iout = railLoadCurrent(rail)
+    if (!iout) {
+      items.push(item(baseId, checkText, 'undetermined',
+        name + ' 缺少负载电流（rail.iout_max），无法计算 Iout×R_drop 项',
+        [{ file: ctx.files.spec }],
+        { rule: 'C', target: name, measured: { dropout_v: maxDrop.v, dropout_key: maxDrop.key, vin_min_v: vinMin, vout_max_v: voutMax } }))
+      continue
+    }
+    const rd = resolveRDrop(lib, rail)
+    if (!rd.ok) {
+      items.push(item(baseId, checkText, 'undetermined',
+        part.desig + '（' + part.lcsc + '）无法确定 R_drop：' + rd.reason + '（不默认 0）',
+        [{ file: ctx.libRel(part.lcsc) }],
+        { rule: 'C', target: name, measured: { dropout_v: maxDrop.v, dropout_key: maxDrop.key, vin_min_v: vinMin, vout_max_v: voutMax, iout_max_a: iout.value } }))
+      continue
+    }
+    const loadDrop = iout.value * rd.ohm
+    const margin = vinMin - voutMax - loadDrop - maxDrop.v
     const ev = [
       { file: ctx.libRel(part.lcsc), ...(evidenceFrom(maxDrop.entry, ctx.libRel(part.lcsc), null)[0] || { file: ctx.libRel(part.lcsc) }) },
+      { file: ctx.libRel(part.lcsc), ...(evidenceFrom(rd.entry, ctx.libRel(part.lcsc), null)[0] || { file: ctx.libRel(part.lcsc) }) },
       { file: ctx.files.spec, quote: 'power_tree: ' + vinName + '.vmin=' + vinMin + ', ' + name + '.vmax=' + voutMax },
     ]
     // carry condition text if any sibling dropout_condition* param exists
@@ -1027,15 +1095,20 @@ function ruleCItems(ctx) {
     const condText = condKeys.map((k) => k + '=' + JSON.stringify(readParam(lib.record.parameters[k]))).join('; ')
     const measured = {
       regulator: part.desig, dropout_v: maxDrop.v, dropout_key: maxDrop.key, dropout_condition: condText || null,
-      vin_rail: vinName, vin_min_v: vinMin, vout_max_v: voutMax, margin_v: round(margin, 4),
+      vin_rail: vinName, vin_min_v: vinMin, vout_max_v: voutMax, margin_v: round(margin, 4) === 0 ? 0 : round(margin, 4),
+      iout_max_a: iout.value, iout_key: iout.key,
+      r_drop_ohm: round(rd.ohm, 6), r_drop_key: rd.key, r_drop_source: rd.how, r_drop_derivation: rd.derivation,
+      load_drop_v: round(loadDrop, 6), margin_before_dropout_v: round(vinMin - voutMax - loadDrop, 4),
     }
-    if (margin >= maxDrop.v - EPS) {
+    const formula = '输入 ' + vinName + ' vmin ' + vinMin + 'V − 输出 ' + name + ' vmax ' + voutMax + 'V − Iout ' + iout.value + 'A × R_drop ' + round(rd.ohm, 6) + 'Ω = ' + round(vinMin - voutMax - loadDrop, 4) + 'V'
+    const rdText = 'R_drop 来源 ' + rd.key + '（' + rd.derivation + '）'
+    if (margin >= -EPS) {
       items.push(item(baseId, checkText, 'pass',
-        part.desig + '：输入 ' + vinName + ' vmin ' + vinMin + 'V − 输出 ' + name + ' vmax ' + voutMax + 'V = ' + round(margin, 4) + 'V ≥ dropout ' + maxDrop.v + 'V（来源 ' + maxDrop.key + (condText ? '；条件 ' + condText : '') + '）',
+        part.desig + '：' + formula + ' ≥ dropout ' + maxDrop.v + 'V（余量 ' + (round(margin, 4) === 0 ? 0 : round(margin, 4)) + 'V；dropout 来源 ' + maxDrop.key + '；' + rdText + (condText ? '；条件 ' + condText : '') + '）',
         ev, { rule: 'C', target: name, measured }))
     } else {
       items.push(item(baseId, checkText, 'fail',
-        part.desig + '：输入 ' + vinName + ' vmin ' + vinMin + 'V − 输出 ' + name + ' vmax ' + voutMax + 'V = ' + round(margin, 4) + 'V < dropout ' + maxDrop.v + 'V（缺口 ' + round(maxDrop.v - margin, 4) + 'V，来源 ' + maxDrop.key + (condText ? '；条件 ' + condText : '') + '）',
+        part.desig + '：' + formula + ' < dropout ' + maxDrop.v + 'V（缺口 ' + (round(-margin, 4) === 0 ? 0 : round(-margin, 4)) + 'V；dropout 来源 ' + maxDrop.key + '；' + rdText + (condText ? '；条件 ' + condText : '') + '）',
         ev, { rule: 'C', target: name, measured }))
     }
   }

@@ -22,6 +22,7 @@ import { emptySpec, setPath } from './schema.js'
 import { appendDecision, defaultAskingState, makeDecision } from './s0.js'
 import { checkPatchShape } from './patch.js'
 import { changedPaths, pathWithinScope } from './change-request.js'
+import { functionDomainRefusalForPatch, functionDomainRefusalForSpec } from './function-domain.js'
 import { canonicalJson, contentKey, sha256Hex, specContentHash, specHash } from './hash.js'
 import { REVERSE_QUESTIONS, intentStatus, validateDraft, validateLock } from './validator.js'
 import { attributionReport } from './attribution.js'
@@ -617,6 +618,23 @@ export async function patchDraft(root, { path, value, actor = 'model' }) {
   if (gate) {
     await recordRefused(root, { path, actor, code: gate.code })
     return gate
+  }
+  // S0 功能域白名单（C3）：明确库外的功能块（如 D 类功放）在写 goal 文本时就返回拒绝码，
+  // 不等推进或锁定；空/无法判定的文本放行，避免误拒（实现见 function-domain.js）。
+  const domainGate = functionDomainRefusalForPatch(path, value)
+  if (domainGate) {
+    await recordRefused(root, { path, actor, code: domainGate.refusal.code })
+    return {
+      ...domainGate.refusal,
+      blocked: true,
+      path,
+      message: domainGate.refusal.reason,
+      details: {
+        function_domain: domainGate.verdict.domain,
+        label: domainGate.verdict.label,
+        matched: domainGate.verdict.matched,
+      },
+    }
   }
   // CR 闸门（写入侧）：确认 CR 批准的是"这些路径"，不是"一张可以随便改的白纸"。
   // 只有"锁上绑了 CR"时才拦：从没锁过的新工作区没有 CR，本来就不该被限制。
@@ -1416,6 +1434,15 @@ export async function advanceStage(root, { to, by = 'user' } = {}) {
   }
 
   const draft = await readDraft(root)
+  // S0→S1 的第二次功能域闸门：goal 可能经 attach(goalRaw) 进入草案而不经过 patchDraft。
+  const domainGate = functionDomainRefusalForSpec(draft)
+  if (domainGate) {
+    throw new LockRefused(domainGate.refusal.code, domainGate.refusal.reason, {
+      function_domain: domainGate.verdict.domain,
+      label: domainGate.verdict.label,
+      matched: domainGate.verdict.matched,
+    })
+  }
   const status = intentStatus(draft ?? {})
   const missing = Object.entries(status).filter(([, ok]) => !ok).map(([key]) => key)
   if (missing.length > 0) {

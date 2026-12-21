@@ -4,7 +4,7 @@
 // *record lines*.  No I/O, no child processes, no globals — project.js owns all
 // of that, this module only formats text.
 //
-// Wire format (verified against /home/peng/Documents/LCEDA-Pro/projects/MGBoard
+// Wire format (verified against ~/Documents/LCEDA-Pro/projects/MGBoard
 // and `lceda-pro doc format`):
 //
 //   {"type":"<ATOM>","ticket":<n>,"id":"<id>"}||<payload JSON>|<LF>

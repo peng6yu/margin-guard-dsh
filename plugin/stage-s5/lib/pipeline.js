@@ -234,7 +234,7 @@ for (const v of ${JSON.stringify(vias)}) {
   catch (e) { out.failures.push({ kind: 'via', net: v.net, error: String((e && e.message) || e).slice(0, 160) }) }
 }
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
-out.drc = { state: drc.state, failedItems: drc.failedItems, totalCount: drc.totalCount,
+out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   types: [...new Set((drc.violations || []).map(x => x.errorType))].slice(0, 12) }
 out.saved = await eda.pcb_Document.save()
 out.ratlines = (await eda.pcb_Document.getRatlines({}) || {}).total
@@ -251,7 +251,7 @@ ${PRELUDE}
 await __openPcb()
 const out = {}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
-out.drc = { state: drc.state, failedItems: drc.failedItems, totalCount: drc.totalCount,
+out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   violations: (drc.violations || []).map(v => ({ type: v.errorType, rule: v.ruleName || '' })).slice(0, 40) }
 out.lines = (await eda.pcb_PrimitiveLine.getAll()).length
 out.vias = (await eda.pcb_PrimitiveVia.getAll()).length
@@ -396,7 +396,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     steps,
     after,
     fabrication: fab,
-    ok: Boolean(after?.drc && after.drc.failedItems === 0 && result.plan.unrouted.length === 0),
+    ok: Boolean(after?.drc && after.drc.state === 'passed' && after.drc.failedItems === 0 && result.plan.unrouted.length === 0),
   }
   writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias }, null, 2))
   writeFileSync(join(outDir, REPORT_FILE), JSON.stringify(report, null, 2))

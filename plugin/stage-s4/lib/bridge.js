@@ -642,7 +642,10 @@ return out;
       documentUuid: documentState.uuid,
     }
   }
-  const failedItems = Number(result.failedItems || 0)
+  // 2026-12-21 真机实测：编辑器 checkDetailed 在 state='failed' 时仍可能给出
+  // failedItems=0（violations 却有 N 条）。以 violations 条数兜底，避免把失败读成 0 违规。
+  const violations = Array.isArray(result.violations) ? result.violations : []
+  const failedItems = Math.max(Number(result.failedItems || 0), violations.length)
   return {
     unsupported: false,
     documentUuid: documentState.uuid,
@@ -651,7 +654,7 @@ return out;
     incomplete: failedItems > 0 || result.state === 'incomplete',
     totalCount: Number(result.totalCount || 0),
     failedItems,
-    violations: Array.isArray(result.violations) ? result.violations : [],
+    violations,
     groups: Array.isArray(result.groups) ? result.groups : [],
     checkedAt: result.checkedAt,
     ...(raw.checkError ? { checkError: raw.checkError } : {}),

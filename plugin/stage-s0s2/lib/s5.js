@@ -81,6 +81,7 @@ export async function routeS5(workspace, { rules = {}, actor } = {}) {
     if (report.plan.stats.unroutedEdges > 0) why.push(`${report.plan.stats.unroutedEdges} 条连接没布通`)
     const failed = report.after?.drc?.failedItems
     if (failed > 0) why.push(`DRC 报 ${failed} 处问题`)
+    else if (report.after?.drc?.state === 'failed') why.push('DRC 未通过')
     return {
       ok: false,
       code: 'ROUTE_INCOMPLETE',

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { specHash, canonicalJson, sha256Hex } from '../plugin/stage-s0s2/lib/domain/hash.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
+const repoRoot = path.resolve(here, '..')
 export const FIXTURES_DIR = path.join(here, 'fixtures')
 export const LIB_DIR = path.join(FIXTURES_DIR, 'parts')
 const KEEP = ['vout', 'dropout_max', 'vin_abs_max', 'vdd_abs_max', 'voltage_rating', 'capacitance', 'voltage_supply', 'iout_max', 'resistance']
@@ -110,8 +111,28 @@ export const INJECTIONS = [
     patches: [{ op: 'movePin', desig: 'U1', pin: 'EN', toNet: '3V3' }], expected_gate: 'G2', expected_rule: 'C', expected_verdict: 'fail', expected_targets: ['3V3'] },
 ]
 
+// 真实公开板（tests/cases/<board>）：注入评测扩到真实基底
+export const CASE_BOARDS = { c1_power_tree: 'tests/cases/c1_power_tree', c2_sequence: 'tests/cases/c2_sequence' }
+
+// ---- 真实公开板注入（c2_sequence，真实器件库 data/parts；不计入合成夹具主 20，单独汇报） ----
+export const EXTERNAL_INJECTIONS = [
+  { id: 'E-A1', rule: 'A', board: 'c2_sequence', external: true, target: 'U1', desc: '真实板：3.3V LDO 换成 TLV75533（vin_abs_max 6.0V；工作 5.25V > 4.8V）',
+    patches: [{ op: 'selectPart', desig: 'U1', libId: 'C404027' }], expected_gate: 'G2', expected_rule: 'A', expected_verdict: 'fail', expected_targets: ['U1'] },
+  { id: 'E-A2', rule: 'A', board: 'c2_sequence', external: true, target: 'U2', desc: '真实板：1.8V LDO 的 VIN 从 3V3 改接 5V_IN（TLV75518 vin_abs_max 6.0V；5.25V > 4.8V）',
+    patches: [{ op: 'movePin', desig: 'U2', pin: 'IN', toNet: '5V_IN' }], expected_gate: 'G2', expected_rule: 'A', expected_verdict: 'fail', expected_targets: ['U2'] },
+  { id: 'E-B1', rule: 'B', board: 'c2_sequence', external: true, target: 'C3', desc: '真实板：1V8 去耦 1µF 换成 10nF（1.82V 下有效 ~10nF < 100nF 阈值）',
+    patches: [{ op: 'selectPart', desig: 'C3', libId: 'C100042' }], expected_gate: 'G2', expected_rule: 'B', expected_verdict: 'fail', expected_targets: ['U2:OUT'] },
+  { id: 'E-B2', rule: 'B', board: 'c2_sequence', external: true, target: 'C1', desc: '真实板：5V 输入去耦 10µF 换成 10nF（5.25V 下有效 ~10nF < 100nF 阈值）',
+    patches: [{ op: 'selectPart', desig: 'C1', libId: 'C100042' }], expected_gate: 'G2', expected_rule: 'B', expected_verdict: 'fail', expected_targets: ['U1:VIN'] },
+  { id: 'E-C1', rule: 'C', board: 'c2_sequence', external: true, target: 'U2', desc: '真实板：1.8V LDO 的 EN 从 3V3 改接自身输出 1V8 轨（同 order 自启动）',
+    patches: [{ op: 'movePin', desig: 'U2', pin: 'EN', toNet: '1V8' }], expected_gate: 'G2', expected_rule: 'C', expected_verdict: 'fail', expected_targets: ['1V8'] },
+  { id: 'E-C2', rule: 'C', board: 'c2_sequence', external: true, target: 'rail-order', desc: '真实板：交换 1V8 与 3V3 的 order（3V3=2，1V8=1）',
+    patches: [{ op: 'setRail', rail: '3V3', fields: { order: 2 } }, { op: 'setRail', rail: '1V8', fields: { order: 1 } }], expected_gate: 'G2', expected_rule: 'C', expected_verdict: 'fail', expected_targets: ['1V8'] },
+]
+
 export function boardDirOf(board) {
   if (board === 'ldo_mcu' || board === 'ldo_mcu_5v') return path.join(FIXTURES_DIR, board)
+  if (CASE_BOARDS[board]) return path.join(repoRoot, CASE_BOARDS[board])
   // 外部基线板（case-eng C1/C2）放 eval/fixtures/external/<board>
   return path.join(FIXTURES_DIR, 'external', board)
 }
@@ -148,7 +169,16 @@ export function materializeVariant(board, injection, outDir) {
   fs.rmSync(outDir, { recursive: true, force: true })
   fs.mkdirSync(path.dirname(outDir), { recursive: true })
   fs.cpSync(src, outDir, { recursive: true })
-  const libDir = path.join(outDir, 'data', 'parts')
+  // 公开板 spec 文件是 444 只读（写一次约定），物化到工作目录后放开写权限
+  const chmodTree = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name)
+      if (e.isDirectory()) { fs.chmodSync(f, 0o755); chmodTree(f) } else fs.chmodSync(f, 0o644)
+    }
+  }
+  chmodTree(outDir)
+  const localLib = path.join(outDir, 'data', 'parts')
+  const libDir = fs.existsSync(localLib) ? localLib : path.join(repoRoot, 'data', 'parts')
   const libLookup = (id) => JSON.parse(fs.readFileSync(path.join(libDir, `${id}.json`), 'utf8'))
   const specFile = path.join(outDir, 'board', 'spec', 'v1.json')
   const clean = JSON.parse(fs.readFileSync(specFile, 'utf8'))

@@ -8,7 +8,7 @@ import os from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
-import { INJECTIONS, materializeVariant, boardDirOf, writeSpecVersion } from './inject.mjs'
+import { INJECTIONS, EXTERNAL_INJECTIONS, materializeVariant, boardDirOf, writeSpecVersion } from './inject.mjs'
 import { specHash } from '../plugin/stage-s0s2/lib/domain/hash.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -86,7 +86,8 @@ fs.rmSync(WORK, { recursive: true, force: true })
 fs.mkdirSync(WORK, { recursive: true })
 
 // ---- clean baseline ----
-const BOARDS = [...new Set(INJECTIONS.map((i) => i.board))]
+const ALL = [...INJECTIONS, ...EXTERNAL_INJECTIONS]
+const BOARDS = [...new Set(ALL.map((i) => i.board))]
 for (const board of BOARDS) {
   const dir = path.join(WORK, 'clean', board)
   materializeVariant(board, null, dir)
@@ -98,12 +99,12 @@ for (const board of BOARDS) {
 }
 
 // ---- injections ----
-for (const inj of INJECTIONS) {
+for (const inj of ALL) {
   const dir = path.join(WORK, 'variants', inj.id)
   const { hash: variantHash } = materializeVariant(inj.board, inj, dir)
   const res = runGates(dir)
   const j = judgeInjection(res, inj)
-  const rec = { id: inj.id, rule: inj.rule, board: inj.board, target: inj.target, desc: inj.desc, probe: !!inj.probe, variant_hash: variantHash, detection: j }
+  const rec = { id: inj.id, rule: inj.rule, board: inj.board, target: inj.target, desc: inj.desc, probe: !!inj.probe, external: !!inj.external, variant_hash: variantHash, detection: j }
   if (!inj.probe) {
     if (j.hitRule) {
       // golden fix：把注入补丁回滚为 clean spec，写成 v2 版本（显式夹具用户在 v2.manifest 标注），再 set S4/S5 skipped → gates 复算
@@ -154,9 +155,11 @@ for (const rel of ['tests/cases/c2_sequence', 'tests/cases/c1_power_tree']) {
 
 // ---- metrics ----
 const pct = (n, d) => (d ? Math.round((1000 * n) / d) / 10 : null)
+const MAIN = run.injections.filter((r) => !r.external && !r.probe)
+const EXT = run.injections.filter((r) => r.external && !r.probe)
 const byRule = {}
 for (const cls of ['A', 'B', 'C']) {
-  const rs = run.injections.filter((r) => r.rule === cls)
+  const rs = MAIN.filter((r) => r.rule === cls)
   const det = rs.filter((r) => r.detection.hitRule)
   const tgt = rs.filter((r) => r.detection.hitTarget)
   const fixed = rs.filter((r) => r.fix?.applied)
@@ -175,15 +178,32 @@ for (const cls of ['A', 'B', 'C']) {
 const cleanBoards = Object.entries(run.clean)
 const cleanFailBoards = cleanBoards.filter(([, c]) => c.g2 === 'fail').map(([b]) => b)
 const cleanTotalFailItems = cleanBoards.reduce((a, [, c]) => a + c.fail.length, 0)
-const allFixed = run.injections.filter((r) => r.fix?.applied)
+const allFixed = MAIN.filter((r) => r.fix?.applied)
+const extByRule = {}
+for (const cls of ['A', 'B', 'C']) {
+  const rs = EXT.filter((r) => r.rule === cls)
+  const det = rs.filter((r) => r.detection.hitRule)
+  const tgt = rs.filter((r) => r.detection.hitTarget)
+  extByRule[cls] = { n: rs.length, detected: det.length, recall_rule_pct: pct(det.length, rs.length), recall_target_pct: pct(tgt.length, rs.length), missed: rs.filter((r) => !r.detection.hitRule).map((r) => r.id), target_missed: rs.filter((r) => !r.detection.hitTarget).map((r) => r.id) }
+}
+const extFixed = EXT.filter((r) => r.fix?.applied)
 run.metrics = {
   recall_rule_pct: Object.fromEntries(['A', 'B', 'C'].map((c) => [c, byRule[c].recall_rule_pct])),
   recall_target_pct: Object.fromEntries(['A', 'B', 'C'].map((c) => [c, byRule[c].recall_target_pct])),
   false_positive: { clean_boards: cleanBoards.length, clean_boards_g2_fail: cleanFailBoards, clean_fail_items: cleanTotalFailItems, false_positive_rate_pct: pct(cleanFailBoards.length, cleanBoards.length) },
   fix: { detected: allFixed.length, success: allFixed.filter((r) => r.fix.fix_success).length, success_rate_pct: pct(allFixed.filter((r) => r.fix.fix_success).length, allFixed.length), regression_count: allFixed.filter((r) => r.fix.regression).length, regression_rate_pct: pct(allFixed.filter((r) => r.fix.regression).length, allFixed.length), avg_fix_ms: allFixed.length ? Math.round(allFixed.reduce((a, r) => a + r.fix.fix_ms, 0) / allFixed.length) : null },
   probes: { n: run.probes.length, detected: run.probes.filter((r) => r.detection.hitRule).length, target_hit: run.probes.filter((r) => r.detection.hitTarget).length },
+  external: {
+    board: 'c2_sequence',
+    n: EXT.length,
+    detected: EXT.filter((r) => r.detection.hitRule).length,
+    recall_rule_pct: pct(EXT.filter((r) => r.detection.hitRule).length, EXT.length),
+    recall_target_pct: pct(EXT.filter((r) => r.detection.hitTarget).length, EXT.length),
+    fix: { detected: extFixed.length, success: extFixed.filter((r) => r.fix.fix_success).length, success_rate_pct: pct(extFixed.filter((r) => r.fix.fix_success).length, extFixed.length), regression_count: extFixed.filter((r) => r.fix.regression).length },
+    byRule: extByRule,
+  },
   byRule,
-  notes: ['G2 为闸门级判据；ok=false 因合成板无 G1/G3/G4/G5/G6 数据（六道非全 pass），不影响 G2 fail/pass 判定', 'golden fix = 回滚注入补丁并写 v2+manifest（based_on v1, confirmed_by user 夹具）', 'S4/S5 skipped：本会话 lceda-pro 不可启动；修复成功率只验证 gates 复算', '修复耗时仅含写版本+gates 复算，不含 S4/S5/真人工'],
+  notes: ['G2 为闸门级判据；ok=false 因合成板/真实板无 G1/G3/G4/G5/G6 数据（六道非全 pass），不影响 G2 fail/pass 判定', 'golden fix = 回滚注入补丁并写 v2+manifest（based_on v1, confirmed_by user 夹具）', 'S4/S5 skipped：本会话 lceda-pro 不可启动；修复成功率只验证 gates 复算', '修复耗时仅含写版本+gates 复算，不含 S4/S5/真人工', '真实板注入基于 tests/cases/c2_sequence 的 v1 与仓库 data/parts 真实器件库（含 C404027/C100042 等真实 LCSC 件）'],
 }
 
 fs.mkdirSync(OUT, { recursive: true })
@@ -192,10 +212,14 @@ fs.writeFileSync(path.join(OUT, 'w4-results.json'), JSON.stringify(run, null, 2)
 const rows = run.injections.map((r) => `| ${r.id} | ${r.rule} | ${r.target} | ${r.detection.g2} | ${r.detection.hitRule ? '是' : '否'} | ${r.detection.hitTarget ? '是' : '否'} | ${r.fix?.applied ? (r.fix.fix_success ? '成功' : '失败') : '—'} | ${r.fix?.applied ? (r.fix.regression ? '有' : '无') : '—'} | ${r.fix?.applied ? r.fix.fix_ms : '—'} |`)
 const md = [
   '# W4 缺陷注入评测结果',
-  '', `- 生成时间：${run.generated_at}`, '- 注入清单：`eval/inject.mjs`（A 8 / B 6 / C 6 共 20 个主注入，4 个跨板探针）。', '- 运行命令：`node eval/run.mjs`（内部 `node scripts/gates.mjs <ws> --json --no-write`）。', `- 编辑器：lceda-pro usable=${run.editor.usable}（${run.editor.first_line || 'n/a'}）→ S4/S5 修复闭环 skipped。`,
+  '', `- 生成时间：${run.generated_at}`, '- 注入清单：`eval/inject.mjs`（A 8 / B 6 / C 6 共 20 个合成夹具主注入，4 个跨板探针，6 个真实公开板 c2_sequence 注入）。', '- 运行命令：`node eval/run.mjs`（内部 `node scripts/gates.mjs <ws> --json --no-write`）。', `- 编辑器：lceda-pro usable=${run.editor.usable}（${run.editor.first_line || 'n/a'}）→ S4/S5 修复闭环 skipped。`,
   '', '## clean baseline（误报）', '', '| 板 | G2 | fail items | undetermined items |', '|---|---|---|---|', ...cleanBoards.map(([b, c]) => `| ${b} | ${c.g2} | ${c.fail.length} | ${c.undetermined.length} |`),
   '', '## 召回', '', '| 类 | n | 规则级召回 | target 级召回 | 漏检 |', '|---|---|---|---|---|', ...['A', 'B', 'C'].map((c) => `| ${c} | ${byRule[c].n} | ${byRule[c].detected}/${byRule[c].n} (${byRule[c].recall_rule_pct}%) | ${byRule[c].recall_target_pct}% | ${byRule[c].missed.join(', ') || '无'} |`),
   '', '## 修复闭环', '', `- 检出并可修：${run.metrics.fix.detected}；修复成功：${run.metrics.fix.success}（${run.metrics.fix.success_rate_pct}%）；回归：${run.metrics.fix.regression_count}（${run.metrics.fix.regression_rate_pct}%）；平均耗时：${run.metrics.fix.avg_fix_ms} ms（仅写版本+gates 复算，S4/S5 skipped）。`, '', '| id | 类 | target | G2 | 规则命中 | target 命中 | 修复 | 回归 | 耗时 ms |', '|---|---|---|---|---|---|---|---|---|', ...rows,
+  '', '## 真实公开板注入（c2_sequence，不计入合成夹具主 20）', '',
+  '| id | 类 | target | G2 | 规则命中 | target 命中 | 修复 | 回归 | 耗时 ms |', '|---|---|---|---|---|---|---|---|---|',
+  ...EXT.map((r) => `| ${r.id} | ${r.rule} | ${r.target} | ${r.detection.g2} | ${r.detection.hitRule ? '是' : '否'} | ${r.detection.hitTarget ? '是' : '否'} | ${r.fix?.applied ? (r.fix.fix_success ? '成功' : '失败') : '—'} | ${r.fix?.applied ? (r.fix.regression ? '有' : '无') : '—'} | ${r.fix?.applied ? r.fix.fix_ms : '—'} |`),
+  '', `- 真实板注入汇总：${run.metrics.external.detected}/${run.metrics.external.n} 规则级命中（${run.metrics.external.recall_rule_pct}%）；target 级 ${run.metrics.external.recall_target_pct}%；golden fix ${run.metrics.external.fix.success}/${run.metrics.external.fix.detected}，回归 ${run.metrics.external.fix.regression_count}。`,
   '', '## 跨板探针（ldo_mcu_5v，不计入主 20）', '', '| id | 类 | 命中 |', '|---|---|---|', ...run.probes.map((r) => `| ${r.id} | ${r.rule} | ${r.detection.hitRule ? '是' : '否'}（target ${r.detection.hitTarget ? '是' : '否'}） |`),
   '', '## 外部基线板（只读复制后跑 gates）', '', ...run.external.map((e) => e.status === 'missing' ? `- ${e.board}: 尚未出现（skipped）` : `- ${e.board}: G2=${e.g2} fail=${e.fail.length} undetermined=${e.undetermined.length}`),
   '', '## 限制', '', ...run.metrics.notes.map((n) => `- ${n}`), ''

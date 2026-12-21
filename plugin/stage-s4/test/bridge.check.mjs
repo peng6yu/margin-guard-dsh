@@ -24,7 +24,7 @@ import path from 'node:path'
 import { cliInfo, withProject, invoke, validateFile, getNetlist, listSessions } from '../lib/bridge.js'
 
 const REF_SOURCE_ROOT = process.env.S4_REF_ROOT || '/tmp/s4-ref'
-const SOURCE_PROJECT = '/home/peng/Documents/LCEDA-Pro/projects/MGBoard'
+const SOURCE_PROJECT = process.env.S4_REF_PROJECT || path.join(os.homedir(), 'Documents', 'LCEDA-Pro', 'projects', 'MGBoard')
 
 /** Materialise a private copy of the reference project; returns its paths. */
 function prepareProject() {

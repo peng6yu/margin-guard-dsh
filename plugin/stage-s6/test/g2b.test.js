@@ -52,7 +52,10 @@ test('G2.B real defect: removing the output cap of U2 fails count/decoupling for
 
 test('G2.B missing dc_bias_curve -> undetermined (never silently treated as nominal)', async () => {
   const rep = await run((s) => {
-    delete s.parts.find((p) => p.desig === 'C3').params.dc_bias_curve
+    const c3 = s.parts.find((p) => p.desig === 'C3')
+    delete c3.params.dc_bias_curve
+    // 库内 C15850 已有真实曲线；换成一个库里没有的料号，确保 spec 与库都缺曲线
+    c3.lcsc = 'C9999999'
   })
   const it = findItem(rep, 'G2.B.U2.OUT')
   assert.equal(it.verdict, 'undetermined')

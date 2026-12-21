@@ -100,17 +100,19 @@ export function selectSpec(ws) {
 }
 
 function resolveData(ws, options) {
-  const explicit = { partsDir: options.partsDir, prices: options.prices, fab: options.fab }
+  const explicit = { partsDir: options.partsDir, prices: options.prices, fab: options.fab, pcbPrice: options.pcbPrice }
   const wsParts = join(ws, 'data', 'parts')
   const wsPrices = join(ws, 'data', 'prices', 'cny-latest.json')
   const wsFab = join(ws, 'data', 'fab', 'capability.json')
-  let partsDir, pricesPath, fabPath
+  const wsPcbPrice = join(ws, 'data', 'fab', 'pcb-price.json')
+  let partsDir, pricesPath, fabPath, pcbPricePath
   if (options.dataDir) {
     const d = resolve(String(options.dataDir))
     if (!dirExists(d)) throw new GatesError('DATA_DIR_NOT_FOUND', '数据目录不存在: ' + d, { dataDir: d })
     partsDir = explicit.partsDir ? resolve(String(explicit.partsDir)) : join(d, 'parts')
     pricesPath = explicit.prices ? resolve(String(explicit.prices)) : join(d, 'prices', 'cny-latest.json')
     fabPath = explicit.fab ? resolve(String(explicit.fab)) : join(d, 'fab', 'capability.json')
+    pcbPricePath = explicit.pcbPrice ? resolve(String(explicit.pcbPrice)) : join(d, 'fab', 'pcb-price.json')
   } else {
     let wsHints = 0
     try { wsHints = dirExists(wsParts) ? readdirSync(wsParts).length : 0 } catch { wsHints = 0 }
@@ -120,14 +122,17 @@ function resolveData(ws, options) {
       : (fileExists(wsPrices) ? wsPrices : join(DEFAULT_DATA_DIR, 'prices', 'cny-latest.json'))
     fabPath = explicit.fab ? resolve(String(explicit.fab))
       : (fileExists(wsFab) ? wsFab : join(DEFAULT_DATA_DIR, 'fab', 'capability.json'))
+    pcbPricePath = explicit.pcbPrice ? resolve(String(explicit.pcbPrice))
+      : (fileExists(wsPcbPrice) ? wsPcbPrice : join(DEFAULT_DATA_DIR, 'fab', 'pcb-price.json'))
   }
-  return { partsDir, pricesPath, fabPath }
+  return { partsDir, pricesPath, fabPath, pcbPricePath }
 }
 
 function readDataForWs(ws, specSelection, options) {
-  const { partsDir, pricesPath, fabPath } = resolveData(ws, options)
+  const { partsDir, pricesPath, fabPath, pcbPricePath } = resolveData(ws, options)
   const prices = readJson(pricesPath)
   const fab = readJson(fabPath)
+  const pcbPrice = readJson(pcbPricePath)
   const libCache = new Map()
   const lib = (lcsc) => {
     if (!lcsc || typeof lcsc !== 'string') return null
@@ -148,7 +153,7 @@ function readDataForWs(ws, specSelection, options) {
   return {
     ws, spec: specSelection.spec, specVersion: specSelection.specVersion,
     specSelection, options,
-    dataDirs: { partsDir, pricesPath, fabPath },
+    dataDirs: { partsDir, pricesPath, fabPath, pcbPricePath },
     files: {
       spec: pathForEvidence(specSelection.path, ws),
       s4: pathForEvidence(s4Path, ws),
@@ -160,6 +165,8 @@ function readDataForWs(ws, specSelection, options) {
     pricesRel: pathForEvidence(pricesPath, ws),
     fab: { ok: fab.ok, value: fab.value, path: fabPath, error: fab.error },
     fabRel: pathForEvidence(fabPath, ws),
+    pcbPrice: { ok: pcbPrice.ok, value: pcbPrice.value, path: pcbPricePath, error: pcbPrice.error },
+    pcbPriceRel: pathForEvidence(pcbPricePath, ws),
     s4: { ok: s4.ok, value: s4.value, error: s4.error, path: s4Path },
     s5: { ok: s5.ok, value: s5.value, error: s5.error, path: s5Path },
     routes: { ok: routes.ok, value: routes.value, error: routes.error, path: routesPath },

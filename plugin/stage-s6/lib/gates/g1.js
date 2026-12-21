@@ -315,8 +315,77 @@ function typeLabel(req) {
   return String(req.type || req.check || '?')
 }
 
+// G1.sheet 跨页归属：每个器件必须声明所属页（parts[].sheet）且该页在 sheets[] 中、
+// 该页 instances 列出它；页 instances 不得引用不存在的器件；多页板上的跨页网络必须标 scope=global
+// （数据契约：跨页靠网络名连接，local 网络不得跨页）。
+function sheetItem(ctx, ev) {
+  const spec = ctx.spec
+  const parts = Array.isArray(spec.parts) ? spec.parts : []
+  const sheets = Array.isArray(spec.sheets) ? spec.sheets : null
+  const nets = Array.isArray(spec.nets) ? spec.nets : []
+  const title = '跨页归属（器件↔页绑定、跨页网络标 global）'
+  if (!parts.length) {
+    return item('G1.sheet', title, 'undetermined', 'spec.parts 为空，无法核对跨页归属', [ev])
+  }
+  if (!sheets || !sheets.length) {
+    return item('G1.sheet', title, 'undetermined',
+      'spec.sheets 缺失或为空：板上有 ' + parts.length + ' 个器件却没有页定义，无法核对跨页归属（数据契约要求 sheets[] 显式必填）', [ev])
+  }
+  const problems = []
+  const sheetNames = new Set()
+  const sheetInstances = new Map()
+  sheets.forEach((sh, i) => {
+    if (!isObj(sh) || !sh.name) { problems.push('sheets[' + i + '] 缺少 name'); return }
+    if (sheetNames.has(sh.name)) problems.push('页名重复：' + sh.name)
+    sheetNames.add(sh.name)
+    sheetInstances.set(sh.name, new Set((Array.isArray(sh.instances) ? sh.instances : []).map(String)))
+  })
+  const partByDesig = new Map(parts.filter(isObj).map((p) => [p.desig, p]))
+  for (const p of parts) {
+    if (!isObj(p) || !p.desig) continue
+    if (!p.sheet) { problems.push(p.desig + ' 未声明 sheet（无法归属到页）'); continue }
+    if (!sheetNames.has(p.sheet)) { problems.push(p.desig + ' 的 sheet=' + p.sheet + ' 不在 sheets[] 中'); continue }
+    if (!sheetInstances.get(p.sheet).has(String(p.desig))) {
+      problems.push(p.desig + ' 未列入页 ' + p.sheet + ' 的 instances')
+    }
+  }
+  for (const [shName, insts] of sheetInstances) {
+    for (const d of insts) {
+      if (!partByDesig.has(d)) problems.push('页 ' + shName + ' 的 instances 引用了不存在的器件 ' + d)
+    }
+  }
+  let crossChecked = 0
+  if (sheetNames.size > 1) {
+    const sheetOf = new Map(parts.filter(isObj).map((p) => [p.desig, p.sheet]))
+    for (const net of nets) {
+      if (!isObj(net) || !net.name) continue
+      const pages = new Set()
+      for (const m of Array.isArray(net.members) ? net.members : []) {
+        if (!isObj(m) || !m.desig) continue
+        const sh = sheetOf.get(m.desig)
+        if (sh) pages.add(sh)
+      }
+      if (pages.size > 1) {
+        crossChecked += 1
+        if (String(net.scope || '').toLowerCase() !== 'global') {
+          problems.push('网络 ' + net.name + ' 跨页（' + [...pages].sort().join('+') + '）但 scope 不是 global')
+        }
+      }
+    }
+  }
+  const measured = { sheets: sheetNames.size, parts: parts.length, cross_sheet_nets: crossChecked, problems: problems.length }
+  if (problems.length) {
+    return item('G1.sheet', title, 'fail',
+      '发现 ' + problems.length + ' 个跨页归属问题：' + problems.slice(0, 12).join('; ') + (problems.length > 12 ? ' …' : ''), [ev], { measured })
+  }
+  return item('G1.sheet', title, 'pass',
+    '已核对 ' + parts.length + ' 个器件归属 ' + sheetNames.size + ' 页' +
+      (sheetNames.size > 1 ? '，' + crossChecked + ' 条跨页网络均标 global' : '（单页板，无跨页网络）'),
+    [ev], { measured })
+}
+
 export function runG1(ctx) {
   const ev = { file: ctx.files.spec }
-  const items = [pinCoverageItem(ctx, ev), ...blockItems(ctx, ev)]
+  const items = [pinCoverageItem(ctx, ev), sheetItem(ctx, ev), ...blockItems(ctx, ev)]
   return makeGate('G1', '功能正确', items)
 }

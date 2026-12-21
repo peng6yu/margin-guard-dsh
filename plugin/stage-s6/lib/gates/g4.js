@@ -1,5 +1,5 @@
 // G4 成本：BOM 按价格快照最新阶梯计价，Σ(单价×数量) ≤ 验收上限。
-import { isObj, isNum, item, makeGate, round, idPart } from '../util.js'
+import { isObj, isNum, isNonEmptyString, item, makeGate, round, idPart } from '../util.js'
 
 function ladderUnitPrice(ladder, qty) {
   if (!Array.isArray(ladder) || !ladder.length) return null
@@ -15,6 +15,45 @@ function ladderUnitPrice(ladder, qty) {
   }
   if (!pick) pick = rows[0]
   return { cny: Number(pick.cny), from: pick.from, to: pick.to ?? null }
+}
+// 板面积：spec.pcb.board 的宽高（unit: mil | mm | cm | in）换算为 cm²。
+const MM_PER_UNIT = { mil: 0.0254, mm: 1, cm: 10, in: 25.4, inch: 25.4 }
+function boardAreaCm2(spec) {
+  const pcb = isObj(spec.pcb) ? spec.pcb : null
+  const board = pcb && isObj(pcb.board) ? pcb.board : null
+  if (!board) return { ok: false, reason: 'spec.pcb.board 缺失' }
+  const unit = String(board.unit || '').trim().toLowerCase()
+  const factor = MM_PER_UNIT[unit]
+  if (!factor) return { ok: false, reason: 'spec.pcb.board.unit=' + JSON.stringify(board.unit) + ' 无法换算为 mm（支持 mil/mm/cm/in）' }
+  const w = typeof board.width === 'string' ? Number(board.width) : board.width
+  const h = typeof board.height === 'string' ? Number(board.height) : board.height
+  if (!isNum(w) || !isNum(h) || w <= 0 || h <= 0) {
+    return { ok: false, reason: 'spec.pcb.board 宽高无效（width=' + JSON.stringify(board.width) + ', height=' + JSON.stringify(board.height) + '）' }
+  }
+  const widthMm = round(w * factor, 6)
+  const heightMm = round(h * factor, 6)
+  const areaCm2 = round((w * factor) * (h * factor) / 100, 6)
+  return { ok: true, area_cm2: areaCm2, width_mm: widthMm, height_mm: heightMm, unit, width_raw: w, height_raw: h }
+}
+// 板面积单价：读 data/fab/pcb-price.json；口径不明或缺失 → ok:false（调用方记 undetermined）。
+function readPcbPrice(ctx) {
+  const src = ctx.pcbPrice
+  if (!src || !src.ok || !isObj(src.value)) {
+    return { ok: false, reason: 'pcb-price.json 缺失或无法解析（' + ((src && src.error) || (src && src.path) || 'data/fab/pcb-price.json') + '）' }
+  }
+  const v = src.value
+  const unit = String(v.unit || '').trim().toLowerCase()
+  const price = v.price_cny_per_cm2
+  if (unit !== 'cny_per_cm2') return { ok: false, reason: '单价口径不明：unit=' + JSON.stringify(v.unit) + '（需要 cny_per_cm2）' }
+  if (!isNum(price) || price <= 0) return { ok: false, reason: 'price_cny_per_cm2 缺失或无效：' + JSON.stringify(v.price_cny_per_cm2) }
+  if (v.currency !== 'CNY') return { ok: false, reason: 'currency=' + JSON.stringify(v.currency) + ' 不是 CNY' }
+  const s = isObj(v.source) ? v.source : null
+  if (!s || !isNonEmptyString(s.url) || !isNonEmptyString(s.quote)) {
+    return { ok: false, reason: 'source.url / source.quote 缺失，单价无公开报价来源，不采用' }
+  }
+  const fetchedAt = isNonEmptyString(s.fetched_at) ? s.fetched_at : (isNonEmptyString(v.fetched_at) ? v.fetched_at : null)
+  if (!fetchedAt) return { ok: false, reason: 'source.fetched_at / fetched_at 缺失，无法确认报价时效' }
+  return { ok: true, price_cny_per_cm2: price, currency: v.currency, unit, fetched_at: fetchedAt, source: s, vendor: v.vendor || null, derivation: v.derivation || null }
 }
 export function runG4(ctx) {
   const spec = ctx.spec
@@ -37,6 +76,27 @@ export function runG4(ctx) {
       'BOM 成本上限 ' + maxRaw + '（currency=' + (g4.currency || 'CNY') + '）',
       [{ file: ctx.files.spec, quote: 'acceptance.G4.bom_total_max=' + maxRaw }],
       { measured: { bom_total_max: maxRaw } }))
+  }
+  // 板面积（spec.pcb.board）与面积单价（data/fab/pcb-price.json）——缺失/口径不明一律 undetermined，不默认 0
+  const area = boardAreaCm2(spec)
+  if (area.ok) {
+    items.push(item('G4.area', '板面积由 spec.pcb.board 换算', 'pass',
+      '板面 ' + area.width_raw + '×' + area.height_raw + ' ' + area.unit + ' = ' + area.width_mm + '×' + area.height_mm + ' mm = ' + area.area_cm2 + ' cm²',
+      [{ file: ctx.files.spec, quote: 'pcb.board=' + JSON.stringify(spec.pcb.board) }],
+      { measured: { width_mm: area.width_mm, height_mm: area.height_mm, area_cm2: area.area_cm2, unit: area.unit } }))
+  } else {
+    items.push(item('G4.area', '板面积由 spec.pcb.board 换算', 'undetermined',
+      area.reason + '，无法计算板面积成本', [{ file: ctx.files.spec }]))
+  }
+  const unitPrice = readPcbPrice(ctx)
+  if (unitPrice.ok) {
+    items.push(item('G4.pcb_price', '板面积单价来自公开报价数据', 'pass',
+      '单价 ' + unitPrice.price_cny_per_cm2 + ' ' + unitPrice.currency + '/cm²（' + (unitPrice.vendor || 'vendor?') + '，来源 ' + unitPrice.source.url + '，fetch ' + unitPrice.fetched_at + '）' + (unitPrice.derivation ? '；推导：' + unitPrice.derivation : ''),
+      [{ file: ctx.pcbPriceRel, quote: unitPrice.source.quote }, { file: ctx.pricesRel }],
+      { measured: { price_cny_per_cm2: unitPrice.price_cny_per_cm2, unit: unitPrice.unit, currency: unitPrice.currency, fetched_at: unitPrice.fetched_at, source_url: unitPrice.source.url } }))
+  } else {
+    items.push(item('G4.pcb_price', '板面积单价来自公开报价数据', 'undetermined',
+      '板面积单价不可用：' + unitPrice.reason + '（不默认 0）', [{ file: ctx.pcbPriceRel || 'data/fab/pcb-price.json' }]))
   }
   if (!ctx.prices.ok) {
     items.push(item('G4.prices', '价格快照可用', 'undetermined',
@@ -95,13 +155,20 @@ export function runG4(ctx) {
   }
   total = round(total, 4)
   lines.sort((a, b) => b.line_cny - a.line_cny)
+  const areaCost = area.ok && unitPrice.ok ? round(area.area_cm2 * unitPrice.price_cny_per_cm2, 4) : null
+  const grandTotal = areaCost === null ? null : round(total + areaCost, 4)
   const measured = {
     lines: lines.length,
-    total_cny: total,
+    bom_cny: total,
+    area_cm2: area.ok ? area.area_cm2 : null,
+    unit_price_cny_per_cm2: unitPrice.ok ? unitPrice.price_cny_per_cm2 : null,
+    area_cost_cny: areaCost,
+    total_cny: grandTotal === null ? total : grandTotal,
     bom_total_max: maxTotal,
     unpriced: unpriced.length,
     currency: (isObj(pv) && pv.currency) || 'CNY',
     fetched_at: fetchedAt || null,
+    area_source: unitPrice.ok ? unitPrice.source.url : null,
   }
   if (unpriced.length || noTier.length) {
     const problems = [...unpriced, ...noTier]
@@ -110,17 +177,25 @@ export function runG4(ctx) {
       [{ file: ctx.pricesRel }, { file: ctx.files.spec }], { measured: { ...measured, known_partial_total_cny: total } }))
     return makeGate('G4', '成本', items, { params: { bom_total_max: maxTotal } })
   }
-  const detail = 'BOM 共 ' + lines.length + ' 个 lcsc / ' + parts.length + ' 个器件，按快照 ' + (fetchedAt || '?') + ' 阶梯计价合计 ' + total + ' ' + (measured.currency)
-  if (maxTotal === null) {
-    items.push(item('G4.bom', 'BOM 成本 ≤ 上限', 'undetermined',
-      detail + '，但验收上限缺失/无效，无法判定', [{ file: ctx.pricesRel }, { file: ctx.files.spec }], { measured }))
-  } else if (total <= maxTotal + 1e-9) {
-    items.push(item('G4.bom', 'BOM 成本 ≤ 上限', 'pass',
-      detail + ' ≤ 上限 ' + maxTotal, [{ file: ctx.pricesRel }, { file: ctx.files.spec }], { measured }))
+  const detail = 'BOM 共 ' + lines.length + ' 个 lcsc / ' + parts.length + ' 个器件，按快照 ' + (fetchedAt || '?') + ' 阶梯计价合计 ' + total + ' ' + measured.currency
+  if (!area.ok || !unitPrice.ok) {
+    const why = [!area.ok ? '板面积：' + area.reason : null, !unitPrice.ok ? '板面积单价：' + unitPrice.reason : null].filter(Boolean).join('；')
+    items.push(item('G4.bom', '总成本（BOM + 板面积）≤ 上限', 'undetermined',
+      detail + '，但板面积成本无法确定（' + why + '），不默认 0，无法判定总成本',
+      [{ file: ctx.pcbPriceRel || 'data/fab/pcb-price.json' }, { file: ctx.pricesRel }, { file: ctx.files.spec }], { measured: { ...measured, known_partial_total_cny: total } }))
   } else {
-    items.push(item('G4.bom', 'BOM 成本 ≤ 上限', 'fail',
-      detail + ' > 上限 ' + maxTotal + '（超出 ' + round(total - maxTotal, 4) + '）',
-      [{ file: ctx.pricesRel }, { file: ctx.files.spec }], { measured }))
+    const totalDetail = detail + ' + 板面积成本 ' + area.area_cm2 + ' cm² × ' + unitPrice.price_cny_per_cm2 + ' CNY/cm² = ' + areaCost + ' ' + measured.currency + '，总成本 ' + grandTotal + ' ' + measured.currency
+    if (maxTotal === null) {
+      items.push(item('G4.bom', '总成本（BOM + 板面积）≤ 上限', 'undetermined',
+        totalDetail + '，但验收上限缺失/无效，无法判定', [{ file: ctx.pcbPriceRel }, { file: ctx.pricesRel }, { file: ctx.files.spec }], { measured }))
+    } else if (grandTotal <= maxTotal + 1e-9) {
+      items.push(item('G4.bom', '总成本（BOM + 板面积）≤ 上限', 'pass',
+        totalDetail + ' ≤ 上限 ' + maxTotal, [{ file: ctx.pcbPriceRel }, { file: ctx.pricesRel }, { file: ctx.files.spec }], { measured }))
+    } else {
+      items.push(item('G4.bom', '总成本（BOM + 板面积）≤ 上限', 'fail',
+        totalDetail + ' > 上限 ' + maxTotal + '（超出 ' + round(grandTotal - maxTotal, 4) + '）',
+        [{ file: ctx.pcbPriceRel }, { file: ctx.pricesRel }, { file: ctx.files.spec }], { measured }))
+    }
   }
   // optional: only when a block declares cost_candidates / alternatives
   const blocks = isObj(spec.blocks) ? spec.blocks : null

@@ -46,7 +46,7 @@ export function baselineSpec() {
     },
     parts: [
       {
-        desig: 'U1', lcsc: 'C6186',
+        desig: 'U1', sheet: 'main', lcsc: 'C6186',
         pins: { VIN: { number: 1, kind: 'power' }, VOUT: { number: 2, kind: 'power' } },
         params: {
           vout_initial_accuracy_pct: { value: 1.5, unit: '%', source: S },
@@ -56,7 +56,7 @@ export function baselineSpec() {
         },
       },
       {
-        desig: 'U2', lcsc: 'C2877863',
+        desig: 'U2', sheet: 'main', lcsc: 'C2877863',
         pins: { IN: { number: 1, kind: 'power' }, GND: { number: 2, kind: 'ground' }, EN: { number: 3, kind: 'io' }, NC: { number: 4, kind: 'nc' }, OUT: { number: 5, kind: 'power' } },
         params: {
           vout_accuracy_over_temp_pct: { value: 1.0, unit: '%', source: S },
@@ -64,9 +64,9 @@ export function baselineSpec() {
           load_reg_pct: { value: 0.2, unit: '%', source: S },
         },
       },
-      { desig: 'U3', lcsc: 'C2977777', pins: { VCC: { kind: 'power' }, V3: { kind: 'power' } } },
+      { desig: 'U3', sheet: 'main', lcsc: 'C2977777', pins: { VCC: { kind: 'power' }, V3: { kind: 'power' } } },
       {
-        desig: 'CIN', lcsc: 'C15850',
+        desig: 'CIN', sheet: 'main', lcsc: 'C15850',
         pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } },
         params: {
           capacitance: { value: 10e-6, unit: 'F', source: S }, voltage_rating: { value: 25, unit: 'V', source: S },
@@ -74,7 +74,7 @@ export function baselineSpec() {
         },
       },
       {
-        desig: 'C1', lcsc: 'C14663',
+        desig: 'C1', sheet: 'main', lcsc: 'C14663',
         pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } },
         params: {
           capacitance: { value: 100e-9, unit: 'F', source: S }, voltage_rating: { value: 50, unit: 'V', source: S },
@@ -82,7 +82,7 @@ export function baselineSpec() {
         },
       },
       {
-        desig: 'C2', lcsc: 'C15850',
+        desig: 'C2', sheet: 'main', lcsc: 'C15850',
         pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } },
         params: {
           capacitance: { value: 10e-6, unit: 'F', source: S }, voltage_rating: { value: 25, unit: 'V', source: S },
@@ -90,7 +90,7 @@ export function baselineSpec() {
         },
       },
       {
-        desig: 'C3', lcsc: 'C15850',
+        desig: 'C3', sheet: 'main', lcsc: 'C15850',
         pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } },
         params: {
           capacitance: { value: 10e-6, unit: 'F', source: S }, voltage_rating: { value: 25, unit: 'V', source: S },
@@ -98,6 +98,7 @@ export function baselineSpec() {
         },
       },
     ],
+    sheets: [{ name: 'main', title: '主图（S6 测试基线）', instances: ['U1', 'U2', 'U3', 'CIN', 'C1', 'C2', 'C3'] }],
     nets: [
       { name: 'GND', members: [{ desig: 'U2', pin: 'GND' }, { desig: 'CIN', pin: '2' }, { desig: 'C1', pin: '2' }, { desig: 'C2', pin: '2' }, { desig: 'C3', pin: '2' }] },
       { name: '5V', members: [{ desig: 'U1', pin: 'VIN' }, { desig: 'CIN', pin: '1' }] },

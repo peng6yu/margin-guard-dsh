@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { makeWorkspace, cleanup, gateOf, findItem, REPO_ROOT } from './helpers/fixture.js'
+import { makeWorkspace, writeWorkspace, cleanup, gateOf, findItem, REPO_ROOT } from './helpers/fixture.js'
 import { runGates } from '../lib/index.js'
 
 // Independent reference calculation of the BOM cost (same ladder rule: last tier with from <= qty, else first tier).
@@ -21,6 +21,16 @@ function expectedTotal(spec) {
   return Math.round(total * 1e6) / 1e6
 }
 
+
+// Independent reference calculation of board area cost (spec.pcb.board -> cm² × data/fab/pcb-price.json unit price).
+function areaCost(spec) {
+  const price = JSON.parse(readFileSync(join(REPO_ROOT, 'data', 'fab', 'pcb-price.json'), 'utf8'))
+  const b = spec.pcb.board
+  const mm = { mil: 0.0254, mm: 1, cm: 10, in: 25.4 }[String(b.unit).toLowerCase()]
+  if (!mm) throw new Error('unsupported unit ' + b.unit)
+  const areaCm2 = Math.round(b.width * mm * b.height * mm / 100 * 1e6) / 1e6
+  return Math.round(areaCm2 * price.price_cny_per_cm2 * 1e4) / 1e4
+}
 async function run(specEdit, opts = {}) {
   const ws = makeWorkspace({ spec: specEdit, ...opts })
   try { return await runGates(ws, { write: false }) } finally { cleanup(ws) }
@@ -41,10 +51,18 @@ test('G4 baseline: BOM total equals independent ladder pricing and passes budget
     const bom = findItem(rep, 'G4.bom')
     assert.equal(bom.verdict, 'pass', bom.detail)
     assert.equal(bom.measured.lines, 5, 'U1,U2,U3,C1,CIN/C2/C3 -> 5 lcsc')
-    assert.ok(Math.abs(bom.measured.total_cny - expectedTotal(spec)) < 1e-6, String(bom.measured.total_cny) + ' vs ' + expectedTotal(spec))
+    assert.ok(Math.abs(bom.measured.bom_cny - expectedTotal(spec)) < 1e-6, String(bom.measured.bom_cny) + ' vs ' + expectedTotal(spec))
+    assert.equal(bom.measured.area_cm2, 5.16128, '1000×800 mil = 25.4×20.32 mm = 5.16128 cm²')
+    assert.equal(bom.measured.unit_price_cny_per_cm2, 0.04)
+    assert.equal(bom.measured.area_cost_cny, areaCost(spec))
+    assert.ok(Math.abs(bom.measured.total_cny - (expectedTotal(spec) + areaCost(spec))) < 1e-3, String(bom.measured.total_cny) + ' vs ' + (expectedTotal(spec) + areaCost(spec)))
     assert.ok(bom.measured.total_cny > 5 && bom.measured.total_cny < 30, String(bom.measured.total_cny))
     assert.equal(bom.measured.currency, 'CNY')
     assert.match(bom.detail, /5 个 lcsc \/ 7 个器件/)
+    assert.match(bom.detail, /板面积成本/)
+    assert.equal(findItem(rep, 'G4.area').verdict, 'pass')
+    assert.equal(findItem(rep, 'G4.area').measured.area_cm2, 5.16128)
+    assert.equal(findItem(rep, 'G4.pcb_price').verdict, 'pass', findItem(rep, 'G4.pcb_price').detail)
   } finally { cleanup(ws) }
 })
 
@@ -101,8 +119,9 @@ test('G4 ladder tier: custom ladder switches price at qty 2 and total tracks it'
   }, { prices: (p) => { p.parts.C6186.ladder = [{ from: 1, to: 1, cny: 10 }, { from: 2, to: null, cny: 4 }] } })
   const bom = findItem(rep, 'G4.bom')
   assert.equal(bom.verdict, 'pass', bom.detail)
-  const base = expectedTotal(makeWorkspaceSpec())
-  // baseline total uses repo price 1.2297 for U1; custom run: 2*4=8 instead of 1.2297 + 0? Replace: expected = base - 1.2297 + 8
+  const baseSpec = makeWorkspaceSpec()
+  const base = expectedTotal(baseSpec) + areaCost(baseSpec)
+  // baseline total uses repo price 1.2297 for U1; custom run: 2*4=8 instead of 1.2297
   assert.ok(Math.abs(bom.measured.total_cny - (base - 1.2297 + 8)) < 1e-3, String(bom.measured.total_cny) + ' expected ' + (base - 1.2297 + 8))
   assert.ok(bom.detail.includes('8'), 'contains new qty-2 price line')
 })
@@ -140,4 +159,104 @@ test('G4 missing price file -> G4.prices/G4.bom undetermined, gate undetermined'
     assert.equal(findItem(rep, 'G4.prices').verdict, 'undetermined')
     assert.equal(findItem(rep, 'G4.bom').verdict, 'undetermined')
   } finally { cleanup(ws); cleanup(dataDir) }
+})
+
+// ------------------------- board area cost (2026-12-21) -------------------------
+test('G4 area unit conversion: mm and mil specs give the same area and cost', async () => {
+  const repMm = await run((s) => { s.pcb.board = { width: 40.64, height: 30.48, unit: 'mm', layers: 2, thickness_mm: 1.6 } })
+  const repMil = await run((s) => { s.pcb.board = { width: 1600, height: 1200, unit: 'mil', layers: 2, thickness_mm: 1.6 } })
+  const aMm = findItem(repMm, 'G4.area')
+  const aMil = findItem(repMil, 'G4.area')
+  assert.equal(aMm.verdict, 'pass')
+  assert.equal(aMm.measured.area_cm2, 12.387072)
+  assert.equal(aMil.measured.area_cm2, 12.387072)
+  assert.equal(aMm.measured.width_mm, 40.64)
+  assert.equal(aMil.measured.height_mm, 30.48)
+  assert.equal(findItem(repMil, 'G4.bom').measured.area_cost_cny, 0.4955)
+})
+
+test('G4 missing pcb.board -> G4.area / G4.bom undetermined (never default 0)', async () => {
+  const rep = await run((s) => { delete s.pcb.board })
+  const area = findItem(rep, 'G4.area')
+  assert.equal(area.verdict, 'undetermined')
+  assert.match(area.detail, /spec.pcb.board 缺失/)
+  const bom = findItem(rep, 'G4.bom')
+  assert.equal(bom.verdict, 'undetermined')
+  assert.match(bom.detail, /不默认 0/)
+  assert.equal(gateOf(rep, 'G4').verdict, 'undetermined')
+})
+
+test('G4 pcb.board unknown unit -> G4.area undetermined', async () => {
+  const rep = await run((s) => { s.pcb.board.unit = 'furlong' })
+  const area = findItem(rep, 'G4.area')
+  assert.equal(area.verdict, 'undetermined')
+  assert.match(area.detail, /无法换算/)
+  assert.equal(findItem(rep, 'G4.bom').verdict, 'undetermined')
+})
+
+// build a temp dataDir (parts + prices + fab) with pcb-price.json edited/removed
+async function runWithPcbPrice(edit) {
+  const ws = makeWorkspace({})
+  const dataDir = join(ws, 'data-custom')
+  try {
+    const { mkdirSync, cpSync, writeFileSync, rmSync } = await import('node:fs')
+    mkdirSync(join(dataDir, 'parts'), { recursive: true })
+    cpSync(join(REPO_ROOT, 'data', 'parts'), join(dataDir, 'parts'), { recursive: true })
+    mkdirSync(join(dataDir, 'prices'), { recursive: true })
+    cpSync(join(REPO_ROOT, 'data', 'prices', 'cny-latest.json'), join(dataDir, 'prices', 'cny-latest.json'))
+    mkdirSync(join(dataDir, 'fab'), { recursive: true })
+    cpSync(join(REPO_ROOT, 'data', 'fab', 'capability.json'), join(dataDir, 'fab', 'capability.json'))
+    const price = JSON.parse(readFileSync(join(REPO_ROOT, 'data', 'fab', 'pcb-price.json'), 'utf8'))
+    const res = edit(price)
+    if (res !== 'DELETE') writeFileSync(join(dataDir, 'fab', 'pcb-price.json'), JSON.stringify(price, null, 2))
+    return await runGates(ws, { write: false, dataDir })
+  } finally { cleanup(ws) }
+}
+
+test('G4 missing pcb-price.json -> G4.pcb_price / G4.bom undetermined, gate undetermined', async () => {
+  const rep = await runWithPcbPrice(() => 'DELETE')
+  assert.equal(findItem(rep, 'G4.area').verdict, 'pass', 'area itself is known')
+  const pp = findItem(rep, 'G4.pcb_price')
+  assert.equal(pp.verdict, 'undetermined')
+  const bom = findItem(rep, 'G4.bom')
+  assert.equal(bom.verdict, 'undetermined')
+  assert.match(bom.detail, /不默认 0/)
+  assert.equal(gateOf(rep, 'G4').verdict, 'undetermined')
+})
+
+test('G4 pcb-price unclear unit / missing source / missing fetched_at -> undetermined, not 0', async () => {
+  for (const [label, edit] of [
+    ['unit', (p) => { p.unit = 'cny_per_board' }],
+    ['source', (p) => { delete p.source }],
+    ['quote', (p) => { delete p.source.quote }],
+    ['fetched_at', (p) => { delete p.source.fetched_at; delete p.fetched_at }],
+    ['currency', (p) => { p.currency = 'USD' }],
+    ['price', (p) => { p.price_cny_per_cm2 = -1 }],
+  ]) {
+    const rep = await runWithPcbPrice(edit)
+    const pp = findItem(rep, 'G4.pcb_price')
+    assert.equal(pp.verdict, 'undetermined', label + ': ' + pp.detail)
+    assert.equal(findItem(rep, 'G4.bom').verdict, 'undetermined', label)
+    assert.equal(gateOf(rep, 'G4').verdict, 'undetermined', label)
+  }
+})
+
+test('G4 area cost counts toward budget: exact boundary passes, 0.01 below fails', async () => {
+  const ws = makeWorkspace({})
+  try {
+    const spec = JSON.parse(readFileSync(join(ws, 'board', 'spec', 'v1.json'), 'utf8'))
+    const total = Math.round((expectedTotal(spec) + areaCost(spec)) * 1e4) / 1e4
+    // exact boundary
+    writeWorkspace(ws, { spec(s) { s.acceptance.G4.bom_total_max = total } })
+    let rep = await runGates(ws, { write: false })
+    assert.equal(findItem(rep, 'G4.bom').verdict, 'pass', findItem(rep, 'G4.bom').detail)
+    // tiny shortfall -> fail (area cost is what pushes it over)
+    writeWorkspace(ws, { spec(s) { s.acceptance.G4.bom_total_max = Math.round((total - 0.01) * 1e4) / 1e4 } })
+    rep = await runGates(ws, { write: false })
+    const bom = findItem(rep, 'G4.bom')
+    assert.equal(bom.verdict, 'fail', bom.detail)
+    assert.equal(gateOf(rep, 'G4').verdict, 'fail')
+    assert.ok(bom.measured.total_cny > bom.measured.bom_total_max)
+    assert.ok(bom.measured.bom_cny <= bom.measured.bom_total_max, 'BOM alone would still fit; area cost pushes it over')
+  } finally { cleanup(ws) }
 })

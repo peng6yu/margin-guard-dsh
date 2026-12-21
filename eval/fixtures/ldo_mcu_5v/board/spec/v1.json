@@ -54,7 +54,8 @@
         "source": {
           "type": "user_stated",
           "note": "eval fixture 5V input"
-        }
+        },
+        "iout_max": 0.3
       },
       "3V3": {
         "kind": "regulator",
@@ -67,7 +68,8 @@
         "source": {
           "type": "linear_regulator",
           "note": "eval fixture"
-        }
+        },
+        "iout_max": 0.2
       }
     },
     "constraints": []
@@ -490,7 +492,7 @@
           "snapshot": "fixtures/F-CAP-4U7@2026-12-21"
         },
         "capacitance": {
-          "value": 0.0000047,
+          "value": 4.7e-06,
           "unit": "F",
           "source": "datasheet",
           "detail": {
@@ -551,7 +553,7 @@
           "snapshot": "fixtures/F-CAP-1U@2026-12-21"
         },
         "capacitance": {
-          "value": 0.000001,
+          "value": 1e-06,
           "unit": "F",
           "source": "datasheet",
           "detail": {
@@ -643,7 +645,7 @@
       "derating": 0.8,
       "cap_voltage_derating": 0.5,
       "min_capacitors": 1,
-      "min_effective_capacitance_f": 1e-7,
+      "min_effective_capacitance_f": 1e-07,
       "items": [
         {
           "id": "G2.rail",
