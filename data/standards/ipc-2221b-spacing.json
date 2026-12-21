@@ -1,0 +1,68 @@
+{
+  "standard": "IPC-2221B",
+  "title": "Generic Standard on Printed Board Design",
+  "table": "Table 6-1 Electrical Conductor Spacing (minimum spacing between conductors by voltage between them, DC or AC peak)",
+  "unit": "mm",
+  "fetched_at": "2026-12-21",
+  "columns": {
+    "B1": "内层导体（internal conductors）",
+    "B2": "外层导体，无涂覆，海拔 ≤ 3050 m（external, uncoated, sea level to 3050 m）",
+    "B3": "外层导体，无涂覆，海拔 > 3050 m（external, uncoated, over 3050 m）",
+    "B4": "外层导体，永久聚合物涂覆，任意海拔（external, permanent polymer coating, any elevation）",
+    "A5": "外层导体，组装后保形涂覆，任意海拔（external, conformal coating over assembly, any elevation）",
+    "A6": "外层元件引脚/端接，无涂覆，海拔 ≤ 3050 m（external component lead/termination, uncoated, sea level to 3050 m）",
+    "A7": "外层元件引脚/端接，保形涂覆，任意海拔（external component lead/termination, with conformal coating, any elevation）"
+  },
+  "notes": [
+    "阻焊（solder resist）不算 B2/B3 的涂覆。",
+    "电压落在两档之间（如 15.5 V）归上一档（下一档的下限）。",
+    "> 500 V：间距 = 301–500 V 档的值 + (V − 500) × 每伏增量（mm/V）。",
+    "IPC-2221 是印制板的功能间距；市电/安规隔离用 IEC 60664-1 / IEC 62368-1 的爬电与电气间隙。",
+    "IPC-2221C（2023-12）修订了本表（如 B2 31–150 V 由 0.6 改 0.64 mm、B4 0.13/0.4/0.8 改 0.3/0.8/1.6 mm、增加第 8 列），本项目锁定 IPC-2221B，不混用。"
+  ],
+  "bands": [
+    { "v_min": 0, "v_max": 15, "B1": 0.05, "B2": 0.1, "B3": 0.1, "B4": 0.05, "A5": 0.13, "A6": 0.13, "A7": 0.13 },
+    { "v_min": 16, "v_max": 30, "B1": 0.05, "B2": 0.1, "B3": 0.1, "B4": 0.05, "A5": 0.13, "A6": 0.25, "A7": 0.13 },
+    { "v_min": 31, "v_max": 50, "B1": 0.1, "B2": 0.6, "B3": 0.6, "B4": 0.13, "A5": 0.13, "A6": 0.4, "A7": 0.13 },
+    { "v_min": 51, "v_max": 100, "B1": 0.1, "B2": 0.6, "B3": 1.5, "B4": 0.13, "A5": 0.13, "A6": 0.5, "A7": 0.13 },
+    { "v_min": 101, "v_max": 150, "B1": 0.2, "B2": 0.6, "B3": 3.2, "B4": 0.4, "A5": 0.4, "A6": 0.8, "A7": 0.4 },
+    { "v_min": 151, "v_max": 170, "B1": 0.2, "B2": 1.25, "B3": 3.2, "B4": 0.4, "A5": 0.4, "A6": 0.8, "A7": 0.4 },
+    { "v_min": 171, "v_max": 250, "B1": 0.2, "B2": 1.25, "B3": 6.4, "B4": 0.4, "A5": 0.4, "A6": 0.8, "A7": 0.4 },
+    { "v_min": 251, "v_max": 300, "B1": 0.2, "B2": 1.25, "B3": 12.5, "B4": 0.4, "A5": 0.4, "A6": 0.8, "A7": 0.8 },
+    { "v_min": 301, "v_max": 500, "B1": 0.25, "B2": 2.5, "B3": 12.5, "B4": 0.8, "A5": 0.8, "A6": 1.5, "A7": 0.8 }
+  ],
+  "above_500_slope_mm_per_v": {
+    "B1": 0.0025,
+    "B2": 0.005,
+    "B3": 0.025,
+    "B4": 0.00305,
+    "A5": 0.00305,
+    "A6": 0.00305,
+    "A7": 0.00305
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/antibyte/AuraGo/5301e2308487fe2bf583fed927c09a40737e1062/documentation/ecalc-sources/conductors/ipc2221b_conductor_spacing.md",
+      "what": "IPC-2221B Table 6-1 的逐格转录（B1–A7 七列 + >500 V 每伏增量），附 4 条二手来源与交叉核对记录",
+      "accessed": "2026-12-21",
+      "note": "其交叉核对：来源 1 与 2 在 70 格中 69 格一致，仅 B2 251–300 V 有 2.5 vs 1.25 的分歧，采 1.25（来源 3 与 IPC-2221C 支持 1.25）。"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenPCB-app/OpenPCB/0b25fe328458e9d84794baa5942e38dda20fb8e8/src/shared/drc/ipc2221-spacing.ts",
+      "what": "B1/B2/B4 三列与 >500 V 斜率的独立实现（取自 KiCad 8 panel_electrical_spacing_ipc2221.cpp 与 smpspowersupply.com 两处转录）",
+      "accessed": "2026-12-21",
+      "note": "与本表 B1/B2/B4 逐档一致；同时记录了 IPC-2221C 的差异。"
+    },
+    {
+      "url": "https://resources.altium.com/p/using-an-ipc-2221-calculator-for-high-voltage-design",
+      "what": "AuraGo 转录的一手核对来源（Table 6-1 图片，B1–A7 图例）",
+      "accessed": "2026-12-21（AuraGo 记录为 2026-11-02 读图）"
+    },
+    {
+      "url": "https://philipmcgaw.com/creepage-and-clearance/",
+      "what": "AuraGo 转录的一手核对来源（IPC-2221B Conductor spacing requirements 表）",
+      "accessed": "2026-12-21（AuraGo 记录为 2026-11-02 读）"
+    }
+  ],
+  "provenance": "IPC-2221B 原文为付费标准，本项目未取得原文；本表是二手转录（两处独立转录逐档核对一致），锁定 B 版。"
+}

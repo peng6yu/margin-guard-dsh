@@ -915,9 +915,12 @@ export function planRoutes(input = {}) {
   if (rules.legacy === true) return planRoutesLegacy(input)
   const cell = Number(rules.cellMil) > 0 ? Number(rules.cellMil) : DEFAULT_CELL_MIL
   const clearance = Number(rules.clearanceMil) >= 0 ? Number(rules.clearanceMil) : DEFAULT_CLEARANCE_MIL
-  const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers.slice(0, 2) : [1, 2]
+  // 2026-12-21 T1：多层板——rules.layers 给几层就按几层布（如 [1,15,16,2]）。
+  // 只收 2 层会静默把内层丢掉，4 层板的 A* 就退化成两层。top/bottom 仍指两个外层：
+  // 焊盘只在外层，单层直走/候选形状只试外层；内层只经多层 A*（换层过孔）使用。
+  const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers : [1, 2]
   const top = layers[0]
-  const bottom = layers.length > 1 ? layers[1] : layers[0]
+  const bottom = layers[layers.length - 1]
 
   const list = (pads ?? []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
   const box = routingBox(outline, list)
@@ -1090,8 +1093,10 @@ export function planRoutes(input = {}) {
     const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
     const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
     const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}) }
-    // 端点只有顶层 SMD 焊盘才需要「从顶层打孔下到底层」；通孔('both')两面直通、底层焊盘本来就在底层。
-    const needsVia = (p) => (p.layer === 2 ? false : p.layer === 'both' ? false : true)
+    // 端点焊盘不在所走层上才需要过孔：顶层 SMD 走底层要打孔、底层 SMD 走顶层要打孔；
+    // 通孔('both')两面直通。内层只经多层 A* 的换层过孔使用，单层直走只试外层。
+    const padLayerOf = (p) => (p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1)
+    const needsVia = (p, layer) => { const pl = padLayerOf(p); return pl !== 'both' && pl !== layer }
     // 0) 直线直达：轴对齐或恰好 45°、零冲突时一条段走完（不绕网格，也不产生端头小台阶）。
     const ddx = b.x - a.x
     const ddy = b.y - a.y
@@ -1115,9 +1120,9 @@ export function planRoutes(input = {}) {
       if (path && path.segments.length) {
         const segs = path.segments.map((s) => ({ ...s, layer: s.layer ?? layer }))
         let vias = []
-        if (layer === bottom) {
-          if (needsVia(edge.from)) vias.push({ x: a.x, y: a.y })
-          if (needsVia(edge.to)) vias.push({ x: b.x, y: b.y })
+        if (layer !== top) {
+          if (needsVia(edge.from, layer)) vias.push({ x: a.x, y: a.y })
+          if (needsVia(edge.to, layer)) vias.push({ x: b.x, y: b.y })
           if (vias.some((v) => !viaOkAt(v.x, v.y))) continue
         }
         return { segs, vias, kind: 'astar45' }
@@ -1140,8 +1145,8 @@ export function planRoutes(input = {}) {
         const entry = {
           segs: cand.shape.map((s) => ({ layer, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 })),
           vias: layer === top ? [] : [
-            ...(needsVia(edge.from) ? [{ x: a.x, y: a.y }] : []),
-            ...(needsVia(edge.to) ? [{ x: b.x, y: b.y }] : []),
+            ...(needsVia(edge.from, layer) ? [{ x: a.x, y: a.y }] : []),
+            ...(needsVia(edge.to, layer) ? [{ x: b.x, y: b.y }] : []),
           ],
           kind: cand.kind,
         }
@@ -1379,9 +1384,10 @@ export function planRoutes(input = {}) {
 export function planRoutesLegacy({ pads, outline, rules = {} } = {}) {
   const cell = Number(rules.cellMil) > 0 ? Number(rules.cellMil) : LEGACY_CELL_MIL
   const clearance = Number(rules.clearanceMil) >= 0 ? Number(rules.clearanceMil) : LEGACY_CLEARANCE_MIL
-  const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers.slice(0, 2) : [1, 2]
+  // 2026-12-21 T1：同 planRoutes——layers 全收；外层候选仍只试 top/bottom，内层经多层 A* 兜底。
+  const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers : [1, 2]
   const top = layers[0]
-  const bottom = layers.length > 1 ? layers[1] : layers[0]
+  const bottom = layers[layers.length - 1]
 
   const list = (pads ?? []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
   // 边界用 routingBox：板框包不住焊盘时放大成并集，而不是把器件判成"板外"。

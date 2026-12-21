@@ -39,7 +39,7 @@
       "min_current_path_a": 0.5,
       "derating_factor": 0.6,
       "selection_rule": "稳压器额定输出电流 >= 该轨负载电流 / 0.6（负载 <= 60% 额定）；库外器件在 D7.parts[].min_rating_a 写最低额定",
-      "thermal_note": "线性稳压器耗散 P=(Vin−Vout)×Iout；器件 θJA 入库后按 Tj = Ta + P·θJA <= 125°C 核算（不是热仿真）"
+      "thermal_note": "线性稳压器耗散 P=(Vin−Vout)×Iout；器件 θJA 已入 4 颗库内 LDO（theta_ja），G2 规则 D 按 Tj = Ta + P·θJA <= 125°C 核算（Ta 取 constraints.thermal.ambient_c，默认 25°C；不是热仿真）"
     },
     "D6": {
       "min_pages": 2

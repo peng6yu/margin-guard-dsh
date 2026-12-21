@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { outlineFromPolyline } from '../lib/pipeline.js'
+import { outlineFromPolyline, copperLayersFor } from '../lib/pipeline.js'
 
 import {
   planRoutes,
@@ -306,4 +306,32 @@ test('planRoutes: 焊盘在板框外（上游摆放偏了）时仍按并集边�
   assert.equal(r.stats.unroutedEdges, 0, JSON.stringify(r.unrouted))
   assert.equal(r.box.source, 'outline+pads')
   assert.ok(r.box.minY <= -231, JSON.stringify(r.box))
+})
+
+test('planRoutes: 四层板——顶层/底层都被墙挡住时走内层（15/16）并打过孔', () => {
+  // 墙同时占满顶层与底层（SMD 墙：layer 1 与 layer 2 各一排），内层空着
+  const wall = []
+  for (let y = -400, i = 0; y <= 400; y += 20, i++) {
+    wall.push(pad(`WTOP_${i}`, 150, y, { w: 30, h: 15, layer: 1 }))
+    wall.push(pad(`WBOT_${i}`, 150, y, { w: 30, h: 15, layer: 2 }))
+  }
+  const pads = [pad('SIG', 0, 0), ...wall, pad('SIG', 300, 0)]
+  const r = planRoutes({
+    pads,
+    outline: { points: [[-100, -300], [-100, 400], [400, 400], [400, -300]] },
+    rules: { layers: [1, 15, 16, 2] },
+  })
+  const sigSegs = r.segments.filter((s) => s.net === 'SIG')
+  assert.equal(r.stats.routedEdges, 1)
+  assert.ok(sigSegs.some((s) => s.layer === 15 || s.layer === 16), '跨墙段应在内层')
+  assert.ok(!sigSegs.some((s) => s.layer === 2), '底层被墙占满，不该有底层段')
+  assert.equal(r.vias.filter((v) => v.net === 'SIG').length, 2)
+})
+
+test('copperLayersFor: 按 spec.pcb.board.layers 推层表，非法回退两层', () => {
+  assert.deepEqual(copperLayersFor({ pcb: { board: { layers: 2 } } }), [1, 2])
+  assert.deepEqual(copperLayersFor({ pcb: { board: { layers: 4 } } }), [1, 15, 16, 2])
+  assert.deepEqual(copperLayersFor({ pcb: { board: { layers: 6 } } }), [1, 15, 16, 17, 18, 2])
+  assert.deepEqual(copperLayersFor({ pcb: { board: { layers: 3 } } }), [1, 2])
+  assert.deepEqual(copperLayersFor({}), [1, 2])
 })

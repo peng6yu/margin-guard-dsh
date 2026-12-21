@@ -119,6 +119,26 @@
         "table": "ELECTRICAL CHARACTERISTICS - Dropout Voltage",
         "quote": "Dropout Voltage (VIN - VOUT) AMS1117-…-3.3/-5.0 ΔVOUT, ΔVREF = 1%, IOUT = 0.8A 1.1 typ / 1.3 max V"
       }
+    },
+    "theta_ja": {
+      "value": 90,
+      "unit": "°C/W",
+      "source": {
+        "file": "data/datasheets/C6186.pdf",
+        "page": 2,
+        "table": "ABSOLUTE MAXIMUM RATINGS — Thermal Resistance",
+        "excerpt": "SOT-223 package φJA= 90°C/W* (* With package soldering to copper area over backside ground plane or internal power plane φJA can vary from 46°C/W to >90°C/W)"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C6186.pdf",
+        "page": 2,
+        "table": "ABSOLUTE MAXIMUM RATINGS — Operating Junction Temperature Range",
+        "excerpt": "Operating Junction Temperature Range Control Section -40°C to 125°C / Power Transistor -40°C to 125°C"
+      }
     }
   },
   "pins": {

@@ -218,6 +218,26 @@
         "table": "Table 4-1 Pin Functions",
         "quote": "EN — Enable pin. Drive EN greater than VHI to turn on the regulator. Drive EN less than VLO to place the LDO in shutdown."
       }
+    },
+    "theta_ja": {
+      "value": 231.1,
+      "unit": "°C/W",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 5,
+        "table": "5.4 Thermal Information — DBV (SOT-23-5) JEDEC 2s2p",
+        "excerpt": "RθJA Junction-to-ambient thermal resistance 231.1 °C/W (JEDEC row; EVM row 100.8)"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C2877863.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics",
+        "excerpt": "at operating temperature range (TJ =–40°C to 125°C)"
+      }
     }
   },
   "pins": {

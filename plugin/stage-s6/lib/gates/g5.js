@@ -1,6 +1,7 @@
 // G5 布线规则：S4 A1–A10 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
 import { isObj, isNum, item, makeGate, idPart, round, pct, parseAmps } from '../util.js'
-import { railsOf, railOfName, railNetName, isGroundRail, isRailLike, netRail, partNets, pinNetSet } from './g2.js'
+import { railsOf, railOfName, railNetName, isGroundRail, isRailLike, netRail, partNets, pinNetSet, railVoltage } from './g2.js'
+import { ipc2221bSpacingMm, ipc2221bTightenedSpacingMm, ipc2221bColumnForLayer, ipc2221bBandOf } from './ipc2221b.js'
 
 const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']
 const IPC_K_EXTERNAL = 0.048
@@ -197,6 +198,83 @@ function thermalConfig(spec, ctx) {
     if (cw && isNum(cw.value) && cw.value > 0) { copperOz = cw.value; copperSource = 'fab capability' }
   }
   return { dT, dTSource, copperOz, copperSource, thicknessMil: copperOz * OZ_TO_MIL }
+}
+
+// IPC-2221B Table 6-1：按规格里 power_tree.rails 给出的电压，核对同层异网走线段的
+// 边到边间距。电源网电压取 railVoltage（vmax，缺省 vout）；地网为 0 V；
+// 规格未给电压的信号网按板上电压范围（max−min）取最坏情况。
+// 标注 spacing_class3 / class3 的轨（项目自定「加严一档」）与其它网的间距按下一档取值。
+function spacingNetsOf(spec) {
+  const rails = railsOf(spec)
+  const volts = new Map()
+  const class3 = new Set()
+  for (const [name, rail] of Object.entries(rails)) {
+    if (!isObj(rail)) continue
+    const net = railNetName(name, rail)
+    if (isGroundRail(name, rail)) { volts.set(net, 0); continue }
+    const v = railVoltage(rail)
+    if (v !== null && Number.isFinite(v)) volts.set(net, Math.abs(v))
+    if (rail.spacing_class3 === true || rail.class3 === true) class3.add(net)
+  }
+  return { volts, class3 }
+}
+
+function spacingCheck(routes, spec) {
+  const { volts, class3 } = spacingNetsOf(spec)
+  const positives = [...volts.values()].filter((v) => v > 0)
+  if (!positives.length) return { error: 'NO_VOLTAGE', volts, class3 }
+  const values = [...volts.values()]
+  const vmax = Math.max(...values)
+  const vmin = Math.min(...values)
+  const range = vmax - vmin
+  const layers = boardLayers(spec) || 2
+  const copperLayers = layers >= 4 ? [1, 15, 16, 2] : [1, 2]
+  const conformal = isObj(spec.pcb) && spec.pcb.conformal_coating === true
+  const segs = segsOf(routes)
+  const byLayer = new Map()
+  for (const s of segs) {
+    const layer = s.layer ?? 1
+    const a = { x1: Number(s.x1), y1: Number(s.y1), x2: Number(s.x2), y2: Number(s.y2), w: Number(s.widthMil), net: s.net }
+    if (![a.x1, a.y1, a.x2, a.y2].every(Number.isFinite)) continue
+    if (!byLayer.has(layer)) byLayer.set(layer, [])
+    byLayer.get(layer).push(a)
+  }
+  const layerOut = []
+  const violations = []
+  let worst = null
+  let totalPairs = 0
+  for (const [layer, arr] of [...byLayer.entries()].sort((a, b) => a[0] - b[0])) {
+    const column = ipc2221bColumnForLayer(layer, copperLayers, { conformalCoating: conformal })
+    let pairs = 0
+    let minMm = Infinity
+    let minPair = null
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        const a = arr[i]
+        const b = arr[j]
+        if (a.net === b.net) continue
+        const edgeMil = Math.max(0, segCenterDist(a, b) - (a.w + b.w) / 2)
+        const edgeMm = edgeMil / MIL_PER_MM
+        const bothKnown = volts.has(a.net) && volts.has(b.net)
+        const diffV = bothKnown ? Math.abs(volts.get(a.net) - volts.get(b.net)) : range
+        const tightened = class3.has(a.net) || class3.has(b.net)
+        const requiredMm = tightened ? ipc2221bTightenedSpacingMm(diffV, column) : ipc2221bSpacingMm(diffV, column)
+        pairs += 1
+        totalPairs += 1
+        const row = { layer, a: a.net, b: b.net, spacing_mm: round(edgeMm, 4), required_mm: requiredMm, diff_v: round(diffV, 3), tightened, column, voltage_known: bothKnown }
+        if (edgeMm < minMm) { minMm = edgeMm; minPair = row }
+        const ratio = requiredMm > 0 ? edgeMm / requiredMm : Infinity
+        if (!worst || ratio < worst.ratio) worst = { ...row, ratio }
+        if (edgeMm < requiredMm - 1e-9) violations.push(row)
+      }
+    }
+    layerOut.push({
+      layer, column, pairs,
+      min_spacing_mm: pairs ? round(minMm, 4) : null,
+      min_pair: minPair,
+    })
+  }
+  return { volts, class3, vmax, vmin, range, layers, copperLayers, conformal, layerOut, violations, worst, totalPairs }
 }
 export function fabCapability(value) {
   if (!isObj(value)) return {}
@@ -430,6 +508,52 @@ export function runG5(ctx) {
   if (!ipcItems) {
     items.push(item('G5.ipc', 'IPC-2221 功率网走线宽度满足载流', 'pass',
       '规格中没有功率网（非地电源网），IPC 线宽检查无适用对象', [{ file: ctx.files.spec }]))
+  }
+  // 4) IPC-2221B Table 6-1 electrical conductor spacing
+  {
+    const checkText = 'IPC-2221B 电气间距（Table 6-1）满足'
+    if (!routes) {
+      items.push(item('G5.spacing', checkText, 'undetermined',
+        '缺少 board/route/routes.json，无法测量同层异网走线段间距', [{ file: ctx.files.routes }]))
+    } else {
+      const sc = spacingCheck(routes, spec)
+      if (sc.error === 'NO_VOLTAGE') {
+        items.push(item('G5.spacing', checkText, 'undetermined',
+          'power_tree.rails 未给出任何正电压轨，无法确定间距档位', [{ file: ctx.files.spec }]))
+      } else if (!sc.totalPairs) {
+        items.push(item('G5.spacing', checkText, 'undetermined',
+          'routes.json 中没有同层异网走线段对，无法测量间距', [{ file: ctx.files.routes }],
+          { measured: { voltage_range_v: sc.range, vmax: sc.vmax, vmin: sc.vmin, pairs: 0 } }))
+      } else {
+        const w = sc.worst
+        const bandText = (v) => {
+          const hit = ipc2221bBandOf(v)
+          return hit ? (hit.band.v_min + '–' + hit.band.v_max + 'V') : ('>' + 500 + 'V')
+        }
+        const measured = {
+          vmax: sc.vmax, vmin: sc.vmin, voltage_range_v: round(sc.range, 3),
+          class3_nets: [...sc.class3],
+          copper_layers: sc.copperLayers, conformal_coating: sc.conformal,
+          pairs: sc.totalPairs, violations: sc.violations.length,
+          layers: sc.layerOut.map((l) => ({ layer: l.layer, column: l.column, pairs: l.pairs, min_spacing_mm: l.min_spacing_mm, required_mm: l.min_pair ? l.min_pair.required_mm : null })),
+          worst: w ? { layer: w.layer, a: w.a, b: w.b, spacing_mm: w.spacing_mm, required_mm: w.required_mm, diff_v: w.diff_v, tightened: w.tightened, column: w.column } : null,
+          basis: '实测 = routes.json 同层异网走线段边到边最小间距；焊盘/过孔间距由 S5 DRC 按板级规则检查',
+        }
+        const ev = [{ file: ctx.files.routes }, { file: ctx.files.spec }]
+        const band = bandText(w.diff_v)
+        const reqText = '要求 ≥ ' + w.required_mm + 'mm（' + w.column + ' 列，ΔV=' + w.diff_v + 'V 档 ' + band + (w.tightened ? '，class3 加严一档' : '') + '）'
+        if (sc.violations.length) {
+          const v0 = sc.violations.slice().sort((a, b) => (a.spacing_mm / a.required_mm) - (b.spacing_mm / b.required_mm))[0]
+          items.push(item('G5.spacing', checkText, 'fail',
+            '间距不足 ' + sc.violations.length + ' 对：层 ' + v0.layer + ' 上 ' + v0.a + '/' + v0.b + ' 间距 ' + v0.spacing_mm + 'mm < ' + reqText,
+            ev, { measured }))
+        } else {
+          items.push(item('G5.spacing', checkText, 'pass',
+            '共 ' + sc.totalPairs + ' 对，最紧：层 ' + w.layer + ' 上 ' + w.a + '/' + w.b + ' 间距 ' + w.spacing_mm + 'mm ≥ ' + reqText + '；板压范围 ' + sc.vmin + '–' + sc.vmax + 'V',
+            ev, { measured }))
+        }
+      }
+    }
   }
   return makeGate('G5', '布线规则', items, {
     params: {

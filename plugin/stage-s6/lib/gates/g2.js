@@ -1119,11 +1119,130 @@ function ruleCItems(ctx) {
   return items
 }
 
+// ------------------------------ 规则 D：结温（算术估算，不是热仿真） ------------------------------
+// Tj = Ta + P·θJA：线性稳压器 P = (Vin_max − Vout) × Iout；
+// 开关稳压器 P = Vout × Iout × (1/η − 1)（η 取器件库 efficiency 参数）。
+// θJA 与 Tj 上限来自器件库（data/parts/<lcsc>.json，带手册出处）；缺数据一律 undetermined。
+const THETA_KEYS = ['theta_ja', 'theta_ja_c_per_w', 'r_theta_ja', 'rθja', 'thermal_resistance_junction_ambient']
+const TJMAX_KEYS = ['tj_max', 't_j_max', 'junction_temp_max', 'max_junction_temp', 'tjmax']
+const EFF_KEYS = ['efficiency', 'efficiency_pct', 'eta']
+export function thermalAmbient(spec) {
+  const c = isObj(spec.constraints) ? spec.constraints : {}
+  const th = isObj(c.thermal) ? (isObj(c.thermal.value) ? c.thermal.value : c.thermal) : null
+  if (th && isNum(th.ambient_c) && th.ambient_c > -50 && th.ambient_c < 200) {
+    return { ta: th.ambient_c, source: 'constraints.thermal.ambient_c' }
+  }
+  return { ta: 25, source: 'default (25 °C)' }
+}
+function paramNumber(entry) {
+  if (!isObj(entry)) return null
+  if (isObj(entry.entry)) entry = entry.entry
+  if (isNum(entry.value)) return entry.value
+  const m = String(entry.value === undefined ? '' : entry.value).trim().match(/-?\d+(\.\d+)?/)
+  return m ? Number(m[0]) : null
+}
+function paramRatio(entry) {
+  if (!isObj(entry)) return null
+  if (isObj(entry.entry)) entry = entry.entry
+  const m = String(entry.value === undefined ? '' : entry.value).trim().match(/-?\d+(\.\d+)?/)
+  if (!m) return null
+  let v = Number(m[0])
+  if (v > 1) v = v / 100
+  return v > 0 && v <= 1 ? v : null
+}
+export function isSwitchingPart(part, lib) {
+  const cat = partCategory(part, lib).toLowerCase()
+  return /buck|dc-?dc|开关|降压|boost|升压|charge.?pump/.test(cat)
+}
+function ruleDItems(ctx) {
+  const spec = ctx.spec
+  const items = []
+  const regRails = regulatorRails(spec)
+  const amb = thermalAmbient(spec)
+  for (const { name, rail } of regRails) {
+    const baseId = 'G2.D.' + name
+    const checkText = '规则 D：稳压器结温 Tj = Ta + P·θJA ≤ 上限（算术估算）'
+    const found = findRegulatorPart(spec, name, rail)
+    const part = found && found.part
+    if (!part) {
+      items.push(item(baseId, checkText, 'undetermined',
+        '未找到轨 ' + name + ' 的稳压器器件（' + (found ? found.how : '未找到') + '）',
+        [{ file: ctx.files.spec }], { rule: 'D', target: name }))
+      continue
+    }
+    const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+    const libPath = part.lcsc ? ctx.libRel(part.lcsc) : null
+    const ev = [{ file: ctx.files.spec }, ...(libPath ? [{ file: libPath }] : [])]
+    const thetaE = libParam(lib, THETA_KEYS) || specParam(part, THETA_KEYS)
+    const tjE = libParam(lib, TJMAX_KEYS) || specParam(part, TJMAX_KEYS)
+    const iout = railLoadCurrent(rail)
+    const vout = parseVolts(rail.vout)
+    const up = isNonEmptyString(rail.vin) ? railOfName(rail.vin, spec) : null
+    const vinMax = up ? railVoltage(up) : null
+    const switching = isSwitchingPart(part, lib)
+    const measured = {
+      topology: switching ? 'switching' : 'linear',
+      ambient_c: amb.ta, ambient_source: amb.source,
+      iout_a: iout ? iout.value : null, vout_v: vout,
+      vin_max_v: switching ? null : vinMax,
+      theta_ja_c_per_w: thetaE ? paramNumber(thetaE) : null,
+      tj_max_c: tjE ? paramNumber(tjE) : 125,
+      tj_max_source: tjE ? 'part.' + tjE.key : 'default (125 °C)',
+    }
+    const theta = paramNumber(thetaE)
+    if (theta === null) {
+      items.push(item(baseId, checkText, 'undetermined',
+        part.desig + '（' + (part.lcsc || '无 lcsc') + '）缺 theta_ja（θJA 未入库）',
+        ev, { rule: 'D', target: name, measured }))
+      continue
+    }
+    if (!iout || vout === null) {
+      items.push(item(baseId, checkText, 'undetermined',
+        part.desig + '：缺轨负载电流或输出电压，无法算 P', ev, { rule: 'D', target: name, measured }))
+      continue
+    }
+    let pW = null
+    let formula = ''
+    if (!switching) {
+      if (vinMax === null) {
+        items.push(item(baseId, checkText, 'undetermined',
+          part.desig + '：找不到上游轨 ' + rail.vin + ' 的电压，无法算 Vin_max', ev, { rule: 'D', target: name, measured }))
+        continue
+      }
+      pW = (vinMax - vout) * iout.value
+      formula = 'P = (Vin_max ' + vinMax + 'V − Vout ' + vout + 'V) × ' + iout.value + 'A = ' + round(pW, 4) + 'W'
+    } else {
+      const effE = libParam(lib, EFF_KEYS) || specParam(part, EFF_KEYS)
+      const eta = paramRatio(effE)
+      measured.efficiency = eta
+      if (eta === null) {
+        items.push(item(baseId, checkText, 'undetermined',
+          part.desig + '：开关稳压器缺 efficiency（η）参数，无法算 P', ev, { rule: 'D', target: name, measured }))
+        continue
+      }
+      pW = vout * iout.value * (1 / eta - 1)
+      formula = 'P = Vout ' + vout + 'V × ' + iout.value + 'A × (1/η ' + eta + ' − 1) = ' + round(pW, 4) + 'W'
+    }
+    const tj = amb.ta + pW * theta
+    const tjMax = measured.tj_max_c
+    measured.p_w = round(pW, 4)
+    measured.tj_c = round(tj, 2)
+    const detail = part.desig + '：' + formula + '；θJA ' + theta + '°C/W；Ta ' + amb.ta + '°C（' + amb.source + '）→ Tj = ' + round(tj, 2) + '°C ' +
+      (tj <= tjMax + EPS ? '≤' : '>') + ' ' + tjMax + '°C（' + measured.tj_max_source + '）'
+    items.push(item(baseId, checkText, tj <= tjMax + EPS ? 'pass' : 'fail', detail, ev, { rule: 'D', target: name, measured }))
+  }
+  if (!regRails.length) {
+    items.push(item('G2.D.regulators', '规则 D：电源树存在稳压轨', 'pass',
+      '电源树没有稳压轨（仅输入/地），无结温需核对', [{ file: ctx.files.spec }], { rule: 'D', target: null }))
+  }
+  return items
+}
+
 export function runG2(ctx) {
   const spec = ctx.spec
   const derating = resolveDerating(spec)
   const capDerate = resolveCapDerating(spec)
-  const items = [...ruleAItems(ctx, derating), ...ruleBItems(ctx), ...ruleCItems(ctx)]
+  const items = [...ruleAItems(ctx, derating), ...ruleBItems(ctx), ...ruleCItems(ctx), ...ruleDItems(ctx)]
   return makeGate('G2', '电气裕量', items, {
     params: {
       derating: derating.value, derating_source: derating.source,

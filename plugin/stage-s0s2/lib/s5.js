@@ -60,7 +60,15 @@ export async function routeS5(workspace, { rules = {}, actor } = {}) {
     return { ok: false, code: 'STAGE_GATE', next: '当前不在 S5；先进入 S5 再布线。' }
   }
 
-  const result = await runS5({ workspace, spec: locked.spec, projectFile, rules })
+  // 2026-12-21 T1：规格 pcb.rules.min_spacing_mil 若给出，就作为 S5 布线的间距规则
+  // （clearanceMil）传给路由器——IPC-2221B 间距 / 项目自定 Class 3 加严档位要靠它落地。
+  const specRules = locked.spec && locked.spec.pcb && locked.spec.pcb.rules && typeof locked.spec.pcb.rules === 'object'
+    ? locked.spec.pcb.rules : {}
+  const effectiveRules = { ...rules }
+  if (effectiveRules.clearanceMil === undefined && Number(specRules.min_spacing_mil) > 0) {
+    effectiveRules.clearanceMil = Number(specRules.min_spacing_mil)
+  }
+  const result = await runS5({ workspace, spec: locked.spec, projectFile, rules: effectiveRules })
   const report = result.report
   report.spec_version = locked.lock.version
   const { writeFileSync } = await import('node:fs')

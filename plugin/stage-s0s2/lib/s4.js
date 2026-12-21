@@ -42,6 +42,42 @@ const __openSch = async (i = 0) => {
 `
 
 /**
+ * 铜层数（2026-12-21 T1 多层板）：把 spec.pcb.board.layers 落成 PCB 文档的铜层数。
+ * 编辑器新建 PCB 默认 2 层；4 层经 pcb_Layer.setTheNumberOfCopperLayers 新增
+ * INNER_1(15) / INNER_2(16)。返回 { requested, before, after, set, layers, stackup, failures }；
+ * 2 层时是只读空操作。层数没落成时 failures 非空，由 buildS4 写进 s4-build.json 供检查。
+ */
+export async function setCopperLayers(sessionId, spec) {
+  const want = Number(spec?.pcb?.board?.layers)
+  if (!Number.isFinite(want) || want < 2) return { requested: null, skipped: true }
+  const code = `${LABEL_PRELUDE}
+const want = ${JSON.stringify(want)}
+const out = { requested: want, before: null, after: null, set: null, stackup: null, layers: [], failures: [] }
+const __num = async () => {
+  try { const r = await eda.pcb_Layer.getTheNumberOfCopperLayers(); return typeof r === 'number' ? r : (r && typeof r.value === 'number' ? r.value : (r && typeof r.data === 'number' ? r.data : null)) } catch (e) { return null }
+}
+const __signals = (arr) => (Array.isArray(arr) ? arr : []).filter((l) => l && (l.type === 'SIGNAL' || l.layerType === 'SIGNAL'))
+const __all = async () => {
+  const r = await eda.pcb_Layer.getAllLayers()
+  return Array.isArray(r) ? r : (r && r.value) || []
+}
+const tab = await eda.dmt_EditorControl.openDocument(pcbs[0].uuid)
+await eda.dmt_EditorControl.waitForDocumentReady(tab)
+await eda.dmt_EditorControl.activateDocument(tab)
+out.before = await __num()
+if (out.before !== want) {
+  try { out.set = await eda.pcb_Layer.setTheNumberOfCopperLayers(want) } catch (e) { out.failures.push('set:' + String((e && e.message) || e).slice(0, 160)) }
+  try { await eda.pcb_Document.save() } catch (e) { out.failures.push('save:' + String((e && e.message) || e).slice(0, 160)) }
+}
+out.after = await __num()
+const all = await __all()
+out.layers = __signals(all).filter((l) => l.id === 1 || l.id === 2 || (l.id >= 15 && l.id < 15 + Math.max(0, (out.after ?? 0) - 2))).map((l) => ({ id: l.id, name: l.name ?? l.layerName ?? null }))
+try { const st = await eda.pcb_Layer.getStackup(); out.stackup = st && st.value ? st.value : (st ?? null) } catch (e) { out.failures.push('stackup:' + String((e && e.message) || e).slice(0, 160)) }
+return out`
+  return bridge.invoke(sessionId, code, { timeoutMs: 120000 })
+}
+
+/**
  * spec.nets -> {'U1.3': 'VIN'}，与 S5 的 pinNetMap 同语义。
  * P1：成员是引脚名（spec 契约），落成编辑器里的脚号（libgeo Pin Number），
  * 一个名字可展开成多个脚（J1.VBUS -> A4B9 / B4A9），故复用 project.expandPinNets。
@@ -248,8 +284,19 @@ export async function buildS4(workspace, { actor } = {}) {
 
   // 文件生成只落了图形；连接关系要在编辑器里打成网络标签，否则网表是空的。
   try {
-    const labeled = await bridge.withProject(built.projectFile, (sessionId) => labelNets(sessionId, spec))
-    meta.nets = labeled?.value ?? labeled ?? null
+    const labeled = await bridge.withProject(built.projectFile, async (sessionId) => {
+      const r = await labelNets(sessionId, spec)
+      let pcbLayers = null
+      try {
+        pcbLayers = await setCopperLayers(sessionId, spec)
+      } catch (e) {
+        pcbLayers = { error: String((e && e.message) || e).slice(0, 200) }
+      }
+      return { ...(r || {}), pcb_layers: pcbLayers ?? null }
+    })
+    const { pcb_layers, ...nets } = labeled || {}
+    meta.nets = nets
+    meta.pcb_layers = pcb_layers ?? null
   } catch (error) {
     meta.nets = { error: String((error && error.message) || error).slice(0, 200) }
   }

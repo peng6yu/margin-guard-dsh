@@ -21,6 +21,22 @@ export const GERBER_DIR = 'gerber'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const invoke = bridge.invoke
 
+/** 内层编号（lceda-pro 的 ELayerCode）：15=INNER_1、16=INNER_2 … 46=INNER_32。 */
+export const INNER_LAYER_BASE = 15
+
+/**
+ * 从锁定 spec 的 `pcb.board.layers` 推出布线层表（2026-12-21 T1 多层板）：
+ * 2 层 → [1,2]；4 层 → [1,15,16,2]；6 层 → [1,15,16,17,18,2]。
+ * 只认 2–32 的偶数；缺省/非法回退 [1,2]（与既有行为一致）。
+ */
+export function copperLayersFor(spec) {
+  const n = Number(spec?.pcb?.board?.layers)
+  if (!Number.isFinite(n) || n < 2 || n > 32 || Math.floor(n) !== n || n % 2 !== 0) return [1, 2]
+  const inners = []
+  for (let i = 0; i < n - 2; i++) inners.push(INNER_LAYER_BASE + i)
+  return [1, ...inners, 2]
+}
+
 /** 打开文档 + 等就绪 + 取三类名单，几乎是所有脚本的前缀。 */
 export const PRELUDE = `
 const __sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -363,7 +379,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
       pads,
       outline,
       rules: {
-        layers: Array.isArray(rules.layers) && rules.layers.length ? rules.layers : [1, 2],
+        layers: Array.isArray(rules.layers) && rules.layers.length ? rules.layers : copperLayersFor(spec),
         clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL,
         // trackMil 不设默认值：设了就会把 GND/电源的加宽也压成同一个宽度。
         ...(Number(rules.trackMil) > 0 ? { trackMil: Number(rules.trackMil) } : {}),
@@ -403,4 +419,4 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
   return { ok: report.ok, report, dir: outDir, routesFile: join(outDir, ROUTES_FILE) }
 }
 
-export default { runS5, labelAndImport, readGeometry, applyRoutes, drcAfterSave, exportFabrication, padsForPlan, pinNetMap, outlineFromPolyline }
+export default { runS5, labelAndImport, readGeometry, applyRoutes, drcAfterSave, exportFabrication, padsForPlan, pinNetMap, outlineFromPolyline, copperLayersFor }
