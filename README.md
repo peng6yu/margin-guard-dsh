@@ -36,7 +36,7 @@ npm start
 
 - `fetch-dsh.sh` 会校验 `DSH_SOURCE` 的版本必须等于 `0.2.2-rc.5`；版本不符请换同版本安装或让脚本从 npm 安装（`scripts/fetch-dsh.sh:14`）。**npm 回退路径尚未实测成功**：2026-12-21 测试中下载到 1.5G/2019 个包后 `npm error code ECONNRESET` 并回滚（约 15 分钟）；优先用 `DSH_SOURCE`。
 - 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线：**621 项 / 616 pass / 5 skip / 0 fail（有 X 显示口径；无 X 显示时 615 pass / 6 skip，见下表）**（S0–S3 326、S4 86、S5 38、S6 167、外部导入产物复算 4；约 100 s）。
-- 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会因临时目录路径长度失败；`TMPDIR=/tmp npm test` 全绿。
+- 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会失败——`plugin/stage-s0s2/lib/domain/guidance.js:9-23` 的 `findRoot` 从 cwd 向上 5 层找 `board/`，仓库内临时目录会找到仓库根的 `board/`，把普通临时工作区误判为 MarginGuard 工作区；`TMPDIR=/tmp npm test` 全绿。
 - `bootstrap.sh` 初始化 `DSH_HOME`（默认仓库内 `.dsh-home/`，可用 `MARGINGUARD_DSH_HOME` 覆盖），并重放全部改造步骤；反代部署时把外部 Host 写入 `MARGINGUARD_TRUSTED_HOSTS`（`scripts/start.sh:13-14`）。
 - 模型接入：`scripts/configure-provider.mjs` 只在用户层缺失时写入 `bench/profile/cordis.patch.yml` 的 `opendesign` provider（baseURL `https://amr-link.open-design.ai/v1`，`apiKeyEnv: OPENDESIGN_API_KEY`，默认模型 `deepseek-v4.1-flash-1214`；含 claude-haiku-5.5 / glm-5.3-flash / glm-5.4 / gpt-6-luna / kimi-k2.7-code / minimax-m4 / deepseek-v4.1-flash）；用户层已存在且没有 opendesign 时**拒绝覆盖**并打印手动步骤（exit 1）。也可在首次启动后于 设置→模型 手动新增供应商。dsh 默认 provider 是 `deepseek-official`（`DEEPSEEK_API_KEY`），只设 `OPENDESIGN_API_KEY` 不会自动出现 opendesign 模型。`bench/run.mjs` 在全新机器无需 web 用户层，回退使用 `bench/profile/cordis.patch.yml`。
 
@@ -47,7 +47,7 @@ npm start
 | `npm run bootstrap` | 初始化并改造 profile（链插件、写 bundle 行、裁剪预设、替换品牌资源） |
 | `npm run check` | 不启动服务检查组合（被去掉的能力不可见、品牌行在、预设无残留） |
 | `npm start` | 启动 Web UI，固定 3099 端口；端口占用或未 bootstrap 直接拒绝 |
-| `npm test` | 全部插件单测（node:test；2026-12-21 实测 **621 tests / 615 pass / 6 skip / 0 fail（无 X 显示；有 X 显示时 S5 DRC 用例实跑为 616 pass / 5 skip）**：S0–S3 326、S4 86（81 pass/5 skip）、S5 38（含 S5 DRC 实跑 1）、S6 167（含 S7 selfprove 21、解空间搜索 5）、外部导入产物复算 4；S6 分文件：gates 11、g1 22、g2a 11、g2b 12、g2c 24、g3 12、g4 16、g5 15、g6 18、search 5、selfprove 21） |
+| `npm test` | 全部插件单测（node:test；2026-12-21 实测 **621 tests / 615 pass / 6 skip / 0 fail（无 X 显示；有 X 显示时 S5 DRC 用例实跑为 616 pass / 5 skip，实测记录见 `docs/evidence/s5-drc-x-display-run.md`）**：S0–S3 326、S4 86（81 pass/5 skip）、S5 38（含 S5 DRC 实跑 1）、S6 167（含 S7 selfprove 21、解空间搜索 5）、外部导入产物复算 4；S6 分文件：gates 11、g1 22、g2a 11、g2b 12、g2c 24、g3 12、g4 16、g5 15、g6 18、search 5、selfprove 21） |
 | `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |

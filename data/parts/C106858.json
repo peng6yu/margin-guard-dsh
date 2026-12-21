@@ -50,15 +50,15 @@
     "dc_bias_curve": {
       "value": [
         {
-          "v_bias_v": 0.0,
-          "cap_ratio": 1.0
+          "v_bias_v": 0,
+          "cap_ratio": 1
         },
         {
           "v_bias_v": 2.5,
-          "cap_ratio": 1.0
+          "cap_ratio": 1
         },
         {
-          "v_bias_v": 5.0,
+          "v_bias_v": 5,
           "cap_ratio": 0.847914
         },
         {
@@ -66,7 +66,7 @@
           "cap_ratio": 0.660035
         },
         {
-          "v_bias_v": 10.0,
+          "v_bias_v": 10,
           "cap_ratio": 0.500749
         },
         {
@@ -74,7 +74,7 @@
           "cap_ratio": 0.383437
         },
         {
-          "v_bias_v": 15.0,
+          "v_bias_v": 15,
           "cap_ratio": 0.300542
         },
         {
@@ -82,7 +82,7 @@
           "cap_ratio": 0.243169
         },
         {
-          "v_bias_v": 20.0,
+          "v_bias_v": 20,
           "cap_ratio": 0.202466
         },
         {
@@ -90,7 +90,7 @@
           "cap_ratio": 0.173431
         },
         {
-          "v_bias_v": 25.0,
+          "v_bias_v": 25,
           "cap_ratio": 0.152123
         }
       ],
@@ -102,7 +102,8 @@
         "url": "https://yageogroup.com/search/simulation/sim/plot/CC0603KRX7R8BB105",
         "mirror_url": "https://search.kemet.com/sim/plot/CC0603KRX7R8BB105",
         "fetched_at": "2026-12-21T06:42:00Z",
-        "note": "cap_ratio = 1 + ΔC%/100，共 11 点（0V 至额定电压）。原始 2.5V 点 ΔC=+0.0686%（cap_ratio=1.000686 > 1）因 parseDcBiasCurve 只接受 cap_ratio≤1，按物理上限 1.0 记录（归一化约 0.0686%），原始值见 excerpt；其余点未改动。 原始 JSON 见 evidence/yageo_plot_CC0603KRX7R8BB105.json。"
+        "note": "cap_ratio = 1 + ΔC%/100，共 11 点（0V 至额定电压）。原始 2.5V 点 ΔC=+0.0686%（cap_ratio=1.000686 > 1）因 parseDcBiasCurve 只接受 cap_ratio≤1，按物理上限 1.0 记录（归一化约 0.0686%），原始值见 excerpt；其余点未改动。 原始 JSON 见 data/datasheets/curves/C106858_yageo_plot_CC0603KRX7R8BB105.json。",
+        "snapshot": "data/datasheets/curves/C106858_yageo_plot_CC0603KRX7R8BB105.json"
       }
     }
   },

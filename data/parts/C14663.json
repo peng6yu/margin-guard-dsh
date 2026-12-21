@@ -6,7 +6,7 @@
   "datasheet_file": "data/datasheets/C14663.pdf",
   "parameters": {
     "capacitance": {
-      "value": 1e-07,
+      "value": 1e-7,
       "unit": "F",
       "source": {
         "doc": "YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)",
@@ -16,7 +16,7 @@
       }
     },
     "voltage_rating": {
-      "value": 50.0,
+      "value": 50,
       "unit": "V",
       "source": {
         "doc": "YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)",
@@ -26,7 +26,7 @@
       }
     },
     "tolerance": {
-      "value": 10.0,
+      "value": 10,
       "unit": "%",
       "source": {
         "doc": "YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)",
@@ -38,47 +38,47 @@
     "dc_bias_curve": {
       "value": [
         {
-          "v_bias_v": 0.0,
-          "cap_ratio": 1.0
+          "v_bias_v": 0,
+          "cap_ratio": 1
         },
         {
-          "v_bias_v": 5.0,
-          "cap_ratio": 1.0
+          "v_bias_v": 5,
+          "cap_ratio": 1
         },
         {
-          "v_bias_v": 10.0,
+          "v_bias_v": 10,
           "cap_ratio": 0.975408
         },
         {
-          "v_bias_v": 15.0,
+          "v_bias_v": 15,
           "cap_ratio": 0.904509
         },
         {
-          "v_bias_v": 20.0,
+          "v_bias_v": 20,
           "cap_ratio": 0.812729
         },
         {
-          "v_bias_v": 25.0,
+          "v_bias_v": 25,
           "cap_ratio": 0.713015
         },
         {
-          "v_bias_v": 30.0,
+          "v_bias_v": 30,
           "cap_ratio": 0.61674
         },
         {
-          "v_bias_v": 35.0,
+          "v_bias_v": 35,
           "cap_ratio": 0.53126
         },
         {
-          "v_bias_v": 40.0,
+          "v_bias_v": 40,
           "cap_ratio": 0.459484
         },
         {
-          "v_bias_v": 45.0,
+          "v_bias_v": 45,
           "cap_ratio": 0.402108
         },
         {
-          "v_bias_v": 50.0,
+          "v_bias_v": 50,
           "cap_ratio": 0.354285
         }
       ],
@@ -90,7 +90,8 @@
         "url": "https://yageogroup.com/search/simulation/sim/plot/CC0603KRX7R9BB104",
         "mirror_url": "https://search.kemet.com/sim/plot/CC0603KRX7R9BB104",
         "fetched_at": "2026-12-21T06:42:00Z",
-        "note": "cap_ratio = 1 + ΔC%/100，共 11 点（0V 至额定电压）。原始 5V 点 ΔC=+0.8023%（cap_ratio=1.008023 > 1）因 parseDcBiasCurve 只接受 cap_ratio≤1，按物理上限 1.0 记录（归一化约 0.8023%），原始值见 excerpt；其余点未改动。 原始 JSON 见 evidence/yageo_plot_CC0603KRX7R9BB104.json。"
+        "note": "cap_ratio = 1 + ΔC%/100，共 11 点（0V 至额定电压）。原始 5V 点 ΔC=+0.8023%（cap_ratio=1.008023 > 1）因 parseDcBiasCurve 只接受 cap_ratio≤1，按物理上限 1.0 记录（归一化约 0.8023%），原始值见 excerpt；其余点未改动。 原始 JSON 见 data/datasheets/curves/C14663_yageo_plot_CC0603KRX7R9BB104.json。",
+        "snapshot": "data/datasheets/curves/C14663_yageo_plot_CC0603KRX7R9BB104.json"
       }
     }
   },

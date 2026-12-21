@@ -6,7 +6,7 @@
   "datasheet_file": "data/datasheets/C15850.pdf",
   "parameters": {
     "capacitance": {
-      "value": 1e-05,
+      "value": 0.00001,
       "unit": "F",
       "source": {
         "doc": "SAMSUNG MLCC Catalog, November 2015",
@@ -16,7 +16,7 @@
       }
     },
     "voltage_rating": {
-      "value": 25.0,
+      "value": 25,
       "unit": "V",
       "source": {
         "doc": "SAMSUNG MLCC Catalog, November 2015",
@@ -26,7 +26,7 @@
       }
     },
     "voltage_rating_code_check": {
-      "value": 25.0,
+      "value": 25,
       "unit": "V",
       "source": {
         "doc": "SAMSUNG MLCC Catalog, November 2015",
@@ -36,7 +36,7 @@
       }
     },
     "tolerance": {
-      "value": 10.0,
+      "value": 10,
       "unit": "%",
       "source": {
         "doc": "SAMSUNG MLCC Catalog, November 2015",
@@ -48,8 +48,8 @@
     "dc_bias_curve": {
       "value": [
         {
-          "v_bias_v": 0.0,
-          "cap_ratio": 1.0
+          "v_bias_v": 0,
+          "cap_ratio": 1
         },
         {
           "v_bias_v": 0.05,
@@ -128,7 +128,7 @@
           "cap_ratio": 0.978632
         },
         {
-          "v_bias_v": 1.0,
+          "v_bias_v": 1,
           "cap_ratio": 0.973241
         },
         {
@@ -168,7 +168,7 @@
           "cap_ratio": 0.885452
         },
         {
-          "v_bias_v": 2.0,
+          "v_bias_v": 2,
           "cap_ratio": 0.872752
         },
         {
@@ -248,7 +248,7 @@
           "cap_ratio": 0.615758
         },
         {
-          "v_bias_v": 4.0,
+          "v_bias_v": 4,
           "cap_ratio": 0.605004
         },
         {
@@ -288,7 +288,7 @@
           "cap_ratio": 0.507553
         },
         {
-          "v_bias_v": 5.0,
+          "v_bias_v": 5,
           "cap_ratio": 0.496852
         },
         {
@@ -368,7 +368,7 @@
           "cap_ratio": 0.305571
         },
         {
-          "v_bias_v": 8.0,
+          "v_bias_v": 8,
           "cap_ratio": 0.297115
         },
         {
@@ -408,7 +408,7 @@
           "cap_ratio": 0.233548
         },
         {
-          "v_bias_v": 10.0,
+          "v_bias_v": 10,
           "cap_ratio": 0.225326
         },
         {
@@ -448,7 +448,7 @@
           "cap_ratio": 0.132646
         },
         {
-          "v_bias_v": 16.0,
+          "v_bias_v": 16,
           "cap_ratio": 0.125323
         },
         {
@@ -488,7 +488,7 @@
           "cap_ratio": 0.096959
         },
         {
-          "v_bias_v": 20.0,
+          "v_bias_v": 20,
           "cap_ratio": 0.094562
         },
         {
@@ -528,7 +528,7 @@
           "cap_ratio": 0.075005
         },
         {
-          "v_bias_v": 25.0,
+          "v_bias_v": 25,
           "cap_ratio": 0.072877
         }
       ],
@@ -539,7 +539,9 @@
         "excerpt": "DCBias ΔC%: 0V 0.0000; 5V -50.3148; 10V -73.3923; 15V -85.0357; 20V -90.6782; 25V -92.7123 (121 points, 0~25V)",
         "url": "https://product.samsungsem.com/mlcc/CL21A106KAYNNN.do",
         "fetched_at": "2026-12-21T06:35:00Z",
-        "note": "cap_ratio = 1 + ΔC%/100；曲线 121 点（0~25V，步长约 0.05V/0.2V 混合采样，原始 x/y 在 evidence/samsung_CL21A106KAYNNN_datasheetData.json）。产品页列出 CL21A106KAYNNNE 等包装代码，电气特性相同。"
+        "note": "cap_ratio = 1 + ΔC%/100；曲线 121 点（0~25V，步长约 0.05V/0.2V 混合采样，原始 x/y 在 data/datasheets/curves/C15850_samsung_CL21A106KAYNNN_datasheetData.json）。产品页列出 CL21A106KAYNNNE 等包装代码，电气特性相同。",
+        "snapshot": "data/datasheets/curves/C15850_samsung_CL21A106KAYNNN_datasheetData.json",
+        "page_snapshot": "data/datasheets/curves/C15850_samsung_CL21A106KAYNNN_detail.html"
       }
     }
   },
