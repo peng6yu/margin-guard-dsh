@@ -1,0 +1,186 @@
+{
+  "part": "C2861391",
+  "manufacturer_part": "TLV75710PDRVR",
+  "category": "线性稳压器(ldo)",
+  "manufacturer": "TI(德州仪器)",
+  "package": "WSON-6-EP(2x2)",
+  "datasheet_file": "data/datasheets/C2861391.pdf",
+  "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/tlv757p.pdf",
+  "pdf_path": "https://www.ti.com/cn/lit/ds/symlink/tlv757p.pdf",
+  "parameters": {
+    "output_configuration": {
+      "value": "正极",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Output Configuration",
+        "excerpt": "正极"
+      }
+    },
+    "voltage_supply": {
+      "value": "5.5V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "5.5V"
+      }
+    },
+    "output_voltage": {
+      "value": "1V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Output Voltage",
+        "excerpt": "1V"
+      }
+    },
+    "output_current": {
+      "value": "1A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Output Current",
+        "excerpt": "1A"
+      }
+    },
+    "power_supply_rejection_ratio_psrr": {
+      "value": "45dB@(100kHz)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Power Supply Rejection Ratio (PSRR)",
+        "excerpt": "45dB@(100kHz)"
+      }
+    },
+    "voltage_dropout": {
+      "value": "1.35V@(1A)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Voltage Dropout",
+        "excerpt": "1.35V@(1A)"
+      }
+    },
+    "standby_current": {
+      "value": "33uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "standby current",
+        "excerpt": "33uA"
+      }
+    },
+    "noise": {
+      "value": "71.5uVrms",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Noise",
+        "excerpt": "71.5uVrms"
+      }
+    },
+    "features": {
+      "value": "输入欠压保护；使能控制；输出放电；内置软启动；短路保护；过流保护；热关断",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "输入欠压保护；使能控制；输出放电；内置软启动；短路保护；过流保护；热关断"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃@(Tj)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃@(Tj)"
+      }
+    },
+    "output_type": {
+      "value": "固定",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Output Type",
+        "excerpt": "固定"
+      }
+    },
+    "number_of_outputs": {
+      "value": "1",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2861391（TLV75710PDRVR）",
+        "page": null,
+        "table": "Number of Outputs",
+        "excerpt": "1"
+      }
+    }
+  },
+  "pins": {
+    "EP": {
+      "number": "7"
+    },
+    "IN": {
+      "number": "6"
+    },
+    "NC": {
+      "number": "5,2"
+    },
+    "EN": {
+      "number": "4"
+    },
+    "GND": {
+      "number": "3"
+    },
+    "OUT": {
+      "number": "1"
+    }
+  },
+  "price": {
+    "stock": 124,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 1.8746
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 1.4777
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 1.284
+      },
+      {
+        "from": 500,
+        "to": -1,
+        "cny": 1.1112
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C2861391",
+    "fetched_at": "2026-12-21T16:23:08.238Z"
+  },
+  "datasheet_pulled_at": "2026-12-21T16:24:58.398Z"
+}

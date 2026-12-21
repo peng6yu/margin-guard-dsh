@@ -1,0 +1,188 @@
+{
+  "part": "C2864597",
+  "manufacturer_part": "TPS7A2012PDBVR",
+  "category": "线性稳压器(ldo)",
+  "manufacturer": "TI(德州仪器)",
+  "package": "SOT-23-5",
+  "datasheet_file": "data/datasheets/C2864597.pdf",
+  "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/tps7a20.pdf",
+  "pdf_path": "https://www.ti.com/cn/lit/ds/symlink/tps7a20.pdf",
+  "parameters": {
+    "output_configuration": {
+      "value": "正极",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Output Configuration",
+        "excerpt": "正极"
+      }
+    },
+    "voltage_supply": {
+      "value": "6V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "6V"
+      }
+    },
+    "output_voltage": {
+      "value": "1.2V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Output Voltage",
+        "excerpt": "1.2V"
+      }
+    },
+    "output_current": {
+      "value": "300mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Output Current",
+        "excerpt": "300mA"
+      }
+    },
+    "power_supply_rejection_ratio_psrr": {
+      "value": "65dB@(100kHz)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Power Supply Rejection Ratio (PSRR)",
+        "excerpt": "65dB@(100kHz)"
+      }
+    },
+    "voltage_dropout": {
+      "value": "140mV@(300mA)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Voltage Dropout",
+        "excerpt": "140mV@(300mA)"
+      }
+    },
+    "standby_current": {
+      "value": "8.5uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "standby current",
+        "excerpt": "8.5uA"
+      }
+    },
+    "noise": {
+      "value": "10uVrms",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Noise",
+        "excerpt": "10uVrms"
+      }
+    },
+    "features": {
+      "value": "使能控制；输入欠压保护；内置软启动；过流保护；短路保护；输出放电；热关断",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "使能控制；输入欠压保护；内置软启动；过流保护；短路保护；输出放电；热关断"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃@(Tj)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃@(Tj)"
+      }
+    },
+    "output_type": {
+      "value": "固定",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Output Type",
+        "excerpt": "固定"
+      }
+    },
+    "number_of_outputs": {
+      "value": "1",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2864597（TPS7A2012PDBVR）",
+        "page": null,
+        "table": "Number of Outputs",
+        "excerpt": "1"
+      }
+    }
+  },
+  "pins": {
+    "OUT": {
+      "number": "5"
+    },
+    "N/C": {
+      "number": "4"
+    },
+    "EN": {
+      "number": "3"
+    },
+    "GND": {
+      "number": "2"
+    },
+    "IN": {
+      "number": "1"
+    }
+  },
+  "price": {
+    "stock": 622,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 2.2391
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 1.8261
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 1.6491
+      },
+      {
+        "from": 500,
+        "to": 2995,
+        "cny": 1.4283
+      },
+      {
+        "from": 3000,
+        "to": -1,
+        "cny": 1.3299
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C2864597",
+    "fetched_at": "2026-12-21T16:39:07.019Z"
+  },
+  "datasheet_pulled_at": "2026-12-21T16:42:35.490Z"
+}

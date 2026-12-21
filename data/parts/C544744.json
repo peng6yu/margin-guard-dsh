@@ -1,0 +1,323 @@
+{
+  "part": "C544744",
+  "manufacturer_part": "TLV75525PDRVR",
+  "category": "线性稳压器(ldo)",
+  "manufacturer": "TI(德州仪器)",
+  "package": "WSON-6-EP(2x2)",
+  "datasheet_file": "data/datasheets/C544744.pdf",
+  "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/tlv755p.pdf",
+  "pdf_path": "https://www.ti.com/cn/lit/ds/symlink/tlv755p.pdf",
+  "parameters": {
+    "output_configuration": {
+      "value": "正极",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Output Configuration",
+        "excerpt": "正极"
+      }
+    },
+    "voltage_supply": {
+      "value": "5.5V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "5.5V"
+      }
+    },
+    "output_voltage": {
+      "value": "2.5V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Output Voltage",
+        "excerpt": "2.5V"
+      }
+    },
+    "output_current": {
+      "value": "500mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Output Current",
+        "excerpt": "500mA"
+      }
+    },
+    "power_supply_rejection_ratio_psrr": {
+      "value": "46dB@(100kHz)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Power Supply Rejection Ratio (PSRR)",
+        "excerpt": "46dB@(100kHz)"
+      }
+    },
+    "voltage_dropout": {
+      "value": "300mV@(500mA)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Voltage Dropout",
+        "excerpt": "300mV@(500mA)"
+      }
+    },
+    "standby_current": {
+      "value": "33uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "standby current",
+        "excerpt": "33uA"
+      }
+    },
+    "noise": {
+      "value": "71.5uVrms",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Noise",
+        "excerpt": "71.5uVrms"
+      }
+    },
+    "features": {
+      "value": "内置软启动；输出放电；使能控制；输入欠压保护；短路保护；过流保护；热关断",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "内置软启动；输出放电；使能控制；输入欠压保护；短路保护；过流保护；热关断"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃@(Tj)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃@(Tj)"
+      }
+    },
+    "output_type": {
+      "value": "固定",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Output Type",
+        "excerpt": "固定"
+      }
+    },
+    "number_of_outputs": {
+      "value": "1",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C544744（TLV75525PDRVR）",
+        "page": null,
+        "table": "Number of Outputs",
+        "excerpt": "1"
+      }
+    },
+    "vout": {
+      "value": 2.5,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 20,
+        "table": "8.1.1 Device Nomenclature — Table 8-1",
+        "quote": "xx(x) is the nominal output voltage ... (for example, 28 = 2.8V; 125 = 1.25V)",
+        "note": "型号 TLV75525PDRVR：xx = 25 → 2.5 V"
+      }
+    },
+    "iout_max": {
+      "value": 0.5,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 1,
+        "table": "FEATURES",
+        "quote": "The TLV755P is an ultra-small, low quiescent current, low-dropout regulator (LDO) that sources 500mA"
+      }
+    },
+    "vin_abs_max": {
+      "value": 6,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 4,
+        "table": "5.1 Absolute Maximum Ratings",
+        "quote": "Supply voltage, VIN  −0.3 … 6.0 V"
+      }
+    },
+    "dropout_v": {
+      "value": 0.325,
+      "unit": "V",
+      "condition": "IOUT = 500mA, 2.5V ≤ VOUT < 3.3V, −40°C ≤ TJ ≤ +125°C",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics — Dropout voltage",
+        "quote": "IOUT = 500mA, −40°C ≤ TJ ≤ +125°C, 2.5V ≤ VOUT < 3.3V: 325 mV (max)"
+      }
+    },
+    "theta_ja": {
+      "value": 100.2,
+      "unit": "°C/W",
+      "condition": "DRV (WSON-6) package, JEDEC 2s2p",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 5,
+        "table": "5.4 Thermal Information",
+        "quote": "RθJA Junction-to-ambient thermal resistance (JEDEC row): DYD 92.5 / DQN 168.4 / DBV 231.1 / DRV 100.2 °C/W"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 4,
+        "table": "5.3 Recommended Operating Conditions",
+        "quote": "TJ Junction temperature –40 … 125 °C"
+      }
+    },
+    "vout_initial_accuracy_pct": {
+      "value": 1,
+      "unit": "%",
+      "condition": "−40°C ≤ TJ ≤ +85°C, DBV and DRV package",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Output accuracy",
+        "quote": "Output accuracy −40°C ≤ TJ ≤ +85°C, DBV and DRV package: −1 / 1 %"
+      }
+    },
+    "vout_accuracy_over_temp_pct": {
+      "value": 1.5,
+      "unit": "%",
+      "condition": "VOUT ≥ 1V, −40°C ≤ TJ ≤ +125°C",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Output accuracy",
+        "quote": "Output accuracy VOUT ≥ 1V: −1.5 / 1.5 %"
+      }
+    },
+    "line_reg_pct": {
+      "value": 0.08,
+      "unit": "%",
+      "condition": "VOUT + 0.5V ≤ VIN ≤ 5.5V, VOUT > 1.5V",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Line regulation",
+        "quote": "Line regulation VOUT + 0.5V ≤ VIN ≤ 5.5V, VOUT > 1.5V: 2 mV → 2 mV / 2.5 V = 0.08 %"
+      }
+    },
+    "load_regulation_v_per_a": {
+      "value": 0.044,
+      "unit": "V/A",
+      "condition": "0.1mA ≤ IOUT ≤ 500mA, DRV package",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Load regulation",
+        "quote": "Load regulation DRV package: 0.044 V/A"
+      }
+    },
+    "en_vih_min": {
+      "value": 1,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "VHI EN pin high voltage (enabled): 1 V min"
+      }
+    },
+    "en_vil_max": {
+      "value": 0.3,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "VLO EN pin low voltage (disabled): 0.3 V max"
+      }
+    },
+    "en_active_high": {
+      "value": true,
+      "unit": "",
+      "source": {
+        "file": "data/datasheets/C544744.pdf",
+        "page": 3,
+        "table": "Table 4-1 Pin Functions",
+        "quote": "Enable pin. Drive EN greater than VHI to turn on the regulator."
+      }
+    }
+  },
+  "pins": {
+    "OUT": {
+      "number": "1"
+    },
+    "NC": {
+      "number": "2,5"
+    },
+    "GND": {
+      "number": "3"
+    },
+    "EN": {
+      "number": "4"
+    },
+    "IN": {
+      "number": "6"
+    },
+    "Pad": {
+      "number": "7"
+    }
+  },
+  "price": {
+    "stock": 192,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 1.3894
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 1.0982
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 0.956
+      },
+      {
+        "from": 500,
+        "to": -1,
+        "cny": 0.8292
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C544744",
+    "fetched_at": "2026-12-21T16:05:57.456Z"
+  },
+  "datasheet_pulled_at": "2026-12-21T16:12:42.854Z"
+}

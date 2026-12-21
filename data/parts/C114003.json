@@ -1,0 +1,225 @@
+{
+  "part": "C114003",
+  "manufacturer_part": "SMBJ40A",
+  "category": "静电和浪涌保护(tvs/esd)",
+  "manufacturer": "MDD(辰达半导体)",
+  "package": "DO-214AA(SMB)",
+  "datasheet_file": "data/datasheets/C114003.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/SMBJ40A/115242.html",
+  "pdf_path": "/upload/public/pdf/source/20260330/6DE045970ADFBA5AE032357DAA6F7D8C.pdf",
+  "parameters": {
+    "polarity": {
+      "value": "单向",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Polarity",
+        "excerpt": "单向"
+      }
+    },
+    "reverse_stand_off_voltage_vrwm": {
+      "value": "40V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Reverse Stand-Off Voltage (Vrwm)",
+        "excerpt": "40V"
+      }
+    },
+    "clamping_voltage": {
+      "value": 64.5,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C114003.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics",
+        "quote": "SMBJ40A: VC 64.5 V"
+      }
+    },
+    "peak_pulse_current_ipp": {
+      "value": "9.3A@10/1000us",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Peak Pulse Current (Ipp)",
+        "excerpt": "9.3A@10/1000us"
+      }
+    },
+    "peak_pulse_power_dissipation_ppp": {
+      "value": "600W@10/1000us",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Peak Pulse Power Dissipation (Ppp)",
+        "excerpt": "600W@10/1000us"
+      }
+    },
+    "voltage_breakdown": {
+      "value": "49.1V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Voltage - Breakdown",
+        "excerpt": "49.1V"
+      }
+    },
+    "reverse_leakage_current_ir": {
+      "value": "1uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Reverse Leakage Current (Ir)",
+        "excerpt": "1uA"
+      }
+    },
+    "number_of_channels": {
+      "value": "单路",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Number of Channels",
+        "excerpt": "单路"
+      }
+    },
+    "operating_temperature": {
+      "value": "-65℃~+150℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-65℃~+150℃"
+      }
+    },
+    "level_of_protection": {
+      "value": "-",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "level of protection",
+        "excerpt": "-"
+      }
+    },
+    "type": {
+      "value": "TVS",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Type",
+        "excerpt": "TVS"
+      }
+    },
+    "junction_capacitance": {
+      "value": "-",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C114003（SMBJ40A）",
+        "page": null,
+        "table": "Junction Capacitance",
+        "excerpt": "-"
+      }
+    },
+    "voltage_rating": {
+      "value": 40,
+      "unit": "V",
+      "condition": "VRWM reverse stand-off voltage",
+      "source": {
+        "file": "data/datasheets/C114003.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics",
+        "quote": "SMBJ40A: VRWM 40.0 V, VBR 44.40~49.10 V @IT 1mA, VC 64.5 V, IPP 9.3 A, IR 1 µA"
+      }
+    },
+    "peak_pulse_current": {
+      "value": 9.3,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C114003.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics",
+        "quote": "SMBJ40A: IPP 9.3 A"
+      }
+    },
+    "peak_pulse_power": {
+      "value": 600,
+      "unit": "W",
+      "source": {
+        "file": "data/datasheets/C114003.pdf",
+        "page": 1,
+        "table": "FEATURES",
+        "quote": "Peak Pulse Power: 600 Watts"
+      }
+    },
+    "tj_max": {
+      "value": 150,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C114003.pdf",
+        "page": 1,
+        "table": "Maximum Ratings",
+        "quote": "Operating junction and Storage Temperature Range TJ, TSTG –65 to +150 °C"
+      }
+    }
+  },
+  "pins": {
+    "A": {
+      "number": "2"
+    },
+    "C": {
+      "number": "1"
+    }
+  },
+  "price": {
+    "stock": 1876,
+    "ladder": [
+      {
+        "from": 10,
+        "to": 90,
+        "cny": 0.3117
+      },
+      {
+        "from": 100,
+        "to": 290,
+        "cny": 0.2527
+      },
+      {
+        "from": 300,
+        "to": 2990,
+        "cny": 0.2232
+      },
+      {
+        "from": 3000,
+        "to": 5990,
+        "cny": 0.1716
+      },
+      {
+        "from": 6000,
+        "to": 8990,
+        "cny": 0.1539
+      },
+      {
+        "from": 9000,
+        "to": -10,
+        "cny": 0.1451
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C114003",
+    "fetched_at": "2026-12-21T17:34:59.552Z"
+  },
+  "datasheet_pulled_at": "2026-12-21T17:35:29.226Z"
+}

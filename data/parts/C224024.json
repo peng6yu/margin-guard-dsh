@@ -1,0 +1,249 @@
+{
+  "part": "C224024",
+  "manufacturer_part": "SMBJ7.0A",
+  "category": "静电和浪涌保护(tvs/esd)",
+  "manufacturer": "Littelfuse(美国力特)",
+  "package": "DO-214AA",
+  "datasheet_file": "data/datasheets/C224024.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/SMBJ7.0A/224172.html",
+  "pdf_path": "/upload/public/pdf/source/20250918/1F4D01A109F9E96436584D6D9E812816.pdf",
+  "parameters": {
+    "polarity": {
+      "value": "单向",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Polarity",
+        "excerpt": "单向"
+      }
+    },
+    "reverse_stand_off_voltage_vrwm": {
+      "value": "7V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Reverse Stand-Off Voltage (Vrwm)",
+        "excerpt": "7V"
+      }
+    },
+    "clamping_voltage": {
+      "value": 12,
+      "unit": "V",
+      "condition": "@ Ipp 50.0 A",
+      "source": {
+        "file": "data/datasheets/C224024.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics — SMBJ series (p2 table)",
+        "quote": "SMBJ7.0A ... Maximum Clamping Voltage VC 12.0 ... Maximum Peak Pulse Current Ipp 50.0"
+      }
+    },
+    "peak_pulse_current_ipp": {
+      "value": "50A@10/1000us",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Peak Pulse Current (Ipp)",
+        "excerpt": "50A@10/1000us"
+      }
+    },
+    "peak_pulse_power_dissipation_ppp": {
+      "value": "600W@10/1000us",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Peak Pulse Power Dissipation (Ppp)",
+        "excerpt": "600W@10/1000us"
+      }
+    },
+    "voltage_breakdown": {
+      "value": "8.6V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Voltage - Breakdown",
+        "excerpt": "8.6V"
+      }
+    },
+    "reverse_leakage_current_ir": {
+      "value": "200uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Reverse Leakage Current (Ir)",
+        "excerpt": "200uA"
+      }
+    },
+    "number_of_channels": {
+      "value": "单路",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Number of Channels",
+        "excerpt": "单路"
+      }
+    },
+    "operating_temperature": {
+      "value": "-65℃~+150℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-65℃~+150℃"
+      }
+    },
+    "level_of_protection": {
+      "value": "IEC 61000-4-2",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "level of protection",
+        "excerpt": "IEC 61000-4-2"
+      }
+    },
+    "type": {
+      "value": "TVS",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Type",
+        "excerpt": "TVS"
+      }
+    },
+    "junction_capacitance": {
+      "value": "-",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C224024（SMBJ7.0A）",
+        "page": null,
+        "table": "Junction Capacitance",
+        "excerpt": "-"
+      }
+    },
+    "voltage_rating": {
+      "value": 7,
+      "unit": "V",
+      "condition": "反向关断电压 VRWM（最大连续工作电压）",
+      "source": {
+        "file": "data/datasheets/C224024.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics — SMBJ series (p2 table)",
+        "quote": "SMBJ7.0A ... Reverse Stand off Voltage VR (Volts) 7.0 ... Breakdown Voltage VBR MIN 7.78 MAX 8.60 ... Maximum Clamping Voltage VC 12.0 ... Maximum Peak Pulse Current Ipp 50.0 ... Maximum Reverse Leakage IR 200 µA"
+      }
+    },
+    "voltage_breakdown_min": {
+      "value": 7.78,
+      "unit": "V",
+      "condition": "VBR @ IT=10mA",
+      "source": {
+        "file": "data/datasheets/C224024.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics — SMBJ series (p2 table)",
+        "quote": "SMBJ7.0A ... Breakdown Voltage VBR MIN 7.78 MAX 8.60 ... Test Current IT 10 mA"
+      }
+    },
+    "voltage_breakdown_max": {
+      "value": 8.6,
+      "unit": "V",
+      "condition": "VBR @ IT=10mA",
+      "source": {
+        "file": "data/datasheets/C224024.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics — SMBJ series (p2 table)",
+        "quote": "SMBJ7.0A ... Breakdown Voltage VBR MIN 7.78 MAX 8.60"
+      }
+    },
+    "peak_pulse_current": {
+      "value": 50,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C224024.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics — SMBJ series (p2 table)",
+        "quote": "Maximum Peak Pulse Current Ipp (A) 50.0"
+      }
+    },
+    "peak_pulse_power": {
+      "value": 600,
+      "unit": "W",
+      "condition": "10/1000µs",
+      "source": {
+        "file": "data/datasheets/C224024.pdf",
+        "page": 1,
+        "table": "Features",
+        "quote": "600 W peak pulse power"
+      }
+    },
+    "tj_max": {
+      "value": 150,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C224024.pdf",
+        "page": 1,
+        "table": "Maximum Ratings",
+        "quote": "Operating Temperature Range TJ -65 to 150 °C"
+      }
+    }
+  },
+  "pins": {
+    "A": {
+      "number": "2"
+    },
+    "K": {
+      "number": "1"
+    }
+  },
+  "price": {
+    "stock": 1507,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 1.1206
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 0.9363
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 0.8441
+      },
+      {
+        "from": 500,
+        "to": 2995,
+        "cny": 0.775
+      },
+      {
+        "from": 3000,
+        "to": 5995,
+        "cny": 0.6353
+      },
+      {
+        "from": 6000,
+        "to": null,
+        "cny": 0.6076
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C224024",
+    "fetched_at": "2026-12-21T17:39:28.975Z"
+  },
+  "datasheet_pulled_at": "2026-12-21T17:43:30.000Z"
+}

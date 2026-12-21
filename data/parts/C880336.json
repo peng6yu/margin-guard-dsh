@@ -1,0 +1,314 @@
+{
+  "part": "C880336",
+  "manufacturer_part": "TPS7A2012PDQNR",
+  "category": "线性稳压器(ldo)",
+  "manufacturer": "TI(德州仪器)",
+  "package": "X2-SON-4-EP(1x1)",
+  "datasheet_file": "data/datasheets/C880336.pdf",
+  "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/tps7a20.pdf",
+  "pdf_path": "https://www.ti.com/cn/lit/ds/symlink/tps7a20.pdf",
+  "parameters": {
+    "output_configuration": {
+      "value": "正极",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Output Configuration",
+        "excerpt": "正极"
+      }
+    },
+    "voltage_supply": {
+      "value": "6V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "6V"
+      }
+    },
+    "output_voltage": {
+      "value": "800mV~5.5V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Output Voltage",
+        "excerpt": "800mV~5.5V"
+      }
+    },
+    "output_current": {
+      "value": "300mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Output Current",
+        "excerpt": "300mA"
+      }
+    },
+    "power_supply_rejection_ratio_psrr": {
+      "value": "95dB@(1kHz)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Power Supply Rejection Ratio (PSRR)",
+        "excerpt": "95dB@(1kHz)"
+      }
+    },
+    "voltage_dropout": {
+      "value": "355mV@(300mA)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Voltage Dropout",
+        "excerpt": "355mV@(300mA)"
+      }
+    },
+    "standby_current": {
+      "value": "6.5uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "standby current",
+        "excerpt": "6.5uA"
+      }
+    },
+    "noise": {
+      "value": "10uVrms",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Noise",
+        "excerpt": "10uVrms"
+      }
+    },
+    "features": {
+      "value": "输出放电；使能控制；输入欠压保护；内置软启动；过流保护；短路保护；热关断",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "输出放电；使能控制；输入欠压保护；内置软启动；过流保护；短路保护；热关断"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃@(Tj)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃@(Tj)"
+      }
+    },
+    "output_type": {
+      "value": "可调",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Output Type",
+        "excerpt": "可调"
+      }
+    },
+    "number_of_outputs": {
+      "value": "1",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C880336（TPS7A2012PDQNR）",
+        "page": null,
+        "table": "Number of Outputs",
+        "excerpt": "1"
+      }
+    },
+    "vout": {
+      "value": 1.2,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 33,
+        "table": "8.1.1 Device Nomenclature — Table 8-1",
+        "quote": "xx(x) is the nominal output voltage ...",
+        "note": "型号 TPS7A2012PDQNR：xx = 12 → 1.2 V"
+      }
+    },
+    "iout_max": {
+      "value": 0.3,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 1,
+        "table": "DESCRIPTION",
+        "quote": "linear regulator that can source 300mA of output current"
+      }
+    },
+    "vin_abs_max": {
+      "value": 6.5,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 5,
+        "table": "5.1 Absolute Maximum Ratings",
+        "quote": "VIN –0.3 … 6.5 V"
+      }
+    },
+    "dropout_v": {
+      "value": 0.355,
+      "unit": "V",
+      "condition": "IOUT = 300mA, 1.2V ≤ VOUT < 1.5V, DQN package, design simulation data only",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics — Dropout voltage",
+        "quote": "IOUT = 300 mA, VOUT = 95% x VOUT(NOM), 1.2 V ≤ VOUT < 1.5 V: 355 mV (DQN; footnote: Design simulation data only)"
+      }
+    },
+    "theta_ja": {
+      "value": 166.1,
+      "unit": "°C/W",
+      "condition": "DQN (X2SON-4) package, JEDEC 2s2p",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 6,
+        "table": "5.4 Thermal Information",
+        "quote": "RθJA Junction-to-ambient thermal resistance: DBV 187.1 / DQN 166.1 / YCJ 199.6 / YCK 201.4 °C/W"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 5,
+        "table": "5.3 Recommended Operating Conditions",
+        "quote": "TJ Operating junction temperature –40 … 125 °C"
+      }
+    },
+    "vout_accuracy_over_temp_pct": {
+      "value": 2.5,
+      "unit": "%",
+      "condition": "VOUT < 1.85V (DQN), ±30 mV, IOUT = 1mA to 300mA",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics — Output voltage tolerance",
+        "quote": "VOUT < 1.85 V (DQN, YCJ, YCK packages): –30 / 30 mV → 30 mV / 1.2 V = 2.5 %"
+      }
+    },
+    "line_reg_pct": {
+      "value": 0.03,
+      "unit": "%",
+      "condition": "VOUT + 0.3V ≤ VIN ≤ 6.0V, IOUT = 1mA",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics — Line regulation",
+        "quote": "Line regulation 0.03 %/V"
+      }
+    },
+    "load_regulation_v_per_a": {
+      "value": 0.04333,
+      "unit": "V/A",
+      "condition": "IOUT = 1mA to 300mA, DQN package",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics — Load regulation",
+        "quote": "Load regulation IOUT = 1 mA to 300 mA (DQN, YCJ, YCK packages): 13 mV → 13 mV / 0.3 A = 0.04333 V/A"
+      }
+    },
+    "en_vih_min": {
+      "value": 0.9,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 7,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "VEN(HI) High input threshold: 0.9 V min"
+      }
+    },
+    "en_vil_max": {
+      "value": 0.3,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 7,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "VEN(LOW) Low input threshold: 0.3 V max"
+      }
+    },
+    "en_active_high": {
+      "value": true,
+      "unit": "",
+      "source": {
+        "file": "data/datasheets/C880336.pdf",
+        "page": 3,
+        "table": "PIN CONFIGURATION",
+        "quote": "A high voltage (> VEN(HI)) on this pin enables the regulator output."
+      }
+    }
+  },
+  "pins": {
+    "OUT": {
+      "number": "1"
+    },
+    "GND": {
+      "number": "2"
+    },
+    "EN": {
+      "number": "3"
+    },
+    "IN": {
+      "number": "4"
+    },
+    "EP": {
+      "number": "5"
+    }
+  },
+  "price": {
+    "stock": 1071,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 2.2267
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 1.7818
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 1.5912
+      },
+      {
+        "from": 500,
+        "to": 2995,
+        "cny": 1.3533
+      },
+      {
+        "from": 3000,
+        "to": -1,
+        "cny": 1.2474
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C880336",
+    "fetched_at": "2026-12-21T17:32:53.529Z"
+  },
+  "datasheet_pulled_at": "2026-12-21T17:34:07.483Z"
+}
