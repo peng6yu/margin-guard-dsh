@@ -47,11 +47,11 @@
 | 路径 | 内容 | 状态 |
 | --- | --- | --- |
 | `tests/case1_voltage_domain/`、`tests/case2_decoupling_derating/`、`tests/case3_power_tree/` | 立项三测用例（A/B/C 单测脚本，各 README.md + test.mjs） | 已落盘（2026-12-21） |
-| `tests/cases/c1_power_tree/`、`c2_sequence/`、`c3_reject/` | 三演示案例（提交 52182a0）：各自 README.md（愿望/命令/退出码/预期 vs 实测/限制）、`build.mjs`；C1/C2 含真实 S0→S5 工作区与 `board/checks/s6-report.json`；C3 含 `c3-reject-report.json`。C1：G1/G4/G5/G6 pass、G3 fail（4.061%>2%）、G2 undetermined（4 条 G2.B 缺 DC-Bias 曲线），gates exit 1，锁定 hash sha256:4957353f53d1133e；C2：5/6 过+G2 undetermined（同上原因），gates exit 1，sha256:18e066fe6120bbb3；C3：run.mjs exit 0（A `INTENT_INCOMPLETE`、B `LOCK_BLOCKED 16.electrical_safety`、C 仅对话层拒绝、无代码级拒绝码） | 已落盘（2026-12-21；C1/C2 为脚本驱动 build.mjs + run-s4s5.mjs 的实测，不作 K14 MG 会话证据；六道均未全绿，模板未编造 DC-Bias 数据） |
+| `tests/cases/c1_power_tree/`、`c2_sequence/`、`c3_reject/`、`c4_fixloop/` | 演示案例（提交 52182a0，后续 95730b0/2bfb8d5 更新）：各自 README.md（愿望/命令/退出码/预期 vs 实测/限制）、`build.mjs`；C1/C2/C4 含真实 S0→S5 工作区与 `board/checks/s6-report.json`；C3 含 `c3-reject-report.json`。C1：G1/G2/G4/G5/G6 pass、G3 fail（4.061%>2%），gates exit 1，锁定 hash sha256:4957353f53d1133e；C2：六道全过（ok=true，C6119868 无曲线按容值未知处理），gates exit 0，sha256:18e066fe6120bbb3；C3：run.mjs exit 0（A `INTENT_INCOMPLETE`、B `LOCK_BLOCKED 16.electrical_safety`、C 代码级 `UNSUPPORTED_FUNCTION_DOMAIN`）；C4：v1 `G2.C.en.1V8` fail → CR-001 → v2 六道全过 → selfprove ok=true improved（v1/v2 gates 与 S4/S5 报告已入库） | 已落盘（2026-12-21；C1/C2/C4 为脚本驱动 build.mjs + run-s4s5.mjs 的实测，不作 K14 MG 会话证据；C2 六道全过，C4 已有『不过就改』闭环；DC-Bias 数据来自官方产品页内嵌 datasheetData/K-SIM） |
 | `eval/results/w4-results.md`、`w4-results.json` | 缺陷注入评测：2 块合成夹具（`eval/fixtures/ldo_mcu`、`ldo_mcu_5v`，20 主注入 + 4 探针）+ 真实公开板 `tests/cases/c2_sequence`（6 注入）+ clean 3 板；A/B/C 规则级与 target 级 100%（合成 A8/B6/C6、真实 A2/B2/C2）、clean 误报 0/3、golden fix 20/20（合成）+ 6/6（真实）、回归 0、平均 71 ms、跨板探针 4/4、S4/S5 skipped | 已落盘（2026-12-21；只对 G2 规则 A/B/C，真实板仅 1 块、样本量小） |
 | `bench/results/20261221-selftest-blocked/` | 多厂商通道自测（非正式横评，提示只回 OK）：DeepSeek/Kimi/GLM/Claude/GPT/MiniMax 6 模型真实请求均被 opendesign 网关 `402 insufficient_balance` 拒绝，blocked、0 通过、网表一致率 n/a | 通道打通；正式横评待充值后重跑 |
 | `tests/imported/` | 4 块公开开源板外部导入（ethbridge GPL-3.0、gps-tracker Apache-2.0+CERN-OHL-S-2.0+CC-BY-4.0、openemg MIT、ra6e2 Apache-2.0；各带 SOURCE.md 来源/commit/许可证/sha256、source/、extract/、workspace/）：网表一致率 4/4=100%（139/35/35/215 器件，476/144/173/800 脚，差异 0），Protel2 跨格式/BOM/重导出 sha256 一致；G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined；G1 因真实悬空脚 fail、G3–G6 undetermined | 已落盘（2026-12-21；review-mode 草稿、非锁定；限制见 `docs/设计/外部导入.md`、`library-gaps.md`） |
-| `plugin/stage-s6/test/`（g1/g2a/g2b/g2c/g3–g6/gates/selfprove） | S6 六道闸门 + 规则 A/B/C + S7 自证单测（143 用例：gates 11、g1 15、g2a 11、g2b 12、g2c 18、g3 12、g4 8、g5 15、g6 18、selfprove 21） | 已落盘（2026-12-21） |
+| `plugin/stage-s6/test/`（g1/g2a/g2b/g2c/g3–g6/gates/search/selfprove） | S6 六道闸门 + 规则 A/B/C + 解空间搜索 + S7 自证单测（167 用例：gates 11、g1 22、g2a 11、g2b 12、g2c 24、g3 12、g4 16、g5 15、g6 18、search 5、selfprove 21） | 已落盘（2026-12-21） |
 | 测试输出 | `npm test`（2026-12-21 实测 621 项：615 pass / 6 skip / 0 fail（无 X 显示；有 X 显示时 S5 DRC 用例实跑 616 pass / 5 skip）；S0–S3 326、S4 86、S5 38、S6 167、外部导入产物复算 4） | 已实测（随本轮 w1–w8 增补后 621 项；S4 bridge 检查 5 项与 S5 DRC 实跑 1 项在无 X 显示时诚实 skip） |
 
 ## 三、最新完整端到端
@@ -60,7 +60,7 @@
 - 链路：S4 → S5 → Gerber；结果见 `2026-12-18-p5-route-fix.md`。
 - 该次为 MG 会话经 `mg_*` 工具自跑（events seq269–276，K14 归属字段齐全）；此前 12-17 12:22 的 68/68 与 DRC 0 是 lead 脚本代跑，仅作对照。
 - 说明：`12.risks_reverse_check` 未通过（离线复算时间戳不一致，不影响已锁 v4 完整性）；G2 降额 U3 82.5% > 80% 为 12-17 手动验收口径（规则 A/B/C 的 S6 引擎化见 `plugin/stage-s6/lib/gates/g2.js`，2026-12-21 交付）。
-- 2026-12-21 另有 C1/C2 真实案例（`tests/cases/c1_power_tree/board/checks/s6-report.json`、`c2_sequence/...`）与 ui-check2 v4 的 S6/S7 对比记录：C1/C2 为脚本驱动 build.mjs + run-s4s5.mjs 的 S0→S6 实测，gates exit 1（C1 G3 fail+G2 undetermined，C2 5/6 过+G2 undetermined），**不作 K14 MG 会话证据**；12-21 尚无 MG 会话内新的完整自跑端到端，最新 K14 端到端仍是 12-18 的 p5。
+- 2026-12-21 另有 C1/C2/C4 真实案例（`tests/cases/c1_power_tree/board/checks/s6-report.json`、`c2_sequence/...`、`c4_fixloop/...`）与 ui-check2 v4 的 S6/S7 对比记录：C1/C2/C4 为脚本驱动 build.mjs + run-s4s5.mjs 的 S0→S6 实测，C1 gates exit 1（仅 G3 fail），C2 六道全过（gates exit 0），C4 v1 `G2.C.en.1V8` fail → v2 六道全过 → selfprove ok=true improved，**不作 K14 MG 会话证据**；12-21 尚无 MG 会话内新的完整自跑端到端，最新 K14 端到端仍是 12-18 的 p5。
 
 ## 四、与设计文档/验收表的对应
 

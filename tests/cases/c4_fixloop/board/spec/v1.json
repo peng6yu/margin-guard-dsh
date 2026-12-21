@@ -21,7 +21,7 @@
       "choice": "两级 LDO 串联：5V → AMS1117-3.3 → 3V3；3V3 → TLV75518 → 1V8",
       "reason": "两路压差都不大；LDO 无开关噪声且器件库里有货",
       "decided_by": "model",
-      "confirmed_at": "2026-12-21T07:25:21.279Z"
+      "confirmed_at": "2026-12-21T09:53:19.911Z"
     },
     {
       "path": "power.sequencing",
@@ -30,7 +30,7 @@
       "choice": "1V8 LDO 的 EN 脚接 1V8 本轨（U2.OUT 同网）",
       "reason": "把 EN 接到 1V8 输出端，期望输出建立后维持使能",
       "decided_by": "model",
-      "confirmed_at": "2026-12-21T07:25:21.279Z"
+      "confirmed_at": "2026-12-21T09:53:19.911Z"
     },
     {
       "path": "power.ratings",
@@ -39,7 +39,7 @@
       "choice": "3.3V 用库内 AMS1117-3.3（SOT-223，1A，15V 耐压，无 EN 脚）；1V8 用 TLV75518（SOT-23-5，带 EN）；3V3 轨 iout_max 0.1A、1V8 轨 0.05A",
       "reason": "两颗都在库内且有完整 datasheet 精度/压差参数；5V_IN 5.25V 对 AMS1117 15V 为 35% 满足 80% 降额；电容额定 ≥10.5V/6.66V 满足 50% 降额",
       "decided_by": "model",
-      "confirmed_at": "2026-12-21T07:25:21.279Z"
+      "confirmed_at": "2026-12-21T09:53:19.911Z"
     }
   ],
   "power_tree": {
@@ -962,7 +962,7 @@
       },
       "source": "model_derived",
       "derivation": "两颗 SOT LDO + 4 颗去耦电容 + 2 个 1×4 排针，50×40mm 双层板足够；无板尺寸硬约束，按最小可用板假设",
-      "confirmed_at": "2026-12-21T07:25:21.279Z"
+      "confirmed_at": "2026-12-21T09:53:19.911Z"
     },
     "cost": {
       "value": {
@@ -980,7 +980,7 @@
       },
       "source": "model_derived",
       "derivation": "室内台架常规环境 0–40°C 假设（影响 G3 温度范围口径）",
-      "confirmed_at": "2026-12-21T07:25:21.279Z"
+      "confirmed_at": "2026-12-21T09:53:19.911Z"
     }
   },
   "pcb": {
@@ -1099,7 +1099,7 @@
     "去耦电容 C6119868（HRE）器件库无 DC-Bias 曲线，G2.B 有效容值一项如实标 undetermined，不编造曲线"
   ],
   "followups": [],
-  "reverse_checked_at": "2026-12-21T07:25:21.279Z",
+  "reverse_checked_at": "2026-12-21T09:53:19.911Z",
   "revisions": [],
   "quality": {
     "completeness": null,

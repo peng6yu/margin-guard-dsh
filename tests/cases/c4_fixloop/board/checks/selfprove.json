@@ -1,13 +1,13 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-21T07:30:20.509Z",
+  "computed_at": "2026-12-21T09:55:31.961Z",
   "ok": true,
   "verdict": "improved",
   "before": {
     "workspace": "$REPO/.scratch/fixloop/before",
     "spec_version": "v1",
-    "spec_hash": "sha256:ca537827ccb1e77d",
+    "spec_hash": "sha256:ba3f79e6d796bc4c",
     "spec_verified": true,
     "gates_ok": false,
     "gates": {
@@ -22,7 +22,7 @@
   "after": {
     "workspace": "$REPO/.scratch/fixloop/after",
     "spec_version": "v2",
-    "spec_hash": "sha256:e2531405f3466548",
+    "spec_hash": "sha256:be87299b2094f42a",
     "spec_verified": true,
     "gates_ok": true,
     "gates": {
@@ -72,6 +72,7 @@
       "unchanged": [
         "G1.block.PWR",
         "G1.pin_coverage",
+        "G1.sheet",
         "G2.A.C1",
         "G2.A.C2",
         "G2.A.C3",
@@ -151,7 +152,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session d5bc20c8-44b2-4f69-9c30-99e93d505875，headless）"
+        "detail": "工程已用真编辑器打开（session 99a93df3-a3b9-4713-ba1e-3a8476fefa1a，headless）"
       },
       "A4": {
         "before": "pass",
