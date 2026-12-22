@@ -1,0 +1,333 @@
+{
+  "checked_at": "2026-12-22T04:48:35.444Z",
+  "spec_version": "v6",
+  "ok": true,
+  "checks": [
+    {
+      "id": "A1",
+      "verdict": "pass",
+      "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 2 个图页 / 1 块 PCB",
+      "data": {
+        "projectDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/project/Board",
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/project/Board/Board.eprj3",
+        "dirName": "Board",
+        "indexName": "Board",
+        "counts": {
+          "schematics": 1,
+          "sheets": 2,
+          "pcbs": 1
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "verdict": "pass",
+      "detail": "3 个文件（2 .esch2 / 1 .epcb2）格式校验无 error",
+      "data": {
+        "files": [
+          {
+            "file": "sch/Schematic1/input-power.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/seq-out.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          }
+        ],
+        "counts": {
+          "esch2": 2,
+          "epcb2": 1
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "verdict": "pass",
+      "detail": "工程已用真编辑器打开（session cc1be817-d2d8-4ed3-b022-339c74b50410，headless）",
+      "data": {
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/project/Board/Board.eprj3",
+        "sessionId": "cc1be817-d2d8-4ed3-b022-339c74b50410",
+        "headless": true,
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/project/Board/Board.eprj3"
+      }
+    },
+    {
+      "id": "A4",
+      "verdict": "pass",
+      "detail": "35 个位号全部放置、器件名一致，且工程内没有多余位号（2 个图页）",
+      "data": {
+        "specDesignators": [
+          "J1",
+          "R1",
+          "R2",
+          "F1",
+          "D1",
+          "C1",
+          "C2",
+          "C3",
+          "U1",
+          "C4",
+          "C5",
+          "C6",
+          "U2",
+          "C7",
+          "C8",
+          "C9",
+          "U3",
+          "C10",
+          "C11",
+          "C12",
+          "U4",
+          "C13",
+          "C14",
+          "C15",
+          "U5",
+          "C16",
+          "C17",
+          "C18",
+          "J2",
+          "TP1",
+          "TP2",
+          "TP3",
+          "TP4",
+          "TP5",
+          "TP6"
+        ],
+        "pageCount": 2,
+        "found": [
+          "J1",
+          "R1",
+          "R2",
+          "F1",
+          "D1",
+          "C1",
+          "C2",
+          "C3",
+          "U1",
+          "C4",
+          "C5",
+          "C6",
+          "U2",
+          "C7",
+          "C8",
+          "C9",
+          "U3",
+          "C10",
+          "C11",
+          "C12",
+          "U4",
+          "C13",
+          "C14",
+          "C15",
+          "U5",
+          "C16",
+          "C17",
+          "C18",
+          "J2",
+          "TP1",
+          "TP2",
+          "TP3",
+          "TP4",
+          "TP5",
+          "TP6"
+        ],
+        "enumerated": true,
+        "extra": []
+      }
+    },
+    {
+      "id": "A5",
+      "verdict": "pass",
+      "detail": "网表与 spec.nets 一致：10 个网络 / 86 个引脚键，格式 jlc-json",
+      "data": {
+        "expectedNets": 10,
+        "expectedPins": 86,
+        "bytes": 66382,
+        "netlistType": "JLCEDA",
+        "format": "jlc-json",
+        "actualNets": 10,
+        "actualDesignators": 35
+      }
+    },
+    {
+      "id": "A6",
+      "verdict": "pass",
+      "detail": "BOM 与 spec.parts 一致：35 个位号，器件名一致",
+      "data": {
+        "specParts": 35,
+        "encoding": "utf8",
+        "delimiter": "tab",
+        "rows": 35
+      }
+    },
+    {
+      "id": "A7",
+      "verdict": "pass",
+      "detail": "多图页预览已解包并验过 2 张 PNG：第一页 475025 字节",
+      "data": {
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/project/Board/preview/schematic.png",
+        "writtenPath": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/project/Board/preview/schematic.png",
+        "bytes": 859230,
+        "pages": [
+          {
+            "index": 1,
+            "name": "SCH_Schematic1_1-input-power_2026-12-22.png",
+            "bytes": 475025,
+            "file": "schematic.png"
+          },
+          {
+            "index": 2,
+            "name": "SCH_Schematic1_2-seq-out_2026-12-22.png",
+            "bytes": 383867,
+            "file": "preview-2.png"
+          }
+        ],
+        "zipBytes": 859230
+      }
+    },
+    {
+      "id": "A8",
+      "verdict": "pass",
+      "detail": "三方脚号一致：35 个位号、96 个符号脚、98 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "data": {
+        "specParts": 35,
+        "files": [
+          "sch/Schematic1/input-power.esch2",
+          "sch/Schematic1/seq-out.esch2"
+        ],
+        "counts": {
+          "symbols": 35,
+          "footprints": 35,
+          "pages": 2
+        },
+        "pinsChecked": 96,
+        "padsChecked": 98,
+        "missing": [],
+        "symbolFootprintMismatch": [],
+        "specMismatch": [],
+        "symbolPinsErrors": [],
+        "invisibleNumbers": []
+      }
+    },
+    {
+      "id": "A9",
+      "verdict": "pass",
+      "detail": "几何质量通过：35 个符号无 40×40 占位；35 个封装无 60×30 占位且多脚封装非单行；原理图 35 个元件重叠 0、压线 0",
+      "data": {
+        "symbols": 35,
+        "footprints": 35,
+        "placeholderSymbols": [],
+        "placeholderFootprints": [],
+        "singleRowFootprints": [],
+        "singleRowAllowed": [
+          {
+            "title": "HDR-1X6-P2.54_28",
+            "rows": 1,
+            "cols": 6,
+            "pads": 6,
+            "lcsc": "C37208"
+          }
+        ],
+        "schematic": {
+          "placed": 35,
+          "overlaps": 0,
+          "crossings": 0,
+          "overlapPairs": [],
+          "crossingPairs": []
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "verdict": "pass",
+      "detail": "功能分区可读性通过：2 页、35 个元件全部落在 7 个分区框内，标题/网络标签齐全且无重叠压字",
+      "data": {
+        "pages": [
+          {
+            "name": "input-power",
+            "title": "P1 输入保护与电源树（5V_IN / 3V3 / 2V5）",
+            "components": 16,
+            "frames": 3,
+            "texts": 4,
+            "netLabels": 43,
+            "expectedNets": 7,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 48,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 1290
+          },
+          {
+            "name": "seq-out",
+            "title": "P2 时序、下游轨与测试点（1V8 / 1V2 / 1V0）",
+            "components": 19,
+            "frames": 4,
+            "texts": 5,
+            "netLabels": 43,
+            "expectedNets": 7,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 57,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 1290
+          }
+        ],
+        "totals": {
+          "frames": 7,
+          "components": 35,
+          "pages": 2
+        }
+      }
+    }
+  ],
+  "summary": {
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "undetermined": 0
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "built_at": "2026-12-22T04:47:48.386Z",
+  "spec_version": "v6",
+  "spec_hash": "sha256:f5500bf0fe34a9b1",
+  "project": "board/project/Board/Board.eprj3",
+  "project_dir": "board/project/Board",
+  "schematic": "Schematic1",
+  "sheet": "P1 输入保护与电源树（5V_IN / 3V3 / 2V5）",
+  "sheets": [
+    {
+      "name": "input-power",
+      "title": "P1 输入保护与电源树（5V_IN / 3V3 / 2V5）",
+      "uuid": "ef0f15515eedcbaf",
+      "components": 16,
+      "frames": 3
+    },
+    {
+      "name": "seq-out",
+      "title": "P2 时序、下游轨与测试点（1V8 / 1V2 / 1V0）",
+      "uuid": "7c80b7f5806dd483",
+      "components": 19,
+      "frames": 4
+    }
+  ],
+  "pcb": "PCB1",
+  "pcb_layout": {
+    "method": "constrained",
+    "hpwl_mil": 9814.297,
+    "crossings": 0,
+    "constraint_violations": 1,
+    "constraint_violation_items": [
+      {
+        "desig": "U5",
+        "rule": "power-order",
+        "detail": "电源链路第 5 级（regulator）中心 x=641.9 比第 4 级起点 x=1647.8 左移超过容差 300mil"
+      }
+    ],
+    "baseline": {
+      "hpwl_mil": 24651.137,
+      "crossings": 0,
+      "constraint_violations": 22
+    },
+    "improvements": {
+      "hpwl_delta_mil": 14836.84,
+      "hpwl_pct": 60.19,
+      "crossings_delta": 0,
+      "violations_delta": 21
+    },
+    "improvement_pct": 60.19
+  },
+  "files": 5,
+  "nets": {
+    "labeled": 86,
+    "failures": [],
+    "pages": [
+      {
+        "name": "input-power",
+        "labeled": 43,
+        "comps": 16,
+        "aligned": 43
+      },
+      {
+        "name": "seq-out",
+        "labeled": 43,
+        "comps": 19,
+        "aligned": 43
+      }
+    ]
+  },
+  "pcb_layers": {
+    "requested": 4,
+    "before": 2,
+    "after": 4,
+    "set": true,
+    "stackup": {
+      "layers": [
+        {
+          "layerId": 3,
+          "layerName": "Top Silkscreen Layer",
+          "layerType": "TOP_SILK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 1
+        },
+        {
+          "layerId": 7,
+          "layerName": "Top Paste Mask Layer",
+          "layerType": "TOP_PASTE_MASK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 2
+        },
+        {
+          "layerId": 5,
+          "layerName": "Top Solder Mask Layer",
+          "layerType": "TOP_SOLDER_MASK",
+          "kind": "other",
+          "material": "",
+          "thickness": 0.3937007,
+          "permittivity": 3.3,
+          "lossTangent": 0.02,
+          "isKeepIsland": true,
+          "zIndex": 3
+        },
+        {
+          "layerId": 1,
+          "layerName": "Top Layer",
+          "layerType": "TOP",
+          "kind": "copper",
+          "material": null,
+          "thickness": 1.3789524499999999,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 1000
+        },
+        {
+          "layerId": 361,
+          "layerName": "Dielectric1",
+          "layerType": "SUBSTRATE",
+          "kind": "dielectric",
+          "material": "FR4",
+          "thickness": 59.448805699999994,
+          "permittivity": 4.5,
+          "lossTangent": 0,
+          "isKeepIsland": true,
+          "zIndex": 1001
+        },
+        {
+          "layerId": 2,
+          "layerName": "Bottom Layer",
+          "layerType": "BOTTOM",
+          "kind": "copper",
+          "material": null,
+          "thickness": 1.37795245,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 9000
+        },
+        {
+          "layerId": 6,
+          "layerName": "Bottom Solder Mask Layer",
+          "layerType": "BOT_SOLDER_MASK",
+          "kind": "other",
+          "material": "",
+          "thickness": 0.3937007,
+          "permittivity": 3.3,
+          "lossTangent": 0.02,
+          "isKeepIsland": true,
+          "zIndex": 10000
+        },
+        {
+          "layerId": 8,
+          "layerName": "Bottom Paste Mask Layer",
+          "layerType": "BOT_PASTE_MASK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 10001
+        },
+        {
+          "layerId": 4,
+          "layerName": "Bottom Silkscreen Layer",
+          "layerType": "BOT_SILK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 10002
+        }
+      ],
+      "totalThickness": 62.99311199999999,
+      "unit": "mil"
+    },
+    "layers": [
+      {
+        "id": 1,
+        "name": "Top Layer"
+      },
+      {
+        "id": 2,
+        "name": "Bottom Layer"
+      },
+      {
+        "id": 15,
+        "name": "Inner1"
+      },
+      {
+        "id": 16,
+        "name": "Inner2"
+      }
+    ],
+    "failures": []
+  },
+  "pcb_primitive_display_fixed": 3
+}

@@ -1,0 +1,47 @@
+{
+  "id": "CR-002",
+  "at": "2026-12-22T01:21:59.321Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v2",
+    "hash": "sha256:95af140f1002bca8"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v2 已锁定（sha256:95af140f1002bca8，CR-001 已关闭）。v2 上 G2 仍因 R1/R2 缺工作电压留下 2 项 undetermined；CR-001 的 scope 用了位号路径（parts.R1.params）在数组上不可写，这次改用下标路径 parts.1.params / parts.2.params 补写 working_v=5.25V。"
+  },
+  "scope": [
+    "parts.1.params",
+    "parts.2.params"
+  ],
+  "changes": [
+    {
+      "after": "在 resistance / tolerance 基础上增加 working_v = 5.25 V（source=model_derived，derivation：CC 下拉电阻两端最高电压 = VBUS 上限 5.25V，Type-C 5V±5%），供 G2 工作电压/降额判定（v2 上 undetermined 的是 G2.A.R1）",
+      "before": "resistance / tolerance（无工作电压）",
+      "path": "parts.1.params",
+      "why": "R1 两端在 CC1 网（不在 power_tree 电源轨上），G2 规则 A 拿不到工作电压 → undetermined；补 working_v 后可按 5.25V vs 50V 额定判定"
+    },
+    {
+      "after": "同上，增加 working_v = 5.25 V（CC2 网）",
+      "before": "resistance / tolerance（无工作电压）",
+      "path": "parts.2.params",
+      "why": "R2 两端在 CC2 网，G2.A.R2 undetermined"
+    }
+  ],
+  "invalidated": [
+    "G2.A.R1/R2 判定（v3）",
+    "S6 报告需在 v3 上重跑"
+  ],
+  "preserved": [
+    "v2 已锁内容不变（含 CR-001 的 7 条改动）",
+    "器件选型 / 网表 / 布局输入不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T01:22:18.217Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}
