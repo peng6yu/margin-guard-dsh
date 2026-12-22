@@ -8,10 +8,11 @@
 // 就是把 spec.nets 落成标签再 importChanges。这一步幂等：已有同名标签的引脚会跳过。
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 
 import * as bridge from '../../stage-s4/lib/bridge.js'
 import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
+import { normalizePcbPrimitiveDisplay } from '../../stage-s4/lib/project.js'
 import { planRoutes, outlineBox, fitOutline, routingBox, DEFAULT_CLEARANCE_MIL } from './router.js'
 
 export const REPORT_FILE = 's5-report.json'
@@ -392,6 +393,9 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     steps.push({ step: 'apply', ...applied })
     return { plan, applied, box, lineCount: applied.lines, viaCount: applied.vias }
   })
+
+  // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上（见 project.js）。
+  try { normalizePcbPrimitiveDisplay(dirname(projectFile)) } catch {}
 
   const after = await drcAfterSave(projectFile).catch((error) => ({ error: String(error?.message || error) }))
 

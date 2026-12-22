@@ -131,8 +131,22 @@ export function loadSymbol(lcsc, options = {}) {
 /** 把 libgeo 的 pad 记录变成统一形态（保留原始字段，另给视觉宽高 w/h）。 */
 function normalisePad(pad, index) {
   const def = pad.defaultPad || {};
-  const rawW = Number(def.width ?? pad.width ?? 0);
-  const rawH = Number(def.height ?? pad.height ?? 0);
+  // 2026-12-22：POLYGON 焊盘（X2SON-4-1X1 的 1–4 脚）没有 width/height，几何只在 path 里。
+  // 以前 defaultPad 只留 padType/width/height，path 被丢掉 → 编辑器建不出该焊盘，
+  // U4/U5 整个器件被丢（PCB 网表少 2 个器件）→ DRC「Netlist Error / Import Changes」。
+  // 现在原样保留 path，并按 path 顶点算宽高供布局/包围框使用。
+  const polyPath = Array.isArray(def.path) ? def.path : null;
+  let rawW = Number(def.width ?? pad.width ?? 0);
+  let rawH = Number(def.height ?? pad.height ?? 0);
+  if (polyPath && (!rawW || !rawH)) {
+    const nums = polyPath.filter((v) => typeof v === 'number');
+    const xs = nums.filter((_, i) => i % 2 === 0);
+    const ys = nums.filter((_, i) => i % 2 === 1);
+    if (xs.length && ys.length) {
+      rawW = Math.max(...xs) - Math.min(...xs);
+      rawH = Math.max(...ys) - Math.min(...ys);
+    }
+  }
   const rel = Number(pad.relativeAngle ?? 0);
   // 2026-12-18（P5 根因）：实际渲染时的旋转来自 padAngle（getState_Rotation），
   // 不是 relativeAngle（后者是库内相对脚位角，U3/U4/J1 都是 90 但 padAngle=0，
@@ -158,6 +172,7 @@ function normalisePad(pad, index) {
       width: rawW,
       height: rawH,
       ...(def.radius !== undefined ? { radius: Number(def.radius) || 0 } : {}),
+      ...(polyPath ? { path: polyPath } : {}),
     },
     specialPad: Array.isArray(pad.specialPad) ? pad.specialPad : [],
     padOffsetX: Number(pad.padOffsetX ?? 0),

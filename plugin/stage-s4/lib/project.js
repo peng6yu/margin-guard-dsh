@@ -1048,4 +1048,41 @@ export function defaultOutDir() {
   return path.join(os.tmpdir(), 's4-work');
 }
 
+/**
+ * 编辑器保存 PCB 文档时会写入 PRIMITIVE 配置记录（DRC / PROHIBITEDREGION / PARTITION），
+ * 这些记录只带 color、缺 TPrimitive 的必填字段 display → `lceda-pro format validate`
+ * 报 SCHEMA_REQUIRED，A2 判 fail（2026-12-22 T1 4 层板实测；2 层板同样存在）。
+ * 这里把缺 display 的 PRIMITIVE 记录补成 display:true（与编辑器给其它 PRIMITIVE
+ * 记录的写法一致），幂等；返回补了几条。projectDir 是含 pcb/ 的工程目录。
+ */
+export function normalizePcbPrimitiveDisplay(projectDir) {
+  const pcbDir = path.join(projectDir, 'pcb');
+  let patched = 0;
+  if (!fs.existsSync(pcbDir)) return patched;
+  for (const name of fs.readdirSync(pcbDir)) {
+    if (!name.toLowerCase().endsWith('.epcb2')) continue;
+    const file = path.join(pcbDir, name);
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    let changed = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.includes('"type":"PRIMITIVE"')) continue;
+      const sep = line.indexOf('||');
+      if (sep < 0) continue;
+      const rest = line.slice(sep + 2);
+      const end = rest.lastIndexOf('|');
+      if (end < 0) continue;
+      let payload;
+      try { payload = JSON.parse(rest.slice(0, end)); } catch { continue; }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload) || payload.display !== undefined) continue;
+      payload.display = true;
+      lines[i] = line.slice(0, sep + 2) + JSON.stringify(payload) + rest.slice(end);
+      changed = true;
+      patched += 1;
+    }
+    if (changed) fs.writeFileSync(file, lines.join('\n'));
+  }
+  return patched;
+}
+
 export { docHead };

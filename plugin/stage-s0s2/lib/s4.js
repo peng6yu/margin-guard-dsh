@@ -13,7 +13,7 @@ import { appendEvent, readState } from './domain/store.js'
 import { withActor, normalizeActor } from './domain/attribution.js'
 import { specPath } from './domain/layout.js'
 import { specFromLocked, pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
-import { buildProject } from '../../stage-s4/lib/project.js'
+import { buildProject, normalizePcbPrimitiveDisplay } from '../../stage-s4/lib/project.js'
 import { validateProject } from '../../stage-s4/lib/validate.js'
 import * as bridge from '../../stage-s4/lib/bridge.js'
 import { unzipPngs } from '../../stage-s4/lib/zip.js'
@@ -297,6 +297,8 @@ export async function buildS4(workspace, { actor } = {}) {
     const { pcb_layers, ...nets } = labeled || {}
     meta.nets = nets
     meta.pcb_layers = pcb_layers ?? null
+    // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上，A2 才能过。
+    try { meta.pcb_primitive_display_fixed = normalizePcbPrimitiveDisplay(dirname(built.projectFile)) } catch (e) { meta.pcb_primitive_display_fixed = null }
   } catch (error) {
     meta.nets = { error: String((error && error.message) || error).slice(0, 200) }
   }

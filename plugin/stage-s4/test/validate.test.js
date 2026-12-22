@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { validateProject } from '../lib/validate.js'
+import { loadFootprint } from '../lib/libgeo.js'
 
 /* ------------------------------------------------------------------ *
  * 固定装置：所有测试都用假 bridge，不碰真 CLI
@@ -957,6 +958,34 @@ test('A9：>4 脚封装仍是单行排列即 fail；<=4 脚单行合法', async 
   const a9 = verdictOf(report, 'A9')
   assert.equal(a9.verdict, 'fail')
   assert.ok(a9.data.singleRowFootprints.some((s) => s.pads === 6 && s.rows === 1), a9.detail)
+})
+
+test('A9：>4 脚单行封装若与官方库几何一致则放行（1×N 排针）', async () => {
+  const project = withProject()
+  // 把 R1 的封装换成 C37208（1×6 排针）的官方 libgeo 几何：单行但真实。
+  const fp = loadFootprint('C37208')
+  assert.equal(fp.ok, true)
+  const pads = fp.pads.map((p, i) => rec(
+    { type: 'PAD', ticket: 200 + i, id: `pad-R1-hdr-${i}` },
+    { num: String(p.number), centerX: p.x, centerY: p.y, defaultPad: { padType: 'ELLIPSE', width: p.w, height: p.h } },
+  )).join('\n')
+  mutateFixture(project, (text) => {
+    const lines = text.split('\n').filter((line) => !(line.includes('"type":"PAD"') && line.includes('"id":"pad-R1-')))
+    const idx = lines.findIndex((line) => line.includes('"docType":"SCH_PAGE"'))
+    lines.splice(idx, 0, ...pads.split('\n'))
+    return lines.join('\n')
+  })
+  const spec = makeSpec({
+    parts: [
+      { desig: 'U1', part_number: 'NE555DR', pins: { VCC: { number: 8 }, GND: { number: 1 } } },
+      { desig: 'R1', lcsc: 'C37208', pins: { 1: { number: 1 }, 2: { number: 2 } } },
+    ],
+  })
+  const report = await validateProject({ spec, projectDir: project.dir, bridge: healthyBridge() })
+  const a9 = verdictOf(report, 'A9')
+  assert.equal(a9.verdict, 'pass', a9.detail)
+  assert.ok(a9.data.singleRowAllowed.some((s) => s.lcsc === 'C37208' && s.pads === 6))
+  assert.equal(a9.data.singleRowFootprints.length, 0)
 })
 
 test('A9：导线穿过元件本体即 fail（端点落在框边不算）', async () => {

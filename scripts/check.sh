@@ -38,13 +38,17 @@ for id in \
   fi
 done
 
-# Our own rows must be present.
-for id in marginguard-brand marginguard-stage-s0s2; do
-  if ! grep -qx -- "- id: $id" "$DUMP"; then
-    echo "FAIL: $id row is missing" >&2
-    fail=1
-  fi
-done
+# Our own rows must be present. brand stays at the process layer; stage-s0s2
+# is mounted inside the single agent preset (EDA画板), so its row is indented
+# under preset-edaboard.config.plugins rather than top-level.
+if ! grep -qx -- "- id: marginguard-brand" "$DUMP"; then
+  echo "FAIL: marginguard-brand row is missing" >&2
+  fail=1
+fi
+if ! grep -qE "^[[:space:]]+- id: marginguard-stage-s0s2$" "$DUMP"; then
+  echo "FAIL: marginguard-stage-s0s2 row is missing" >&2
+  fail=1
+fi
 
 # Preset-embedded tools must be gone: a row inside an agent preset is reachable
 # even when the top-level row is disabled.

@@ -21,6 +21,7 @@ import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileS
 import path from 'node:path'
 import { unzipPngs } from './zip.js'
 import { titleTextSize } from './schlayout.js'
+import { loadFootprint } from './libgeo.js'
 
 /** 检查编号的固定顺序：报告与 summary 顺序都按它，便于人读与 diff。 */
 export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']
@@ -1455,6 +1456,30 @@ function segmentCrossesInterior(line, box, eps = 0.01) {
   return t0 < t1
 }
 
+/**
+ * 单行封装的豁免：若这份单行封装的焊盘几何与 spec 某器件的官方库几何
+ * （data/libgeo 的 loadFootprint）逐 pad 一致，说明它是真实单行封装（如 1×N 排针），
+ * 不是占位几何。命中返回该器件 lcsc，否则 null。
+ */
+function officialSingleRowLcsc(spec, pads) {
+  const parts = Array.isArray(spec?.parts) ? spec.parts : []
+  for (const part of parts) {
+    const lcsc = part?.lcsc
+    if (!lcsc) continue
+    const fp = loadFootprint(lcsc)
+    if (!fp || fp.ok === false || !Array.isArray(fp.pads) || fp.pads.length !== pads.length) continue
+    const byNumber = new Map(fp.pads.map((p) => [String(p.number), p]))
+    const same = pads.every((p) => {
+      const o = byNumber.get(String(p.number))
+      if (!o) return false
+      return Math.abs(Number(o.x) - p.x) < 0.05 && Math.abs(Number(o.y) - p.y) < 0.05
+        && Math.abs(Number(o.w) - p.w) < 0.05 && Math.abs(Number(o.h) - p.h) < 0.05
+    })
+    if (same) return lcsc
+  }
+  return null
+}
+
 function checkQualityGeometry({ spec, projectDir }) {
   const data = {}
   if (!projectDir) return check('A9', 'undetermined', 'validateProject: 缺少 projectDir，无法读取工程文档', data)
@@ -1490,6 +1515,7 @@ function checkQualityGeometry({ spec, projectDir }) {
   // 封装：多脚（>4）却是单行，或焊盘全是 60×30 占位尺寸。
   const boxedFootprints = []
   const placeholderFootprints = []
+  const allowedSingleRow = []
   const footprintGeo = new Map()
   for (const doc of footprintDocs) {
     const pads = footprintPadsOf(doc)
@@ -1507,7 +1533,13 @@ function checkQualityGeometry({ spec, projectDir }) {
     const cols = new Set(pads.map((p) => Math.round(p.x * 10) / 10)).size
     const uniformPlaceholder = pads.every((p) => Math.round(p.w) === 60 && Math.round(p.h) === 30)
     if (uniformPlaceholder) placeholderFootprints.push({ title, rows, cols, pads: pads.length, reason: '焊盘全是 60×30 占位尺寸' })
-    else if (pads.length > 4 && rows < 2) boxedFootprints.push({ title, rows, cols, pads: pads.length })
+    else if (pads.length > 4 && rows < 2) {
+      // 单行不一定是占位几何：1×N 排针等真实单行封装，若焊盘与 spec 某器件的官方库几何
+      // （data/libgeo）逐 pad 一致则放行（2026-12-22 T1 板 1 的 1×6 排针 C37208 实测误判）。
+      const lcsc = officialSingleRowLcsc(spec, pads)
+      if (lcsc) allowedSingleRow.push({ title, rows, cols, pads: pads.length, lcsc })
+      else boxedFootprints.push({ title, rows, cols, pads: pads.length })
+    }
   }
 
   // 原理图：元件占位重叠 + 导线穿元件本体（压线）。
@@ -1560,6 +1592,7 @@ function checkQualityGeometry({ spec, projectDir }) {
   data.placeholderSymbols = placeholderSymbols
   data.placeholderFootprints = placeholderFootprints
   data.singleRowFootprints = boxedFootprints
+  data.singleRowAllowed = allowedSingleRow
   data.schematic = { placed, overlaps, crossings, overlapPairs, crossingPairs }
 
   if (placeholderSymbols.length) {
