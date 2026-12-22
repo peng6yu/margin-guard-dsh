@@ -1,65 +1,80 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-22T07:52:04.411Z",
+  "checked_at": "2026-12-22T09:26:38.140Z",
   "checked_by": "model",
   "questions": {
     "boundary": {
-      "answer": "边界：不做 SI/PI、EMI、热仿真、SPICE、阻抗控制；Tj 只是算术估算；上电次序/环路稳定性/基准温漂必须打样后实测；电气间距按 IPC-2221B Table 6-1（Class 2）；机械接口件与 3.3V 逻辑/5V 输入器件的 80% 绝对最大额定豁免已在 spec 写明理由与手册页码，需人工复核。",
-      "basis": "exclusions；acceptance.G2.A；docs/设计/高难度板清单与规范基线.md §三/§四"
+      "answer": "边界：不做 SI/PI、EMI、热仿真、SPICE、阻抗控制；Tj 只是算术估算；上电次序/环路稳定性/基准温漂必须打样后实测；电气间距按 IPC-2221B Table 6-1（Class 2）；机械接口件与 3.3V 逻辑/5V 输入器件的 80% 绝对最大额定豁免已在 spec 写明理由与手册页码，需人工复核。布线间距 4 mil（IPC-2221B Class 2 ≤15 V 档 0.1 mm≈3.94 mil），布线预算本次放宽到 600 s。",
+      "basis": "exclusions；acceptance.G2.A；docs/设计/高难度板清单与规范基线.md §三/§四；data/standards/ipc-2221b-spacing.json bands[0]；data/fab/capability.json"
     },
     "failure_mode": {
-      "answer": "最可能的失效路径：① 5V_IN 在 4.75V 下限时，TLV1117LV 的 2.5V 档压差余量最小（3.267−2.5375−0.00175−0.285=0.443V），输入继续下跌会先退出稳压；② ADS1115 以 VDD=2V5_VREF 为基准，基准轨噪声/温漂直接进码值；③ I2C 上拉到 2.5V，STM32 读高电平 2.5V 仅比 VIH(min) 2.31V 高 0.19V；④ 模拟输入经 BAV99 钳位在 3V3_A+0.7≈4.0V，高于 INA333 输入绝对最大 3.6V，靠 R1/R2 1k 限流（<10mA）兜底。",
-      "basis": "power_tree 电压窗口与 data/parts 的 dropout/θJA；ADS1115 手册 §5.1（VDD 即基准）；STM32G030 手册 p64 VIH=0.7×VDDIO；INA333 手册 §6.1 注 2（输入超轨须限流 ≤10mA）"
+      "answer": "最可能的失效路径：① 5V_IN 在 4.75V 下限时，TLV1117LV 的 2.5V 档压差余量最小（3.267−2.5375−0.00175−0.285=0.443V）；② ADS1115 以 VDD=2V5_VREF 为基准，基准轨噪声/温漂直接进码值；③ I2C 上拉到 2.5V，STM32 读高电平 2.5V 仅比 VIH(min) 2.31V 高 0.19V；④ 模拟输入经 BAV99 钳位约 4.0V，高于 INA333 输入绝对最大 3.6V，靠 R1/R2 1k 限流兜底；⑤ 布线密度 115 边在 50×35 mm 上——本次把 time_budget_ms 放宽到 600 s 验证能否全部布通。",
+      "basis": "power_tree 电压窗口与 data/parts 的 dropout/θJA；ADS1115 手册 §5.1；STM32G030 手册 p64；INA333 手册 §6.1 注 2；v1 s5-report（edges=115, routed=75, budgetExhausted=true）"
     },
     "tradeoffs": {
-      "answer": "① 为满足 D5 的 0.30A 与 G2.D 的 Tj≤125°C，3V3_D 选 WSON 封装（θJA 100.2）而不是 SOT-23-5（231.1），代价是封装更小、手工返修更难；② 2V5_VREF 用 1A 能力的 TLV1117LV25 当基准/激励源（真实负载只有几十 mA），换来无 EN 的 power 常开边与足够的降额；③ ADS1115 用 2.5V 供电把满量程压到 ±2.048V，换来基准与供电同源、I2C 不超绝对最大，代价是动态范围比 5V 供电小；④ INA333 增益取 101（Rg=1k），匹配 ±12mV 小信号，牺牲大信号输入范围。",
-      "basis": "D5 降额（负载≤60%）与 G2.D 的 Tj 公式；TLV755P 手册 p5 θJA 表；TLV1117LV 手册 p4 推荐工作 1A；ADS1115 手册 §5.1 数字脚绝对最大 VDD+0.3V"
+      "answer": "① 3V3_D 选 WSON 封装（θJA 100.2）而不是 SOT-23-5（231.1），代价是封装更小、手工返修更难；② 2V5_VREF 用 1A 能力的 TLV1117LV25 当基准/激励源，换来无 EN 的 power 常开边与足够降额；③ ADS1115 用 2.5V 供电把满量程压到 ±2.048V，换来基准与供电同源、I2C 不超绝对最大；④ INA333 增益取 101；⑤ 布线间距 4 mil 更贴工艺下限；⑥ CR-002 的 scope 列了 nets.19/20/22/23/26，但实际需要改的是 nets.20/21/22/25（19/26 不需要），本轮只能改 20/22 与 parts 里的 RG1/IN+，VIN-/VOUT 两条引脚与 nets.21/25 留给 CR-003。",
+      "basis": "D5 降额与 G2.D 的 Tj 公式；TLV755P 手册 p5 θJA 表；ADS1115 手册 §5.1；IPC-2221B Table 6-1 B2；nets 数组实际下标核对（18 AIN_INP / 19 AIN_INN / 20 3V3_A_AINP / 21 3V3_A_AINN / 22 RG1 / 23 RG2 / 24 REF / 25 VOUT / 26 ADC0）"
     },
     "unverified_assumptions": {
-      "answer": "① TLV1117LV25 手册没有全温精度指标，2V5_VREF 的温漂按 0.5% 假设计入 G3；② 各 LDO 的 θJA 取 JEDEC 2s2p 标准板值，实际 Tj 取决于本板铺铜；③ 1V8_D 的 0.20A 是外部模块预算，板上没有真实负载；④ 3V3_D 用 TLV75533 的 WSON 封装替代需求写的 DBV 封装（同型号，θJA 100.2 vs 231.1），热结论按 WSON 计算。",
-      "basis": "data/parts/C507263.json 参数表（无温漂项）；TLV755P/TPS7A26 手册 Thermal Information 注 JEDEC 2s2p；power_tree.rails.1V8_D 的负载来源为需求 §2.2 预算"
+      "answer": "① TLV1117LV25 手册没有全温精度指标，2V5_VREF 温漂按 0.5% 假设计入 G3；② 各 LDO 的 θJA 取 JEDEC 2s2p 标准板值；③ 1V8_D 的 0.20A 是外部模块预算；④ TLV75533 用 WSON 替代 DBV；⑤ 600 s 预算能否把 115 边全部布通仍待实测；⑥ v3 仍然带 2 项 G2.B 已知 fail（U1.VIN- 与 U1.VOUT 被 isPowerPinName 当成电源脚），因为改它们需要 nets.21/25，而 CR-002 scope 写的是 nets.19/26（下标写错），必须 CR-003 收尾。",
+      "basis": "data/parts/C507263.json；TLV755P/TPS7A26 手册 θJA；power_tree.rails.1V8_D；v1 s5-report；CR-002 scope 与实际 nets 下标核对"
     }
   },
   "risks": [
     {
       "id": "R1",
       "kind": "取舍代价",
-      "risk": "3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜；若散热铜皮不足，Tj 会高于估算"
+      "risk": "3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜"
     },
     {
       "id": "R2",
       "kind": "未验证假设",
-      "risk": "TLV1117LV25 手册只给 TA=25°C 的 DC 输出精度，没有全温指标；2V5_VREF 的温漂按 0.5% 假设计入 G3，若实际温漂更大，worst-case 仍 ≤5% 但余量会变小"
+      "risk": "TLV1117LV25 手册只给 TA=25°C 的 DC 输出精度，2V5_VREF 温漂按 0.5% 假设计入 G3"
     },
     {
       "id": "R3",
       "kind": "失效路径",
-      "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准轨的噪声与温漂直接进入 ADC 码值；2V5_VREF 的 PSRR/噪声未实测"
+      "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准轨噪声与温漂直接进入 ADC 码值；PSRR/噪声未实测"
     },
     {
       "id": "R4",
       "kind": "失效路径",
-      "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=0.7×3.3=2.31V 高 0.19V；长排线或大夹具电容会压缩上升沿余量"
+      "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=2.31V 高 0.19V；长线或大夹具电容会压缩上升沿余量"
     },
     {
       "id": "R5",
       "kind": "失效路径",
-      "risk": "BAV99 正向钳位约 3V3_A+0.7≈4.0V，高于 INA333 输入绝对最大 (V+)+0.3=3.6V；损坏防护依赖 R1/R2 1k 把注入电流限制在 10mA 以内（手册允许）"
+      "risk": "BAV99 正向钳位约 3V3_A+0.7≈4.0V，高于 INA333 输入绝对最大 3.6V；靠 R1/R2 1k 把注入电流限在 10mA 以内"
     },
     {
       "id": "R6",
       "kind": "未验证假设",
-      "risk": "J2/TP1–TP4（机械件）与 U5/U7（3.3V 逻辑/5V 输入 LDO）走 electrical_exempt：80% 绝对最大额定的口径改为推荐工作上限校核，需人工复核认可"
+      "risk": "J2/TP1–TP4（机械件）与 U5/U7 走 electrical_exempt：80% 绝对最大额定改为按推荐工作上限校核，需人工复核认可"
     },
     {
       "id": "R7",
       "kind": "取舍代价",
-      "risk": "3V3_D 用 TLV75533PDRVR（C2861750，WSON）替代需求 §2.2 写的 C404027（DBV/SOT-23-5）：同型号仅封装不同，但 T1 scorecard 的 D5 regulator 口径需同步更新"
+      "risk": "3V3_D 用 TLV75533PDRVR（C2861750，WSON）替代需求 §2.2 写的 C404027（DBV/SOT-23-5）：同型号仅封装不同，T1 scorecard 的 D5 regulator 口径需同步更新"
     },
     {
       "id": "R8",
       "kind": "未验证假设",
-      "risk": "1V8_D 的 0.20A 是外部 1.8V 模块的预算，板上没有真实负载；EVM 实测电流可能远小于预算"
+      "risk": "1V8_D 的 0.20A 是外部 1.8V 模块预算，板上没有真实负载"
+    },
+    {
+      "id": "R9",
+      "kind": "失效路径",
+      "risk": "布线 115 边 + 4 mil 间距，即使 time_budget_ms=600000 仍可能布不通；若 budgetExhausted 仍 true 或 DRC>0，需要减位号（例如去部分测试点/去耦）或改 PCB placements"
+    },
+    {
+      "id": "R10",
+      "kind": "取舍代价",
+      "risk": "CR-002 的 scope 按 nets 下标写成 19/20/22/23/26，但 U1 的 VIN-/VOUT 改名实际需要 nets.21（3V3_A_AINN）与 nets.25（3V3_A_VOUT）；本轮只能完成 parts.5.pins 的 IN+/RG1 与 nets.20/22，v3 仍留 2 项 G2.B fail（U1.VIN-、U1.VOUT），需 CR-003 收尾。根因是我把 nets 数组下标数错了，已在报告里如实说明。"
+    },
+    {
+      "id": "R11",
+      "kind": "未验证假设",
+      "risk": "A10 工具修复（componentTextLayout bbox 翻转 + labelAlignFor 竖直脚 stagger）尚未在 v3 实测验证；若仍有文字/标签重叠，需另开 CR 或工具再修"
     }
   ]
 }

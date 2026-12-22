@@ -1,0 +1,42 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-22T08:13:40.146Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:5cb1b573a6c8cecd"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "S4 检查 A5 网表不一致（GND 缺 C3.2、3V3_A_RG1 缺 U1.8）、G1/G2 因 U1 引脚键与官方符号同名脚展开而误判（U1.V- 未连网、VIN±/VOUT 被当成电源脚要求去耦）；同时 S5 布线 180 s 预算耗尽（115 边只布 75、40 条未布通），需把布线间距从 6 mil 降到 4 mil（IPC-2221B Class 2，≤15 V 档 0.1 mm ≈ 3.94 mil）以降低冲突。"
+  },
+  "scope": [
+    "parts.5.pins",
+    "blocks.definitions.AFE.typical_application.requirements",
+    "nets.6.members",
+    "nets.22.members",
+    "nets.23.members",
+    "pcb.rules.min_spacing_mil"
+  ],
+  "changes": [
+    "parts.5.pins：U1(INA333) 引脚键 VIN-/VIN+/VOUT/V-/RG 改为 IN-/IN+/OUT/GND/RG1（脚号 2/3/6/4/1 不变，RG2 保持 8），避免 isPowerPinName 把 VIN±/VOUT 当电源脚、避免 mapPinsToSpec 把同名 RG 展开成 1+8；同时修好 G1.block.AFE 的 U1.V- 引用",
+    "blocks.definitions.AFE.typical_application.requirements：AFE.R1/R2/R3/R6 的 endpoint pin 改为 IN+/IN-/GND/OUT，与 parts.5.pins 新键一致",
+    "nets.6.members：从 GND 移除 C3.2（C3 是 3V3_A_ADC0↔2V5_VREF_REF 的差分抗混叠电容，不该接 GND；v1 里 C3.2 同时出现在两条网，G1 报多网归属、A5 报 GND 缺 C3.2）",
+    "nets.22.members / nets.23.members：3V3_A_RG1 与 3V3_A_RG2 的 U1 成员 pin 改为 RG1 / RG2（脚号 1 / 8），让 A5 期望集不再包含两个 RG 脚",
+    "pcb.rules.min_spacing_mil：6 → 4 mil（IPC-2221B Table 6-1 Class 2、≤15 V 档 0.1 mm ≈ 3.94 mil；嘉立创 4/4 mil 能力内），降低布线冲突与 ripup 次数"
+  ],
+  "invalidated": [
+    "v1 的 S4 A5/A10 报告与 S5 s5-report（改完需重新生成版本后重跑 mg_build_project/mg_check_project/mg_route_board/mg_gates）"
+  ],
+  "preserved": [
+    "电源树 5 轨与 EN 依赖链、47 个位号与器件事实、2 页归属、A1–A4/A6–A9 已通过的检查、Gerber 三件的导出能力"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T08:17:54.326Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

@@ -1,7 +1,7 @@
 {
-  "ran_at": "2026-12-22T08:11:52.113Z",
-  "duration_ms": 233045,
-  "spec_version": "v1",
+  "ran_at": "2026-12-22T09:46:48.354Z",
+  "duration_ms": 641708,
+  "spec_version": "v3",
   "project": "board/project/Board/Board.eprj3",
   "box": {
     "minX": 0,
@@ -16,19 +16,19 @@
       "nets": 27,
       "multiPadNets": 27,
       "edges": 115,
-      "routedEdges": 75,
-      "unroutedEdges": 40,
-      "segments": 415,
-      "rawSegments": 496,
+      "routedEdges": 63,
+      "unroutedEdges": 52,
+      "segments": 329,
+      "rawSegments": 410,
       "mergedSegments": 81,
-      "totalLengthMil": 20299.396,
-      "diagonalSegments": 199,
-      "writeLengthMil": 20299.396,
-      "ripups": 15,
-      "vias": 40,
-      "timeBudgetMs": 180000,
+      "totalLengthMil": 18184.918,
+      "diagonalSegments": 160,
+      "writeLengthMil": 18184.918,
+      "ripups": 34,
+      "vias": 26,
+      "timeBudgetMs": 600000,
       "budgetExhausted": true,
-      "elapsedMs": 190450,
+      "elapsedMs": 605668,
       "netStats": [
         {
           "net": "CC1",
@@ -55,7 +55,7 @@
           "net": "3V3_A_RG2",
           "pads": 2,
           "edges": 1,
-          "routed": 1,
+          "routed": 0,
           "widthMil": 15
         },
         {
@@ -97,7 +97,7 @@
           "net": "3V3_D_SDA",
           "pads": 3,
           "edges": 2,
-          "routed": 2,
+          "routed": 0,
           "widthMil": 15
         },
         {
@@ -111,7 +111,7 @@
           "net": "3V3_A_VOUT",
           "pads": 2,
           "edges": 1,
-          "routed": 0,
+          "routed": 1,
           "widthMil": 15
         },
         {
@@ -132,35 +132,35 @@
           "net": "3V3_D_SCL",
           "pads": 3,
           "edges": 2,
-          "routed": 2,
+          "routed": 1,
           "widthMil": 15
         },
         {
           "net": "UART_TX",
           "pads": 2,
           "edges": 1,
-          "routed": 1,
+          "routed": 0,
           "widthMil": 10
         },
         {
           "net": "UART_RX",
           "pads": 2,
           "edges": 1,
-          "routed": 1,
+          "routed": 0,
           "widthMil": 10
         },
         {
           "net": "3V3_A_AINP",
           "pads": 4,
           "edges": 3,
-          "routed": 2,
+          "routed": 3,
           "widthMil": 15
         },
         {
           "net": "2V5_VREF_REF",
           "pads": 6,
           "edges": 5,
-          "routed": 3,
+          "routed": 4,
           "widthMil": 15
         },
         {
@@ -188,14 +188,14 @@
           "net": "USB_DN",
           "pads": 3,
           "edges": 2,
-          "routed": 1,
+          "routed": 2,
           "widthMil": 10
         },
         {
           "net": "5V_IN",
           "pads": 9,
           "edges": 8,
-          "routed": 5,
+          "routed": 0,
           "widthMil": 15
         },
         {
@@ -209,39 +209,60 @@
           "net": "3V3_D",
           "pads": 13,
           "edges": 12,
-          "routed": 11,
+          "routed": 12,
           "widthMil": 15
         },
         {
           "net": "GND",
           "pads": 42,
           "edges": 41,
-          "routed": 11,
+          "routed": 5,
           "widthMil": 15
         }
       ]
     },
     "unrouted": [
       {
-        "net": "3V3_A_VOUT",
-        "from": "R6.1",
-        "to": "U1.6",
-        "reason": "blocked(conflicts=238)",
+        "net": "3V3_A_RG2",
+        "from": "R3.2",
+        "to": "U1.8",
+        "reason": "blocked(conflicts=36)",
         "edgeIdx": 0
       },
       {
-        "net": "3V3_A_AINP",
-        "from": "C1.1",
-        "to": "U1.3",
-        "reason": "blocked(conflicts=206)",
+        "net": "3V3_D_SDA",
+        "from": "R7.1",
+        "to": "U2.9",
+        "reason": "blocked(conflicts=5)",
+        "edgeIdx": 0
+      },
+      {
+        "net": "3V3_D_SDA",
+        "from": "U2.9",
+        "to": "U7.17",
+        "reason": "blocked(conflicts=5)",
         "edgeIdx": 1
       },
       {
-        "net": "2V5_VREF_REF",
-        "from": "R5.1",
-        "to": "C3.2",
-        "reason": "blocked(conflicts=171)",
-        "edgeIdx": 3
+        "net": "3V3_D_SCL",
+        "from": "U2.10",
+        "to": "U7.16",
+        "reason": "time-budget",
+        "edgeIdx": 1
+      },
+      {
+        "net": "UART_TX",
+        "from": "U7.9",
+        "to": "U8.7",
+        "reason": "time-budget",
+        "edgeIdx": 0
+      },
+      {
+        "net": "UART_RX",
+        "from": "U7.10",
+        "to": "U8.6",
+        "reason": "time-budget",
+        "edgeIdx": 0
       },
       {
         "net": "2V5_VREF_REF",
@@ -254,43 +275,106 @@
         "net": "USB_DP",
         "from": "J2.A6",
         "to": "J2.B6",
-        "reason": "blocked(conflicts=33)",
+        "reason": "time-budget",
         "edgeIdx": 0
       },
       {
-        "net": "USB_DN",
-        "from": "J2.A7",
-        "to": "U8.2",
-        "reason": "blocked(conflicts=33)",
+        "net": "5V_IN",
+        "from": "C15.1",
+        "to": "U5.6",
+        "reason": "time-budget",
+        "edgeIdx": 0
+      },
+      {
+        "net": "5V_IN",
+        "from": "U5.6",
+        "to": "U5.4",
+        "reason": "time-budget",
         "edgeIdx": 1
       },
       {
         "net": "5V_IN",
         "from": "U5.6",
+        "to": "TP1.1",
+        "reason": "time-budget",
+        "edgeIdx": 2
+      },
+      {
+        "net": "5V_IN",
+        "from": "U5.6",
         "to": "U3.6",
-        "reason": "blocked(conflicts=161)",
+        "reason": "time-budget",
         "edgeIdx": 3
       },
       {
         "net": "5V_IN",
         "from": "U3.6",
         "to": "U3.4",
-        "reason": "blocked(conflicts=33)",
+        "reason": "time-budget",
         "edgeIdx": 4
       },
       {
         "net": "5V_IN",
         "from": "U3.6",
         "to": "C16.1",
-        "reason": "blocked(conflicts=12)",
+        "reason": "time-budget",
         "edgeIdx": 5
       },
       {
-        "net": "3V3_D",
-        "from": "U5.1",
-        "to": "U8.8",
-        "reason": "blocked(conflicts=175)",
+        "net": "5V_IN",
+        "from": "C16.1",
+        "to": "F1.2",
+        "reason": "time-budget",
+        "edgeIdx": 6
+      },
+      {
+        "net": "5V_IN",
+        "from": "F1.2",
+        "to": "D2.1",
+        "reason": "time-budget",
         "edgeIdx": 7
+      },
+      {
+        "net": "GND",
+        "from": "C15.2",
+        "to": "U5.7",
+        "reason": "time-budget",
+        "edgeIdx": 5
+      },
+      {
+        "net": "GND",
+        "from": "U5.7",
+        "to": "U5.3",
+        "reason": "time-budget",
+        "edgeIdx": 6
+      },
+      {
+        "net": "GND",
+        "from": "U5.7",
+        "to": "C5.2",
+        "reason": "time-budget",
+        "edgeIdx": 7
+      },
+      {
+        "net": "GND",
+        "from": "C5.2",
+        "to": "U1.4",
+        "reason": "time-budget",
+        "edgeIdx": 8
+      },
+      {
+        "net": "GND",
+        "from": "U5.7",
+        "to": "R10.2",
+        "reason": "time-budget",
+        "edgeIdx": 9
+      },
+      {
+        "net": "GND",
+        "from": "U5.3",
+        "to": "U3.5",
+        "reason": "time-budget",
+        "edgeIdx": 10
       },
       {
         "net": "GND",
@@ -561,19 +645,19 @@
         "nets": 27,
         "multiPadNets": 27,
         "edges": 115,
-        "routedEdges": 75,
-        "unroutedEdges": 40,
-        "segments": 415,
-        "rawSegments": 496,
+        "routedEdges": 63,
+        "unroutedEdges": 52,
+        "segments": 329,
+        "rawSegments": 410,
         "mergedSegments": 81,
-        "totalLengthMil": 20299.396,
-        "diagonalSegments": 199,
-        "writeLengthMil": 20299.396,
-        "ripups": 15,
-        "vias": 40,
-        "timeBudgetMs": 180000,
+        "totalLengthMil": 18184.918,
+        "diagonalSegments": 160,
+        "writeLengthMil": 18184.918,
+        "ripups": 34,
+        "vias": 26,
+        "timeBudgetMs": 600000,
         "budgetExhausted": true,
-        "elapsedMs": 190450,
+        "elapsedMs": 605668,
         "netStats": [
           {
             "net": "CC1",
@@ -600,7 +684,7 @@
             "net": "3V3_A_RG2",
             "pads": 2,
             "edges": 1,
-            "routed": 1,
+            "routed": 0,
             "widthMil": 15
           },
           {
@@ -642,7 +726,7 @@
             "net": "3V3_D_SDA",
             "pads": 3,
             "edges": 2,
-            "routed": 2,
+            "routed": 0,
             "widthMil": 15
           },
           {
@@ -656,7 +740,7 @@
             "net": "3V3_A_VOUT",
             "pads": 2,
             "edges": 1,
-            "routed": 0,
+            "routed": 1,
             "widthMil": 15
           },
           {
@@ -677,35 +761,35 @@
             "net": "3V3_D_SCL",
             "pads": 3,
             "edges": 2,
-            "routed": 2,
+            "routed": 1,
             "widthMil": 15
           },
           {
             "net": "UART_TX",
             "pads": 2,
             "edges": 1,
-            "routed": 1,
+            "routed": 0,
             "widthMil": 10
           },
           {
             "net": "UART_RX",
             "pads": 2,
             "edges": 1,
-            "routed": 1,
+            "routed": 0,
             "widthMil": 10
           },
           {
             "net": "3V3_A_AINP",
             "pads": 4,
             "edges": 3,
-            "routed": 2,
+            "routed": 3,
             "widthMil": 15
           },
           {
             "net": "2V5_VREF_REF",
             "pads": 6,
             "edges": 5,
-            "routed": 3,
+            "routed": 4,
             "widthMil": 15
           },
           {
@@ -733,14 +817,14 @@
             "net": "USB_DN",
             "pads": 3,
             "edges": 2,
-            "routed": 1,
+            "routed": 2,
             "widthMil": 10
           },
           {
             "net": "5V_IN",
             "pads": 9,
             "edges": 8,
-            "routed": 5,
+            "routed": 0,
             "widthMil": 15
           },
           {
@@ -754,14 +838,14 @@
             "net": "3V3_D",
             "pads": 13,
             "edges": 12,
-            "routed": 11,
+            "routed": 12,
             "widthMil": 15
           },
           {
             "net": "GND",
             "pads": 42,
             "edges": 41,
-            "routed": 11,
+            "routed": 5,
             "widthMil": 15
           }
         ]
@@ -777,8 +861,8 @@
     },
     {
       "step": "apply",
-      "lines": 415,
-      "vias": 40,
+      "lines": 329,
+      "vias": 26,
       "failures": [],
       "cleared": {
         "lines": 0,
@@ -786,133 +870,134 @@
       },
       "drc": {
         "state": "failed",
-        "failedItems": 127,
-        "totalCount": 127,
+        "failedItems": 140,
+        "totalCount": 140,
         "types": [
+          "Safe Spacing",
           "No Connection"
         ]
       },
       "saved": true,
-      "ratlines": 79
+      "ratlines": 77
     }
   ],
   "after": {
     "drc": {
       "state": "failed",
-      "failedItems": 49,
-      "totalCount": 49,
+      "failedItems": 90,
+      "totalCount": 90,
       "violations": [
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
-          "type": "No Connection",
-          "rule": "Common"
+          "type": "Safe Spacing",
+          "rule": "safeClearance"
         },
         {
           "type": "No Connection",
@@ -964,44 +1049,44 @@
         }
       ]
     },
-    "lines": 419,
-    "vias": 40,
+    "lines": 336,
+    "vias": 26,
     "nets": [
       "CC1",
       "CC2",
       "3V3_A_RG1",
-      "3V3_A_RG2",
       "3V3_A_ADC0",
       "3V3_A_AINN",
       "NRST",
       "SWDIO",
       "AIN_INP",
-      "3V3_D_SDA",
       "1V8_D",
+      "3V3_A_VOUT",
       "AIN_INN",
       "VBUS_RAW",
       "3V3_D_SCL",
-      "UART_TX",
-      "UART_RX",
       "3V3_A_AINP",
       "2V5_VREF_REF",
       "SWCLK",
       "3V3_A",
       "USB_DP",
       "USB_DN",
-      "5V_IN",
       "2V5_VREF",
       "3V3_D",
       "GND",
-      "3V3_A_VOUT"
+      "3V3_A_RG2",
+      "3V3_D_SDA",
+      "5V_IN",
+      "UART_TX",
+      "UART_RX"
     ],
-    "ratlines": 40
+    "ratlines": 52
   },
   "fabrication": {
     "written": [
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/route/gerber/gerber.zip",
-        "bytes": 56180
+        "bytes": 54802
       },
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/route/gerber/pick-and-place.csv",

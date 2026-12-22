@@ -1,20 +1,20 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v1",
-    "spec_hash": "sha256:5cb1b573a6c8cecd",
+    "spec_version": "v3",
+    "spec_hash": "sha256:b4e24919d7125ed9",
     "lock": {
       "status": "locked",
-      "version": "v1",
-      "hash": "sha256:5cb1b573a6c8cecd",
-      "base_version": "v1",
-      "base_hash": "sha256:5cb1b573a6c8cecd",
-      "locked_at": "2026-12-22T07:53:58.717Z",
+      "version": "v3",
+      "hash": "sha256:b4e24919d7125ed9",
+      "base_version": "v2",
+      "base_hash": "sha256:5e0696954c206caa",
+      "locked_at": "2026-12-22T09:27:25.631Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
-      "reentry_stage": "S1",
-      "change_request": "CR-001",
+      "reentry_stage": null,
+      "change_request": null,
       "request_id": null,
       "requested_by": null,
       "requested_at": null,
@@ -687,6 +687,490 @@
         "source": null,
         "before": null,
         "after": "2026-12-22T07:52:04.411Z"
+      },
+      {
+        "seq": 45,
+        "at": "2026-12-22T09:09:56.663Z",
+        "path": "parts.5.pins",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "{\"RG\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"RG"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"RG1\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"R"
+        }
+      },
+      {
+        "seq": 46,
+        "at": "2026-12-22T09:10:08.765Z",
+        "path": "blocks.definitions.AFE.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"VIN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"V"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN"
+        }
+      },
+      {
+        "seq": 47,
+        "at": "2026-12-22T09:10:16.642Z",
+        "path": "nets.6.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"pin\":\"3\"},{\"desig\":\"J1\",\"pin\":\"4\"},{\"desig\":\"J2\",\"pin\":\"GND\"},{\"desig\":\"J2\",\"pin\":\"EH\"},{\"desig\":\"D2\",\"pin\":\"2\"},{\"desig\":\"C15\",\"pin\":\"2\"},{\"desig\":\"C16\",\"pin\":\"2\"},{\"desig\":\"U3\",\"pin\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"pin\":\"3\"},{\"desig\":\"J1\",\"pin\":\"4\"},{\"desig\":\"J2\",\"pin\":\"GND\"},{\"desig\":\"J2\",\"pin\":\"EH\"},{\"desig\":\"D2\",\"pin\":\"2\"},{\"desig\":\"C15\",\"pin\":\"2\"},{\"desig\":\"C16\",\"pin\":\"2\"},{\"desig\":\"U3\",\"pin\""
+        }
+      },
+      {
+        "seq": 48,
+        "at": "2026-12-22T09:10:23.173Z",
+        "path": "nets.22.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "U1",
+            "pin": "RG"
+          },
+          {
+            "desig": "R3",
+            "pin": "1"
+          }
+        ],
+        "after": [
+          {
+            "desig": "U1",
+            "pin": "RG1"
+          },
+          {
+            "desig": "R3",
+            "pin": "1"
+          }
+        ]
+      },
+      {
+        "seq": 49,
+        "at": "2026-12-22T09:10:29.398Z",
+        "path": "pcb.rules.min_spacing_mil",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": 6,
+        "after": 4
+      },
+      {
+        "seq": 50,
+        "at": "2026-12-22T09:10:43.550Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜；若散热铜皮不足，Tj 会高于估算\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV11"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜；若散热铜皮不足，Tj 会高于估算\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV11"
+        }
+      },
+      {
+        "seq": 51,
+        "at": "2026-12-22T09:10:43.562Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 52,
+        "at": "2026-12-22T09:10:43.575Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T09:10:43.540Z"
+      },
+      {
+        "seq": 53,
+        "at": "2026-12-22T09:12:39.621Z",
+        "path": "parts.5.pins",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "{\"RG1\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"R"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"RG\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"RG"
+        }
+      },
+      {
+        "seq": 54,
+        "at": "2026-12-22T09:12:45.735Z",
+        "path": "nets.22.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "U1",
+            "pin": "RG1"
+          },
+          {
+            "desig": "R3",
+            "pin": "1"
+          }
+        ],
+        "after": [
+          {
+            "desig": "U1",
+            "pin": "RG"
+          },
+          {
+            "desig": "R3",
+            "pin": "1"
+          }
+        ]
+      },
+      {
+        "seq": 55,
+        "at": "2026-12-22T09:12:56.208Z",
+        "path": "blocks.definitions.AFE.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"VIN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"V"
+        }
+      },
+      {
+        "seq": 56,
+        "at": "2026-12-22T09:13:35.924Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜；若散热铜皮不足，Tj 会高于估算\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV11"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜；若散热铜皮不足，Tj 会高于估算\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV11"
+        }
+      },
+      {
+        "seq": 57,
+        "at": "2026-12-22T09:13:35.936Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 58,
+        "at": "2026-12-22T09:13:35.949Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T09:13:35.915Z"
+      },
+      {
+        "seq": 59,
+        "at": "2026-12-22T09:24:42.106Z",
+        "path": "parts.5.pins",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "{\"RG\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"RG"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"RG1\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"R"
+        }
+      },
+      {
+        "seq": 60,
+        "at": "2026-12-22T09:24:48.640Z",
+        "path": "nets.19.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "J1",
+            "pin": "2"
+          },
+          {
+            "desig": "R2",
+            "pin": "1"
+          }
+        ],
+        "after": [
+          {
+            "desig": "R1",
+            "pin": "2"
+          },
+          {
+            "desig": "D1",
+            "pin": "3"
+          },
+          {
+            "desig": "C1",
+            "pin": "1"
+          },
+          {
+            "desig": "U1",
+            "pin": "IN+"
+          }
+        ]
+      },
+      {
+        "seq": 61,
+        "at": "2026-12-22T09:25:27.671Z",
+        "path": "nets.19.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "R1",
+            "pin": "2"
+          },
+          {
+            "desig": "D1",
+            "pin": "3"
+          },
+          {
+            "desig": "C1",
+            "pin": "1"
+          },
+          {
+            "desig": "U1",
+            "pin": "IN+"
+          }
+        ],
+        "after": [
+          {
+            "desig": "J1",
+            "pin": "2"
+          },
+          {
+            "desig": "R2",
+            "pin": "1"
+          }
+        ]
+      },
+      {
+        "seq": 62,
+        "at": "2026-12-22T09:25:34.487Z",
+        "path": "nets.20.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "R1",
+            "pin": "2"
+          },
+          {
+            "desig": "D1",
+            "pin": "3"
+          },
+          {
+            "desig": "C1",
+            "pin": "1"
+          },
+          {
+            "desig": "U1",
+            "pin": "VIN+"
+          }
+        ],
+        "after": [
+          {
+            "desig": "R1",
+            "pin": "2"
+          },
+          {
+            "desig": "D1",
+            "pin": "3"
+          },
+          {
+            "desig": "C1",
+            "pin": "1"
+          },
+          {
+            "desig": "U1",
+            "pin": "IN+"
+          }
+        ]
+      },
+      {
+        "seq": 63,
+        "at": "2026-12-22T09:25:41.119Z",
+        "path": "nets.22.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "U1",
+            "pin": "RG"
+          },
+          {
+            "desig": "R3",
+            "pin": "1"
+          }
+        ],
+        "after": [
+          {
+            "desig": "U1",
+            "pin": "RG1"
+          },
+          {
+            "desig": "R3",
+            "pin": "1"
+          }
+        ]
+      },
+      {
+        "seq": 64,
+        "at": "2026-12-22T09:25:49.521Z",
+        "path": "parts.5.pins",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "{\"RG1\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"R"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"RG1\":{\"number\":\"1\",\"kind\":\"io\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"TI INA333 SBOS445C（data/datasheets/C19450.pdf）\",\"page\":3,\"table\":\"5 Pin Configuration and Functions — Pin Functions\",\"excerpt\":\"R"
+        }
+      },
+      {
+        "seq": 65,
+        "at": "2026-12-22T09:26:00.218Z",
+        "path": "blocks.definitions.AFE.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"VIN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"V"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"VI"
+        }
+      },
+      {
+        "seq": 66,
+        "at": "2026-12-22T09:26:06.900Z",
+        "path": "pcb.rules.time_budget_ms",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": 600000
+      },
+      {
+        "seq": 67,
+        "at": "2026-12-22T09:26:13.616Z",
+        "path": "pcb.rules.cell_mil",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": 2.5
+      },
+      {
+        "seq": 68,
+        "at": "2026-12-22T09:26:38.151Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜；若散热铜皮不足，Tj 会高于估算\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV11"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25"
+        }
+      },
+      {
+        "seq": 69,
+        "at": "2026-12-22T09:26:38.163Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 70,
+        "at": "2026-12-22T09:26:38.176Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T09:26:38.140Z"
       }
     ],
     "asking": {
@@ -698,7 +1182,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-22T06:54:27.608Z",
-    "locked_at": "2026-12-22T07:53:58.717Z"
+    "locked_at": "2026-12-22T09:27:25.631Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -1509,7 +1993,7 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "U1",
-                  "pin": "VIN+"
+                  "pin": "IN+"
                 },
                 "net": "3V3_A_AINP",
                 "requirement": "INA333 IN+ 接限流滤波后的 IN+"
@@ -1529,10 +2013,10 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "U1",
-                  "pin": "V-"
+                  "pin": "GND"
                 },
                 "net": "GND",
-                "requirement": "INA333 负电源接 GND"
+                "requirement": "INA333 负电源（V−）接 GND"
               },
               {
                 "id": "AFE.R4",
@@ -1572,7 +2056,7 @@
                   "pin": "1"
                 },
                 "net": "3V3_A_RG1",
-                "requirement": "Rg 接 INA333 RG(1)"
+                "requirement": "Rg 接 INA333 RG1(1)"
               },
               {
                 "id": "AFE.R8",
@@ -1582,7 +2066,7 @@
                   "pin": "2"
                 },
                 "net": "3V3_A_RG2",
-                "requirement": "Rg 另一端接 INA333 RG(8)"
+                "requirement": "Rg 另一端接 INA333 RG2(8)"
               },
               {
                 "id": "AFE.R9",
@@ -3142,7 +3626,7 @@
           }
         },
         "pins": {
-          "RG": {
+          "RG1": {
             "number": "1",
             "kind": "io",
             "source": "datasheet",
@@ -3166,7 +3650,7 @@
             },
             "snapshot": "parts/C19450"
           },
-          "VIN+": {
+          "IN+": {
             "number": "3",
             "kind": "io",
             "source": "datasheet",
@@ -5652,8 +6136,10 @@
         ]
       },
       "rules": {
-        "min_spacing_mil": 6,
-        "min_track_mil": 6
+        "min_spacing_mil": 4,
+        "min_track_mil": 6,
+        "time_budget_ms": 600000,
+        "cell_mil": 2.5
       },
       "layout": {
         "boardMargin": 100,
@@ -5807,42 +6293,57 @@
       {
         "id": "R1",
         "kind": "取舍代价",
-        "risk": "3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜；若散热铜皮不足，Tj 会高于估算"
+        "risk": "3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜"
       },
       {
         "id": "R2",
         "kind": "未验证假设",
-        "risk": "TLV1117LV25 手册只给 TA=25°C 的 DC 输出精度，没有全温指标；2V5_VREF 的温漂按 0.5% 假设计入 G3，若实际温漂更大，worst-case 仍 ≤5% 但余量会变小"
+        "risk": "TLV1117LV25 手册只给 TA=25°C 的 DC 输出精度，2V5_VREF 温漂按 0.5% 假设计入 G3"
       },
       {
         "id": "R3",
         "kind": "失效路径",
-        "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准轨的噪声与温漂直接进入 ADC 码值；2V5_VREF 的 PSRR/噪声未实测"
+        "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准轨噪声与温漂直接进入 ADC 码值；PSRR/噪声未实测"
       },
       {
         "id": "R4",
         "kind": "失效路径",
-        "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=0.7×3.3=2.31V 高 0.19V；长排线或大夹具电容会压缩上升沿余量"
+        "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=2.31V 高 0.19V；长线或大夹具电容会压缩上升沿余量"
       },
       {
         "id": "R5",
         "kind": "失效路径",
-        "risk": "BAV99 正向钳位约 3V3_A+0.7≈4.0V，高于 INA333 输入绝对最大 (V+)+0.3=3.6V；损坏防护依赖 R1/R2 1k 把注入电流限制在 10mA 以内（手册允许）"
+        "risk": "BAV99 正向钳位约 3V3_A+0.7≈4.0V，高于 INA333 输入绝对最大 3.6V；靠 R1/R2 1k 把注入电流限在 10mA 以内"
       },
       {
         "id": "R6",
         "kind": "未验证假设",
-        "risk": "J2/TP1–TP4（机械件）与 U5/U7（3.3V 逻辑/5V 输入 LDO）走 electrical_exempt：80% 绝对最大额定的口径改为推荐工作上限校核，需人工复核认可"
+        "risk": "J2/TP1–TP4（机械件）与 U5/U7 走 electrical_exempt：80% 绝对最大额定改为按推荐工作上限校核，需人工复核认可"
       },
       {
         "id": "R7",
         "kind": "取舍代价",
-        "risk": "3V3_D 用 TLV75533PDRVR（C2861750，WSON）替代需求 §2.2 写的 C404027（DBV/SOT-23-5）：同型号仅封装不同，但 T1 scorecard 的 D5 regulator 口径需同步更新"
+        "risk": "3V3_D 用 TLV75533PDRVR（C2861750，WSON）替代需求 §2.2 写的 C404027（DBV/SOT-23-5）：同型号仅封装不同，T1 scorecard 的 D5 regulator 口径需同步更新"
       },
       {
         "id": "R8",
         "kind": "未验证假设",
-        "risk": "1V8_D 的 0.20A 是外部 1.8V 模块的预算，板上没有真实负载；EVM 实测电流可能远小于预算"
+        "risk": "1V8_D 的 0.20A 是外部 1.8V 模块预算，板上没有真实负载"
+      },
+      {
+        "id": "R9",
+        "kind": "失效路径",
+        "risk": "布线 115 边 + 4 mil 间距，即使 time_budget_ms=600000 仍可能布不通；若 budgetExhausted 仍 true 或 DRC>0，需要减位号（例如去部分测试点/去耦）或改 PCB placements"
+      },
+      {
+        "id": "R10",
+        "kind": "取舍代价",
+        "risk": "CR-002 的 scope 按 nets 下标写成 19/20/22/23/26，但 U1 的 VIN-/VOUT 改名实际需要 nets.21（3V3_A_AINN）与 nets.25（3V3_A_VOUT）；本轮只能完成 parts.5.pins 的 IN+/RG1 与 nets.20/22，v3 仍留 2 项 G2.B fail（U1.VIN-、U1.VOUT），需 CR-003 收尾。根因是我把 nets 数组下标数错了，已在报告里如实说明。"
+      },
+      {
+        "id": "R11",
+        "kind": "未验证假设",
+        "risk": "A10 工具修复（componentTextLayout bbox 翻转 + labelAlignFor 竖直脚 stagger）尚未在 v3 实测验证；若仍有文字/标签重叠，需另开 CR 或工具再修"
       }
     ],
     "followups": [
@@ -5871,7 +6372,7 @@
         "what": "把 T1 scorecard / t1-criteria.json 的 D5 regulator 口径从 C404027 更新为 C2861750（等价封装替换），并如实记录原因"
       }
     ],
-    "reverse_checked_at": "2026-12-22T07:52:04.411Z",
+    "reverse_checked_at": "2026-12-22T09:26:38.140Z",
     "revisions": [],
     "quality": {
       "completeness": null,
@@ -6225,10 +6726,6 @@
             "pin": "2"
           },
           {
-            "desig": "C3",
-            "pin": "2"
-          },
-          {
             "desig": "U2",
             "pin": "GND"
           },
@@ -6542,7 +7039,7 @@
           },
           {
             "desig": "U1",
-            "pin": "VIN+"
+            "pin": "IN+"
           }
         ]
       },
@@ -6570,7 +7067,7 @@
         "members": [
           {
             "desig": "U1",
-            "pin": "RG"
+            "pin": "RG1"
           },
           {
             "desig": "R3",

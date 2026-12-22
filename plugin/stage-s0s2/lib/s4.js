@@ -104,10 +104,21 @@ export function pinNetMap(spec) {
  */
 export function labelAlignFor(g, stagger = 0) {
   const body = g && g.bodyBBox
+  const side = g && g.side
+  const len = Number(g && g.length) || 0
+  const step = 10 * Math.max(0, Math.floor(Number(stagger) || 0))
+  // 2026-12-22 实测（板 2 v3）：sch_SourcePin.getGeometry 的 bodyBBox 在 Y 方向是
+  // 相对元件原点翻转过的（U4 RECT y=-30..20 → bodyBBox y=-20..30），不能拿它比
+  // 上下；引脚自带 side（left/right/top/bottom）与 length 才可靠。
+  // 竖直脚标签要躲开元件属性文字：位号框在体上方占 gap 6 + 字高 9.375；
+  // Name+Value 在体下方占 gap 6 + 两行 9.375 + 行距 2 = 26.75；6 号标签半高 3.75，留 1.5。
+  if (side === 'left') return { mode: 8, lx: g.x - 32, ly: g.y }
+  if (side === 'right') return { mode: 2, lx: g.x + 32, ly: g.y }
+  if (side === 'top') return { mode: 2, lx: g.x + 4, ly: g.y - len + 21 + step }
+  if (side === 'bottom') return { mode: 2, lx: g.x + 4, ly: g.y + len - 32 - step }
   if (!body) return { mode: 0, lx: g.x, ly: g.y }
   if (g.x < body.minX - 1) return { mode: 8, lx: g.x - 32, ly: g.y }
   if (g.x > body.maxX + 1) return { mode: 2, lx: g.x + 32, ly: g.y }
-  const step = 10 * Math.max(0, Math.floor(Number(stagger) || 0))
   if (g.y > body.maxY + 1) return { mode: 2, lx: g.x + 4, ly: g.y + 8 + step }
   if (g.y < body.minY - 1) return { mode: 2, lx: g.x + 4, ly: g.y - 8 - step }
   return { mode: 0, lx: g.x, ly: g.y }

@@ -1,0 +1,48 @@
+{
+  "id": "CR-002",
+  "at": "2026-12-22T09:20:25.172Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v2",
+    "hash": "sha256:5e0696954c206caa"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v2 已锁定（sha256:5e0696954c206caa），但 A5 仍报「3V3_A_RG1 缺 U1.8」——官方 INA333 符号同名脚 RG(1,8) 被 adapter.mapPinsToSpec 展开成 [1,8]；G2.B 仍把 U1.VIN±/VOUT 当 IC 电源脚要求去耦（3 项 fail）。这两项必须把 U1 引脚键改成唯一名（IN±/OUT/RG1）并同步 nets.19/20/22/26；同时 v1 实测布线 115 边在 180 s 只布通 75 条，需要把 time_budget_ms 放到 600000。"
+  },
+  "scope": [
+    "parts.5.pins",
+    "blocks.definitions.AFE.typical_application.requirements",
+    "nets.19.members",
+    "nets.20.members",
+    "nets.22.members",
+    "nets.23.members",
+    "nets.26.members",
+    "pcb.rules.time_budget_ms",
+    "pcb.rules.cell_mil"
+  ],
+  "changes": [
+    "parts.5.pins：U1(INA333) 引脚键改为 IN-(2)/IN+(3)/OUT(6)/GND(4)/RG1(1)/RG2(8)/REF(5)/V+(7)，脚号不变；解决 A5 期望集把同名脚 RG 展开成 1+8 导致的 3V3_A_RG1 缺 U1.8，以及 G2.B 把 VIN±/VOUT 当 IC 电源脚要求去耦导致的 3 项 fail",
+    "nets.19.members：3V3_A_AINP 的 U1.VIN+ → U1.IN+（成员 R1.2 / D1.3 / C1.1 / U1.IN+）",
+    "nets.20.members：3V3_A_AINN 的 U1.VIN- → U1.IN-（成员 R2.2 / C1.2 / U1.IN-）",
+    "nets.22.members：3V3_A_RG1 的 U1.RG → U1.RG1（成员 U1.RG1 / R3.1）；nets.23.members 的 U1.RG2 保持脚号 8，不改",
+    "nets.26.members：3V3_A_VOUT 的 U1.VOUT → U1.OUT（成员 U1.OUT / R6.1）",
+    "blocks.definitions.AFE.typical_application.requirements：AFE.R1/R2/R6 的 endpoint pin 改为 IN+/IN-/OUT，与 parts.5.pins 新键一致（AFE.R3 已是 GND，v2 已改）",
+    "pcb.rules.time_budget_ms：600000（布线预算 180 s → 600 s；v1 实测 115 条边在 190 s 只布通 75 条、budgetExhausted=true）",
+    "pcb.rules.cell_mil：2.5（显式写用现有默认网格；600 s 预算下不再降精度）"
+  ],
+  "invalidated": [
+    "v2 的 S4 A5/A10 报告、S5 s5-report 与 S6 s6-report（v3 必须重跑 build/check/route/gates/selfprove）"
+  ],
+  "preserved": [
+    "电源树 5 轨与 EN 依赖链、47 个位号与器件事实、2 页归属、A1–A4/A6–A9 已通过的检查、GND 去 C3.2、AFE.R3→GND、min_spacing_mil=4"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T09:23:38.618Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}
