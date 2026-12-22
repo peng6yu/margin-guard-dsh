@@ -27,6 +27,10 @@ export const POWER_TRACK_MIL = 15
 export const VIA_HOLE_MIL = 12
 export const VIA_DIAMETER_MIL = 24
 export const HOLE_SPACE_MIL = 12 // 孔边到孔边最小间距（真板 DRC hole2Hole 0.3mm ≈ 11.81mil）
+// 2026-12-22 T1：布线总时限（毫秒）。细间距器件（X2SON/WSON-6）加入后 rip-up 递归可能长时间
+// 不返回（实测 v4 板 1 的 mg_route_board 超过 30 分钟仍在算）；加墙钟预算，超时后未布的边
+// 如实记 unrouted（reason: 'time-budget'），由报告呈现，不让工具调用无限挂住。
+export const DEFAULT_TIME_BUDGET_MS = 180_000
 
 const POWER_NET = /^\+?(?:gnd|agnd|pgnd|vcc|vdd|vbus|vin|vout|pwr|v\d|\d+v)/i
 
@@ -921,6 +925,11 @@ export function planRoutes(input = {}) {
   const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers : [1, 2]
   const top = layers[0]
   const bottom = layers[layers.length - 1]
+  const timeBudgetMs = Number.isFinite(Number(rules.timeBudgetMs)) && Number(rules.timeBudgetMs) > 0
+    ? Number(rules.timeBudgetMs)
+    : DEFAULT_TIME_BUDGET_MS
+  const startedAt = Date.now()
+  const budgetOver = () => Date.now() - startedAt > timeBudgetMs
 
   const list = (pads ?? []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
   const box = routingBox(outline, list)
@@ -1182,13 +1191,14 @@ export function planRoutes(input = {}) {
   }
 
   const routeEdgeWithRipup = (net, edge, width, edgeIdx, depth = 0) => {
+    if (budgetOver()) return { reason: 'time-budget' }
     const allowRipup = depth <= ripupDepth && ripupBudget > 0
     const ew = edgeWidth(edge, width)
     activeNets.add(net)
     let res = solveEdge(net, edge, ew)
     let rounds = 0
     const rippedLog = []
-    while (!res.segs && allowRipup && rounds < ripupRounds) {
+    while (!res.segs && allowRipup && rounds < ripupRounds && !budgetOver()) {
       const blockers = findBlockers(net, edge, ew).filter((n) => n !== net && !activeNets.has(n))
       if (!blockers.length) break
       // P5：一次只撤 2 个挡路网时，SDA 这类被 5 个网络包住的细间距引脚永远让不出来。
@@ -1279,6 +1289,16 @@ export function planRoutes(input = {}) {
     netRouted.set(net, 0)
     netUnrouted.set(net, [])
     for (let i = 0; i < edges.length; i++) {
+      if (budgetOver()) {
+        netUnrouted.get(net).push({
+          net,
+          from: `${edges[i].from.desig ?? '?'}.${edges[i].from.pin ?? '?'}`,
+          to: `${edges[i].to.desig ?? '?'}.${edges[i].to.pin ?? '?'}`,
+          reason: 'time-budget',
+          edgeIdx: i,
+        })
+        continue
+      }
       const r = routeEdgeWithRipup(net, edges[i], width, i, 0)
       if (r.segs) {
         if (!r.committed) commitRoute(net, { segs: r.segs, vias: r.vias, kind: r.kind })
@@ -1298,6 +1318,7 @@ export function planRoutes(input = {}) {
   // 次数由 rules.repairPasses 控制（默认 2）；预算耗尽后自动停。
   const repairPasses = Number.isFinite(Number(rules.repairPasses)) ? Math.max(0, Math.min(4, Number(rules.repairPasses))) : 2
   for (let pass = 0; pass < repairPasses; pass++) {
+    if (budgetOver()) break
     let progress = false
     for (const net of netNames) {
       const list0 = netUnrouted.get(net) || []
@@ -1306,6 +1327,7 @@ export function planRoutes(input = {}) {
       const width = netWidths.get(net) ?? trackWidthFor(net, rules)
       const still = []
       for (const u of list0) {
+        if (budgetOver()) { still.push({ ...u, reason: 'time-budget' }); continue }
         const i = Number.isInteger(u.edgeIdx) ? u.edgeIdx : -1
         const edge = i >= 0 ? edges[i] : null
         if (!edge) { still.push(u); continue }
@@ -1376,6 +1398,9 @@ export function planRoutes(input = {}) {
       writeLengthMil: totalLengthMil,
       ripups,
       vias: vias.length,
+      timeBudgetMs,
+      budgetExhausted: budgetOver(),
+      elapsedMs: Date.now() - startedAt,
       netStats,
     },
   }

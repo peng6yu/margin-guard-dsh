@@ -335,3 +335,21 @@ test('copperLayersFor: 按 spec.pcb.board.layers 推层表，非法回退两层'
   assert.deepEqual(copperLayersFor({ pcb: { board: { layers: 3 } } }), [1, 2])
   assert.deepEqual(copperLayersFor({}), [1, 2])
 })
+
+test('planRoutes: 时间预算耗尽时停止并如实记 time-budget，不无限挂住', () => {
+  const pads = []
+  for (let i = 0; i < 24; i++) {
+    const y = -300 + i * 25
+    pads.push(pad(`N${i}`, -300, y, { desig: `A${i}`, pin: '1' }))
+    pads.push(pad(`N${i}`, 300, y, { desig: `B${i}`, pin: '1' }))
+  }
+  const r = planRoutes({
+    pads,
+    outline: { points: [[-400, -400], [-400, 400], [400, 400], [400, -400]] },
+    rules: { timeBudgetMs: 1 },
+  })
+  assert.equal(r.stats.budgetExhausted, true)
+  assert.ok(r.unrouted.length > 0)
+  assert.ok(r.unrouted.every((u) => u.reason === 'time-budget'), JSON.stringify(r.unrouted.slice(0, 2)))
+  assert.equal(r.stats.timeBudgetMs, 1)
+})
