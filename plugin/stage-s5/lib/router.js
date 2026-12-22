@@ -55,7 +55,19 @@ export function padRect(pad) {
   const w = Number(pad?.w ?? 60)
   const h = Number(pad?.h ?? 30)
   const rot = ((Number(pad?.rot ?? 0) % 360) + 360) % 360
-  const [rw, rh] = rot === 90 || rot === 270 ? [h, w] : [w, h]
+  let rw, rh
+  if (rot % 90 === 0) {
+    const swap = rot === 90 || rot === 270
+    rw = swap ? h : w
+    rh = swap ? w : h
+  } else {
+    const rad = (rot * Math.PI) / 180
+    const c = Math.abs(Math.cos(rad))
+    const s = Math.abs(Math.sin(rad))
+    // 任意旋转角的轴对齐外接框（45° 的 EP 焊盘是菱形，外接框是 (w+h)/√2 见方）
+    rw = w * c + h * s
+    rh = w * s + h * c
+  }
   const x = Number(pad.x)
   const y = Number(pad.y)
   return { minX: x - rw / 2, maxX: x + rw / 2, minY: y - rh / 2, maxY: y + rh / 2 }
@@ -196,6 +208,42 @@ class Grid {
 
   markRect(rect, net) { this._addRect(rect, net, 1) }
   clearRect(rect, net) { this._addRect(rect, net, -1) }
+
+  /** 按焊盘真实形状写入占用：90° 倍数用轴对齐矩形，其余角度逐格按旋转矩形判定
+   *  （45° 的 EP 焊盘如果按外接方框标，会把相邻焊盘的出线走廊整个堵死）。 */
+  markPad(pad, clearance, net) {
+    const w = Number(pad?.w ?? 60)
+    const h = Number(pad?.h ?? 30)
+    const rot = ((Number(pad?.rot ?? 0) % 360) + 360) % 360
+    const cx = Number(pad.x)
+    const cy = Number(pad.y)
+    if (rot % 90 === 0) {
+      const r = padRect(pad)
+      this.markRect({ minX: r.minX - clearance, maxX: r.maxX + clearance, minY: r.minY - clearance, maxY: r.maxY + clearance }, net)
+      return
+    }
+    const rad = (rot * Math.PI) / 180
+    const cos = Math.cos(rad)
+    const sin = Math.sin(rad)
+    // 半格余量：格心在形状外但格子和形状相交的也标上，宁可保守
+    const halfW = w / 2 + clearance + this.cell / 2
+    const halfH = h / 2 + clearance + this.cell / 2
+    const ex = halfW * Math.abs(cos) + halfH * Math.abs(sin)
+    const ey = halfW * Math.abs(sin) + halfH * Math.abs(cos)
+    const [x0, y0] = this.cellOf(cx - ex, cy - ey)
+    const [x1, y1] = this.cellOf(cx + ex, cy + ey)
+    for (let ix = x0; ix <= x1; ix++) {
+      for (let iy = y0; iy <= y1; iy++) {
+        const px = (ix + this.ox + 0.5) * this.cell
+        const py = (iy + this.oy + 0.5) * this.cell
+        const dx = px - cx
+        const dy = py - cy
+        const u = dx * cos + dy * sin
+        const v = -dx * sin + dy * cos
+        if (Math.abs(u) <= halfW && Math.abs(v) <= halfH) this._addCell(this.key(ix, iy), net, 1)
+      }
+    }
+  }
 
   _addPoint(x, y, radiusCells, net, delta) {
     const [cx0, cy0] = this.cellOf(x - radiusCells * this.cell, y - radiusCells * this.cell)
@@ -953,7 +1001,7 @@ export function planRoutes(input = {}) {
     const padLayer = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
     padBlocks.push({ cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: Number(p.holeDia ?? 0) })
     for (const [l, g] of grids) {
-      if (padLayer === 'both' || padLayer === l) g.markRect(halo, obstacleNet)
+      if (padLayer === 'both' || padLayer === l) g.markPad(p, clearance, obstacleNet)
     }
   }
 
@@ -1441,7 +1489,7 @@ export function planRoutesLegacy({ pads, outline, rules = {} } = {}) {
     }
     const padLayer = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
     for (const [l, g] of grids) {
-      if (padLayer === 'both' || padLayer === l) g.markRect(halo, obstacleNet)
+      if (padLayer === 'both' || padLayer === l) g.markPad(p, clearance, obstacleNet)
     }
   }
 

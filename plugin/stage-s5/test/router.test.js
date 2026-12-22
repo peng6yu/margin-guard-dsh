@@ -353,3 +353,23 @@ test('planRoutes: 时间预算耗尽时停止并如实记 time-budget，不无�
   assert.ok(r.unrouted.every((u) => u.reason === 'time-budget'), JSON.stringify(r.unrouted.slice(0, 2)))
   assert.equal(r.stats.timeBudgetMs, 1)
 })
+
+test('padRect: 非 90° 旋转按外接框算（45° 的 30×30 焊盘外接框是 42.43 见方）', () => {
+  const r = padRect({ x: 0, y: 0, w: 30, h: 30, rot: 45 })
+  const half = (30 * Math.SQRT1_2 + 30 * Math.SQRT1_2) / 2
+  assert.ok(Math.abs(r.maxX - half) < 1e-9 && Math.abs(r.minY + half) < 1e-9)
+})
+
+test('planRoutes: 45° 旋转的 EP 焊盘按菱形判定，不按外接方框堵死相邻焊盘的出线', () => {
+  // EP（GND）30×30 rot 45 的菱形半对角 ≈ 21.2mil，外接方框 ±15 + 间距 6 = ±21；
+  // 焊盘 (18,18) 在方框里（旧做法：起点就被挡死），但在菱形外（新做法：可出线）。
+  const ep = { net: 'GND', x: 0, y: 0, w: 30, h: 30, rot: 45, desig: 'U1', pin: '5', layer: 1 }
+  const a = pad('SIG', 18, 18, { w: 10, h: 10, desig: 'C1', pin: '1' })
+  const b = pad('SIG', 18, 260, { w: 10, h: 10, desig: 'C2', pin: '1' })
+  const r = planRoutes({
+    pads: [ep, a, b],
+    outline: { points: [[-200, -200], [-200, 400], [400, 400], [400, -200]] },
+    rules: { layers: [1] },
+  })
+  assert.equal(r.stats.routedEdges, 1, JSON.stringify(r.unrouted))
+})

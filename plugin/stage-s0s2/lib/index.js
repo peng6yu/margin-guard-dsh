@@ -968,7 +968,7 @@ export function apply(ctx, config = {}) {
       + '逐项给出六道闸门 / S4 检查 / S5 布线 / 连通性 / 成本 / 精度的变化，判定 improved / regressed / undetermined / unchanged，'
       + '并写 board/checks/selfprove.json。ok 仅在无回归、无新未定且改后六道全过时为 true。'
       + '核验任何「改好了」的声明必须用它（或 mg_gates 前后各跑一次），不能只凭改后一次通过。',
-      { ...WS, beforeDir: str('改动前的工作区快照目录（绝对路径）。先把改动前的工作区复制到工作区之外的目录，例如 <workspace>.before。'), afterDir: str('可选：改动后的工作区目录。省略则用 workspace。') },
+      { ...WS, beforeDir: str('改动前的工作区快照目录（绝对路径）。先把改动前的工作区复制到 <workspace>/.selfprove-before（隐藏目录，工作区内部即可），或工作区外的 <workspace>.before。'), afterDir: str('可选：改动后的工作区目录。省略则用 workspace。') },
       ['beforeDir'],
       selfproveRun,
     ),

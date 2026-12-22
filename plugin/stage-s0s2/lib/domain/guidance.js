@@ -331,7 +331,7 @@ S3 只做一件事：**给每个位号定型号、取参数、录引脚**，做�
   G4 成本 / G5 布线规则 / G6 可制造，并写 board/checks/s6-report.json。返回 ok 只有六道全 pass 才为 true；
   缺数据时该闸门如实报 undetermined，不猜。按未过项的 detail / next 补数据或改方案；锁定后改方案走 CR
   → 用户确认 → 新版本 → 再重跑 mg_gates。
-- **S7 自证**：任何「改好了 / 已修复」的声明，先对改动前的工作区留一份快照（如 <workspace>.before 目录），
+- **S7 自证**：任何「改好了 / 已修复」的声明，先对改动前的工作区留一份快照（如 <workspace>/.selfprove-before 隐藏目录，放在工作区内部，沙箱内也能复制；也可以放工作区外的 <workspace>.before），
   改完用 mg_selfprove（beforeDir=快照, workspace=当前）逐项对比六道闸门 / S4 / S5 / 连通性 / 成本 / 精度，
   写 board/checks/selfprove.json。ok 仅在无回归、无新未定且改后六道全过时为 true；regressed 非空即视为改坏。
 - 不要用 bash / 脚本代跑 gates 或 selfprove（scripts/gates.mjs、scripts/selfprove.mjs 是给人和评测用的 CLI）；
