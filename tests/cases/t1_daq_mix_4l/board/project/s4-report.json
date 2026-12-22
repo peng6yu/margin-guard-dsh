@@ -1,0 +1,376 @@
+{
+  "checked_at": "2026-12-22T07:55:22.908Z",
+  "spec_version": "v1",
+  "ok": false,
+  "checks": [
+    {
+      "id": "A1",
+      "verdict": "pass",
+      "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 2 个图页 / 1 块 PCB",
+      "data": {
+        "projectDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board",
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/Board.eprj3",
+        "dirName": "Board",
+        "indexName": "Board",
+        "counts": {
+          "schematics": 1,
+          "sheets": 2,
+          "pcbs": 1
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "verdict": "pass",
+      "detail": "3 个文件（2 .esch2 / 1 .epcb2）格式校验无 error",
+      "data": {
+        "files": [
+          {
+            "file": "sch/Schematic1/analog.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/digital.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          }
+        ],
+        "counts": {
+          "esch2": 2,
+          "epcb2": 1
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "verdict": "pass",
+      "detail": "工程已用真编辑器打开（session ada7e6aa-abc8-453d-b36d-a07da77e4ded，headless）",
+      "data": {
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/Board.eprj3",
+        "sessionId": "ada7e6aa-abc8-453d-b36d-a07da77e4ded",
+        "headless": true,
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/Board.eprj3"
+      }
+    },
+    {
+      "id": "A4",
+      "verdict": "pass",
+      "detail": "47 个位号全部放置、器件名一致，且工程内没有多余位号（2 个图页）",
+      "data": {
+        "specDesignators": [
+          "J1",
+          "R1",
+          "R2",
+          "D1",
+          "C1",
+          "U1",
+          "R3",
+          "R4",
+          "R5",
+          "C2",
+          "R6",
+          "C3",
+          "U2",
+          "R7",
+          "R8",
+          "U3",
+          "C4",
+          "C5",
+          "U4",
+          "C7",
+          "C8",
+          "C9",
+          "TP2",
+          "TP4",
+          "J2",
+          "F1",
+          "D2",
+          "C15",
+          "C16",
+          "R11",
+          "R12",
+          "U5",
+          "C10",
+          "C11",
+          "C12",
+          "U6",
+          "C13",
+          "C14",
+          "U7",
+          "R9",
+          "R10",
+          "U8",
+          "C17",
+          "J3",
+          "J4",
+          "TP1",
+          "TP3"
+        ],
+        "pageCount": 2,
+        "found": [
+          "J1",
+          "R1",
+          "R2",
+          "D1",
+          "C1",
+          "U1",
+          "R3",
+          "R4",
+          "R5",
+          "C2",
+          "R6",
+          "C3",
+          "U2",
+          "R7",
+          "R8",
+          "U3",
+          "C4",
+          "C5",
+          "U4",
+          "C7",
+          "C8",
+          "C9",
+          "TP2",
+          "TP4",
+          "J2",
+          "F1",
+          "D2",
+          "C15",
+          "C16",
+          "R11",
+          "R12",
+          "U5",
+          "C10",
+          "C11",
+          "C12",
+          "U6",
+          "C13",
+          "C14",
+          "U7",
+          "R9",
+          "R10",
+          "U8",
+          "C17",
+          "J3",
+          "J4",
+          "TP1",
+          "TP3"
+        ],
+        "enumerated": true,
+        "extra": []
+      }
+    },
+    {
+      "id": "A5",
+      "verdict": "fail",
+      "detail": "网表与 spec.nets 不一致：成员不符 2（GND: 缺[C3.2] 多[]；3V3_A_RG1: 缺[U1.8] 多[]）",
+      "data": {
+        "expectedNets": 27,
+        "expectedPins": 142,
+        "bytes": 102708,
+        "netlistType": "JLCEDA",
+        "format": "jlc-json",
+        "actualNets": 27,
+        "actualDesignators": 47,
+        "missingNets": [],
+        "extraNets": [],
+        "pinDiff": [
+          {
+            "net": "GND",
+            "missing": [
+              "C3.2"
+            ],
+            "extra": []
+          },
+          {
+            "net": "3V3_A_RG1",
+            "missing": [
+              "U1.8"
+            ],
+            "extra": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "A6",
+      "verdict": "pass",
+      "detail": "BOM 与 spec.parts 一致：47 个位号，器件名一致",
+      "data": {
+        "specParts": 47,
+        "encoding": "utf8",
+        "delimiter": "tab",
+        "rows": 47
+      }
+    },
+    {
+      "id": "A7",
+      "verdict": "pass",
+      "detail": "多图页预览已解包并验过 2 张 PNG：第一页 373298 字节",
+      "data": {
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/preview/schematic.png",
+        "writtenPath": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/preview/schematic.png",
+        "bytes": 622554,
+        "pages": [
+          {
+            "index": 1,
+            "name": "SCH_Schematic1_1-analog_2026-12-22.png",
+            "bytes": 373298,
+            "file": "schematic.png"
+          },
+          {
+            "index": 2,
+            "name": "SCH_Schematic1_2-digital_2026-12-22.png",
+            "bytes": 248928,
+            "file": "preview-2.png"
+          }
+        ],
+        "zipBytes": 622554
+      }
+    },
+    {
+      "id": "A8",
+      "verdict": "pass",
+      "detail": "三方脚号一致：47 个位号、162 个符号脚、164 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "data": {
+        "specParts": 47,
+        "files": [
+          "sch/Schematic1/analog.esch2",
+          "sch/Schematic1/digital.esch2"
+        ],
+        "counts": {
+          "symbols": 47,
+          "footprints": 47,
+          "pages": 2
+        },
+        "pinsChecked": 162,
+        "padsChecked": 164,
+        "missing": [],
+        "symbolFootprintMismatch": [],
+        "specMismatch": [],
+        "symbolPinsErrors": [],
+        "invisibleNumbers": []
+      }
+    },
+    {
+      "id": "A9",
+      "verdict": "pass",
+      "detail": "几何质量通过：47 个符号无 40×40 占位；47 个封装无 60×30 占位且多脚封装非单行；原理图 47 个元件重叠 0、压线 0",
+      "data": {
+        "symbols": 47,
+        "footprints": 47,
+        "placeholderSymbols": [],
+        "placeholderFootprints": [],
+        "singleRowFootprints": [],
+        "singleRowAllowed": [],
+        "schematic": {
+          "placed": 47,
+          "overlaps": 0,
+          "crossings": 0,
+          "overlapPairs": [],
+          "crossingPairs": []
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "verdict": "fail",
+      "detail": "可读性门禁未过：页「P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）」有 1 处元件文字压在本体/引脚上：U4.Name×U4；页「P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）」有 2 对网络标签互相重叠：GND×2V5_VREF、2V5_VREF×3V3_A；页「P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）」有 1 处网络标签压字/压元件：2V5_VREF×U4.Designator；页「P2 数字与接口（Type-C 输入 / 3V3_D 与 1V8_D / MCU / CH340N / SWD）」有 1 处元件文字压在本体/引脚上：U8.Designator×U8",
+      "data": {
+        "pages": [
+          {
+            "name": "analog",
+            "title": "P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）",
+            "components": 24,
+            "frames": 5,
+            "texts": 6,
+            "netLabels": 65,
+            "expectedNets": 15,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 72,
+            "textOnBody": [
+              "U4.Name×U4"
+            ],
+            "textPairOn": [],
+            "labelPairOn": [
+              "GND×2V5_VREF",
+              "2V5_VREF×3V3_A"
+            ],
+            "labelOnBody": [
+              "2V5_VREF×U4.Designator"
+            ],
+            "wireMil": 1950
+          },
+          {
+            "name": "digital",
+            "title": "P2 数字与接口（Type-C 输入 / 3V3_D 与 1V8_D / MCU / CH340N / SWD）",
+            "components": 23,
+            "frames": 6,
+            "texts": 7,
+            "netLabels": 75,
+            "expectedNets": 16,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 69,
+            "textOnBody": [
+              "U8.Designator×U8"
+            ],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 2250
+          }
+        ],
+        "totals": {
+          "frames": 11,
+          "components": 47,
+          "pages": 2
+        }
+      }
+    }
+  ],
+  "summary": {
+    "pass": 8,
+    "fail": 2,
+    "skipped": 0,
+    "undetermined": 0
+  }
+}
