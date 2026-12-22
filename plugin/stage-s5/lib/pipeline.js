@@ -155,10 +155,41 @@ return out
   return invoke(sessionId, code, { timeoutMs: 600_000 })
 }
 
+/**
+ * 从 getState_Pad() 的返回算焊盘宽高。
+ * 普通焊盘：["RECT", w, h]（或 ["OVAL", w, h] 等）。
+ * POLYGON 焊盘（X2SON 四角的异形脚等，2026-12-22 真板实测）：["POLYGON", [x0, y0, 'L', x1, y1, ...]]
+ * ——没有宽高，shape[1] 是坐标数组；以前直接 Number(shape[1]) 得 NaN，焊盘在布线网格里
+ * 完全不标障碍，2V5/1V2/1V0 出线因此失败。这里用路径包围盒补出宽高。
+ */
+export function padSizeFromShape(shape) {
+  if (Array.isArray(shape) && Array.isArray(shape[1])) {
+    const pts = shape[1]
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+    // 路径形如 [x0, y0, 'L', x1, y1, x2, y2, ...]：成对的 (x, y) 才是坐标，'L' 只是分隔符
+    for (let i = 0; i + 1 < pts.length;) {
+      if (typeof pts[i] === 'number' && typeof pts[i + 1] === 'number') {
+        if (pts[i] < minX) minX = pts[i]
+        if (pts[i] > maxX) maxX = pts[i]
+        if (pts[i + 1] < minY) minY = pts[i + 1]
+        if (pts[i + 1] > maxY) maxY = pts[i + 1]
+        i += 2
+      } else i += 1
+    }
+    if (Number.isFinite(minX) && Number.isFinite(maxX) && maxX > minX && maxY > minY) {
+      return { w: maxX - minX, h: maxY - minY }
+    }
+  }
+  const w = Array.isArray(shape) ? Number(shape[1] ?? 60) : 60
+  const h = Array.isArray(shape) ? Number(shape[2] ?? 30) : 30
+  return { w: Number.isFinite(w) && w > 0 ? w : 60, h: Number.isFinite(h) && h > 0 ? h : 30 }
+}
+
 /** 第 2 步：读焊盘与板框（几何规划用）。 */
 export async function readGeometry(sessionId) {
   const code = `
 ${PRELUDE}
+${padSizeFromShape.toString()}
 await __openPcb()
 const pads = []
 for (const c of await eda.pcb_PrimitiveComponent.getAll()) {
@@ -172,8 +203,9 @@ for (const c of await eda.pcb_PrimitiveComponent.getAll()) {
     const hole = p.getState_Hole ? p.getState_Hole() : null
     const holeDia = Array.isArray(hole) ? Number(hole[1] ?? 0) : 0
     const tht = layer === 12 || holeDia > 0
-    let w = Array.isArray(shape) ? Number(shape[1] ?? 60) : 60
-    const h = Array.isArray(shape) ? Number(shape[2] ?? 30) : 30
+    const size = padSizeFromShape(shape)
+    let w = size.w
+    let h = size.h
     // 通孔圆盘 getState_Pad 会报出很窄的宽（J2/J3/J4 实测 1.7/1.524mil，盘径约 60/66.9），
     // 取另一轴兜底，避免把通孔盘算小、让走线/过孔贴着孔边过。
     if (tht && w > 0 && w < 5 && h > 5) w = h

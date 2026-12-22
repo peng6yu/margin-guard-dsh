@@ -1464,7 +1464,8 @@ function segmentCrossesInterior(line, box, eps = 0.01) {
 function officialSingleRowLcsc(spec, pads) {
   const parts = Array.isArray(spec?.parts) ? spec.parts : []
   for (const part of parts) {
-    const lcsc = part?.lcsc
+    // specFromLocked 之后的 part 没有顶层 lcsc，供应商编号在 attributes.SupplierPart
+    const lcsc = part?.lcsc || part?.attributes?.SupplierPart
     if (!lcsc) continue
     const fp = loadFootprint(lcsc)
     if (!fp || fp.ok === false || !Array.isArray(fp.pads) || fp.pads.length !== pads.length) continue
