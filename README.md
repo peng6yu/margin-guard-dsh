@@ -57,7 +57,7 @@ npm start
 | `node eval/run.mjs` | 缺陷注入评测（`eval/fixtures/build-fixtures.mjs` 重建 2 块合成夹具；注入 20 个合成夹具主注入 A8/B6/C6 + 6 个真实公开板 c2_sequence 注入 + clean baseline 3 块 + golden fix 复算 + 4 跨板探针；结果写入 `eval/results/w4-results.{md,json}`） |
 | `node bench/run.mjs --case tests/cases/<例> --all --run-id <id>` | 多厂商横评（同版本×同案例×同提示；每厂商存 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256） |
 
-用户侧不需要记 `mg_*` 工具：在 Web UI 里直接用中文说出愿望或问题，由 MG 调用自己的工具完成（`mg_s0_ask`、`mg_spec_patch`、`mg_request_lock`、`mg_build_project`、`mg_check_project`、`mg_route_board`、`mg_export_fab`、`mg_gates` 等，完整清单见 `plugin/stage-s0s2/lib/index.js` 注册表）。
+用户侧不需要记 `mg_*` 工具：在 Web UI 里直接用中文说出愿望或问题，由 MG 调用自己的工具完成（`mg_s0_ask`、`mg_spec_patch`、`mg_request_lock`、`mg_build_project`、`mg_check_project`、`mg_route_board`、`mg_export_fab`、`mg_gates`、`mg_part_param`、`mg_pull_libgeo` 等，完整清单见 `plugin/stage-s0s2/lib/index.js` 注册表）。
 
 ## 四个演示案例
 

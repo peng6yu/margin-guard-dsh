@@ -25,6 +25,8 @@ import { boardGuard } from './domain/guard.js'
 import { MARGINGUARD_SECTION, MARGINGUARD_SECTION_ORDER, guidanceForWorkspace } from './domain/guidance.js'
 import { datasheetSnapshotId, priceFor, priceSnapshot } from './domain/catalog.js'
 import { pullDatasheet, pullPart, searchParts } from './domain/pull.js'
+import { recordPartParam } from './domain/partfacts.js'
+import { pullLibgeo } from './domain/libgeo-pull.js'
 import {
   MAX_QUESTIONS_PER_ROUND, MAX_STALLED_ROUNDS,
   askingView, clearAskBlock, decisionCounts, unconfirmedDecisions, registerAsk,
@@ -179,6 +181,8 @@ export function apply(ctx, config = {}) {
   const pricesFile = config.pricesFile ?? fileURLToPath(new URL('../../../data/prices/cny-latest.json', import.meta.url))
   const datasheetIndexFile = config.datasheetIndexFile ?? fileURLToPath(new URL('../../../data/datasheet-index.json', import.meta.url))
   const datasheetsDir = config.datasheetsDir ?? fileURLToPath(new URL('../../../data/datasheets', import.meta.url))
+  const libgeoDir = config.libgeoDir ?? fileURLToPath(new URL('../../../data/libgeo', import.meta.url))
+  const libgeoHostTemplate = config.libgeoHostTemplate ?? fileURLToPath(new URL('../../../tests/cases/c2_sequence/board/project/Board', import.meta.url))
   const repoRoot = fileURLToPath(new URL('../../../', import.meta.url))
   const execFileAsync = promisify(execFile)
   const snapshotIdsFor = ws => loadSnapshotIds({
@@ -709,6 +713,45 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  async function pdfPageText(file, page) {
+    const { stdout } = await execFileAsync(
+      'pdftotext',
+      ['-f', String(page), '-l', String(page), '-layout', file, '-'],
+      { maxBuffer: 8 * 1024 * 1024 },
+    )
+    return stdout
+  }
+
+  /**
+   * 把一个从 datasheet 原文读到的归一化参数写进器件库（data/parts/<lcsc>.json）。
+   * quote 必须真的出现在该页文本里（quoteOnPage 核对），核对不上就拒绝。
+   */
+  async function partParamAction(input) {
+    try {
+      return await recordPartParam(input, { partsDir: snapshotsDir, datasheetsDir, readPage: pdfPageText })
+    } catch (error) {
+      return { ok: false, error: String(error?.message ?? error) }
+    }
+  }
+
+  /**
+   * 从本机 lceda-pro 器件库拉一个 lcsc 的官方符号/封装几何，写 data/libgeo。
+   * 宿主工程：workspace 已出的工程优先，否则用仓库夹具工程复制到临时目录。
+   */
+  async function pullLibgeoAction({ lcsc, workspace }, exec) {
+    let projectFile = null
+    if (workspace) {
+      try {
+        const ws = workspaceOf({ workspace }, exec)
+        const candidate = join(ws, 'board', 'project', 'Board', 'Board.eprj3')
+        if (existsSync(candidate)) projectFile = candidate
+      } catch {
+        /* 没有工作区就用夹具宿主 */
+      }
+    }
+    return pullLibgeo({ lcsc, libgeoDir, projectFile, hostTemplate: libgeoHostTemplate })
+  }
+
   // ---- S4 出图：把锁定的 vN 翻译成 .eprj3，并跑十项检查（A1–A10） ----
   async function s4Build({ workspace }, exec) {
     const ws = workspaceOf({ workspace }, exec)
@@ -1033,6 +1076,33 @@ export function apply(ctx, config = {}) {
       },
       [],
       datasheetLookup,
+    ),
+    tool(
+      'mg_part_param',
+      '把一个从 datasheet 原文读到的归一化参数写进器件库（data/parts/<lcsc>.json 的 parameters）。必须带 page 与 quote：工具会取该 PDF 该页的文本核对 quote 是否真的出现在这一页，核对不上就拒绝（参数不许估）。key 用库内约定键名（vout、iout_max、dropout_v、theta_ja、tj_max、vout_initial_accuracy_pct、vout_accuracy_over_temp_pct、line_reg_pct、load_regulation_v_per_a、en_vih_min、en_vil_min、en_active_high 等）。',
+      {
+        lcsc: str('立创编号，例如 C544744。'),
+        key: str('参数键名（小写字母/数字/下划线），例如 vout。'),
+        value: { description: '参数值（number / boolean / string），例如 3.3。' },
+        unit: str('可选：单位，例如 V、A、°C/W、%。'),
+        condition: str('可选：测试条件，例如 "IOUT = 500mA, TJ = −40…+125 °C"。'),
+        page: { type: 'number', description: '页码（1 起）。' },
+        quote: str('该页原文的连续片段（空格/换行会归一后比对）。工具核对 quote 真的出现在这一页。'),
+        table: str('可选：表名/节名，例如 "Table 1 Electrical Characteristics"。'),
+        note: str('可选：换算或说明，例如 "2 mV / 2.5 V = 0.08 %"。'),
+      },
+      ['lcsc', 'key', 'value', 'page', 'quote'],
+      partParamAction,
+    ),
+    tool(
+      'mg_pull_libgeo',
+      '从本机 lceda-pro 官方器件库拉一个 lcsc 的符号/封装几何，写 data/libgeo/<lcsc>.sym.json 与 .fp.json。S4 出图依赖它（缺几何的器件 S4 判 undetermined）。',
+      {
+        ...WS,
+        lcsc: str('立创编号，例如 C544744。'),
+      },
+      ['lcsc'],
+      pullLibgeoAction,
     ),
   ]
   for (const definition of tools) ctx.tools.register(definition)

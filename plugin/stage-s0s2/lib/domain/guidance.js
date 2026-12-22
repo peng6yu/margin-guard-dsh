@@ -114,7 +114,9 @@ ${layoutTable()}
 - 已锁定后要改：先 mg_change_request 提交 CR（写清 scope），再由用户在面板确认
   （确认=只批准这批路径，锁状态不变）；之后只许改 scope 里的路径，越界会被 CR_SCOPE_VIOLATION 拒绝。
   改完由人生成新版本生成新版本；模型不能自己确认 CR，也不能自己生成新版本。
-- 查器件：mg_part；查 datasheet 页：mg_datasheet；查价格/库存：mg_price。
+- 查器件：mg_part；拉器件快照：mg_pull_part；查 datasheet 页：mg_datasheet；拉 datasheet：mg_pull_datasheet；
+  写 datasheet 出处参数：mg_part_param（必须带 page + 原文 quote，工具核对该页原文）；
+  拉官方符号/封装几何：mg_pull_libgeo（缺 data/libgeo 的器件 S4 会判 undetermined）；查价格/库存：mg_price。
   器件事实不得凭记忆写；价格不得自己填。
 - 看状态/校验/审计：mg_state / mg_lock_check / mg_audit。
   不要用 bash 读这些文件来代替工具。
