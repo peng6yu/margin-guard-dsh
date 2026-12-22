@@ -57,6 +57,11 @@ export function effectiveRouteRules(spec, rules = {}) {
   if (out.clearanceMil === undefined && Number(specRules.min_spacing_mil) > 0) out.clearanceMil = Number(specRules.min_spacing_mil)
   if (out.timeBudgetMs === undefined && Number(specRules.time_budget_ms) > 0) out.timeBudgetMs = Number(specRules.time_budget_ms)
   if (out.cellMil === undefined && Number(specRules.cell_mil) > 0) out.cellMil = Number(specRules.cell_mil)
+  // 布线策略（T1 板 2 v5）：网序与 rip-up 强度也由板级规则决定，MG 经 CR 调整后不用改代码。
+  if (out.order === undefined && typeof specRules.order === 'string' && ['length', 'signal', 'signal-length', 'power', 'desc'].includes(specRules.order)) out.order = specRules.order
+  if (out.ripupRounds === undefined && Number(specRules.ripup_rounds) >= 0) out.ripupRounds = Number(specRules.ripup_rounds)
+  if (out.ripupDepth === undefined && Number(specRules.ripup_depth) >= 0) out.ripupDepth = Number(specRules.ripup_depth)
+  if (out.maxRipups === undefined && Number(specRules.max_ripups) > 0) out.maxRipups = Number(specRules.max_ripups)
   // 功率网最小线宽（IPC-2221B 载流）：布线器在焊盘出口缩线时不得低于它，否则 G5.ipc 判 fail。
   if (out.netMinWidths === undefined) {
     const mins = netMinTraceWidthsMil(spec)

@@ -35,3 +35,10 @@ test('effectiveRouteRules：功率网按 IPC-2221B 载流要求给出 netMinWidt
   // 显式传入的 netMinWidths 优先
   assert.deepEqual(effectiveRouteRules(spec, { netMinWidths: { '3V3_D': 8 } }).netMinWidths, { '3V3_D': 8 })
 })
+
+test('effectiveRouteRules：布线策略 order / ripup_rounds / ripup_depth / max_ripups 透传，非法值忽略', () => {
+  const spec = { pcb: { rules: { order: 'power', ripup_rounds: 2, ripup_depth: 2, max_ripups: 300 } } }
+  assert.deepEqual(effectiveRouteRules(spec, {}), { order: 'power', ripupRounds: 2, ripupDepth: 2, maxRipups: 300 })
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { order: 'nope', ripup_rounds: 'x', ripup_depth: -1 } } }, {}), {})
+  assert.deepEqual(effectiveRouteRules(spec, { order: 'length' }).order, 'length')
+})
