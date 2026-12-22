@@ -721,7 +721,7 @@ export function buildProject(options = {}) {
       crossings: constrained.score.crossings,
       constraintViolations: {
         count: constrained.score.constraintViolations.length,
-        items: constrained.score.constraintViolations.slice(0, 20),
+        items: constrained.score.constraintViolations.slice(0, 60),
       },
       baseline: {
         hpwlMil: constrained.baseline.hpwlMil,
@@ -739,7 +739,7 @@ export function buildProject(options = {}) {
       crossings: legacyScore.crossings,
       constraintViolations: {
         count: legacyScore.constraintViolations.length,
-        items: legacyScore.constraintViolations.slice(0, 20),
+        items: legacyScore.constraintViolations.slice(0, 60),
       },
       baseline: {
         hpwlMil: legacyScore.hpwlMil,

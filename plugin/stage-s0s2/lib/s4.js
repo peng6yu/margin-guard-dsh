@@ -264,6 +264,17 @@ export function compactPcbLayout(pcbLayout) {
 }
 
 /**
+ * P4（2026-12-22）：占位框（焊盘外沿）重叠是硬伤——DRC 会报 Safe Spacing，
+ * 不允许带着重叠进布线。power-order 这类提示仍是软约束，不拦。
+ */
+export function placementOverlapItems(pcbLayout) {
+  const items = Array.isArray(pcbLayout?.constraintViolations?.items) ? pcbLayout.constraintViolations.items : []
+  return items
+    .filter((it) => it && it.rule === 'overlap')
+    .map((it) => ({ desig: String(it.desig ?? ''), detail: String(it.detail ?? '') }))
+}
+
+/**
  * 生成 .eprj3 工程。
  * @param {string} workspace 工作区根
  */
@@ -288,6 +299,15 @@ export async function buildS4(workspace, { actor } = {}) {
     built = buildProject({ spec: specFromLocked(spec), outDir: dir })
   } catch (error) {
     return { ok: false, code: 'PROJECT_BUILD_FAILED', next: `工程生成失败：${error.message}` }
+  }
+  const overlapItems = placementOverlapItems(built.layout?.pcbLayout)
+  if (overlapItems.length > 0) {
+    return {
+      ok: false,
+      code: 'PLACEMENT_OVERLAP',
+      next: '器件占位框（焊盘外沿）重叠，布线前必须消除：开 CR 改 pcb.placements 让重叠的两件分开（建议留 ≥6mil 间隙），再重跑 mg_build_project。',
+      overlaps: overlapItems,
+    }
   }
 
   const meta = {
