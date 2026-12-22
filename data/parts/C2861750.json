@@ -127,6 +127,120 @@
         "table": "Number of Outputs",
         "excerpt": "1"
       }
+    },
+    "vin_abs_max": {
+      "value": 6,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 4,
+        "table": "5.1 Absolute Maximum Ratings",
+        "quote": "Supply voltage, VIN −0.3 6.0 V"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 4,
+        "table": "5.3 Recommended Operating Conditions",
+        "quote": "TJ Junction temperature –40 125 °C"
+      }
+    },
+    "iout_max": {
+      "value": 0.5,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 4,
+        "table": "5.3 Recommended Operating Conditions",
+        "quote": "IOUT Output current 0 500 mA"
+      }
+    },
+    "vout_initial_accuracy_pct": {
+      "value": 1,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "−40°C ≤ TJ ≤ +85°C, DBV and DRV package −1 1 %"
+      }
+    },
+    "vout_accuracy_over_temp_pct": {
+      "value": 1.5,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "VOUT ≥ 1V −1.5 1.5 %"
+      }
+    },
+    "line_reg_pct": {
+      "value": 0.0606,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "Line regulation VOUT + 0.5V ≤ VIN ≤ 5.5V, VOUT > 1.5V 2 mV",
+        "note": "2 mV / 3.3 V = 0.0606 %"
+      }
+    },
+    "load_regulation_v_per_a": {
+      "value": 0.044,
+      "unit": "V/A",
+      "condition": "0.1 mA ≤ IOUT ≤ 500 mA",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics",
+        "quote": "DRV package 0.044"
+      }
+    },
+    "dropout_v": {
+      "value": 0.238,
+      "unit": "V",
+      "condition": "IOUT = 500 mA, TJ = -40…+125 °C, DRV package",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics (continued)",
+        "quote": "3.3V ≤ VOUT < 5.0V 238"
+      }
+    },
+    "theta_ja": {
+      "value": 100.2,
+      "unit": "°C/W",
+      "condition": "DRV (WSON) 6 pins, JEDEC 2s2p",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 5,
+        "table": "5.4 Thermal Information",
+        "quote": "Junction-to-ambient thermal resistance 92.5 168.4 231.1 100.2"
+      }
+    },
+    "en_vih_min": {
+      "value": 1,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics (continued)",
+        "quote": "VHI EN pin high voltage (enabled) 1 V"
+      }
+    },
+    "en_vil_max": {
+      "value": 0.3,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2861750.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics (continued)",
+        "quote": "VLO EN pin low voltage (enabled) 0.3 V"
+      }
     }
   },
   "pins": {
@@ -150,12 +264,12 @@
     }
   },
   "price": {
-    "stock": 4058,
+    "stock": 3982,
     "ladder": [
       {
         "from": 5,
         "to": 45,
-        "cny": 2.0036
+        "cny": 2.0035
       },
       {
         "from": 50,
@@ -190,7 +304,7 @@
   "source": {
     "origin": "lceda-official-library",
     "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C2861750",
-    "fetched_at": "2026-12-21T16:38:35.996Z"
+    "fetched_at": "2026-12-22T07:06:49.622Z"
   },
-  "datasheet_pulled_at": "2026-12-21T16:40:08.340Z"
+  "datasheet_pulled_at": "2026-12-22T07:07:21.570Z"
 }

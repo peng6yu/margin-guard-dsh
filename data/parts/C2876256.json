@@ -1,0 +1,310 @@
+{
+  "part": "C2876256",
+  "manufacturer_part": "TPS7A2633DRVR",
+  "category": "线性稳压器(ldo)",
+  "manufacturer": "TI(德州仪器)",
+  "package": "WSON-6-EP(2x2)",
+  "datasheet_file": "data/datasheets/C2876256.pdf",
+  "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/tps7a26.pdf",
+  "pdf_path": "https://www.ti.com/cn/lit/ds/symlink/tps7a26.pdf",
+  "parameters": {
+    "output_configuration": {
+      "value": "正极",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Output Configuration",
+        "excerpt": "正极"
+      }
+    },
+    "voltage_supply": {
+      "value": "18V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "18V"
+      }
+    },
+    "output_voltage": {
+      "value": "3.3V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Output Voltage",
+        "excerpt": "3.3V"
+      }
+    },
+    "output_current": {
+      "value": "500mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Output Current",
+        "excerpt": "500mA"
+      }
+    },
+    "power_supply_rejection_ratio_psrr": {
+      "value": "52dB@(1kHz)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Power Supply Rejection Ratio (PSRR)",
+        "excerpt": "52dB@(1kHz)"
+      }
+    },
+    "voltage_dropout": {
+      "value": "590mV@(500mA)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Voltage Dropout",
+        "excerpt": "590mV@(500mA)"
+      }
+    },
+    "standby_current": {
+      "value": "2uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "standby current",
+        "excerpt": "2uA"
+      }
+    },
+    "noise": {
+      "value": "300uVrms",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Noise",
+        "excerpt": "300uVrms"
+      }
+    },
+    "features": {
+      "value": "使能控制；输入欠压保护；工作状态指示；过流保护；热关断",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "使能控制；输入欠压保护；工作状态指示；过流保护；热关断"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃@(Tj)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃@(Tj)"
+      }
+    },
+    "output_type": {
+      "value": "固定",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Output Type",
+        "excerpt": "固定"
+      }
+    },
+    "number_of_outputs": {
+      "value": "1",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C2876256（TPS7A2633DRVR）",
+        "page": null,
+        "table": "Number of Outputs",
+        "excerpt": "1"
+      }
+    },
+    "vin_abs_max": {
+      "value": 20,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 4,
+        "table": "6.1 Absolute Maximum Ratings",
+        "quote": "VIN –0.3 20"
+      }
+    },
+    "vout_accuracy_over_temp_pct": {
+      "value": 1,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "Fixed output versions –1 1 %"
+      }
+    },
+    "line_reg_pct": {
+      "value": 0.1,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "Line regulation (1) (VOUT(nom) + 0.8 V or 2.4 V) ≤ VIN ≤ 18 V –0.1 0.1 %"
+      }
+    },
+    "load_reg_pct": {
+      "value": 0.5,
+      "unit": "%",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "Load regulation 1 mA ≤ IOUT ≤ 500 mA –0.5 0.5 %"
+      }
+    },
+    "dropout_v": {
+      "value": 0.28,
+      "unit": "V",
+      "condition": "IOUT = 250 mA, TJ = -40…+125 °C",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "IOUT = 250 mA 173 280 mV"
+      }
+    },
+    "en_vih_min": {
+      "value": 0.9,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "VEN(HI) Device enabled 0.9 V"
+      }
+    },
+    "en_vil_max": {
+      "value": 0.4,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "VEN(LOW) Device disabled 0.4 V"
+      }
+    },
+    "en_active_high": {
+      "value": true,
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "VEN(HI) Device enabled 0.9 V"
+      }
+    },
+    "theta_ja": {
+      "value": 73.3,
+      "unit": "°C/W",
+      "condition": "DRV (WSON-6) package, JEDEC 2s2p",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 4,
+        "table": "6.4 Thermal Information",
+        "quote": "RθJA Junction-to-ambient thermal resistance 73.3 °C/W"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 4,
+        "table": "6.3 Recommended Operating Conditions",
+        "quote": "TJ Operating junction temperature –40 125 °C"
+      }
+    },
+    "iout_max": {
+      "value": 0.5,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C2876256.pdf",
+        "page": 4,
+        "table": "6.3 Recommended Operating Conditions",
+        "quote": "IOUT Output current 0 500 mA"
+      }
+    }
+  },
+  "pins": {
+    "OUT": {
+      "number": "1"
+    },
+    "NC": {
+      "number": "2"
+    },
+    "PG": {
+      "number": "3"
+    },
+    "EN": {
+      "number": "4"
+    },
+    "GND": {
+      "number": "5"
+    },
+    "IN": {
+      "number": "6"
+    },
+    "EP": {
+      "number": "7"
+    }
+  },
+  "price": {
+    "stock": 5780,
+    "ladder": [
+      {
+        "from": 1,
+        "to": 9,
+        "cny": 20.27
+      },
+      {
+        "from": 10,
+        "to": 29,
+        "cny": 19
+      },
+      {
+        "from": 30,
+        "to": 99,
+        "cny": 18.3
+      },
+      {
+        "from": 100,
+        "to": 499,
+        "cny": 17.51
+      },
+      {
+        "from": 500,
+        "to": 999,
+        "cny": 17.16
+      },
+      {
+        "from": 1000,
+        "to": -1,
+        "cny": 17
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C2876256",
+    "fetched_at": "2026-12-22T06:58:37.444Z"
+  },
+  "datasheet_pulled_at": "2026-12-22T06:59:26.404Z"
+}
