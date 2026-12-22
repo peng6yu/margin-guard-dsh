@@ -9,6 +9,7 @@ import { appendEvent, readState } from './domain/store.js'
 import { withActor, normalizeActor } from './domain/attribution.js'
 import { lockedSpecOf, projectDirFor, BUILD_FILE } from './s4.js'
 import { runS5, exportFabrication, REPORT_FILE, ROUTES_FILE, GERBER_DIR } from '../../stage-s5/lib/pipeline.js'
+import { netMinTraceWidthsMil } from '../../stage-s6/lib/gates/g5.js'
 
 function readJson(file) {
   try {
@@ -56,6 +57,11 @@ export function effectiveRouteRules(spec, rules = {}) {
   if (out.clearanceMil === undefined && Number(specRules.min_spacing_mil) > 0) out.clearanceMil = Number(specRules.min_spacing_mil)
   if (out.timeBudgetMs === undefined && Number(specRules.time_budget_ms) > 0) out.timeBudgetMs = Number(specRules.time_budget_ms)
   if (out.cellMil === undefined && Number(specRules.cell_mil) > 0) out.cellMil = Number(specRules.cell_mil)
+  // 功率网最小线宽（IPC-2221B 载流）：布线器在焊盘出口缩线时不得低于它，否则 G5.ipc 判 fail。
+  if (out.netMinWidths === undefined) {
+    const mins = netMinTraceWidthsMil(spec)
+    if (Object.keys(mins).length) out.netMinWidths = mins
+  }
   return out
 }
 

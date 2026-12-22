@@ -172,6 +172,22 @@ export function ipcRequiredWidthMil(currentA, dT, thicknessMil, external) {
   const area = Math.pow(currentA / (k * Math.pow(dT, 0.44)), 1 / 0.725)
   return area / thicknessMil
 }
+/**
+ * 每个功率网按 IPC-2221B 载流要求算出的最小线宽（mil，0.5mil 向上取整，内层保守档）。
+ * 布线器把它当走线宽度下限：细间距焊盘出口缩线时不得低于这个值——
+ * 否则 G5.ipc 会因为「实际最小 5mil < 要求 5.846mil」判 fail（板 2 v5 实测）。
+ */
+export function netMinTraceWidthsMil(spec) {
+  const out = {}
+  const th = thermalConfig(spec, {})
+  for (const [net, hint] of powerNetsOf(spec)) {
+    const cur = currentForNet(net, spec, hint.rail)
+    if (!cur || !(cur.a > 0)) continue
+    const w = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, false)
+    if (Number.isFinite(w) && w > 0) out[net] = Math.ceil(w * 2) / 2
+  }
+  return out
+}
 function boardLayers(spec) {
   const pcb = isObj(spec.pcb) ? spec.pcb : null
   if (pcb && isObj(pcb.board) && isNum(pcb.board.layers)) return pcb.board.layers

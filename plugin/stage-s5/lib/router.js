@@ -1071,12 +1071,20 @@ export function planRoutes(input = {}) {
   }
   // 真板 DRC trackWidth min = 0.127mm ≈ 5mil；再窄就不合规则了。
   const MIN_TRACK_MIL = 5
-  const edgeWidth = (edge, netWidth) => {
+  // T1 板 2 v5：3V3_D（0.3A）在 U6 焊盘出口被缩到 5mil，G5.ipc 要求 ≥5.846mil → fail。
+  // rules.netMinWidths 给出每个网按载流算出的最小线宽，出口缩线不得低于它（高于 5mil 的硬底线）。
+  const netMinWidth = (net) => {
+    const table = rules.netMinWidths && typeof rules.netMinWidths === 'object' ? rules.netMinWidths : null
+    const v = table ? Number(table[String(net ?? '')]) : NaN
+    return Number.isFinite(v) && v > 0 ? v : 0
+  }
+  const edgeWidth = (edge, netWidth, net) => {
     let w = netWidth
+    const floor = Math.max(MIN_TRACK_MIL, netMinWidth(net))
     for (const p of [edge.from, edge.to]) {
       if (!p || !Number.isFinite(Number(p.x))) continue
       const cap = escapeCap(p)
-      if (cap < w) w = Math.max(MIN_TRACK_MIL, Math.floor(cap * 2) / 2)
+      if (cap < w) w = Math.max(floor, Math.floor(cap * 2) / 2)
     }
     return w
   }
@@ -1281,7 +1289,7 @@ export function planRoutes(input = {}) {
   const routeEdgeWithRipup = (net, edge, width, edgeIdx, depth = 0) => {
     if (budgetOver()) return { reason: 'time-budget' }
     const allowRipup = depth <= ripupDepth && ripupBudget > 0
-    const ew = edgeWidth(edge, width)
+    const ew = edgeWidth(edge, width, net)
     activeNets.add(net)
     let res = solveEdge(net, edge, ew)
     let rounds = 0

@@ -18,3 +18,20 @@ test('effectiveRouteRules：spec.pcb.rules 的 min_spacing_mil / time_budget_ms 
   // 非法值忽略
   assert.deepEqual(effectiveRouteRules({ pcb: { rules: { time_budget_ms: 'abc', cell_mil: -1 } } }, {}), {})
 })
+
+test('effectiveRouteRules：功率网按 IPC-2221B 载流要求给出 netMinWidths（0.3A/ΔT10/1oz → 6mil）', () => {
+  const spec = {
+    power_tree: {
+      rails: { '3V3_D': { net: '3V3_D', kind: 'regulator', vout: '3.3V', iout_max: '0.3A' } },
+      net_currents: { '3V3_D': '0.3A' },
+    },
+    parts: [{ desig: 'U1', pins: { VDD: { kind: 'power' } } }],
+    nets: [{ name: '3V3_D', members: [{ desig: 'U1', pin: 'VDD' }] }],
+    pcb: { rules: { min_spacing_mil: 6 } },
+  }
+  const out = effectiveRouteRules(spec, {})
+  assert.equal(out.clearanceMil, 6)
+  assert.deepEqual(out.netMinWidths, { '3V3_D': 6 })
+  // 显式传入的 netMinWidths 优先
+  assert.deepEqual(effectiveRouteRules(spec, { netMinWidths: { '3V3_D': 8 } }).netMinWidths, { '3V3_D': 8 })
+})

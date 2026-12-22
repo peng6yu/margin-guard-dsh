@@ -21,6 +21,7 @@
  */
 
 import { execFile } from 'node:child_process'
+import { ensureXvfbDisplay } from './xvfb.js'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -80,14 +81,18 @@ function cliHome() {
   return dir
 }
 
-function runCli(argv, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+async function runCli(argv, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+  // lceda-pro 是 Electron 应用，headless 也需要 X 显示；web 服务进程没有 DISPLAY，
+  // 所以这里兜底起一个 Xvfb（有 DISPLAY 且可达时原样使用）。
+  let display = null
+  try { display = await ensureXvfbDisplay() } catch { /* 起不来就照常跑，让 CLI 报自己的错 */ }
   return new Promise(resolve => {
     if (process.env.S4_DEBUG) console.error('[s4] cli', BIN, argv.slice(0,3).join(' '), 'cwd', process.cwd())
     execFile(
       BIN,
       argv,
       {
-        env: { ...process.env, ELECTRON_DISABLE_SANDBOX: '1', HOME: cliHome() },
+        env: { ...process.env, ELECTRON_DISABLE_SANDBOX: '1', HOME: cliHome(), ...(display ? { DISPLAY: display } : {}) },
         // A little past the CLI's own budget, so the CLI reports REQUEST_TIMEOUT
         // itself instead of being killed by us with nothing to say.
         timeout: Math.max(timeoutMs + 15000, 20000),

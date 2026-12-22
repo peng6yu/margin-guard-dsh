@@ -92,3 +92,19 @@ test('P5 统计自洽：edges/routedEdges/unroutedEdges/netStats 对得上', () 
   assert.equal(r.stats.netStats.find((s) => s.net === 'A').widthMil, DEFAULT_TRACK_MIL)
   assert.equal(r.stats.netStats.find((s) => s.net === '3V3').widthMil, POWER_TRACK_MIL)
 })
+test('T1 板 2：rules.netMinWidths 给功率网设线宽下限，出口缩线不得低于它（G5.ipc 载流线宽）', () => {
+  const row = [
+    pad('NC1', 0, 0, { w: 11, h: 64, layer: 1 }),
+    pad('NC2', 19.7, 0, { w: 11, h: 64, layer: 1 }),
+    pad('3V3_D', 39.4, 0, { w: 11, h: 64, layer: 1 }),
+    pad('NC3', 59.1, 0, { w: 11, h: 64, layer: 1 }),
+    pad('NC4', 78.8, 0, { w: 11, h: 64, layer: 1 }),
+  ]
+  const target = pad('3V3_D', 300, 200)
+  const outline = { points: [[-100, -150], [400, -150], [400, 300], [-100, 300]] }
+  const r = planRoutes({ pads: [...row, target], outline, rules: { netMinWidths: { '3V3_D': 12 } } })
+  assert.equal(r.stats.routedEdges, 1)
+  const segs = r.segments.filter((s) => s.net === '3V3_D')
+  assert.ok(segs.length > 0)
+  assert.ok(segs.every((s) => s.widthMil >= 12), `设了下限 12mil，实际 ${segs.map((s) => s.widthMil)}`)
+})
