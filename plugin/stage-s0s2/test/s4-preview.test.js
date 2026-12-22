@@ -11,14 +11,20 @@ import test from 'node:test'
 import { attach } from '../lib/domain/store.js'
 import { labelAlignFor, s4State } from '../lib/s4.js'
 
-test('labelAlignFor：左脚标签右对齐外移 32，右脚左对齐外移 32，竖直脚保持默认', () => {
+test('labelAlignFor：左脚标签右对齐外移 32，右脚左对齐外移 32，竖直脚外沿逐层错开', () => {
   const bodyBBox = { minX: 100, minY: -50, maxX: 160, maxY: 50 }
   // 左脚：x 在 body 左侧
   assert.deepEqual(labelAlignFor({ x: 80, y: -20, bodyBBox }), { mode: 8, lx: 48, ly: -20 })
   // 右脚：x 在 body 右侧
   assert.deepEqual(labelAlignFor({ x: 180, y: -20, bodyBBox }), { mode: 2, lx: 212, ly: -20 })
-  // 竖直脚（D2 顶/底）：x 落在 body 内，保持默认
-  assert.deepEqual(labelAlignFor({ x: 130, y: 80, bodyBBox }), { mode: 0, lx: 130, ly: 80 })
+  // 竖直脚（本体上方）：LEFT_MIDDLE、脚外 8，按 stagger 逐层向上错开 10
+  assert.deepEqual(labelAlignFor({ x: 130, y: 80, bodyBBox }), { mode: 2, lx: 134, ly: 88 })
+  assert.deepEqual(labelAlignFor({ x: 130, y: 80, bodyBBox }, 2), { mode: 2, lx: 134, ly: 108 })
+  // 竖直脚（本体下方）：向下错开
+  assert.deepEqual(labelAlignFor({ x: 130, y: -80, bodyBBox }), { mode: 2, lx: 134, ly: -88 })
+  assert.deepEqual(labelAlignFor({ x: 130, y: -80, bodyBBox }, 1), { mode: 2, lx: 134, ly: -98 })
+  // 脚落在本体内部：保持默认，不猜
+  assert.deepEqual(labelAlignFor({ x: 130, y: 0, bodyBBox }), { mode: 0, lx: 130, ly: 0 })
   // 没有 bodyBBox：保持默认，不猜
   assert.deepEqual(labelAlignFor({ x: 10, y: 20 }), { mode: 0, lx: 10, ly: 20 })
 })

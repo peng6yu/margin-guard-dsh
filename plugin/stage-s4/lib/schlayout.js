@@ -104,8 +104,12 @@ export function componentTextLayout(comp) {
   const valid = raw && raw.every(Number.isFinite) && raw[2] > raw[0] && raw[3] > raw[1];
   const minX = valid ? Math.min(raw[0], raw[2]) : -30;
   const maxX = valid ? Math.max(raw[0], raw[2]) : 30;
-  const minY = valid ? Math.min(raw[1], raw[3]) : -40;
-  const maxY = valid ? Math.max(raw[1], raw[3]) : 40;
+  // T1（板 2 A10）：bbox 来自符号库，是文件坐标（Y-up，如 TLV1117LV25 本体 y∈[-30,20]）；
+  // 本函数与 schPage 的布局是屏幕系（Y 向下），落盘时 format 会把 y 再翻回去。
+  // 之前直接把 Y-up 的 minY/maxY 当屏幕值用，翻盘后文字整体错位 10 单位，Name 压进本体
+  //（U4.Name×U4）。这里先把 bbox 翻成屏幕系：minY_screen = -maxY_disk，maxY_screen = -minY_disk。
+  const minY = valid ? -Math.max(raw[1], raw[3]) : -40;
+  const maxY = valid ? -Math.min(raw[1], raw[3]) : 40;
   const cx = (minX + maxX) / 2;
   const fontSize = COMP_TEXT_FONT;
   const name = String(comp?.name ?? '');

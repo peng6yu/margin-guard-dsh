@@ -194,6 +194,16 @@ test('layoutSchematicPages：每页都有分区框、页标题 + 框标题，器
   }
 })
 
+test('componentTextLayout：Y-up 非对称 bbox 先翻成屏幕系（TLV1117LV25 本体 y∈[-30,20]）', () => {
+  const comp = { desig: 'U4', name: 'TLV1117LV25DCYR', value: 'TLV1117LV25DCYR', bbox: [-20, -30, 20, 20] }
+  const rows = componentTextLayout(comp)
+  const byKey = Object.fromEntries(rows.map((r) => [r.key, r]))
+  // 屏幕系本体 y∈[-20,30]：位号在上方（y2 ≤ -20），Name/Value 在下方（y1 ≥ 30），都不压本体
+  assert.ok(byKey.Designator.box.y2 <= -20, '位号框不应压本体')
+  assert.ok(byKey.Name.box.y1 >= 30, 'Name 框不应压本体')
+  assert.ok(byKey.Value.box.y1 >= byKey.Name.box.y2, 'Value 在 Name 下方')
+})
+
 test('componentTextLayout：位号在本体上方、Name/Value 依次在本体下方，不压本体', () => {
   const comp = { desig: 'U3', name: 'STM32G030F6P6', value: 'STM32G030F6P6', bbox: [-115, -55, 115, 55] }
   const rows = componentTextLayout(comp)

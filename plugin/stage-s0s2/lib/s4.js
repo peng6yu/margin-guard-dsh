@@ -96,14 +96,20 @@ export function pinNetMap(spec) {
  * 文件坐标 Y-up）；输出 { mode, lx, ly }：
  *  - 左侧引脚（连接点在 bodyBBox.minX 左边）：RIGHT_MIDDLE、脚外 32、6 号字；
  *  - 右侧引脚（连接点在 bodyBBox.maxX 右边）：LEFT_MIDDLE、脚外 32、6 号字；
- *  - 竖直引脚或拿不到 bodyBBox：mode=0（保持编辑器默认，不后处理）。
+ *  - 竖直引脚（本体上方/下方）：默认标签贴脚居中，10 单位脚距的多脚会互压
+ *    （U4 顶部 GND/OUT/IN 三个标签）。改到脚外沿、LEFT_MIDDLE、6 号字，
+ *    并按 stagger 逐层错开（每层 10 单位，文字高 7.5）；
+ *  - 拿不到 bodyBBox 或脚落在本体内：mode=0（保持编辑器默认，不后处理）。
  * 字号 6 是为了 10 单位脚距的多脚连接器（J1）标签互不压字。
  */
-export function labelAlignFor(g) {
+export function labelAlignFor(g, stagger = 0) {
   const body = g && g.bodyBBox
   if (!body) return { mode: 0, lx: g.x, ly: g.y }
   if (g.x < body.minX - 1) return { mode: 8, lx: g.x - 32, ly: g.y }
   if (g.x > body.maxX + 1) return { mode: 2, lx: g.x + 32, ly: g.y }
+  const step = 10 * Math.max(0, Math.floor(Number(stagger) || 0))
+  if (g.y > body.maxY + 1) return { mode: 2, lx: g.x + 4, ly: g.y + 8 + step }
+  if (g.y < body.minY - 1) return { mode: 2, lx: g.x + 4, ly: g.y - 8 - step }
   return { mode: 0, lx: g.x, ly: g.y }
 }
 
@@ -133,6 +139,14 @@ for (let i = 0; i < pages.length; i++) {
     const d = c.getState_Designator()
     const geo = await eda.sch_SourcePin.getGeometry({ projectId: proj.uuid, schematicName: sch.name, pageName: page.name, primitiveId: c.getState_PrimitiveId() })
     const items = (geo && geo.ok && geo.value) || []
+    // T1（板 2 A10）：竖直脚（本体上方/下方）的网络标签逐层错开——按同侧出现顺序给 stagger。
+    const staggerOf = new Map()
+    let topN = 0, botN = 0
+    for (const gg of items) {
+      const bb = gg && gg.bodyBBox
+      if (!bb || gg.x < bb.minX - 1 || gg.x > bb.maxX + 1) continue
+      if (gg.y > bb.maxY + 1) { staggerOf.set(gg, topN); topN += 1 } else if (gg.y < bb.minY - 1) { staggerOf.set(gg, botN); botN += 1 }
+    }
     for (const g of items) {
       const net = want[d + '.' + String(g.pinNumber)]
       if (!net) continue
@@ -141,7 +155,7 @@ for (let i = 0; i < pages.length; i++) {
         // 2026-12-18（P2）：网络标签默认 7.5 号字、贴引脚 30，J1 这类 10 间距的多脚
         // 会互压。左右脚改为 6 号字、脚外 32、右/左对齐（RIGHT_MIDDLE / LEFT_MIDDLE）；
         // 竖直脚保持默认。只改本次 createNetLabel 新建的那条 key='Name' 属性。
-        const place = __labelAlign(g)
+        const place = __labelAlign(g, staggerOf.get(g) || 0)
         if (place.mode) {
           const attrs = (await eda.sch_PrimitiveAttribute.getAll()) || []
           let best = null, bestD = Infinity

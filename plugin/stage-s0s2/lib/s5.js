@@ -44,6 +44,22 @@ function projectFileOf(root) {
 }
 
 /**
+ * 把 spec.pcb.rules 里板级规则映射成路由器 rules（T1）：
+ *  - min_spacing_mil → clearanceMil（IPC-2221B 间距 / 项目自定 Class 3 加严档位靠它落地）；
+ *  - time_budget_ms → timeBudgetMs（布线预算，缺省 180s）；
+ *  - cell_mil → cellMil（网格步长，缺省 2.5mil）。
+ * 显式传入的 rules 优先，spec 只在没给时补缺。
+ */
+export function effectiveRouteRules(spec, rules = {}) {
+  const specRules = spec && spec.pcb && spec.pcb.rules && typeof spec.pcb.rules === 'object' ? spec.pcb.rules : {}
+  const out = { ...rules }
+  if (out.clearanceMil === undefined && Number(specRules.min_spacing_mil) > 0) out.clearanceMil = Number(specRules.min_spacing_mil)
+  if (out.timeBudgetMs === undefined && Number(specRules.time_budget_ms) > 0) out.timeBudgetMs = Number(specRules.time_budget_ms)
+  if (out.cellMil === undefined && Number(specRules.cell_mil) > 0) out.cellMil = Number(specRules.cell_mil)
+  return out
+}
+
+/**
  * 跑一次布线：网络标签 -> 导入 -> 规划 -> 落线 -> DRC -> 保存 -> 出制版文件。
  */
 export async function routeS5(workspace, { rules = {}, actor } = {}) {
@@ -60,14 +76,7 @@ export async function routeS5(workspace, { rules = {}, actor } = {}) {
     return { ok: false, code: 'STAGE_GATE', next: '当前不在 S5；先进入 S5 再布线。' }
   }
 
-  // 2026-12-21 T1：规格 pcb.rules.min_spacing_mil 若给出，就作为 S5 布线的间距规则
-  // （clearanceMil）传给路由器——IPC-2221B 间距 / 项目自定 Class 3 加严档位要靠它落地。
-  const specRules = locked.spec && locked.spec.pcb && locked.spec.pcb.rules && typeof locked.spec.pcb.rules === 'object'
-    ? locked.spec.pcb.rules : {}
-  const effectiveRules = { ...rules }
-  if (effectiveRules.clearanceMil === undefined && Number(specRules.min_spacing_mil) > 0) {
-    effectiveRules.clearanceMil = Number(specRules.min_spacing_mil)
-  }
+  const effectiveRules = effectiveRouteRules(locked.spec, rules)
   const result = await runS5({ workspace, spec: locked.spec, projectFile, rules: effectiveRules })
   const report = result.report
   report.spec_version = locked.lock.version
