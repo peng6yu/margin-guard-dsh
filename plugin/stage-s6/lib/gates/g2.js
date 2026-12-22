@@ -16,6 +16,19 @@ export function railsOf(spec) {
   const pt = spec && isObj(spec.power_tree) ? spec.power_tree : null
   return pt && isObj(pt.rails) ? pt.rails : {}
 }
+// 设计层给出的网络工作电压（不在 power_tree.rails 里的网络，例如 USB-C 的 CC1/CC2）。
+// 每项 {value, unit?, source}：数值是设计判断而不是器件事实，所以放在
+// power_tree.net_voltages，不写进 parts[].params（那里只允许 datasheet / cli_library）。
+export function netVoltagesOf(spec) {
+  const pt = spec && isObj(spec.power_tree) ? spec.power_tree : null
+  return pt && isObj(pt.net_voltages) ? pt.net_voltages : {}
+}
+function netVoltageEntry(spec, net) {
+  const map = netVoltagesOf(spec)
+  if (!net || !isObj(map[net])) return null
+  const v = parseVolts(map[net])
+  return v === null ? null : { v, entry: map[net] }
+}
 export function isGroundRail(name, rail) {
   return /^gnd$/i.test(name) || (isObj(rail) && /ground|gnd/i.test(String(rail.kind || '')))
 }
@@ -314,10 +327,19 @@ function ruleAItems(ctx, derating) {
       const rr = netRail(n, spec)
       if (rr && isNum(rr.vmax)) netMax.push({ net: n, rail: rr.rail, v: rr.vmax })
     }
+    const netVolt = []
+    for (const n of partNets(spec, part.desig)) {
+      const nv = netVoltageEntry(spec, n)
+      if (nv) netVolt.push({ net: n, v: nv.v, entry: nv.entry })
+    }
     if (netMax.length) {
       netMax.sort((a, b) => b.v - a.v)
       working = netMax[0].v
       workingSrc = { kind: 'rail', rail: netMax[0].rail, net: netMax[0].net, entry: railOfName(netMax[0].rail, spec) }
+    } else if (netVolt.length) {
+      netVolt.sort((a, b) => b.v - a.v)
+      working = netVolt[0].v
+      workingSrc = { kind: 'net_voltage', net: netVolt[0].net, entry: netVolt[0].entry }
     } else {
       const sp = specPartParamVolts(part)
       if (sp) {
@@ -343,7 +365,7 @@ function ruleAItems(ctx, derating) {
     const limit = cands[0]
     if (working === null) {
       items.push(item(baseId, '规则 A：工作电压 ≤ 绝对最大额定 × 降额', 'undetermined',
-        part.desig + ' 的最大额定 ' + limit.v + 'V（' + limit.origin + '）已知，但工作电压未知（引脚所在网络不在 power_tree 中，且 spec.parts.' + part.desig + '.params 未给出工作电压）',
+        part.desig + ' 的最大额定 ' + limit.v + 'V（' + limit.origin + '）已知，但工作电压未知（引脚所在网络不在 power_tree.rails 中，power_tree.net_voltages 未给出该网络电压，且 spec.parts.' + part.desig + '.params 未给出工作电压）',
         [{ file: ctx.files.spec }, { file: ctx.libRel(part.lcsc) }],
         { rule: 'A', target: part.desig, measured: { abs_max_v: limit.v, working_v: null, derating: derating.value } }))
       continue
@@ -356,6 +378,10 @@ function ruleAItems(ctx, derating) {
       const rr = workingSrc.entry
       const srcEv = rr ? evidenceFrom({ source: rr.source }, ctx.files.spec, 'rail ' + workingSrc.rail + ' vmax=' + rr.vmax) : []
       ev.push(...(srcEv.length ? srcEv : [{ file: ctx.files.spec, quote: 'power_tree.rails.' + workingSrc.rail + '.vmax=' + rr.vmax }]))
+    } else if (workingSrc && workingSrc.kind === 'net_voltage') {
+      ev.push({ file: ctx.files.spec, quote: 'power_tree.net_voltages.' + workingSrc.net + '=' + working + 'V' })
+      const se = evidenceFrom(workingSrc.entry, ctx.files.spec, 'power_tree.net_voltages.' + workingSrc.net + '=' + working + 'V')
+      ev.push(...se)
     } else if (workingSrc) {
       const se = evidenceFrom(workingSrc.entry, ctx.files.spec, 'spec ' + part.desig + '.' + workingSrc.key)
       ev.push(...(se.length ? se : [{ file: ctx.files.spec, quote: part.desig + ' ' + workingSrc.key + '=' + working }]))
@@ -366,7 +392,7 @@ function ruleAItems(ctx, derating) {
     const evDedup = ev.filter((e, i, a) => a.findIndex((x) => x.file === e.file && x.page === e.page && x.quote === e.quote) === i)
     const measured = {
       abs_max_v: limit.v, abs_max_origin: limit.origin, working_v: working,
-      working_source: workingSrc ? (workingSrc.kind === 'rail' ? 'rail ' + workingSrc.rail + ' (' + workingSrc.net + ')' : 'spec ' + workingSrc.key) : null,
+      working_source: workingSrc ? (workingSrc.kind === 'rail' ? 'rail ' + workingSrc.rail + ' (' + workingSrc.net + ')' : workingSrc.kind === 'net_voltage' ? 'net_voltages ' + workingSrc.net : 'spec ' + workingSrc.key) : null,
       derating: derating.value, allowed_v: round(allowed, 4), ratio_pct: ratioPct, allowed_pct: allowedPct,
     }
     const checkText = '规则 A：工作电压 ≤ 绝对最大额定 × 降额'

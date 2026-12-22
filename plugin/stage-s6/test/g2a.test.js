@@ -132,3 +132,39 @@ test('G2.A abs max 15V of AMS1117 resolves from the library with a traceable ori
   // Library may carry parameters.vin_abs_max and/or pins.VIN.vin_abs_max; the origin must name one of them.
   assert.match(u1.measured.abs_max_origin, /(parameters\.vin_abs_max|pins\.(VIN|VOUT)\.vin_abs_max)/)
 })
+
+test('G2.A working voltage can come from power_tree.net_voltages for a net outside rails', async () => {
+  const rep = await run((s) => {
+    s.parts.push({ desig: 'R1', lcsc: 'C21190', pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } } })
+    s.nets.push({ name: 'CC1', members: [{ desig: 'R1', pin: '1' }] }, { name: 'GND2', members: [{ desig: 'R1', pin: '2' }] })
+    s.power_tree.net_voltages = { CC1: { value: 5.25, unit: 'V', source: { doc: 'fixture: USB-C CC line upper bound', note: 'design working voltage' } } }
+  })
+  const it = findItem(rep, 'G2.A.R1')
+  assert.equal(it.verdict, 'pass')
+  assert.equal(it.measured.working_v, 5.25)
+  assert.equal(it.measured.working_source, 'net_voltages CC1')
+  assert.ok(it.evidence.some((e) => /net_voltages\.CC1/.test(e.quote || '')), 'evidence should cite net_voltages')
+})
+
+test('G2.A net_voltages above abs max * derating -> fail', async () => {
+  const rep = await run((s) => {
+    s.parts.push({ desig: 'R1', lcsc: 'C21190', pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } } })
+    s.nets.push({ name: 'CC1', members: [{ desig: 'R1', pin: '1' }] }, { name: 'GND2', members: [{ desig: 'R1', pin: '2' }] })
+    s.power_tree.net_voltages = { CC1: { value: 70, unit: 'V', source: { doc: 'fixture: high voltage', note: 'test' } } }
+  })
+  const it = findItem(rep, 'G2.A.R1')
+  assert.equal(it.verdict, 'fail')
+  assert.equal(it.measured.working_v, 70)
+  assert.equal(it.measured.allowed_v, 60)
+})
+
+test('G2.A no rail and no net_voltages -> undetermined', async () => {
+  const rep = await run((s) => {
+    s.parts.push({ desig: 'R1', lcsc: 'C21190', pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } } })
+    s.nets.push({ name: 'CC1', members: [{ desig: 'R1', pin: '1' }] }, { name: 'GND2', members: [{ desig: 'R1', pin: '2' }] })
+  })
+  const it = findItem(rep, 'G2.A.R1')
+  assert.equal(it.verdict, 'undetermined')
+  assert.equal(it.measured.working_v, null)
+  assert.match(it.detail, /net_voltages/)
+})

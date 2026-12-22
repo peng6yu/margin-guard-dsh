@@ -38,6 +38,8 @@ const SCALAR_RULES = {
 const CONTAINER_RULES = [
   { pattern: /^architecture$/, allow: ['array', 'null'], note: 'architecture 是数组' },
   { pattern: /^power_tree\.rails(\.[^.]+)?$/, allow: ['object', 'null'] },
+  // 设计层网络工作电压（不在 rails 里的网络，如 USB-C CC1/CC2）：每项 {value, unit?, source}
+  { pattern: /^power_tree\.net_voltages(\.[^.]+)?$/, allow: ['object', 'null'], note: 'net_voltages 是对象 {value, unit, source}' },
   { pattern: /^interfaces$/, allow: ['array', 'null'], note: 'interfaces 是数组' },
   { pattern: /^blocks$/, allow: ['object', 'null'], note: 'blocks 是对象' },
   { pattern: /^blocks\.instances$/, allow: ['array', 'null'], note: 'instances 是数组' },

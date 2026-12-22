@@ -643,6 +643,9 @@ export function* iterStructuredValues(spec) {
   for (const [name, rail] of Object.entries(spec.power_tree?.rails ?? {})) {
     yield { kind: 'design', path: `power_tree.rails.${name}`, value: rail }
   }
+  for (const [name, volt] of Object.entries(spec.power_tree?.net_voltages ?? {})) {
+    yield { kind: 'design', path: `power_tree.net_voltages.${name}`, value: volt }
+  }
   for (const [index, constraint] of (spec.power_tree?.constraints ?? []).entries()) {
     yield { kind: 'design', path: `power_tree.constraints.${index}`, value: constraint }
   }

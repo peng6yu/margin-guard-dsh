@@ -802,3 +802,16 @@ test('被阶段门拒绝的写入也必须留审计记录', async () => {
   assert.equal(last.actor, 'model')
   assert.equal(last.stage, 'S0')
 })
+
+test('draft.source_present covers power_tree.net_voltages (design value must carry source)', async () => {
+  const { emptySpec } = await import('../lib/domain/schema.js')
+  const { validateDraft } = await import('../lib/domain/validator.js')
+  const s = emptySpec('x')
+  s.power_tree = { rails: {}, net_voltages: { CC1: { value: 5.25, unit: 'V' } } }
+  let r = validateDraft(s).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, false)
+  assert.ok(r.details.some(d => d.includes('power_tree.net_voltages.CC1')), JSON.stringify(r.details))
+  s.power_tree.net_voltages.CC1.source = { doc: 'design note: CC line upper bound' }
+  r = validateDraft(s).find(c => c.id === 'draft.source_present')
+  assert.equal(r.ok, true)
+})
