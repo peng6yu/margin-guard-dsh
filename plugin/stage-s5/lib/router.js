@@ -159,9 +159,10 @@ export function outlineBox(outline, pads) {
 }
 
 class Grid {
-  constructor(box, cell, marginMil, clearance = 0) {
+  constructor(box, cell, marginMil, clearance = 0, capArcs = true) {
     this.cell = cell
     this.clearance = clearance
+    this.capArcs = capArcs
     this.ox = Math.floor((box.minX - marginMil) / cell)
     this.oy = Math.floor((box.minY - marginMil) / cell)
     this.nx = Math.ceil((box.maxX + marginMil) / cell) - this.ox + 1
@@ -376,6 +377,26 @@ class Grid {
         if (this.conflictAt(sx, sy, net)) hits++
       }
     }
+    // 2026-12-22：线端是半圆线帽，±half 正交采样漏掉端头斜向弧（焊盘角从缝里漏过，
+    // 真板 DRC Safe Spacing 4 项之 2 即此因）。两端各采正前与 ±45° 三点。
+    // legacy 路径保持旧行为（capArcs=false），新旧对比基线不变。
+    if (half > 0 && this.capArcs) {
+      const a = Math.atan2(y2 - y1, x2 - x1)
+      for (const [ex, ey, base] of [[x1, y1, a + Math.PI], [x2, y2, a]]) {
+        // 端头正前与 ±45° 三点（±90° 已由端点处的正交采样覆盖）；与 isFree 的 8 向探测一致。
+        for (const k of [-1, 0, 1]) {
+          const th = base + (k * Math.PI) / 4
+          const sx = ex + Math.cos(th) * half
+          const sy = ey + Math.sin(th) * half
+          if (!this.inside(sx, sy)) return Number.POSITIVE_INFINITY
+          const [cx, cy] = this.cellOf(sx, sy)
+          const kk = this.key(cx, cy)
+          if (counted.has(kk)) continue
+          counted.add(kk)
+          if (this.conflictAt(sx, sy, net)) hits++
+        }
+      }
+    }
     return hits
   }
 
@@ -399,6 +420,19 @@ class Grid {
         const sy = y + ny * off
         if (!this.inside(sx, sy)) return false
         if (this.conflictAt(sx, sy, net)) return false
+      }
+    }
+    // 2026-12-22：与 segmentConflicts 镜像——线帽半圆弧也查（legacy 关闭）。
+    if (half > 0 && this.capArcs) {
+      const a = Math.atan2(y2 - y1, x2 - x1)
+      for (const [ex, ey, base] of [[x1, y1, a + Math.PI], [x2, y2, a]]) {
+        for (const k of [-1, 0, 1]) {
+          const th = base + (k * Math.PI) / 4
+          const sx = ex + Math.cos(th) * half
+          const sy = ey + Math.sin(th) * half
+          if (!this.inside(sx, sy)) return false
+          if (this.conflictAt(sx, sy, net)) return false
+        }
       }
     }
     return true
@@ -622,7 +656,13 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
         const t = (Math.PI * i) / 8
         probes.push([R * Math.cos(t), R * Math.sin(t)])
       }
-      for (const [dx, dy] of probes) if (g.conflictAt(x + dx, y + dy, net)) { ok = false; break }
+      // 2026-12-22：过孔是通孔，换层时 curLi/li 只覆盖起止两层——4 层板的另外两层
+      // （内层）如果走了别的网，会被漏检（真板 DRC 4 项 Safe Spacing 即此因）。探测全部层。
+      for (const [dx, dy] of probes) {
+        let hit = false
+        for (const gg of grids.values()) if (gg.conflictAt(x + dx, y + dy, net)) { hit = true; break }
+        if (hit) { ok = false; break }
+      }
     }
     viaCache[ci] = ok ? 1 : 2
     return ok
@@ -1466,7 +1506,7 @@ export function planRoutesLegacy({ pads, outline, rules = {} } = {}) {
   // 边界用 routingBox：板框包不住焊盘时放大成并集，而不是把器件判成"板外"。
   const box = routingBox(outline, list)
 
-  const grids = new Map(layers.map((l) => [l, new Grid(box, cell, clearance * 2, clearance)]))
+  const grids = new Map(layers.map((l) => [l, new Grid(box, cell, clearance * 2, clearance, false)]))
   // 先按网络归组；占用表一开始只放焊盘（含间距环）。
   // 贴片焊盘只挡自己那一面（默认顶层），通孔焊盘两面都挡——这决定了两层板能不能绕开。
   const byNet = new Map()
