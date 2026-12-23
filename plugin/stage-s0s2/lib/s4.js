@@ -97,15 +97,18 @@ export function pinNetMap(spec) {
  *  - 左侧引脚：RIGHT_MIDDLE、脚外 32、6 号字；
  *  - 右侧引脚：LEFT_MIDDLE、脚外 32、6 号字；
  *  - 竖直引脚（本体上方/下方）：LEFT_MIDDLE、6 号字、竖排（rotation 90，文字自锚点沿 +y 向上）。
- *    上脚：锚点在脚端上方 4，文字向上离开本体；下脚：锚点在脚端下方 4 + 文字宽，文字顶端停在脚端下方 4。
- *    这样标签不伸进本体也不压邻件文字（T2 板 1 A10 实测：旧版按 length 推锚点 + 逐层错开 10，
- *    下脚被推到晶振 Y1 的文字上、上脚被推到页标题上；相邻脚 10 单位、竖排宽 7.5，不需要错层）。
+ *    上脚：锚点在「位号文字框上方 2」与「脚端上方 4」中更外者；下脚：锚点 = 「Name/Value 文字框
+ *    下方 2」与「脚端下方 4」中更外者再减文字宽（文字顶端停在框下方 2）。
+ *    这样标签不伸进本体、不压元件自身属性文字（T2 板 1 A10 实测：只贴脚端会落进位号/Name/Value 框，
+ *    旧版按 length 推锚点 + 逐层错开 10 又会被推到晶振 Y1 的文字上、页标题上；相邻脚 10 单位、
+ *    竖排宽 7.5，不需要错层）。
  *  - 拿不到 side/bodyBBox 或脚落在本体内：mode=0（保持编辑器默认，不后处理）。
  * 字号 6 是为了 10 单位脚距的多脚连接器（J1）标签互不压字。
  */
 export function labelAlignFor(g, stagger = 0, text = '') {
   const body = g && g.bodyBBox
   const side = g && g.side
+  const len = Math.max(0, Number(g && g.length) || 0)
   const step = 10 * Math.max(0, Math.floor(Number(stagger) || 0))
   // 竖排文字占用的长度（与 schlayout.titleTextSize 同口径：中文 1.05、其余 0.62，字号 6）。
   let units = 0
@@ -113,11 +116,26 @@ export function labelAlignFor(g, stagger = 0, text = '') {
   const width = Math.max(6, units * 6)
   // 2026-12-22 实测（板 2 v3）：sch_SourcePin.getGeometry 的 bodyBBox 在 Y 方向是
   // 相对元件原点翻转过的（U4 RECT y=-30..20 → bodyBBox y=-20..30），不能拿它比
-  // 上下；引脚自带 side（left/right/top/bottom）才可靠。g.x/g.y 是引脚连接点（脚端）。
+  // 上下；引脚自带 side（left/right/top/bottom）与 length 才可靠。g.x/g.y 是引脚连接点（脚端）。
+  // 2026-12-23（T2 板 1 run9）：竖直标签还要躲开元件自身的属性文字——位号在体上方占
+  // gap 6 + 字高 9.375，Name+Value 在体下方占 gap 6 + 两行 9.375 + 行距 2 = 26.75
+  // （与 schlayout.componentTextLayout 同口径）。只贴脚端会落进位号/Name/Value 框里。
+  const ATTR_H = 7.5 * 1.25
+  const ATTR_GAP = 6
+  const ATTR_LINE_GAP = 2
+  const MARGIN = 2
   if (side === 'left') return { mode: 8, lx: g.x - 32, ly: g.y }
   if (side === 'right') return { mode: 2, lx: g.x + 32, ly: g.y }
-  if (side === 'top') return { mode: 2, lx: g.x + 4, ly: g.y + 4 + step }
-  if (side === 'bottom') return { mode: 2, lx: g.x + 4, ly: g.y - 4 - width - step }
+  if (side === 'top') {
+    // 文字自锚点向上展开；锚点取「位号框上方」与「脚端上方 4」中更外者。
+    const clearDesignator = g.y - len + ATTR_GAP + ATTR_H + MARGIN
+    return { mode: 2, lx: g.x + 4, ly: Math.max(g.y + 4, clearDesignator) + step }
+  }
+  if (side === 'bottom') {
+    // 文字自锚点向上展开，顶端停在 Name/Value 框下方（或脚端下方 4，取更外者）。
+    const clearNameValue = g.y + len - ATTR_GAP - 2 * ATTR_H - ATTR_LINE_GAP - MARGIN
+    return { mode: 2, lx: g.x + 4, ly: Math.min(g.y - 4, clearNameValue) - width - step }
+  }
   if (!body) return { mode: 0, lx: g.x, ly: g.y }
   if (g.x < body.minX - 1) return { mode: 8, lx: g.x - 32, ly: g.y }
   if (g.x > body.maxX + 1) return { mode: 2, lx: g.x + 32, ly: g.y }

@@ -11,24 +11,34 @@ import test from 'node:test'
 import { attach } from '../lib/domain/store.js'
 import { labelAlignFor, s4State } from '../lib/s4.js'
 
-test('labelAlignFor：左右脚外移 32；上下脚锚点贴脚端（上 +4、下 −4−文字宽），不按 length 推、不再错层', () => {
+test('labelAlignFor：左右脚外移 32；上下脚锚点躲开元件属性文字（位号框上方 / Name+Value 框下方），不再错层', () => {
   const bodyBBox = { minX: 100, minY: -50, maxX: 160, maxY: 50 }
   // 左脚：x 在 body 左侧
   assert.deepEqual(labelAlignFor({ x: 80, y: -20, side: 'left', bodyBBox }), { mode: 8, lx: 48, ly: -20 })
   // 右脚：x 在 body 右侧
   assert.deepEqual(labelAlignFor({ x: 180, y: -20, side: 'right', bodyBBox }), { mode: 2, lx: 212, ly: -20 })
-  // 上脚：锚点在脚端上方 4，竖排文字自锚点向上（stagger 保留参数，调用方传 0）
-  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 0, 'GND'), { mode: 2, lx: 134, ly: 84 })
-  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 2, 'GND'), { mode: 2, lx: 134, ly: 104 })
-  // 下脚：锚点 = 脚端下方 4 + 文字宽（3 字符 × 0.62 × 6 = 11.16），文字顶端停在脚端下方 4
+  // 上脚：位号框 = 体顶 + gap 6 + 字高 9.375；锚点要在框上方再留 2（取与「脚端 +4」更外者）
+  // 体顶 = 80 - 10 = 70 → 70 + 6 + 9.375 + 2 = 87.375
+  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 0, 'GND'), { mode: 2, lx: 134, ly: 87.375 })
+  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 2, 'GND'), { mode: 2, lx: 134, ly: 107.375 })
+  // 下脚：Name+Value 框占体底下方 6 + 2×9.375 + 2 = 26.75；文字自锚点向上展开，
+  // 锚点 = 框下方 2 再减文字宽（3 字符 × 0.62 × 6 = 11.16）；体底 = -80 + 10 = -70
   const gndW = 3 * 0.62 * 6
-  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 0, 'GND').ly - (-80 - 4 - gndW)) < 1e-9)
-  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 1, 'GND').ly - (-80 - 4 - gndW - 10)) < 1e-9)
-  // 长脚（D1 型 length 20）：锚点只跟脚端（连接点）走，与 length 无关
-  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 20 }, 0, 'GND').ly - (-80 - 4 - gndW)) < 1e-9)
-  // 长网络名：文字宽跟着变长，锚点更往下，顶端仍停在脚端下方 4
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 0, 'GND').ly - (-80 + 10 - 6 - 2 * 9.375 - 2 - 2 - gndW)) < 1e-9)
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 1, 'GND').ly - (-80 + 10 - 6 - 2 * 9.375 - 2 - 2 - gndW - 10)) < 1e-9)
+  // 长脚（length 20）：体底 = -60，框底 = -60 - 26.75，再留 2 与文字宽
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 20 }, 0, 'GND').ly - (-80 + 20 - 6 - 2 * 9.375 - 2 - 2 - gndW)) < 1e-9)
+  // 长网络名：文字宽跟着变长，锚点更往下，文字顶端仍停在 Name/Value 框下方 2
   const longW = 8 * 0.62 * 6
-  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 0, 'SPI1_SCK').ly - (-80 - 4 - longW)) < 1e-9)
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 0, 'SPI1_SCK').ly - (-80 + 10 - 6 - 2 * 9.375 - 2 - 2 - longW)) < 1e-9)
+  // 上脚文字顶端（ly + width）不落进位号框 [70, 79.375]
+  const top = labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 0, '3V3_SYS')
+  const topW = 7 * 0.62 * 6
+  assert.ok(top.ly > 70 + 6 + 9.375, '上脚锚点要在位号框上方')
+  assert.ok(top.ly + topW > 79.375, '上脚文字整体在位号框上方')
+  // 下脚文字顶端（ly + width）不落进 Name/Value 框 [-70-26.75, -70-6]
+  const bot = labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 0, 'GND')
+  assert.ok(bot.ly + gndW <= -70 - 6 - 2 * 9.375 - 2 - 2 + 1e-9, '下脚文字顶端要在 Name/Value 框下方')
   // 没有 side 时退回 bodyBBox 判断（与旧版一致）
   assert.deepEqual(labelAlignFor({ x: 130, y: 80, bodyBBox }), { mode: 2, lx: 134, ly: 88 })
   assert.deepEqual(labelAlignFor({ x: 130, y: -80, bodyBBox }, 1), { mode: 2, lx: 134, ly: -98 })
