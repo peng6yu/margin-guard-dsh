@@ -137,6 +137,111 @@
         "table": "Features",
         "excerpt": "逐波限流；外部补偿；轻载高效模式；频率同步；过流保护"
       }
+    },
+    "vin_abs_max": {
+      "value": 65,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 4,
+        "table": "6.1 Absolute Maximum Ratings — Input voltage",
+        "quote": "VIN –0.3 65"
+      }
+    },
+    "iout_max": {
+      "value": 3.5,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 1,
+        "table": "1 Features",
+        "quote": "3.5-A Continuous Current, 4.5-A Minimum Peak"
+      }
+    },
+    "theta_ja": {
+      "value": 42,
+      "unit": "°C/W",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 4,
+        "table": "6.4 Thermal Information — DDA (HSOIC)",
+        "quote": "Junction-to-ambient thermal resistance 42"
+      }
+    },
+    "tj_max": {
+      "value": 150,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 4,
+        "table": "6.1 Absolute Maximum Ratings",
+        "quote": "Operating junction temperature –40 150"
+      }
+    },
+    "vout": {
+      "value": 0.8,
+      "unit": "V",
+      "condition": "内部基准电压 VREF",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 1,
+        "table": "1 Features",
+        "quote": "0.8 V 1% Internal Voltage Reference"
+      }
+    },
+    "efficiency": {
+      "value": 0.88,
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 32,
+        "table": "Figure 43（VOUT=5V, fsw=600kHz 读图）",
+        "quote": "Figure 43. Efficiency vs Load Current",
+        "note": "读图取值：Figure 43 中 24Vin 曲线在 IO=0.6A 处约 88%，取 0.88 作保守估计（图上读数，非表格数值）"
+      }
+    },
+    "dropout_v": {
+      "value": 0.56,
+      "unit": "V",
+      "condition": "VOUT=5V, IOUT=3.5A 的最小输入电压 5.56V 减 VOUT",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 28,
+        "table": "8.2.2.10 Minimum VIN",
+        "quote": "the minimum input voltage is 5.56 V",
+        "note": "5.56 V − 5.00 V = 0.56 V（降压最小压差/headroom）"
+      }
+    },
+    "r_drop_ohm": {
+      "value": 0.092,
+      "unit": "Ω",
+      "condition": "高边 MOSFET 导通电阻 RDS(on)",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 23,
+        "table": "8.2.2.2 Selecting the Switching Frequency",
+        "quote": "switch resistance of 92 mΩ",
+        "note": "串联通路电阻取高边 MOSFET RDS(on)=92mΩ（不含电感 DCR/保险丝，保守用于压差裕量）"
+      }
+    },
+    "en_vih_min": {
+      "value": 1.2,
+      "unit": "V",
+      "condition": "EN 高于 1.2V 使能（内部上拉，悬空即使能）",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 3,
+        "table": "5 Pin Configuration and Functions — EN",
+        "quote": "Pull below 1.2 V to disable. Float to enable."
+      }
+    },
+    "en_active_high": {
+      "value": true,
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 3,
+        "table": "5 Pin Configuration and Functions — EN",
+        "quote": "Pull below 1.2 V to disable. Float to enable."
+      }
     }
   },
   "pins": {

@@ -117,6 +117,36 @@
         "table": "Features",
         "excerpt": "Tx/Rx启用；使能关断；过流保护"
       }
+    },
+    "vcc_abs_max": {
+      "value": 6,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C8963.pdf",
+        "page": 2,
+        "table": "Absolute Maximum Ratings",
+        "quote": "VCC................................................................................ 6.0V"
+      }
+    },
+    "theta_ja": {
+      "value": 128.4,
+      "unit": "°C/W",
+      "source": {
+        "file": "data/datasheets/C8963.pdf",
+        "page": 2,
+        "table": "Operating Conditions — Package Power Dissipation",
+        "quote": "8-pin NSOIC ѲJA................................................. 128.4˚C/W"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C8963.pdf",
+        "page": 2,
+        "table": "Absolute Maximum Ratings",
+        "quote": "Maximum Junction Temperature, TJ...........................125˚C"
+      }
     }
   },
   "pins": {

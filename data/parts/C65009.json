@@ -1,0 +1,135 @@
+{
+  "part": "C65009",
+  "manufacturer_part": "SS56",
+  "category": "肖特基二极管",
+  "manufacturer": "MDD(辰达半导体)",
+  "package": "SMA(DO-214AC)",
+  "datasheet_file": "data/datasheets/C65009.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/SS56/66079.html",
+  "pdf_path": "/upload/public/pdf/source/20241121/20FAA4F18D2B082536178132FC5E9DB8.pdf",
+  "parameters": {
+    "diode_configuration": {
+      "value": "独立式",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65009（SS56）",
+        "page": null,
+        "table": "Diode Configuration",
+        "excerpt": "独立式"
+      }
+    },
+    "voltage_forward_vf_if": {
+      "value": "700mV@5A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65009（SS56）",
+        "page": null,
+        "table": "Voltage - Forward(Vf@If)",
+        "excerpt": "700mV@5A"
+      }
+    },
+    "voltage_dc_reverse_vr": {
+      "value": "60V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65009（SS56）",
+        "page": null,
+        "table": "Voltage - DC Reverse(Vr)",
+        "excerpt": "60V"
+      }
+    },
+    "current_rectified": {
+      "value": "5A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65009（SS56）",
+        "page": null,
+        "table": "Current - Rectified",
+        "excerpt": "5A"
+      }
+    },
+    "reverse_leakage_current_ir": {
+      "value": "1mA@60V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65009（SS56）",
+        "page": null,
+        "table": "Reverse Leakage Current (Ir)",
+        "excerpt": "1mA@60V"
+      }
+    },
+    "operating_junction_temperature_range": {
+      "value": "-55℃~+150℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65009（SS56）",
+        "page": null,
+        "table": "Operating Junction Temperature Range",
+        "excerpt": "-55℃~+150℃"
+      }
+    },
+    "voltage_rating": {
+      "value": 60,
+      "unit": "V",
+      "condition": "SS56 档最大重复峰值反向电压 VRRM",
+      "source": {
+        "file": "data/datasheets/C65009.pdf",
+        "page": 1,
+        "table": "Maximum Ratings — VRRM 列（SS56）",
+        "quote": "Maximum repetitive peak reverse voltage             VRRM     20      30        40      50           60"
+      }
+    }
+  },
+  "pins": {
+    "A": {
+      "number": "2"
+    },
+    "K": {
+      "number": "1"
+    }
+  },
+  "price": {
+    "stock": 20491,
+    "ladder": [
+      {
+        "from": 10,
+        "to": 90,
+        "cny": 0.3112
+      },
+      {
+        "from": 100,
+        "to": 290,
+        "cny": 0.2553
+      },
+      {
+        "from": 300,
+        "to": 990,
+        "cny": 0.2266
+      },
+      {
+        "from": 1000,
+        "to": 4990,
+        "cny": 0.2029
+      },
+      {
+        "from": 5000,
+        "to": 9990,
+        "cny": 0.1546
+      },
+      {
+        "from": 10000,
+        "to": -10,
+        "cny": 0.1491
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C65009",
+    "fetched_at": "2026-12-22T11:02:43.381Z"
+  },
+  "datasheet_pulled_at": "2026-12-22T11:07:12.732Z"
+}

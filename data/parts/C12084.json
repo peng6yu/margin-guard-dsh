@@ -87,6 +87,37 @@
         "table": "Features",
         "excerpt": "唤醒功能；热插拔保护；热关断保护；ESD保护；低功耗模式；总线故障保护"
       }
+    },
+    "vcc_abs_max": {
+      "value": 6,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C12084.pdf",
+        "page": 5,
+        "table": "8.1 Absolute Maximum Ratings",
+        "quote": "Supply voltage, VCC -0.3 6"
+      }
+    },
+    "theta_ja": {
+      "value": 76.8,
+      "unit": "°C/W",
+      "source": {
+        "file": "data/datasheets/C12084.pdf",
+        "page": 6,
+        "table": "8.4 Thermal Information — SN65HVD230",
+        "quote": "Junction-to-ambient thermal resistance                                76.8"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C12084.pdf",
+        "page": 6,
+        "table": "8.3 Recommended Operating Conditions — Thermal shutdown",
+        "quote": "Thermal shutdown temperature                                                                                                      165",
+        "note": "SN65HVD230 无独立 Tj 上限表；以热关断温度 165°C 作上限、推荐工作 TA 上限 85°C 为环境约束，取 125°C 保守工作上限"
+      }
     }
   },
   "pins": {

@@ -39,13 +39,15 @@
       }
     },
     "rds_on": {
-      "value": "11mΩ@10V；15mΩ@4.5V",
-      "unit": null,
+      "value": 0.011,
+      "unit": "Ω",
+      "condition": "VGS = -10V, ID = -9.8A, max",
       "source": {
-        "doc": "立创EDA官方库 C513222（DMP4015SK3-13）",
-        "page": null,
-        "table": "RDS(on)",
-        "excerpt": "11mΩ@10V；15mΩ@4.5V"
+        "file": "data/datasheets/C513222.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics — ON CHARACTERISTICS",
+        "quote": "Static Drain-Source On-Resistance                          RDS(ON)",
+        "note": "该行 max 11 mΩ @ VGS=-10V（typ 7 mΩ）"
       }
     },
     "pd_power_dissipation": {
@@ -116,6 +118,16 @@
         "page": null,
         "table": "Output Capacitance(Coss)",
         "excerpt": "1.036nF"
+      }
+    },
+    "vds_abs_max": {
+      "value": 40,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C513222.pdf",
+        "page": 2,
+        "table": "Maximum Ratings",
+        "quote": "Drain-Source Voltage VDSS -40 V"
       }
     }
   },

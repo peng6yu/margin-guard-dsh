@@ -22,6 +22,21 @@ export const GERBER_DIR = 'gerber'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const invoke = bridge.invoke
 
+/**
+ * 把编辑器 DRC 违规对象压成可落盘的摘要：保留 errorType/ruleName 之外的标量字段与短标量数组，
+ * 便于从 s5-report 直接定位违规位置（2026-12-22：板 2 的 Safe Spacing 只存了 type/rule，无法定位）。
+ */
+export function drcBrief(v) {
+  const out = { type: v?.errorType, rule: v?.ruleName || '' }
+  for (const [k, x] of Object.entries(v || {})) {
+    if (k === 'errorType' || k === 'ruleName') continue
+    if (typeof x === 'string') { if (x.length <= 200) out[k] = x }
+    else if (typeof x === 'number' || typeof x === 'boolean') out[k] = x
+    else if (Array.isArray(x) && x.length <= 8 && x.every((e) => e == null || ['string', 'number', 'boolean'].includes(typeof e))) out[k] = x
+  }
+  return out
+}
+
 /** 内层编号（lceda-pro 的 ELayerCode）：15=INNER_1、16=INNER_2 … 46=INNER_32。 */
 export const INNER_LAYER_BASE = 15
 
@@ -284,7 +299,8 @@ for (const v of ${JSON.stringify(vias)}) {
 }
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
-  types: [...new Set((drc.violations || []).map(x => x.errorType))].slice(0, 12) }
+  types: [...new Set((drc.violations || []).map(x => x.errorType))].slice(0, 12),
+  violations: (drc.violations || []).map(${drcBrief.toString()}).slice(0, 60) }
 out.saved = await eda.pcb_Document.save()
 out.ratlines = (await eda.pcb_Document.getRatlines({}) || {}).total
 return out
@@ -301,7 +317,8 @@ await __openPcb()
 const out = {}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
-  violations: (drc.violations || []).map(v => ({ type: v.errorType, rule: v.ruleName || '' })).slice(0, 40) }
+  violations: (drc.violations || []).map(${drcBrief.toString()}).slice(0, 60),
+  keys: Object.keys(drc || {}).slice(0, 20) }
 out.lines = (await eda.pcb_PrimitiveLine.getAll()).length
 out.vias = (await eda.pcb_PrimitiveVia.getAll()).length
 out.nets = await eda.pcb_Net.getAllNetsName()

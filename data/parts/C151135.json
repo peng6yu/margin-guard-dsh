@@ -4,7 +4,7 @@
   "category": "一次性保险丝",
   "manufacturer": "Littelfuse(美国力特)",
   "package": "1206",
-  "datasheet_file": null,
+  "datasheet_file": "data/datasheets/C151135.pdf",
   "datasheet_url": "https://item.szlcsc.com/datasheet/0466001.NRHF/162475.html",
   "pdf_path": "/upload/public/pdf/source/20171201/C151136_15121178482301156393.pdf",
   "parameters": {
@@ -19,13 +19,13 @@
       }
     },
     "current_rating": {
-      "value": "1A",
-      "unit": null,
+      "value": 1,
+      "unit": "A",
       "source": {
-        "doc": "立创EDA官方库 C151135（0466001.NRHF）",
-        "page": null,
-        "table": "Current Rating",
-        "excerpt": "1A"
+        "file": "data/datasheets/C151135.pdf",
+        "page": 1,
+        "table": "Electrical Specifications by Item — 1.00A 行",
+        "quote": "1.00               001.             63"
       }
     },
     "voltage_rating_dc": {
@@ -49,13 +49,13 @@
       }
     },
     "melting_i2t": {
-      "value": "0.0423",
-      "unit": null,
+      "value": 0.0423,
+      "unit": "A²s",
       "source": {
-        "doc": "立创EDA官方库 C151135（0466001.NRHF）",
-        "page": null,
-        "table": "Melting I2t",
-        "excerpt": "0.0423"
+        "file": "data/datasheets/C151135.pdf",
+        "page": 1,
+        "table": "Electrical Specifications by Item — Nominal Melting I2t",
+        "quote": "0.075                             0.0423          79.97      0.0800"
       }
     },
     "interrupt_rating": {
@@ -117,6 +117,17 @@
         "table": "Pitch",
         "excerpt": "-"
       }
+    },
+    "voltage_rating": {
+      "value": 63,
+      "unit": "V",
+      "condition": "Max Voltage Rating 列（1.00A 档）",
+      "source": {
+        "file": "data/datasheets/C151135.pdf",
+        "page": 1,
+        "table": "Electrical Specifications by Item — Max Voltage Rating (V) 列",
+        "quote": "1.00               001.             63"
+      }
     }
   },
   "pins": {
@@ -169,5 +180,6 @@
     "origin": "lceda-official-library",
     "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C151135",
     "fetched_at": "2026-12-21T17:26:29.675Z"
-  }
+  },
+  "datasheet_pulled_at": "2026-12-22T11:07:11.606Z"
 }

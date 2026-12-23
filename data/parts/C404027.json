@@ -149,13 +149,15 @@
       }
     },
     "theta_ja": {
-      "value": 231.1,
+      "value": 100.8,
       "unit": "°C/W",
+      "condition": "EVM（LP087A 板）布局，DBV SOT-23-5",
       "source": {
         "file": "data/datasheets/C404027.pdf",
         "page": 5,
-        "table": "5.4 Thermal Information — DBV (SOT-23-5) JEDEC 2s2p",
-        "excerpt": "RθJA Junction-to-ambient thermal resistance 231.1 °C/W (JEDEC row; EVM row 100.8)"
+        "table": "5.4 Thermal Information — EVM RθJA（DBV 列）",
+        "quote": "Junction-to-ambient thermal resistance                    60.3         N/A             100.8",
+        "note": "DBV 封装 JEDEC 2s2p 值为 231.1°C/W；本板 4 层有 L2 GND/L3 PWR 平面与铺铜，取 EVM 布局值 100.8 更接近实板条件。若按 JEDEC 231.1 则 3V3@0.25A 的 Tj=137.7°C 超 125°C（见 spec.risks）"
       }
     },
     "tj_max": {
@@ -166,6 +168,62 @@
         "page": 5,
         "table": "5.5 Electrical Characteristics",
         "excerpt": "at operating temperature range (TJ =–40°C to 125°C)"
+      }
+    },
+    "vout_initial_accuracy_pct": {
+      "value": 1,
+      "unit": "%",
+      "condition": "−40°C ≤ TJ ≤ +85°C, DBV/DRV package, VOUT ≥ 1 V",
+      "source": {
+        "file": "data/datasheets/C404027.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Output accuracy",
+        "quote": "−40°C ≤ TJ ≤ +85°C, DBV and DRV package"
+      }
+    },
+    "vout_accuracy_over_temp_pct": {
+      "value": 1.5,
+      "unit": "%",
+      "condition": "−40°C ≤ TJ ≤ +125°C, VOUT ≥ 1 V",
+      "source": {
+        "file": "data/datasheets/C404027.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Output accuracy",
+        "quote": "VOUT ≥ 1V                                                        −1.5                       1.5       %"
+      }
+    },
+    "line_reg_pct": {
+      "value": 0.0606,
+      "unit": "%",
+      "condition": "VOUT + 0.5V ≤ VIN ≤ 5.5V, VOUT > 1.5V；2 mV / 3.3 V",
+      "source": {
+        "file": "data/datasheets/C404027.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Line regulation",
+        "quote": "VOUT + 0.5V ≤ VIN ≤ 5.5V, VOUT > 1.5V                                               2                  mV",
+        "note": "2 mV / 3.3 V = 0.0606 %"
+      }
+    },
+    "load_regulation_v_per_a": {
+      "value": 0.06,
+      "unit": "V/A",
+      "condition": "DBV/DYD package, 0.1mA ≤ IOUT ≤ 500mA",
+      "source": {
+        "file": "data/datasheets/C404027.pdf",
+        "page": 5,
+        "table": "5.5 Electrical Characteristics — Load regulation",
+        "quote": "DBV and DYD packages                                            0.060                    V/A"
+      }
+    },
+    "dropout_v": {
+      "value": 0.238,
+      "unit": "V",
+      "condition": "IOUT=500mA, 3.3V ≤ VOUT < 5.0V, DBV package, −40..+125°C",
+      "source": {
+        "file": "data/datasheets/C404027.pdf",
+        "page": 6,
+        "table": "5.5 Electrical Characteristics — Dropout voltage",
+        "quote": "3.3V ≤ VOUT < 5.0V                                               238"
       }
     }
   },
