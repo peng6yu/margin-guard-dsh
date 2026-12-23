@@ -1,0 +1,227 @@
+{
+  "part": "C7519",
+  "manufacturer_part": "USBLC6-2SC6",
+  "category": "静电和浪涌保护(tvs/esd)",
+  "manufacturer": "ST(意法半导体)",
+  "package": "SOT-23-6L",
+  "datasheet_file": "data/datasheets/C7519.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/USBLC6-2SC6/7996.html",
+  "pdf_path": "/upload/public/pdf/source/20140724/1457707160627.pdf",
+  "parameters": {
+    "polarity": {
+      "value": "单向",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Polarity",
+        "excerpt": "单向"
+      }
+    },
+    "reverse_stand_off_voltage_vrwm": {
+      "value": "5.25V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Reverse Stand-Off Voltage (Vrwm)",
+        "excerpt": "5.25V"
+      }
+    },
+    "clamping_voltage": {
+      "value": "17V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Clamping Voltage",
+        "excerpt": "17V"
+      }
+    },
+    "peak_pulse_current_ipp": {
+      "value": "5A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Peak Pulse Current (Ipp)",
+        "excerpt": "5A"
+      }
+    },
+    "voltage_breakdown": {
+      "value": "6V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Voltage - Breakdown",
+        "excerpt": "6V"
+      }
+    },
+    "reverse_leakage_current_ir": {
+      "value": "150nA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Reverse Leakage Current (Ir)",
+        "excerpt": "150nA"
+      }
+    },
+    "number_of_channels": {
+      "value": "双路",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Number of Channels",
+        "excerpt": "双路"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃"
+      }
+    },
+    "level_of_protection": {
+      "value": "IEC 61000-4-2",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "level of protection",
+        "excerpt": "IEC 61000-4-2"
+      }
+    },
+    "type": {
+      "value": "ESD",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Type",
+        "excerpt": "ESD"
+      }
+    },
+    "junction_capacitance": {
+      "value": "3.5pF",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Junction Capacitance",
+        "excerpt": "3.5pF"
+      }
+    },
+    "description": {
+      "value": "极性:单向;反向截止电压(Vrwm):5.25V;钳位电压:17V;峰值脉冲电流(Ipp):5A;击穿电压(VBR):6V;",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C7519（USBLC6-2SC6）",
+        "page": null,
+        "table": "Description",
+        "excerpt": "极性:单向;反向截止电压(Vrwm):5.25V;钳位电压:17V;峰值脉冲电流(Ipp):5A;击穿电压(VBR):6V;"
+      }
+    },
+    "vpp_iec61000_4_2_kv": {
+      "value": 15,
+      "unit": "kV",
+      "source": {
+        "file": "data/datasheets/C7519.pdf",
+        "page": 2,
+        "table": "Table 1. Absolute ratings",
+        "quote": "IEC 61000-4-2 air discharge 15"
+      }
+    },
+    "tj_max": {
+      "value": 125,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C7519.pdf",
+        "page": 2,
+        "table": "Table 1. Absolute ratings",
+        "quote": "Operating junction temperature range -40 to +125 °C"
+      }
+    },
+    "ci_o_gnd_pf": {
+      "value": 3.5,
+      "unit": "pF",
+      "condition": "VR = 1.65 V；最大值 3.5 pF，适合 USB FS",
+      "source": {
+        "file": "data/datasheets/C7519.pdf",
+        "page": 2,
+        "table": "Table 2. Electrical characteristics",
+        "quote": "Ci/o-GND VR = 1.65 V 2.5 3.5"
+      }
+    }
+  },
+  "pins": {
+    "1": {
+      "number": "1"
+    },
+    "2": {
+      "number": "2"
+    },
+    "3": {
+      "number": "3"
+    },
+    "4": {
+      "number": "4"
+    },
+    "5": {
+      "number": "5"
+    },
+    "6": {
+      "number": "6"
+    }
+  },
+  "price": {
+    "stock": 7919,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 0.9912
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 0.7794
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 0.676
+      },
+      {
+        "from": 500,
+        "to": 2995,
+        "cny": 0.5837
+      },
+      {
+        "from": 3000,
+        "to": 5995,
+        "cny": 0.5584
+      },
+      {
+        "from": 6000,
+        "to": null,
+        "cny": 0.5432
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C7519",
+    "fetched_at": "2026-12-23T12:53:56.557Z"
+  },
+  "datasheet_pulled_at": "2026-12-23T12:54:15.344Z"
+}

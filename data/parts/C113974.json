@@ -127,6 +127,28 @@
         "table": "Junction Capacitance",
         "excerpt": "-"
       }
+    },
+    "voltage_rating": {
+      "value": 5,
+      "unit": "V",
+      "condition": "SMBJ5.0A 反向 stand-off 电压",
+      "source": {
+        "file": "data/datasheets/C113974.pdf",
+        "page": 1,
+        "table": "SMBJ5.0(C)A THRU SMBJ440(C)A",
+        "quote": "Stand-off Voltage - 5.0 to 440 Volts"
+      }
+    },
+    "peak_pulse_power_w": {
+      "value": 600,
+      "unit": "W",
+      "condition": "10/1000µs 波形",
+      "source": {
+        "file": "data/datasheets/C113974.pdf",
+        "page": 1,
+        "table": "Features",
+        "quote": "Peak Pulse Power: 600 Watts"
+      }
     }
   },
   "pins": {

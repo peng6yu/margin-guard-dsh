@@ -1,0 +1,242 @@
+{
+  "part": "C688857",
+  "manufacturer_part": "AT24C02",
+  "category": "eeprom",
+  "manufacturer": "IDCHIP(英锐芯)",
+  "package": "SOP-8",
+  "datasheet_file": "data/datasheets/C688857.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/AT24C02/721923.html",
+  "pdf_path": "/upload/public/pdf/source/20200619/C688857_168265888F77B455D6D4136881F4BB15.pdf",
+  "parameters": {
+    "interface": {
+      "value": "I2C",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Interface",
+        "excerpt": "I2C"
+      }
+    },
+    "memory_size": {
+      "value": "2Kbit",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Memory Size",
+        "excerpt": "2Kbit"
+      }
+    },
+    "clock_frequency": {
+      "value": "1MHz",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Clock Frequency",
+        "excerpt": "1MHz"
+      }
+    },
+    "write_cycle_time_tw": {
+      "value": "5ms",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Write Cycle Time(Tw)",
+        "excerpt": "5ms"
+      }
+    },
+    "data_retention_tdr_year": {
+      "value": "100年",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Data Retention - TDR (Year)",
+        "excerpt": "100年"
+      }
+    },
+    "write_cycle_endurance": {
+      "value": "100万次",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Write Cycle Endurance",
+        "excerpt": "100万次"
+      }
+    },
+    "features": {
+      "value": "硬件写保护功能；噪声抑制功能",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "硬件写保护功能；噪声抑制功能"
+      }
+    },
+    "voltage_supply": {
+      "value": "1.8V~5.5V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "1.8V~5.5V"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+85℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+85℃"
+      }
+    },
+    "operating_current": {
+      "value": "1mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Operating Current",
+        "excerpt": "1mA"
+      }
+    },
+    "standby_current": {
+      "value": "1uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Standby Current",
+        "excerpt": "1uA"
+      }
+    },
+    "access_time": {
+      "value": "900ns",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Access Time",
+        "excerpt": "900ns"
+      }
+    },
+    "description": {
+      "value": "接口类型:I2C;存储容量:2Kbit;时钟频率(fc):1MHz;",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C688857（AT24C02）",
+        "page": null,
+        "table": "Description",
+        "excerpt": "接口类型:I2C;存储容量:2Kbit;时钟频率(fc):1MHz;"
+      }
+    },
+    "vcc_abs_max": {
+      "value": 6.5,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C688857.pdf",
+        "page": 2,
+        "table": "6. 极限额定参数",
+        "quote": "VCC -0.3 ~ +6.5 V"
+      }
+    },
+    "vcc_min": {
+      "value": 1.8,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C688857.pdf",
+        "page": 2,
+        "table": "7. 工作条件",
+        "quote": "VCC 1.8 5.5 V"
+      }
+    },
+    "vcc_max": {
+      "value": 5.5,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C688857.pdf",
+        "page": 2,
+        "table": "7. 工作条件",
+        "quote": "VCC 1.8 5.5 V"
+      }
+    }
+  },
+  "pins": {
+    "A0": {
+      "number": "1"
+    },
+    "A1": {
+      "number": "2"
+    },
+    "A2": {
+      "number": "3"
+    },
+    "GND": {
+      "number": "4"
+    },
+    "SDA": {
+      "number": "5"
+    },
+    "SCL": {
+      "number": "6"
+    },
+    "WP": {
+      "number": "7"
+    },
+    "VCC": {
+      "number": "8"
+    }
+  },
+  "price": {
+    "stock": 14999,
+    "ladder": [
+      {
+        "from": 10,
+        "to": 90,
+        "cny": 0.3975
+      },
+      {
+        "from": 100,
+        "to": 290,
+        "cny": 0.3263
+      },
+      {
+        "from": 300,
+        "to": 990,
+        "cny": 0.2897
+      },
+      {
+        "from": 1000,
+        "to": 3990,
+        "cny": 0.2595
+      },
+      {
+        "from": 4000,
+        "to": 7990,
+        "cny": 0.1692
+      },
+      {
+        "from": 8000,
+        "to": -10,
+        "cny": 0.1621
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C688857",
+    "fetched_at": "2026-12-23T13:00:15.647Z"
+  },
+  "datasheet_pulled_at": "2026-12-23T13:00:28.833Z"
+}

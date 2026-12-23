@@ -4,7 +4,7 @@
   "category": "一次性保险丝",
   "manufacturer": "Littelfuse(美国力特)",
   "package": "1206",
-  "datasheet_file": null,
+  "datasheet_file": "data/datasheets/C187611.pdf",
   "datasheet_url": "https://item.szlcsc.com/datasheet/0468002.NRHF/199016.html",
   "pdf_path": "/upload/public/pdf/source/20180712/C206993_3BE0553224AB63E397D7F2C801010BFF.pdf",
   "parameters": {
@@ -117,6 +117,18 @@
         "table": "Pitch",
         "excerpt": "-"
       }
+    },
+    "rated_current_a": {
+      "value": 2,
+      "unit": "A",
+      "condition": "0468002 = 2 A（468 系列料号后三位 002，落在 0.5–3A 量程内）",
+      "source": {
+        "file": "data/datasheets/C187611.pdf",
+        "page": 1,
+        "table": "Agency Approvals — AMPERE RANGE",
+        "quote": "0.5A - 3A",
+        "note": "系列量程 0.5A–3A；具体 2A 由料号 0468002 的安培码确定（第 5–7 位 002）"
+      }
     }
   },
   "pins": {
@@ -169,5 +181,6 @@
     "origin": "lceda-official-library",
     "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C187611",
     "fetched_at": "2026-12-21T17:25:55.796Z"
-  }
+  },
+  "datasheet_pulled_at": "2026-12-23T13:20:21.255Z"
 }
