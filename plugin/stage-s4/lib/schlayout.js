@@ -19,6 +19,7 @@
 //  5. 布局：每组一列框，框内器件竖排，框标题在框顶；列从左到右，超宽换行。
 
 import { createHash } from 'node:crypto';
+import { labelTextBox } from './labelgeom.js';
 
 const PAD = 36;          // 框内边距（0.01inch）
 const TITLE_BAND = 46;   // 框顶标题带
@@ -487,6 +488,39 @@ function orderGroups(groups, ctx) {
  * 返回 {sheet, groups, placements(desig->{x,y,rotation}), frames:[{key,title,x1,y1,x2,y2}],
  *        texts:[{key,x,y,value,fontSize,align}], bounds:{width,height}}。
  */
+/**
+ * 一个器件的网络标签占位框（屏幕系 Y 向下，相对元件原点）。
+ * 与 s4.js 注入编辑器脚本的 labelAlignFor 同一规则（labelgeom.labelTextBox）：
+ * 引脚几何（适配后的 part.symbol.pins：屏幕系 Y-down，rotation 0=左 / 180=右 / 90=下 / 270=上）
+ * 换成文件坐标（Y-up）后求锚点与文字框，再翻回屏幕系。
+ */
+export function labelBoxesFor(part, netByPin) {
+  const out = [];
+  for (const pin of part?.pins ?? []) {
+    const key = `${part.desig}:${pin.name}`;
+    const net = netByPin.get(key) ?? netByPin.get(`${part.desig}:${pin.number}`);
+    if (!net) continue;
+    const rot = ((Math.round((Number(pin.rotation) || 0) / 90) * 90) % 360 + 360) % 360;
+    const side = pin.rotation === undefined || pin.rotation === null
+      ? ({ left: 'left', right: 'right', top: 'top', bottom: 'bottom', up: 'top', down: 'bottom' }[String(pin.orientation ?? 'left').toLowerCase()] ?? 'left')
+      : ({ 0: 'left', 180: 'right', 90: 'bottom', 270: 'top' }[rot] ?? 'left');
+    const g = { x: Number(pin.x) || 0, y: -(Number(pin.y) || 0), side, length: Number(pin.len) || 0 };
+    const b = labelTextBox(g, net);
+    if (b) out.push({ minX: b.minX, minY: -b.maxY, maxX: b.maxX, maxY: -b.minY });
+  }
+  return out;
+}
+
+/** 布局用占位框 = 符号/引脚/属性文字框 ∪ 网络标签文字框。 */
+export function layoutBoxOf(part, netByPin) {
+  const box = { ...schematicPartBox(part) };
+  for (const b of labelBoxesFor(part, netByPin)) {
+    box.minX = Math.min(box.minX, b.minX); box.maxX = Math.max(box.maxX, b.maxX);
+    box.minY = Math.min(box.minY, b.minY); box.maxY = Math.max(box.maxY, b.maxY);
+  }
+  return box;
+}
+
 export function layoutSheet(sheet, parts, spec) {
   const byDesig = new Map(parts.map((p) => [String(p.desig), p]));
   const sheetParts = sheet.instances.map((d) => byDesig.get(d)).filter(Boolean);
@@ -497,7 +531,14 @@ export function layoutSheet(sheet, parts, spec) {
   const frames = [];
   const texts = [];
   const boxesByDesig = new Map();
-  for (const p of sheetParts) boxesByDesig.set(String(p.desig), schematicPartBox(p));
+  // T2（板 1 run10）：网络标签的文字框也算进占位框，否则竖排长标签（3V3_ADC_RAW）
+  // 会顶进上一件的 GND 标签（109 节距里放不下）。spec.nets 的成员写引脚名，
+  // 这里同时按引脚名与脚号索引。
+  const netByPin = new Map();
+  for (const net of spec?.nets ?? []) {
+    for (const m of net?.members ?? []) netByPin.set(`${m.desig}:${m.pin}`, String(net.name ?? ''));
+  }
+  for (const p of sheetParts) boxesByDesig.set(String(p.desig), layoutBoxOf(p, netByPin));
 
   // 页标题（位于所有框上方）
   const pageTitle = { key: '__page__', x: PAGE_MARGIN, y: PAGE_MARGIN + PAGE_TITLE_FONT, value: String(sheet.title), fontSize: PAGE_TITLE_FONT, align: 'LEFT_BOTTOM' };

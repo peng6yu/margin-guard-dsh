@@ -342,3 +342,64 @@ test('buildProject：重复生成会清掉上次遗留的孤儿图页 .esch2（�
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('labelgeom.labelTextBox：竖排标签向上展开（文件坐标），横排左右对称', async () => {
+  const { labelTextBox, labelTextWidth } = await import('../lib/labelgeom.js')
+  const w = labelTextWidth('GND') // 3 字符 × 0.62 × 6
+  assert.ok(Math.abs(w - 11.16) < 1e-9)
+  const top = labelTextBox({ x: 100, y: 80, side: 'top', length: 10 }, 'GND')
+  // 锚点 ly = max(84, 80-10+6+9.375+2) = 87.375；文字自锚点向上（+y）展开 w
+  assert.ok(Math.abs(top.minY - 87.375) < 1e-9)
+  assert.ok(Math.abs(top.maxY - (87.375 + w)) < 1e-9)
+  assert.ok(Math.abs(top.minX - (104 - 3.75)) < 1e-9 && Math.abs(top.maxX - (104 + 3.75)) < 1e-9)
+  const left = labelTextBox({ x: 80, y: -20, side: 'left', length: 10 }, 'GND')
+  assert.ok(Math.abs(left.maxX - (80 - 32)) < 1e-9 && Math.abs(left.minX - (80 - 32 - w)) < 1e-9)
+})
+
+test('layoutSchematicPages：竖排网络标签文字框计入占位框，长网名不再压上一件的标签（T2 板 1）', async () => {
+  const { labelTextBox } = await import('../lib/labelgeom.js')
+  const cap = (desig) => ({
+    desig, name: 'C0603', value: '100nF', bbox: [-8.5, -10.5, 8.5, 10.5],
+    pins: [
+      { name: '1', number: '1', x: 0, y: -20, rotation: 270, len: 10 },
+      { name: '2', number: '2', x: 0, y: 20, rotation: 90, len: 10 },
+    ],
+  })
+  const parts = [cap('C11'), cap('C12')]
+  const spec = {
+    parts,
+    sheets: [{ name: 'p1', title: 'P1', instances: ['C11', 'C12'] }],
+    nets: [
+      { name: 'GND', members: [{ desig: 'C11', pin: '2' }, { desig: 'C12', pin: '2' }] },
+      { name: '3V3_ADC_RAW', members: [{ desig: 'C12', pin: '1' }] },
+      { name: 'VIN', members: [{ desig: 'C11', pin: '1' }] },
+    ],
+  }
+  const layout = layoutSchematicPages(parts, spec).get('p1')
+  const boxes = []
+  for (const [desig, pl] of layout.placements) {
+    const part = parts.find((p) => p.desig === desig)
+    for (const pin of part.pins) {
+      const net = spec.nets.find((n) => n.members.some((m) => m.desig === desig && m.pin === pin.name))?.name
+      if (!net) continue
+      const side = pin.rotation === 270 ? 'top' : pin.rotation === 90 ? 'bottom' : 'left'
+      const b = labelTextBox({ x: pin.x, y: -pin.y, side, length: pin.len }, net)
+      if (b) boxes.push({ desig, net, x1: pl.x + b.minX, y1: pl.y - b.maxY, x2: pl.x + b.maxX, y2: pl.y - b.minY })
+    }
+  }
+  assert.equal(boxes.length, 4)
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i], b = boxes[j]
+      const hit = a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2
+      assert.ok(!hit, `标签 ${a.desig}.${a.net} 与 ${b.desig}.${b.net} 重叠`)
+    }
+  }
+  // 两个电容的竖排标签同列时，节距必须容下 11 字符长网名（40.92）和 GND（11.16）
+  const long = boxes.find((b) => b.net === '3V3_ADC_RAW')
+  const gnd = boxes.find((b) => b.desig !== long.desig && b.net === 'GND')
+  if (long && gnd && Math.abs(long.x1 - gnd.x1) < 1) {
+    const gap = long.y1 > gnd.y1 ? long.y1 - gnd.y2 : gnd.y1 - long.y2
+    assert.ok(gap >= 2, `标签间距应 ≥ 2，实际 ${gap}`)
+  }
+})
