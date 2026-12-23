@@ -2,9 +2,10 @@
 /**
  * 生成本产品唯一的 Agent 预设：EDA画板。
  *
- * 做法是从 dsh 内置 `standard` 的插件列表里**只挑需要的**，再追加本插件的两行
- * （`mg_*` 工具 + 规范注入在同一个包 `stage-s0s2` 里，品牌在 `brand` 里），
- * 最后把 `agent-preset-registry` 的默认值指向它、并把内置的其余预设屏蔽。
+ * 做法是从 dsh 内置 `standard` 的插件列表里**只挑需要的**，再追加品牌一行
+ * （`brand`），最后把 `agent-preset-registry` 的默认值指向它、并把内置的其余
+ * 预设屏蔽。领域插件 `stage-s0s2` 挂在进程层（scripts/patch-bundle.mjs），
+ * 不在这里——原因见该脚本的注释与产物头部。
  *
  * 为什么不再整份复制：产品的用户只做三件事——画板、写文件、拉取需要的文件。
  * standard 里的通用 agent 能力（任意 shell、多 agent 编排、工作流）对这块板子
@@ -161,7 +162,12 @@ async function main() {
 # 改动请改那个脚本里的 KEEP / DROP_REASONS 常量，再重新生成。
 #
 # 组成 = 画板需要的那些插件（写文件 / 找文件 / 拉文件 / 对话 / 任务 / 压缩）
-#      + 本插件的 mg_* 工具与 S0–S2 规范
+#      + 品牌
+#
+# 领域插件 stage-s0s2（mg_* 工具、写入闸、阶段门、S0–S2 规范、「EDA画板」视图）
+# 不在这里挂载，而在进程层（scripts/patch-bundle.mjs 的 INSERTED）：它的浏览器半
+# 只被进程层 Loader 的条目扫描到，且它的 webServer 路由不能挂两份。
+# 本产品只提供这一个预设，全局工具集就是这里的工具集。
 #
 # 为什么只挑一部分：产品的用户只做三件事——画板、写文件、拉取需要的文件。
 # standard 里的任意命令执行（bash）与多 agent 编排对画板没有用，却全是攻击面。
@@ -193,9 +199,6 @@ ${keptText}
           # 品牌（图标、名称）
           - id: marginguard-brand
             name: '@marginguard/dsh-brand'
-          # 领域插件：17 个 mg_* 工具、写入闸、阶段门、S0–S2 规范、EDA画板视图
-          - id: marginguard-stage-s0s2
-            name: '@marginguard/dsh-stage-s0s2'
 
 # 屏蔽内置预设：这些行已经存在，用顶层写法改它们。
 ${BUILTIN_OTHERS.map(id => `- id: preset-${id}

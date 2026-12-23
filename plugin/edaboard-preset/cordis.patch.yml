@@ -4,7 +4,12 @@
 # 改动请改那个脚本里的 KEEP / DROP_REASONS 常量，再重新生成。
 #
 # 组成 = 画板需要的那些插件（写文件 / 找文件 / 拉文件 / 对话 / 任务 / 压缩）
-#      + 本插件的 mg_* 工具与 S0–S2 规范
+#      + 品牌
+#
+# 领域插件 stage-s0s2（mg_* 工具、写入闸、阶段门、S0–S2 规范、「EDA画板」视图）
+# 不在这里挂载，而在进程层（scripts/patch-bundle.mjs 的 INSERTED）：它的浏览器半
+# 只被进程层 Loader 的条目扫描到，且它的 webServer 路由不能挂两份。
+# 本产品只提供这一个预设，全局工具集就是这里的工具集。
 #
 # 为什么只挑一部分：产品的用户只做三件事——画板、写文件、拉取需要的文件。
 # standard 里的任意命令执行（bash）与多 agent 编排对画板没有用，却全是攻击面。
@@ -124,9 +129,6 @@
           # 品牌（图标、名称）
           - id: marginguard-brand
             name: '@marginguard/dsh-brand'
-          # 领域插件：17 个 mg_* 工具、写入闸、阶段门、S0–S2 规范、EDA画板视图
-          - id: marginguard-stage-s0s2
-            name: '@marginguard/dsh-stage-s0s2'
 
 # 屏蔽内置预设：这些行已经存在，用顶层写法改它们。
 - id: preset-standard

@@ -38,15 +38,20 @@ for id in \
   fi
 done
 
-# Our own rows must be present. brand stays at the process layer; stage-s0s2
-# is mounted inside the single agent preset (EDA画板), so its row is indented
-# under preset-edaboard.config.plugins rather than top-level.
+# Our own rows must be present at the process layer. stage-s0s2's browser half
+# (the EDA画板 view tab) is only composed from host Loader entries, and its
+# /marginguard webServer route cannot be registered twice, so it is NOT listed
+# under the preset's plugins.
 if ! grep -qx -- "- id: marginguard-brand" "$DUMP"; then
   echo "FAIL: marginguard-brand row is missing" >&2
   fail=1
 fi
-if ! grep -qE "^[[:space:]]+- id: marginguard-stage-s0s2$" "$DUMP"; then
+if ! grep -qx -- "- id: marginguard-stage-s0s2" "$DUMP"; then
   echo "FAIL: marginguard-stage-s0s2 row is missing" >&2
+  fail=1
+fi
+if grep -qE "^[[:space:]]+- id: marginguard-stage-s0s2$" "$DUMP"; then
+  echo "FAIL: marginguard-stage-s0s2 is mounted twice (process layer and preset)" >&2
   fail=1
 fi
 

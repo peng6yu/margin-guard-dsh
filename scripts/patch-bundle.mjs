@@ -72,18 +72,25 @@ const CONFIGURED_IN_PLACE = {
 /**
  * Plugins this product adds at the bundle (process) layer.
  *
- * 只有 brand 留在这里。`stage-s0s2` 移到 Agent 预设 `EDA画板` 里挂载——
- * 它提供的工具与规范只该在选了这个预设时生效（见 plugin/edaboard-preset/）。
+ * `stage-s0s2` 必须在**这一层**（而不是只在 Agent 预设 `EDA画板` 里）挂载：
  *
- * **例外是 guard**：`stage-s0s2` 里虽然注册工具，但它同时安装了 dispatch 层
- * 的 guard。guard 必须对所有会话生效、与预设无关（内核不变式 K13），否则
- * 切到别的预设就等于给了模型一把直接改 board/ 的钥匙。
- * 这一点通过让 stage-s0s2 在预设内挂载、而 guard 在插件内部无条件 effect()
- * 来保证——插件只在预设里加载，所以这条约束要由「本产品只提供一个预设」
- * 来兑现。详见 docs/设计/总体设计.md §14.9。
+ * 1. 它的浏览器半 `lib/client.js` 注册了会话顶部的「EDA画板」视图标签。
+ *    dsh 0.2.2-rc.5 的 client-modules 只扫 `ctx.loader.entries()`（进程层的
+ *    Loader），而预设的插件挂在 `agent-preset-registry` 自己的 `PresetTree`
+ *    里（另一棵内存树）——只在预设里挂载时，面板 bundle 不会进
+ *    `__DSH_BOOT__`，用户永远看不到那个标签页（2026-12-23 实测）。
+ * 2. 它同时注册 `/marginguard` 的 webServer 前缀路由；同一组合里挂两次会
+ *    抛 `webserver: duplicate prefix route`，所以**不能**在 host 层和预设里
+ *    各挂一份。预设里那行已由 scripts/build-edaboard-preset.mjs 去掉。
+ *
+ * 这样挂载后 `mg_*` 工具注册在全局层（tools.register 文档：Scoped tools
+ * shadow globals），所有会话都能用；guard 也在全局层，与预设无关（K13）。
+ * 本产品只提供 `EDA画板` 一个预设，其余内置预设全部屏蔽，所以全局工具集
+ * 就是这一个预设的工具集。详见 docs/设计/总体设计.md §14.9。
  */
 const INSERTED = [
   { id: 'marginguard-brand', name: '@marginguard/dsh-brand' },
+  { id: 'marginguard-stage-s0s2', name: '@marginguard/dsh-stage-s0s2' },
 ]
 
 const MARKER = '# ── MarginGuard product decisions ──'
