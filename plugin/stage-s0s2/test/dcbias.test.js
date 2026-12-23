@@ -128,3 +128,23 @@ test('recordPartDcBias：Murata 未接通 → DC_BIAS_VENDOR_UNSUPPORTED', async
   assert.equal(out.ok, false)
   assert.equal(out.code, 'DC_BIAS_VENDOR_UNSUPPORTED')
 })
+
+
+test('recordPartDcBias：Samsung 带包装码料号 500 → 去掉末尾包装码重试成功', async () => {
+  const { partsDir, lcsc } = await fixture({ part: 'C15850', manufacturer_part: 'CL21A106KAYNNNE' })
+  const calls = []
+  const fetchImpl = async (url) => {
+    calls.push(url)
+    if (url.endsWith('/CL21A106KAYNNNE.do')) return new Response('Server Error', { status: 500 })
+    return new Response(SAMSUNG_HTML, { status: 200 })
+  }
+  const out = await recordPartDcBias({ lcsc }, { partsDir, fetchImpl })
+  assert.equal(out.ok, true)
+  assert.equal(out.page_part_number, 'CL21A106KAYNNN')
+  assert.equal(calls.length, 2)
+  assert.match(calls[0], /CL21A106KAYNNNE\.do/)
+  assert.match(calls[1], /CL21A106KAYNNN\.do/)
+  const saved = JSON.parse(await readFile(join(partsDir, `${lcsc}.json`), 'utf8'))
+  assert.ok(saved.parameters.dc_bias_curve)
+  assert.match(saved.parameters.dc_bias_curve.source.url, /CL21A106KAYNNN\.do/)
+})

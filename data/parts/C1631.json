@@ -29,13 +29,15 @@
       }
     },
     "voltage_rating": {
-      "value": "50V",
-      "unit": null,
+      "value": 50,
+      "unit": "V",
+      "condition": "0603 X7R 6.8nF 额定电压（料号段 500）",
       "source": {
-        "doc": "立创EDA官方库 C1631（0603B682K500NT）",
-        "page": null,
-        "table": "Voltage Rating",
-        "excerpt": "50V"
+        "file": "data/datasheets/C1631.pdf",
+        "page": 4,
+        "table": "How To Order — Rated Voltage 表",
+        "quote": "500          50×10",
+        "note": "料号 0603B682K500NT 的额定电压段为 500 → 50V"
       }
     },
     "temperature_coefficient": {

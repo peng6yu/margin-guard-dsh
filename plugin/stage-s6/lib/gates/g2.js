@@ -138,8 +138,11 @@ function isPowerPinName(pname, pdef) {
   if (GND_PIN_RE.test(name) || /gnd|vss/i.test(name)) return false
   if (kind === 'power') return true
   if (kind === 'ground' || kind === 'gnd') return false
-  if (kind === '' || kind === 'nc' || kind === 'passive' || kind === 'io') {
-    return /^(vdd|vdda|vddio|vcc|vcca|vccd|avdd|dvdd|vbat|vbus|vin|vout|vref|vcore|vio|3v3|5v)/i.test(name)
+  // 明确标成 io 的引脚是信号脚（例如运放/比较器的 VIN+/VOUT、基准输出 VREF），不按名字当电源脚；
+  // 名字兜底只给没分类（'' / passive / nc）的引脚用。VREF 不在电源名里：它是基准脚不是供电脚
+  // （如 SN65HVD230 的 Vref 手册明说 may be left floating）。
+  if (kind === '' || kind === 'nc' || kind === 'passive') {
+    return /^(vdd|vdda|vddio|vcc|vcca|vccd|avdd|dvdd|vbat|vbus|vin|vout|vcore|vio|3v3|5v)/i.test(name)
   }
   return false
 }

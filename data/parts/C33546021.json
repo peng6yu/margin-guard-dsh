@@ -29,13 +29,15 @@
       }
     },
     "voltage_rating": {
-      "value": "100V",
-      "unit": null,
+      "value": 100,
+      "unit": "V",
+      "condition": "1210 X7R 4.7µF 额定电压（料号段 101）",
       "source": {
-        "doc": "立创EDA官方库 C33546021（HHV1210R7475K101NSVK）",
-        "page": null,
-        "table": "Voltage Rating",
-        "excerpt": "100V"
+        "file": "data/datasheets/C33546021.pdf",
+        "page": 2,
+        "table": "HOW TO ORDER — 额定电压段",
+        "quote": "101=100 Vdc",
+        "note": "料号 HHV1210R7475K101NSVK 的额定电压段为 101 → 100 Vdc"
       }
     },
     "temperature_coefficient": {

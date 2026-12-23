@@ -1,0 +1,160 @@
+{
+  "part": "C577271",
+  "manufacturer_part": "CC1210KKX7R0BB225",
+  "category": "贴片电容(mlcc)",
+  "manufacturer": "YAGEO(国巨)",
+  "package": "1210",
+  "datasheet_file": null,
+  "datasheet_url": "https://item.szlcsc.com/datasheet/CC1210KKX7R0BB225/604762.html",
+  "pdf_path": "/upload/public/pdf/source/20250214/096C4C206003071F5D32E5F0D8E7F8DF.pdf",
+  "parameters": {
+    "value": {
+      "value": "2.2uF",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+        "page": null,
+        "table": "Value",
+        "excerpt": "2.2uF"
+      }
+    },
+    "tolerance": {
+      "value": "±10%",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+        "page": null,
+        "table": "Tolerance",
+        "excerpt": "±10%"
+      }
+    },
+    "voltage_rating": {
+      "value": "100V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+        "page": null,
+        "table": "Voltage Rating",
+        "excerpt": "100V"
+      }
+    },
+    "temperature_coefficient": {
+      "value": "X7R",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+        "page": null,
+        "table": "Temperature Coefficient",
+        "excerpt": "X7R"
+      }
+    },
+    "description": {
+      "value": "容值:2.2uF;精度:±10%;额定电压:100V;温度系数:X7R;",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+        "page": null,
+        "table": "Description",
+        "excerpt": "容值:2.2uF;精度:±10%;额定电压:100V;温度系数:X7R;"
+      }
+    },
+    "dc_bias_curve": {
+      "value": [
+        {
+          "v_bias_v": 0,
+          "cap_ratio": 1
+        },
+        {
+          "v_bias_v": 10,
+          "cap_ratio": 0.955953609053112
+        },
+        {
+          "v_bias_v": 20,
+          "cap_ratio": 0.813176850971093
+        },
+        {
+          "v_bias_v": 30,
+          "cap_ratio": 0.629935290256026
+        },
+        {
+          "v_bias_v": 40,
+          "cap_ratio": 0.486948638594517
+        },
+        {
+          "v_bias_v": 50,
+          "cap_ratio": 0.374045542440929
+        },
+        {
+          "v_bias_v": 60,
+          "cap_ratio": 0.295268909401893
+        },
+        {
+          "v_bias_v": 70,
+          "cap_ratio": 0.24016157339799904
+        },
+        {
+          "v_bias_v": 80,
+          "cap_ratio": 0.20095211300313098
+        },
+        {
+          "v_bias_v": 90,
+          "cap_ratio": 0.17197474131732804
+        },
+        {
+          "v_bias_v": 100,
+          "cap_ratio": 0.15021145661678403
+        }
+      ],
+      "source": {
+        "doc": "Yageo Group 官方 K-SIM 仿真工具 sim/plot 数据（CC1210KKX7R0BB225，Yageo 官方域名 yageogroup.com）",
+        "page": null,
+        "table": "vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C）",
+        "excerpt": "DCBias ΔC%: 0V 0.0000%; 10V -4.4046%; 20V -18.6823%; 30V -37.0065%; 40V -51.3051%; 50V -62.5954%; 60V -70.4731%; 70V -75.9838%; 80V -79.9048%; 90V -82.8025%; 100V -84.9789% (11 points, 0~100V)",
+        "url": "https://yageogroup.com/search/simulation/sim/plot/CC1210KKX7R0BB225",
+        "fetched_at": "2026-12-23T04:49:36.915Z",
+        "note": "cap_ratio = 1 + ΔC%/100；曲线 11 点（0~100V），原始数据来自官方页面，按电压升序去重后写入。"
+      }
+    }
+  },
+  "pins": {
+    "1": {
+      "number": "1"
+    },
+    "2": {
+      "number": "2"
+    }
+  },
+  "price": {
+    "stock": 163,
+    "ladder": [
+      {
+        "from": 5,
+        "to": 45,
+        "cny": 1.9756
+      },
+      {
+        "from": 50,
+        "to": 145,
+        "cny": 1.6128
+      },
+      {
+        "from": 150,
+        "to": 495,
+        "cny": 1.4572
+      },
+      {
+        "from": 500,
+        "to": -1,
+        "cny": 1.2632
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C577271",
+    "fetched_at": "2026-12-23T04:49:12.226Z"
+  }
+}

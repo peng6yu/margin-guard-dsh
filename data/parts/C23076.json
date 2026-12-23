@@ -77,6 +77,17 @@
         "table": "Operating Temperature",
         "excerpt": "-55℃~+155℃"
       }
+    },
+    "voltage_rating": {
+      "value": 75,
+      "unit": "V",
+      "condition": "0603 封装额定电压",
+      "source": {
+        "file": "data/datasheets/C23076.pdf",
+        "page": 5,
+        "table": "Rated Voltage 表（0603 行）",
+        "quote": "0603          75V            150V              300V"
+      }
     }
   },
   "pins": {

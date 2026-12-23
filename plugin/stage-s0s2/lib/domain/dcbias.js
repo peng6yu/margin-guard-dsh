@@ -40,6 +40,20 @@ export function dcBiasUrl(vendor, partNumber) {
   return null
 }
 
+/**
+ * Samsung 产品页按不含包装码的料号取数：带包装码的料号（如 …E）页面会返回 500，
+ * 去掉末尾包装码再试（例如 CL21A106KAYNNNE → CL21A106KAYNNN 可通）。
+ * 返回按尝试顺序排列的料号列表（首个是原样）。
+ */
+export function samsungPartCandidates(partNumber) {
+  const pn = String(partNumber ?? '').trim().toUpperCase()
+  if (!pn) return []
+  const out = [pn]
+  const base = pn.replace(/[A-Z]$/, '')
+  if (base !== pn && base.length >= 10) out.push(base)
+  return out
+}
+
 /** 把原始点归一成 [{v_bias_v, cap_ratio}]：去无效、按电压升序、去重、ratio 夹到 (0,1]。 */
 export function normaliseDcBiasPoints(raw) {
   const out = []
@@ -213,30 +227,54 @@ export async function recordPartDcBias(input, opts) {
       next: '换一颗 Samsung CL… 或 Yageo CC… 且官方页面能取数的料，不要手填曲线',
     })
   }
-  const url = dcBiasUrl(vendor, pn)
-  let response
-  try {
-    response = await fetchImpl(url, { headers: { Accept: 'text/html,application/json,*/*', 'User-Agent': 'Mozilla/5.0 (MarguinGuard part data pull)' } })
-  } catch (error) {
-    return fail('DC_BIAS_FETCH_FAILED', `fetch ${url} failed: ${String(error?.message ?? error)}`, { url, next: '重试一次；仍失败就换一颗有官方曲线的料' })
+  const candidates = vendor === 'samsung' ? samsungPartCandidates(pn) : [pn]
+  let url = ''
+  let usedPn = pn
+  let body = ''
+  let fetchFailure = null
+  let parseFailure = null
+  let response = null
+  for (const cand of candidates) {
+    const candUrl = dcBiasUrl(vendor, cand)
+    try {
+      response = await fetchImpl(candUrl, { headers: { Accept: 'text/html,application/json,*/*', 'User-Agent': 'Mozilla/5.0 (MarguinGuard part data pull)' } })
+    } catch (error) {
+      fetchFailure = { url: candUrl, message: `fetch ${candUrl} failed: ${String(error?.message ?? error)}` }
+      continue
+    }
+    if (!response.ok) {
+      fetchFailure = { url: candUrl, message: `${candUrl} returned HTTP ${response.status}` }
+      continue
+    }
+    const candBody = await response.text()
+    const candParsed = vendor === 'samsung' ? parseSamsungDcBias(candBody) : parseYageoDcBias(candBody)
+    if (!candParsed) {
+      parseFailure = { url: candUrl }
+      continue
+    }
+    url = candUrl
+    usedPn = cand
+    body = candBody
+    response = { ok: true, parsed: candParsed }
+    break
   }
-  if (!response.ok) {
-    return fail('DC_BIAS_FETCH_FAILED', `${url} returned HTTP ${response.status}`, {
-      url,
+  if (!response || !response.parsed) {
+    if (parseFailure && !fetchFailure) {
+      return fail('DC_BIAS_PARSE_FAILED', `no DC-Bias series found at ${parseFailure.url}`, {
+        url: parseFailure.url,
+        next: '该料在官方页没有可解析的 DC-Bias 曲线 → 换一颗有官方曲线的料',
+      })
+    }
+    const lastUrl = fetchFailure?.url ?? url
+    return fail('DC_BIAS_FETCH_FAILED', fetchFailure?.message ?? 'no official page responded', {
+      url: lastUrl,
       next: '官方页取不到数据（例如 Samsung 产品页对该料号返回 500）→ 用 mg_pull_part 换一颗官方页能取数的料，不要手填曲线',
     })
   }
-  const body = await response.text()
-  const parsed = vendor === 'samsung' ? parseSamsungDcBias(body) : parseYageoDcBias(body)
-  if (!parsed) {
-    return fail('DC_BIAS_PARSE_FAILED', `no DC-Bias series found at ${url}`, {
-      url,
-      next: '该料在官方页没有可解析的 DC-Bias 曲线 → 换一颗有官方曲线的料',
-    })
-  }
+  const parsed = response.parsed
   const { points, table } = parsed
   const doc = vendor === 'samsung'
-    ? `Samsung Electro-Mechanics 产品页 ${pn} 内嵌 datasheetData（DCBias 图）`
+    ? `Samsung Electro-Mechanics 产品页 ${usedPn} 内嵌 datasheetData（DCBias 图）`
     : `Yageo Group 官方 K-SIM 仿真工具 sim/plot 数据（${pn}，Yageo 官方域名 yageogroup.com）`
   const entry = {
     value: points,
@@ -258,6 +296,7 @@ export async function recordPartDcBias(input, opts) {
     ok: true,
     lcsc,
     part_number: pn,
+    page_part_number: usedPn,
     vendor,
     url,
     points: points.length,

@@ -173,3 +173,27 @@ test('G2.B IC power pin with no net -> fail', async () => {
   assert.equal(it.verdict, 'fail')
   assert.match(it.detail, /未连接任何网表/)
 })
+
+test('G2.B pin kind nc named VREF is not a power pin (SN65HVD230 Vref may be left floating)', async () => {
+  const rep = await run((s) => {
+    s.parts.find((p) => p.desig === 'U1').pins.VREF = { number: 9, kind: 'nc' }
+  })
+  assert.ok(!findItem(rep, 'G2.B.U1.VREF'))
+})
+
+test('G2.B pin kind io named VIN+ is not a power pin', async () => {
+  const rep = await run((s) => {
+    s.parts.find((p) => p.desig === 'U1').pins['VIN+'] = { number: 9, kind: 'io' }
+  })
+  assert.ok(!findItem(rep, 'G2.B.U1.VIN_'))
+})
+
+test('G2.B pin kind power named VREF with no net still fails', async () => {
+  const rep = await run((s) => {
+    s.parts.find((p) => p.desig === 'U1').pins.VREF = { number: 9, kind: 'power' }
+  })
+  const it = findItem(rep, 'G2.B.U1.VREF')
+  assert.ok(it)
+  assert.equal(it.verdict, 'fail')
+  assert.match(it.detail, /未连接任何网表/)
+})

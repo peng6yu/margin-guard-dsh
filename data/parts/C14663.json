@@ -47,51 +47,49 @@
         },
         {
           "v_bias_v": 10,
-          "cap_ratio": 0.975408
+          "cap_ratio": 0.9754079321758319
         },
         {
           "v_bias_v": 15,
-          "cap_ratio": 0.904509
+          "cap_ratio": 0.9045090296730737
         },
         {
           "v_bias_v": 20,
-          "cap_ratio": 0.812729
+          "cap_ratio": 0.812728645258696
         },
         {
           "v_bias_v": 25,
-          "cap_ratio": 0.713015
+          "cap_ratio": 0.7130151172018659
         },
         {
           "v_bias_v": 30,
-          "cap_ratio": 0.61674
+          "cap_ratio": 0.616740220273697
         },
         {
           "v_bias_v": 35,
-          "cap_ratio": 0.53126
+          "cap_ratio": 0.531260282987825
         },
         {
           "v_bias_v": 40,
-          "cap_ratio": 0.459484
+          "cap_ratio": 0.459483576253799
         },
         {
           "v_bias_v": 45,
-          "cap_ratio": 0.402108
+          "cap_ratio": 0.40210789152778603
         },
         {
           "v_bias_v": 50,
-          "cap_ratio": 0.354285
+          "cap_ratio": 0.35428546542012695
         }
       ],
       "source": {
-        "doc": "Yageo Group 官方 K-SIM 仿真工具 sim/plot 数据（CC0603KRX7R9BB104，Yageo 官方域名 yageogroup.com，数据同时由 KEMET search.kemet.com/sim/plot/CC0603KRX7R9BB104 返回）",
+        "doc": "Yageo Group 官方 K-SIM 仿真工具 sim/plot 数据（CC0603KRX7R9BB104，Yageo 官方域名 yageogroup.com）",
         "page": null,
         "table": "vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C）",
-        "excerpt": "vbias_values: 0V +0.0000%; 5V +0.8023%; 10V -2.4592%; 15V -9.5491%; 20V -18.7271%; 25V -28.6985%; 30V -38.3260%; 35V -46.8740%; 40V -54.0516%; 45V -59.7892%; 50V -64.5715%",
+        "excerpt": "DCBias ΔC%: 0V 0.0000%; 5V 0.0000%; 10V -2.4592%; 15V -9.5491%; 20V -18.7271%; 25V -28.6985%; 30V -38.3260%; 35V -46.8740%; 40V -54.0516%; 45V -59.7892%; 50V -64.5715% (11 points, 0~50V)",
         "url": "https://yageogroup.com/search/simulation/sim/plot/CC0603KRX7R9BB104",
-        "mirror_url": "https://search.kemet.com/sim/plot/CC0603KRX7R9BB104",
-        "fetched_at": "2026-12-21T06:42:00Z",
-        "note": "cap_ratio = 1 + ΔC%/100，共 11 点（0V 至额定电压）。原始 5V 点 ΔC=+0.8023%（cap_ratio=1.008023 > 1）因 parseDcBiasCurve 只接受 cap_ratio≤1，按物理上限 1.0 记录（归一化约 0.8023%），原始值见 excerpt；其余点未改动。 原始 JSON 见 data/datasheets/curves/C14663_yageo_plot_CC0603KRX7R9BB104.json。",
-        "snapshot": "data/datasheets/curves/C14663_yageo_plot_CC0603KRX7R9BB104.json"
+        "fetched_at": "2026-12-23T04:49:11.781Z",
+        "note": "cap_ratio = 1 + ΔC%/100；曲线 11 点（0~50V），原始数据来自官方页面，按电压升序去重后写入。"
       }
     }
   },
