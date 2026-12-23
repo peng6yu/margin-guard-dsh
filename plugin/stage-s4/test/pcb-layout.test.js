@@ -388,3 +388,46 @@ test('无几何旧式 part（只有 pins 或什么都没有）不崩，评分可
   // 完全没网络的器件也能单独评分
   assert.equal(scorePcbLayout({}, legacyParts, spec).netCount, 0)
 })
+
+test('连接器开口朝向（connector-mouth）：Type-C 式封装开口须朝最近板边且开口面距边 ≤ mouthTolerance', () => {
+  const spec = {
+    name: 'Mouth',
+    parts: [],
+    nets: [],
+    pcb: { board: { width: 400, height: 300 }, constrainedLayout: true, gap: 40, rules: { min_spacing_mil: 6 } },
+  }
+  // 与 C2765186 同构：焊盘在局部 +y（尾部焊脚），丝印盒在局部 −y（本体/开口端）
+  const connector = {
+    desig: 'J1',
+    name: 'TYPE-C',
+    pads: [
+      { number: '1', x: -30, y: 50, w: 20, h: 20 },
+      { number: '2', x: 30, y: 50, w: 20, h: 20 },
+    ],
+    footprintGraphics: [{ type: 'POLY', payload: { layerId: 3, path: [-40, -100, 'L', 40, -100, 40, 20, -40, 20, -40, -100] } }],
+  }
+  // 排针式：丝印与焊盘同心 → 不做朝向判定
+  const header = {
+    desig: 'J2',
+    name: 'HDR',
+    pads: [{ number: '1', x: 0, y: 0, w: 20, h: 20 }],
+    footprintGraphics: [{ type: 'POLY', payload: { layerId: 3, path: [-30, -30, 'L', 30, -30, 30, 30, -30, 30, -30, -30] } }],
+  }
+  spec.parts = [connector, header]
+  const rulesOf = (placements) => new Set(scorePcbLayout(placements, spec.parts, spec).constraintViolations.map((v) => `${v.desig}|${v.rule}`))
+
+  // 开口朝板内（rotation 0 → 开口朝 −y，最近边是底边 y=300）→ 违例
+  const wrong = new Map([['J1', { x: 200, y: 290, rotation: 0 }], ['J2', { x: 100, y: 100, rotation: 0 }]])
+  assert.ok(rulesOf(wrong).has('J1|connector-mouth'), '开口朝板内应报 connector-mouth')
+
+  // 旋转 180° 开口朝底边，开口面 y = 200 + 100 = 300 与板边齐平 → 通过
+  const right = new Map([['J1', { x: 200, y: 200, rotation: 180 }], ['J2', { x: 100, y: 100, rotation: 0 }]])
+  assert.ok(!rulesOf(right).has('J1|connector-mouth'), JSON.stringify([...rulesOf(right)]))
+
+  // 方向对了但缩进 50mil（> 30 容差）→ 违例
+  const recessed = new Map([['J1', { x: 200, y: 150, rotation: 180 }], ['J2', { x: 100, y: 100, rotation: 0 }]])
+  assert.ok(rulesOf(recessed).has('J1|connector-mouth'), '开口缩进超容差应报 connector-mouth')
+
+  // 同心丝印（排针）任何摆法都不报 connector-mouth
+  for (const p of [wrong, right, recessed]) assert.ok(!rulesOf(p).has('J2|connector-mouth'), '同心丝印不应报朝向违例')
+})

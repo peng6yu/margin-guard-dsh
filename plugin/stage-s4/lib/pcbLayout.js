@@ -45,6 +45,54 @@ function padsOf(part) {
   return []
 }
 
+/**
+ * 连接器开口方向（局部坐标，与 pads 同一坐标系）。
+ * 封装丝印盒相对焊盘盒明显偏移时：丝印一侧是本体/开口端，焊盘一侧是尾部焊脚
+ * （如 Type-C 母座 C2765186：丝印 y −195.9..+23.5，焊盘 y +93.5）。
+ * 丝印与焊盘同心（如排针）或没有丝印时返回 null，不做朝向判定。
+ */
+function connectorMouthOf(part) {
+  const pads = padsOf(part)
+  if (!pads.length) return null
+  const gfx = Array.isArray(part?.footprintGraphics)
+    ? part.footprintGraphics
+    : (Array.isArray(part?.footprint?.graphics) ? part.footprint.graphics : [])
+  let sMinX = Infinity, sMaxX = -Infinity, sMinY = Infinity, sMaxY = -Infinity
+  for (const g of gfx) {
+    const p = g?.payload
+    if (!p) continue
+    const coords = []
+    if (Array.isArray(p.path)) {
+      for (const v of p.path) if (typeof v === 'number' && Number.isFinite(v)) coords.push(v)
+    } else if (p.x !== undefined && p.y !== undefined) {
+      coords.push(Number(p.x), Number(p.y))
+    }
+    for (let i = 0; i + 1 < coords.length; i += 2) {
+      sMinX = Math.min(sMinX, coords[i]); sMaxX = Math.max(sMaxX, coords[i])
+      sMinY = Math.min(sMinY, coords[i + 1]); sMaxY = Math.max(sMaxY, coords[i + 1])
+    }
+  }
+  if (!Number.isFinite(sMinX) || !Number.isFinite(sMinY)) return null
+  let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity
+  for (const pad of pads) {
+    const x = Number(pad.x) || 0, y = Number(pad.y) || 0
+    const w = Number(pad.w ?? pad.width ?? 60), h = Number(pad.h ?? pad.height ?? 30)
+    pMinX = Math.min(pMinX, x - w / 2); pMaxX = Math.max(pMaxX, x + w / 2)
+    pMinY = Math.min(pMinY, y - h / 2); pMaxY = Math.max(pMaxY, y + h / 2)
+  }
+  const dx = (sMinX + sMaxX) / 2 - (pMinX + pMaxX) / 2
+  const dy = (sMinY + sMaxY) / 2 - (pMinY + pMaxY) / 2
+  const span = Math.max(pMaxX - pMinX, pMaxY - pMinY, sMaxX - sMinX, sMaxY - sMinY, 1)
+  if (Math.hypot(dx, dy) < 0.2 * span) return null
+  const ax = Math.abs(dx) >= Math.abs(dy)
+  const dir = ax ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) }
+  const face = {
+    x: dir.x > 0 ? sMaxX : dir.x < 0 ? sMinX : (sMinX + sMaxX) / 2,
+    y: dir.y > 0 ? sMaxY : dir.y < 0 ? sMinY : (sMinY + sMaxY) / 2,
+  }
+  return { dir, face }
+}
+
 function pinsOf(part) {
   const out = []
   const add = (number, name) => {
@@ -119,6 +167,7 @@ function resolveConfig(spec, options) {
     capMaxDist: num(cfg.capMaxDist, 600),
     crystalMaxDist: num(cfg.crystalMaxDist, 800),
     edgeBand: num(cfg.edgeBand, 400),
+    mouthTolerance: num(cfg.mouthTolerance, 30),
     powerTolerance: num(cfg.powerTolerance, 300),
     hpwlWeight: num(cfg.hpwlWeight, 1),
     crossingWeight: num(cfg.crossingWeight, 25),
@@ -521,6 +570,34 @@ function checkConstraints(staticCtx, placements, limits) {
     const edgeDist = Math.min(cc.x, board.width - cc.x, cc.y, board.height - cc.y)
     if (edgeDist > limits.edgeBand + EPS) {
       violations.push({ desig: part.desig, rule: 'connector-edge', detail: `连接器中心距板边 ${round1(edgeDist)}mil > 边缘带 ${limits.edgeBand}mil` })
+    }
+  }
+  // d2) 连接器开口朝向：有丝印本体的连接器（如 Type-C 母座），开口端须朝向最近板边，
+  //     且开口面距该边 <= mouthTolerance（外伸也允许，但不超过同一容差）。
+  for (const part of parts) {
+    if (prefixOf(part.desig) !== 'J') continue
+    const pl = placements.get(part.desig)
+    if (!pl) continue
+    const mouth = connectorMouthOf(part)
+    if (!mouth) continue
+    const rot = ((Math.round(Number(pl.rotation) || 0) % 360) + 360) % 360
+    const dirW = rotateOffset(mouth.dir.x, mouth.dir.y, rot)
+    const px = Number(pl.x) || 0
+    const py = Number(pl.y) || 0
+    const dTop = py, dBottom = board.height - py, dLeft = px, dRight = board.width - px
+    const m = Math.min(dTop, dBottom, dLeft, dRight)
+    const outward = m === dTop ? { x: 0, y: -1 } : m === dBottom ? { x: 0, y: 1 } : m === dLeft ? { x: -1, y: 0 } : { x: 1, y: 0 }
+    const dot = dirW.x * outward.x + dirW.y * outward.y
+    if (dot < 0.5) {
+      violations.push({ desig: part.desig, rule: 'connector-mouth', detail: `连接器开口方向 (${round2(dirW.x)}, ${round2(dirW.y)}) 未朝向最近板边（外法线 (${outward.x}, ${outward.y})）` })
+      continue
+    }
+    const f = rotateOffset(mouth.face.x, mouth.face.y, rot)
+    const fx = px + f.x
+    const fy = py + f.y
+    const gap = outward.y === -1 ? fy : outward.y === 1 ? board.height - fy : outward.x === -1 ? fx : board.width - fx
+    if (Math.abs(gap) > limits.mouthTolerance + EPS) {
+      violations.push({ desig: part.desig, rule: 'connector-mouth', detail: `连接器开口面距板边 ${round1(gap)}mil > 容差 ${limits.mouthTolerance}mil（负值为外伸）` })
     }
   }
   violations.sort((a, b) => cmp(a.rule, b.rule) || cmp(a.desig, b.desig) || cmp(a.detail, b.detail))
