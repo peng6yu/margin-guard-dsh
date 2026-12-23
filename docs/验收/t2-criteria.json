@@ -1,0 +1,92 @@
+{
+  "id": "T2",
+  "title": "三块中大型板（6 层、≥100 位号、细间距、≥150 布线边）",
+  "updated": "2026-12-23",
+  "source": "docs/设计/中大型板清单与规范基线.md",
+  "achieved": 0,
+  "total": 3,
+  "produced_by": "MG session via mg_* tools only (K14) — precondition for all boards, not a criterion number; lead provides tools/specs/data only",
+  "evidence_required": [
+    "board/checks/s4-report.json (A1-A10 pass)",
+    "board/route/s5-report.json (B1-B8 pass, DRC=0, unrouted=0)",
+    "board/checks/s6-report.json (6 gates pass, ok=true)",
+    "board/route/gerber/gerber.zip + pick-and-place.csv + bom.csv",
+    "docs/evidence/<date>-<board>.md (MG session events seq)"
+  ],
+  "criteria": {
+    "D1": {
+      "layers": 6,
+      "reference_planes": ["GND", "PWR"],
+      "min_inner_signal_layers": 2
+    },
+    "D2": {
+      "min_parts": 100,
+      "fine_pitch_mm_max": 0.5,
+      "min_pin_count": 48
+    },
+    "D3": {
+      "min_rails": 6,
+      "min_cascaded_rails": 4,
+      "cascaded_rails_def": "由上游轨经稳压器生成的下游轨数量（= 电源生成树 power_tree 边数）；三块板统一按此口径清点"
+    },
+    "D4": {
+      "min_chain_depth": 4,
+      "rule": "每条下游轨的使能依赖边：下游稳压器/基准源有 EN 引脚时 type=en（EN 接其电源上游轨）；无 EN 引脚（常开器件）时 type=power（上电随其电源上游轨）；edges 的 (down,up) 与 power_tree 一一对应；链深度 = 沿 edges 的最长路径轨道数（>=4）",
+      "pin_rule": "via 是库内器件时读 data/parts/<id>.json 的 pins 判定是否含 EN 引脚；库外待入库器件按 D7.parts[].injection.en_miswire 判定（applicable→en，N/A→power）"
+    },
+    "D5": {
+      "min_current_path_a": 1.0,
+      "derating_factor": 0.6,
+      "selection_rule": "稳压器额定输出电流 >= 该轨负载电流 / 0.6（负载 <= 60% 额定）；库外器件在 D7.parts[].min_rating_a 写最低额定",
+      "thermal_note": "线性稳压器耗散 P=(Vin−Vout)×Iout；G2 规则 D 按 Tj = Ta + P·θJA <= 125°C 核算（Ta 取 constraints.thermal.ambient_c，默认 25°C；不是热仿真）"
+    },
+    "D6": {
+      "min_pages": 3
+    },
+    "D7": {
+      "min_library_out_parts": 10,
+      "must_be_in_library_with_source": true,
+      "fault_injection_scope": "board",
+      "fault_injection_classes": ["abs_max", "decoupling_missing", "en_miswire"],
+      "board_min_each_class": 1,
+      "per_device_rule": "applicable | N/A（无对应引脚或回路记 N/A，不要求该器件产生该注入 fail）；整板三类各至少一例被 G2 判 fail"
+    },
+    "D8": {
+      "stages": "S0-S9",
+      "gates_ok": true,
+      "drc_zero": true,
+      "gerber_files": 3
+    },
+    "D9": {
+      "min_board_mm": [100, 70],
+      "min_nets": 60,
+      "min_route_edges": 150
+    }
+  },
+  "boards": [
+    {
+      "id": "MCU-HMI-6L",
+      "name": "中大型 MCU 控制与人机接口板",
+      "status": "pending",
+      "workspace": "t2_mcu_hmi_6l",
+      "board_mm": [120, 80],
+      "theme": "LQFP-48/64/100 0.5mm 主控 + SPI TFT 接口排座、按键、LED、蜂鸣器、SPI Flash、EEPROM、USB FS Type-C、RS-485、CAN"
+    },
+    {
+      "id": "DAQ-MIX-6L",
+      "name": "中大型多通道混合信号采集板",
+      "status": "pending",
+      "workspace": "t2_daq_mix_6l",
+      "board_mm": [120, 80],
+      "theme": "≥4 通道模拟前端（运放 + RC 滤波）→ ADC（≥16 位）→ MCU（LQFP-48 0.5mm）→ RS-485/CAN/USB FS/SPI"
+    },
+    {
+      "id": "PWR-DIST-6L",
+      "name": "中大型 24 V 多轨电源分配板",
+      "status": "pending",
+      "workspace": "t2_pwr_dist_6l",
+      "board_mm": [100, 70],
+      "theme": "24V 输入保护 → ≥2 级 buck + ≥4 颗 LDO → ≥6 轨；≥1.0A 路径；LQFP-48 MCU 做时序/监控与 RS-485/CAN"
+    }
+  ]
+}
