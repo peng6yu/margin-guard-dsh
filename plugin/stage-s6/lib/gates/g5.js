@@ -235,6 +235,16 @@ function spacingNetsOf(spec) {
   return { volts, class3 }
 }
 
+/** 层数 -> lceda-pro 铜层 id 表：2→[1,2]；4→[1,15,16,2]；6→[1,15,16,17,18,2]（与 S5 copperLayersFor 一致）。 */
+function copperLayerIds(n) {
+  const k = Number(n)
+  if (!Number.isFinite(k) || k < 2 || k > 32 || Math.floor(k) !== k || k % 2 !== 0) return [1, 2]
+  const out = [1]
+  for (let i = 0; i < k - 2; i++) out.push(15 + i)
+  out.push(2)
+  return out
+}
+
 function spacingCheck(routes, spec) {
   const { volts, class3 } = spacingNetsOf(spec)
   const positives = [...volts.values()].filter((v) => v > 0)
@@ -244,7 +254,7 @@ function spacingCheck(routes, spec) {
   const vmin = Math.min(...values)
   const range = vmax - vmin
   const layers = boardLayers(spec) || 2
-  const copperLayers = layers >= 4 ? [1, 15, 16, 2] : [1, 2]
+  const copperLayers = copperLayerIds(layers)
   const conformal = isObj(spec.pcb) && spec.pcb.conformal_coating === true
   const segs = segsOf(routes)
   const byLayer = new Map()
@@ -495,7 +505,7 @@ export function runG5(ctx) {
     let worst = null
     let fails = 0
     for (const s of segList) {
-      const external = layers ? (s.layer === 1 || s.layer === layers) : true
+      const external = layers ? (s.layer === 1 || s.layer === 2) : true
       const req = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, external)
       const row = { layer: s.layer, width_mil: s.widthMil, required_mil: round(req, 3), external }
       if (!worst || req / s.widthMil > worst.ratio || (req / s.widthMil === worst.ratio && req > worst.required_mil)) {

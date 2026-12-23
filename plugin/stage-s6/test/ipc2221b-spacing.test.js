@@ -66,6 +66,31 @@ test('IPC-2221B column: outer B2, inner B1, conformal A5', () => {
   assert.equal(ipc2221bColumnForLayer(1, [1, 2], { conformalCoating: true }), 'A5')
 })
 
+test('G5 6-layer: inner layers 15-18 map to B1 (internal) and IPC width uses k_internal; layer 2 is external', async () => {
+  const rep = await run((s) => { s.pcb.board.layers = 6 }, {
+    routes: (r) => {
+      r.segments.find((x) => x.net === '5V').layer = 17
+      r.segments.find((x) => x.net === '3V3').layer = 2
+      r.segments.find((x) => x.net === '1V8').layer = 16
+      r.segments.find((x) => x.net === 'GND').layer = 17
+    },
+  })
+  const sp = findItem(rep, 'G5.spacing')
+  assert.equal(sp.verdict, 'pass', sp.detail)
+  assert.deepEqual(sp.measured.copper_layers, [1, 15, 16, 17, 18, 2])
+  const byLayer = Object.fromEntries(sp.measured.layers.map((l) => [l.layer, l]))
+  assert.equal(byLayer[17].column, 'B1')
+  assert.equal(byLayer[16].column, 'B1')
+  assert.equal(byLayer[2].column, 'B2')
+  const p5 = findItem(rep, 'G5.ipc.5V')
+  assert.equal(p5.measured.external, false)
+  assert.equal(p5.measured.layer, 17)
+  assert.equal(p5.measured.k, 0.024)
+  const p3 = findItem(rep, 'G5.ipc.3V3')
+  assert.equal(p3.measured.external, true)
+  assert.equal(p3.measured.k, 0.048)
+})
+
 test('G5.spacing baseline: 5V fixture spacing 185 mil passes IPC-2221B', async () => {
   const rep = await run(() => {})
   const it = findItem(rep, 'G5.spacing')
