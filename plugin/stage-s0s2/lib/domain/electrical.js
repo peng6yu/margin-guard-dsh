@@ -21,8 +21,8 @@ const isNum = value => typeof value === 'number' && Number.isFinite(value)
 export function absMaxOf(record) {
   const found = []
   if (!record || typeof record !== 'object') return found
-  const push = (source, amount, unit, label) => {
-    if (isNum(amount)) found.push({ amount, unit: unit ?? '', label, source })
+  const push = (source, amount, unit, label, pin = null) => {
+    if (isNum(amount)) found.push({ amount, unit: unit ?? '', label, source, pin })
   }
 
   // 形如 pins.VIN.vin_abs_max = { value: 15, unit: 'V', source: {...} }
@@ -31,7 +31,7 @@ export function absMaxOf(record) {
     for (const [key, entry] of Object.entries(attrs)) {
       if (!/_?abs_?max$/i.test(key)) continue
       const value = entry?.value ?? entry?.max ?? entry
-      push(entry?.source ?? null, value, entry?.unit, `${pin}.${key}`)
+      push(entry?.source ?? null, value, entry?.unit, `${pin}.${key}`, pin)
     }
   }
 
@@ -73,8 +73,36 @@ export function workingVoltageOf(part, spec = null) {
     const unit = String(param.unit ?? '').toUpperCase()
     if (unit !== 'V') continue
     if (!/^(vin|vmax|v_?in|viv|working)/i.test(name)) continue
+    // 绝对最大额定不是工作值：`vin_abs_max` 也以 vin 开头，但它描述的是
+    // "器件能承受的上限"，拿它当工作电压去和它自己比永远相等（ratio=1），
+    // 会把真正的越界掩盖掉。只取工作值参数。
+    if (/abs_?max/i.test(name)) continue
     const value = param.value ?? param.nominal
     if (isNum(value)) candidates.push({ value, name: `params.${name}` })
+  }
+
+  // 网络电压：器件实际接在哪条网上，就承受那条网的电压。
+  // 多电压板（5V 输入 + 3.3V 器件）不能用全板最高轨兜底——那是"最坏情况"，
+  // 不是"实际工作值"。优先用 power_tree.net_voltages（按网名给值），
+  // 再退回同名轨的 vmax/vout/voltage_nom。
+  const desig = part?.desig
+  if (desig && Array.isArray(spec?.nets)) {
+    const seen = new Set()
+    for (const net of spec.nets) {
+      const members = Array.isArray(net?.members) ? net.members : []
+      if (!members.some(member => member?.desig === desig)) continue
+      if (seen.has(net.name)) continue
+      seen.add(net.name)
+      const entry = spec?.power_tree?.net_voltages?.[net.name]
+      const netValue = entry?.value ?? entry?.max
+      if (isNum(netValue)) {
+        candidates.push({ value: netValue, name: `net_voltages.${net.name}` })
+        continue
+      }
+      const rail = spec?.power_tree?.rails?.[net.name]
+      const railValue = rail?.vmax ?? rail?.vout ?? rail?.voltage_nom
+      if (isNum(railValue)) candidates.push({ value: railValue, name: `rails.${net.name}` })
+    }
   }
 
   // 电源树兜底：取这块板上最高的轨电压。比"没数"保守，比"猜一个"诚实。
@@ -135,6 +163,8 @@ export function electricalSafetyCheck(spec, library) {
   const measured = []
   const skipped = []
   const exempted = []
+  const violations = []
+  const undetermined = []
   let worst = 'pass'
 
   const escalate = level => {
@@ -158,6 +188,7 @@ export function electricalSafetyCheck(spec, library) {
     // 说了型号却没有库记录：数据缺口，不能当安全。
     if (!record) {
       details.push(`${desig}: 已选型（${lcsc || number}）但器件库里没有记录，无法核对绝对最大额定`)
+      undetermined.push(desig)
       escalate('undetermined')
       continue
     }
@@ -171,6 +202,7 @@ export function electricalSafetyCheck(spec, library) {
         continue
       }
       details.push(`${desig}: 器件库没有绝对最大额定（或额定电压）字段，无法核对`)
+      undetermined.push(desig)
       escalate('undetermined')
       continue
     }
@@ -178,6 +210,7 @@ export function electricalSafetyCheck(spec, library) {
     const working = workingVoltageOf(part, spec)
     if (!working) {
       details.push(`${desig}: 没有工作电压设计值（params 里缺 vin/vmax 等），无法核对`)
+      undetermined.push(desig)
       escalate('undetermined')
       continue
     }
@@ -186,23 +219,41 @@ export function electricalSafetyCheck(spec, library) {
       // 单位不同不比（V vs A），跳过并提醒——这不是"通过"。
       const sameUnit = String(limit.unit).toUpperCase().startsWith('V')
       if (!sameUnit) continue
-      const ratio = working.value / limit.amount
+      // 引脚级绝对最大额定：该引脚所在网的电压才是它实际承受的工作值。
+      let workingHere = working
+      if (limit.pin && Array.isArray(spec?.nets)) {
+        const netName = pinNetName(spec, desig, limit.pin)
+        const entry = netName ? spec?.power_tree?.net_voltages?.[netName] : null
+        const netValue = entry?.value ?? entry?.max
+        if (isNum(netValue)) workingHere = { value: netValue, name: `net_voltages.${netName}` }
+      }
+      const ratio = workingHere.value / limit.amount
       measured.push({
         desig,
         pin: limit.label,
-        working_v: working.value,
+        working_v: workingHere.value,
         abs_max_v: limit.amount,
         ratio,
         source: limit.source,
       })
-      if (working.value > limit.amount) {
+      if (workingHere.value > limit.amount) {
         details.push(
-          `${desig}.${limit.label}: 工作 ${working.value}V > 绝对最大 ${limit.amount}V（超 ${Math.round((ratio - 1) * 100)}%）`,
+          `${desig}.${limit.label}: 工作 ${workingHere.value}V > 绝对最大 ${limit.amount}V（超 ${Math.round((ratio - 1) * 100)}%）`,
         )
+        violations.push({ desig, pin: limit.label, working_v: workingHere.value, abs_max_v: limit.amount, ratio })
         escalate('fail')
       }
     }
   }
 
-  return { verdict: worst, details, measured, skipped, exempted }
+  return { verdict: worst, details, measured, skipped, exempted, violations, undetermined }
+}
+
+function pinNetName(spec, desig, pin) {
+  for (const net of spec?.nets ?? []) {
+    for (const member of net?.members ?? []) {
+      if (member?.desig === desig && String(member.pin) === String(pin)) return net.name ?? null
+    }
+  }
+  return null
 }

@@ -1279,9 +1279,9 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
     '16.electrical_safety',
     safety.verdict === 'pass',
     safety.verdict === 'fail'
-      ? `电气安全越界：${safety.details.length} 处工作值超过绝对最大额定`
+      ? `电气安全越界：${(safety.violations ?? safety.details).length} 处工作值超过绝对最大额定`
       : safety.verdict === 'undetermined'
-        ? `电气安全无法判定（缺数据）：${safety.details.length} 处`
+        ? `电气安全无法判定（缺数据）：${(safety.undetermined ?? safety.details).length} 处`
         : `电气安全：${safety.measured.length} 项工作值均在绝对最大额定内${skippedNote}${exemptedNote}`,
     safety.details,
     true,
