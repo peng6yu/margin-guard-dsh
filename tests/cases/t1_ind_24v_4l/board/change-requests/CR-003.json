@@ -1,0 +1,54 @@
+{
+  "id": "CR-003",
+  "at": "2026-12-23T06:08:45.152Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:2c2eb2e6e7770a82"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "CR-002 部分驳回：去掉 C20/3V3_CAN_VREF/VREF 去耦（SN65HVD230 §10.3.1 允许 Vref 悬空，CN.R15 无出处），保留其余。本 CR 保留：24V_IN 三颗 2.2µF/100V（C577271，G2.B 有效 4.158µF ≥ 3µF，引 TPS54360B 8.2.2.6）、D1/D2 引脚键 1/2、U1.PAD kind passive、BUCK min_effective 3e-6、architecture 文字；并把 U6.VREF kind 改 io（C12084 p5 Pin Functions 出处）保持悬空。"
+  },
+  "scope": [
+    "parts",
+    "nets",
+    "sheets",
+    "blocks.definitions.INPUT",
+    "blocks.definitions.BUCK_5V",
+    "blocks.instances",
+    "architecture"
+  ],
+  "changes": {
+    "BUCK_5V 块": "decoupling.min_effective_capacitance_f 1e-7→3e-6（引 TPS54360B SNVSB93 8.2.2.6：“The TPS54360B requires a high quality ceramic type X5R or X7R input decoupling capacitor with at least 3 μF of effective capacitance.”），min_capacitors 保持 3；BK.R10/BK.R11 的 D2 引脚键 K/A→1/2（SS56 阴极=1 脚接 5V_SW、阳极=2 脚接 GND）。",
+    "C1/C2 换料": "C33546021（华瓷 4.7µF/100V，手册无 DC-Bias 图）→ C577271（YAGEO CC1210KKX7R0BB225，1210 X7R 2.2µF ±10% 100V），封装仍 C1210；C1/C2 的 lcsc/part_number/params 同步，DC-Bias 曲线已在 data/parts/C577271.json（mg_pull_dc_bias 写入，K-SIM 官方页，11 点 0–100V，ratio@30V=0.629935）。",
+    "INPUT 块 decoupling": "min_capacitors 2→3；min_effective_capacitance_f 0→3e-6（首颗 24V_IN 去耦按 TPS54360B 8.2.2.6）。",
+    "INPUT 块 DSL": "IN.R13/IN.R14 的 min_capacitance_f 4.7e-6→2.2e-6；新增 IN.R16：C21.1 接 24V_IN（decoupling，min 2.2e-6）；IN.R4/IN.R5 的 D1 引脚键 C/A→1/2。",
+    "U6.VREF": "kind nc→io，带 datasheet 出处（C12084.pdf p5 Pin Functions：“Vref 5 O SN65HVD230 and SN65HVD231: VCC / 2 reference output pin”），保持悬空；不加 C20、不建 3V3_CAN_VREF、不改 CAN slots/sheets。",
+    "architecture": "decoupling.strategy 改为 24V_IN 3×2.2µF/100V（Yageo C577271，K-SIM 有官方曲线）；power.ratings 补充：按 K-SIM 曲线 30V 下比例 0.629935，3×2.2µF 有效 4.158µF ≥ 3µF。",
+    "blocks.instances": "INPUT1.slots 增加 C21→C21（仅此一处；CAN slots 不变）。",
+    "nets": "24V_IN 增加 C21.1；GND 增加 C21.2（不新增 3V3_CAN_VREF）。",
+    "parts.33.pins.PAD": "kind power→passive（U1 散热焊盘接 GND，不是电源输入脚），保留 datasheet 出处。",
+    "sheets": "input-power.instances 增加 C21（mcu-iface 不变）。",
+    "新增 C21": "C21 = C577271（同 C1/C2），作为 24V_IN 第三颗输入储能电容；有效容值核算：3×2.2µF × 0.629935@30V = 4.158µF ≥ 3µF。"
+  },
+  "invalidated": [
+    "v1 的 S4 A1–A10 报告（51 位号）",
+    "v1 的 S5 routes.json/s5-report.json（106 边、58 过孔）",
+    "v1 的 S6 s6-report.json（G1/G2 fail）",
+    "v1 的 Gerber/坐标/BOM（将按新版本重出）"
+  ],
+  "preserved": [
+    "v1 锁定版本（sha256:2c2eb2e6e7770a82）继续可验，新版本 manifest.based_on 指向 v1",
+    "51 个位号的选型与其余网表拓扑不变（C1/C2 换料 + 新增 C21）",
+    "G3/G4/G5/G6 在 v1 上已 pass 的判据与口径不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-23T06:12:32.746Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

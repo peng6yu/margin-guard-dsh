@@ -1,0 +1,61 @@
+{
+  "id": "CR-002",
+  "at": "2026-12-23T04:50:28.023Z",
+  "status": "rejected",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:2c2eb2e6e7770a82"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v1 的 G1/G2 fail；CR-001 因“min_effective 置 0”被否决。已用新工具 mg_pull_dc_bias 取得官方曲线：C577271（Yageo CC1210KKX7R0BB225，1210 X7R 2.2µF 100V，K-SIM 官方曲线 ratio@30V=0.6299，库存 163）3 颗并联有效 4.158µF ≥ 3µF，满足 TPS54360B 8.2.2.6；Samsung 100V 料（C17288249 等）官方页一律 HTTP 500（工具用完整料号含包装码，连已知可取的 C15850 也 500）→ 工具缺口；TDK 不在支持厂商；Yageo 100V 1210 最大只有 2.2µF。本次 CR 同时保留 CR-001 已获同意的其余修正（DSL 引脚键、U1.PAD、C20 去耦 VREF）。"
+  },
+  "scope": [
+    "parts",
+    "nets",
+    "sheets",
+    "blocks.definitions.INPUT",
+    "blocks.definitions.BUCK_5V",
+    "blocks.definitions.CAN",
+    "blocks.instances",
+    "architecture"
+  ],
+  "changes": {
+    "INPUT 块 decoupling": "min_capacitors 2→3；min_effective_capacitance_f 0→3e-6。依据 TPS54360B 8.2.2.6：“The TPS54360B requires a high quality ceramic type X5R or X7R input decoupling capacitor with at least 3 μF of effective capacitance.”",
+    "INPUT 块 DSL": "IN.R13/IN.R14 的 min_capacitance_f 4.7e-6→2.2e-6；新增 IN.R16：C21.1 接 24V_IN（decoupling，min 2.2e-6）；IN.R4/IN.R5 的 D1 引脚键 C/A→1/2（TVS 两脚件规范）。",
+    "BUCK_5V 块": "decoupling.min_effective_capacitance_f 1e-7→3e-6（引 8.2.2.6 原文），min_capacitors 保持 3；BK.R10/BK.R11 的 D2 引脚键 K/A→1/2。",
+    "C1/C2 换料": "C33546021（华瓷 4.7µF/100V，手册无 DC-Bias 图）→ C577271（YAGEO CC1210KKX7R0BB225，1210 X7R 2.2µF ±10% 100V），封装仍 C1210。官方曲线：Yageo K-SIM https://yageogroup.com/search/simulation/sim/plot/CC1210KKX7R0BB225（11 点，0–100V，ratio@30V=0.629935），已由 mg_pull_dc_bias 写入 data/parts/C577271.json。",
+    "新增 C21": "C21 = C577271（同 C1/C2），作为 24V_IN 第三颗输入储能电容（极值压降分摊）。",
+    "有效容值核算": "3×2.2µF × 0.629935@30V = 4.158µF ≥ 3µF（余量 1.158µF），满足 G2.B 与 TPS54360B 8.2.2.6。",
+    "parts.33.pins.PAD": "kind power→passive（U1 散热焊盘接 GND，不是电源输入脚；避免 G2.B 在 GND 上找去耦的误判，保留 datasheet 出处）。",
+    "新增 C20": "C20 = C14663（CC0603KRX7R9BB104，100nF/50V 0603），作为 SN65HVD230 VREF 参考输出的对地去耦（100nF 到 GND，分裂终端共模参考）。",
+    "nets": "24V_IN 增加 C21.1；GND 增加 C21.2；新增 3V3_CAN_VREF：U6.VREF(5) + C20.1；GND 增加 C20.2。",
+    "blocks.definitions.CAN": "parts 增加 C20；typical_application 增加 CN.R14（U6.VREF→3V3_CAN_VREF）与 CN.R15（C20.1→3V3_CAN_VREF，min 1e-7）。",
+    "blocks.instances": "INPUT1.slots 增加 C21→C21；CAN1.slots 增加 C20→C20。",
+    "sheets": "input-power.instances 增加 C21；mcu-iface.instances 增加 C20。",
+    "architecture.decoupling.strategy": "24V_IN 改为 3×2.2µF/100V（Yageo C577271，K-SIM 有官方曲线）；并注明 3e-6 有效容值的依据。",
+    "architecture.power.ratings": "补充：24V_IN 输入去耦 3×2.2µF/100V，按 K-SIM 曲线 30V 下比例 0.6299，有效 4.158µF；3V3 LDO θJA 仍取 EVM 100.8。"
+  },
+  "invalidated": [
+    "v1 的 S4 A1–A10 报告（51 位号）",
+    "v1 的 S5 routes.json/s5-report.json（106 边、58 过孔）",
+    "v1 的 S6 s6-report.json（G1/G2 fail）",
+    "v1 的 Gerber/坐标/BOM（将按新版本重出）"
+  ],
+  "preserved": [
+    "v1 锁定版本（sha256:2c2eb2e6e7770a82）继续可验，新版本 manifest.based_on 指向 v1",
+    "51 个位号的选型与其余网表拓扑不变（C1/C2 换料 + 新增 C20/C21）",
+    "G3/G4/G5/G6 在 v1 上已 pass 的判据与口径不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": null,
+  "confirmed_by": null,
+  "rejected_at": "2026-12-23T06:06:44.413Z",
+  "rejected_by": "user",
+  "rejected_reason": "驳回 CR-002 里 C20 / 3V3_CAN_VREF 的部分，其余保留、请重提。1) SN65HVD230 手册 §10.3.1 明说 Vref 是可选 VCC/2 基准输出，「If the Vref pin is not used it may be left floating」，没有要求对地 100nF；板 3 CAN 只有单个 120Ω 终端 R12，没有分裂终端，「分裂终端共模参考」不成立，CN.R15 无出处。2) G2.B 把 U6.VREF 当电源脚是规则误判：VREF 在 spec 里 kind=nc，isPowerPinName 按名字把它当电源脚。规则已修（显式 io/nc 不再按名判电源脚，vref 移出电源名正则）并加测试。重提时保留：INPUT decoupling 3µF/3 颗、C1/C2/C21 换 C577271、D1/D2 引脚键 1/2、U1.PAD kind passive、BUCK min_effective 3e-6、architecture 文字；删掉 C20、3V3_CAN_VREF、CN.R14、CN.R15、CAN slots/sheets 的 C20。另把 U6.VREF 的 kind 改为 io 并带 datasheet 出处（C12084.pdf p5 Pin Functions「Vref 5 O SN65HVD230 and SN65HVD231: VCC / 2 reference output pin」），保持悬空。",
+  "reject_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

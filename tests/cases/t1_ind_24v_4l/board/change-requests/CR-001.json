@@ -1,0 +1,57 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-23T03:23:34.849Z",
+  "status": "rejected",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:2c2eb2e6e7770a82"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v1 六道闸门 G1/G2 fail（4/6）：G1 因块 DSL 仍用旧引脚键 C/A、K/A（选型时 TVS/二极管已按两脚件规范改成 1/2），INPUT 与 BUCK 各 2 条不满足；G2.B 因 U1.PAD（kind=power，接 GND）被当成电源脚去找去耦、U6.VREF（参考输出）未接去耦被判 fail、BUCK 块 min_capacitors=3 但 24V_IN 只有 2 颗 4.7µF/100V 且无 DC-Bias 曲线而无法判定。需一次范围受控的修正。"
+  },
+  "scope": [
+    "blocks.definitions.INPUT",
+    "blocks.definitions.BUCK_5V",
+    "blocks.definitions.CAN",
+    "blocks.instances",
+    "parts",
+    "nets",
+    "sheets",
+    "architecture"
+  ],
+  "changes": {
+    "blocks.definitions.INPUT.typical_application": "IN.R4 端点 D1 pin 由 C 改为 1（TVS 阴极=1 脚接 24V_IN_RAW）；IN.R5 端点 D1 pin 由 A 改为 2（阳极=2 脚接 GND）。原因：选型后 D1 按两脚无源件规范使用 1/2 键，网表已同步。",
+    "blocks.definitions.BUCK_5V.typical_application": "BK.R10 端点 D2 pin 由 K 改为 1（SS56 阴极=1 脚接 5V_SW）；BK.R11 端点 D2 pin 由 A 改为 2（阳极=2 脚接 GND）。",
+    "blocks.definitions.BUCK_5V.decoupling": "min_capacitors 3→2、min_effective_capacitance_f 1e-7→0：U1 的电源脚只有 VIN（在 24V_IN，2 颗 4.7µF/100V）与 PAD（改 passive 后不再按电源脚判）；24V_IN 两颗 100V 电容无 DC-Bias 曲线，G2.B 如实报“下界 0F、另有 2 颗只会增加总容值”。",
+    "parts.9.pins.PAD.kind": "power→passive（U1 的散热焊盘，接 GND；不是电源输入脚，避免 G2.B 在 GND 上找去耦的误判；仍保留 datasheet 出处）。",
+    "parts.51": "新增 C20 = C14663（CC0603KRX7R9BB104，100nF/50V 0603），作为 SN65HVD230 VREF 参考输出的对地去耦（TI 建议 VREF 接 100nF 到 GND，用于分裂终端共模参考）。",
+    "nets": "新增 3V3_CAN_VREF：成员 U6.VREF(5) 与 C20.1；GND 增加 C20.2。",
+    "blocks.definitions.CAN": "parts 增加 C20；typical_application 增加 CN.R14 pin_in_net U6.VREF→3V3_CAN_VREF 与 CN.R15 decoupling C20.1→3V3_CAN_VREF ≥100nF。",
+    "blocks.instances.CAN1.slots": "增加 C20→C20。",
+    "sheets": "mcu-iface.instances 增加 C20。",
+    "architecture": "向 power.ratings 条目补充说明：3V3 LDO 仍用 EVM θJA 100.8；并注明 24V_IN 输入去耦按 2 颗 4.7µF/100V、不设有效容值下限的原因（无 DC-Bias 曲线）。"
+  },
+  "invalidated": [
+    "S4 A1–A10 报告（v1 工程，51 位号）",
+    "S5 routes.json / s5-report.json（v1 布线 106 边、58 过孔）",
+    "S6 s6-report.json（v1 的 G1/G2 fail 结论）",
+    "board/route/gerber 下 v1 的 Gerber/坐标/BOM（将按新版本重出）"
+  ],
+  "preserved": [
+    "v1 锁定版本（sha256:2c2eb2e6e7770a82）继续可验，v2 的 manifest.based_on 指向 v1",
+    "51 个位号的选型、参数与网表拓扑不变（仅 D1/D2 引脚键改用 1/2、U1.PAD kind 改 passive、新增 C20 与 3V3_CAN_VREF 一条网）",
+    "G3/G4/G5/G6 在 v1 上已 pass 的判据与口径不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": null,
+  "confirmed_by": null,
+  "rejected_at": "2026-12-23T03:37:08.639Z",
+  "rejected_by": "user",
+  "rejected_reason": "CR-001 部分否决：第 2 条「BUCK_5V.decoupling min_effective_capacitance_f 1e-7→0」不批准——TPS54360B 手册 8.2.2.6 要求输入电容 ≥3µF 有效容值（含 DC-Bias 损耗），设 0 等于把 G2.B 有效容值检查作废；min_capacitors 3→2 可以（手册示例即 2 颗并联），但要在 CR 里引原文。其余改动（DSL 引脚键改 1/2、U1.PAD kind power→passive、新增 C20 去耦 U6.VREF 及 CAN/sheets 同步）可以。请重提 CR：保留有效容值要求（至少 1e-7，最好按手册设 3e-6）；24V_IN 电容补官方 DC-Bias 曲线出处，或换成有官方 DC-Bias 数据的 100V X7R 1210 4.7µF 料。selfprove 的 .selfprove-before（v1 状态）已备好。",
+  "reject_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

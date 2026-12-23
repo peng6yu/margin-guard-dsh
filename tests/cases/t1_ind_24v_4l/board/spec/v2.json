@@ -1,0 +1,6298 @@
+{
+  "schema_version": "1.0",
+  "spec": "v2",
+  "origin": "greenfield",
+  "goal": {
+    "raw": "做一块 70×45 mm、4 层的工业 24V 宽压输入板（IND-24V-4L）：24V 接线端子输入（18–30 V），经反接保护 MOSFET + TVS + 保险丝后进入电源树——buck 生成 5V（0.6 A），5V→3V3（0.25 A），3V3→1V8（0.2 A），上电次序 24V_IN→5V→3V3→1V8（最长依赖链深度 4，三条依赖边均为 en）；板载 STM32G030F6P6 主控与 RS-485、CAN 现场总线接口；2 页原理图。作为 T1 三块高难度板的第三块，按 IPC 公开标准族（Class 2 默认；入口与保护段按项目自定 Class 3 分段加严）与嘉立创工艺能力快照 + 器件手册数据验收。",
+    "structured": {
+      "main_function": "24V 宽压（18–30 V）输入经保险丝、TVS 与反接保护 P-MOSFET 后形成 24V_IN 轨；buck 降压到 5V（0.6 A），再经 LDO 生成 3V3（0.25 A）与 1V8（0.2 A），按 EN 依赖顺序 24V_IN→5V→3V3→1V8 上电；STM32G030F6P6 主控经 RS-485 收发器与 CAN 收发器对外提供现场总线接口",
+      "scene": "工业设备现场：24V 工业电源（18–30 V）供电的传感/控制节点，经 RS-485 与 CAN 总线接入现场网络，环境 25°C",
+      "users": "工业设备/现场总线节点的调试与使用者（板子主人）",
+      "unknowns": []
+    }
+  },
+  "architecture": [
+    {
+      "path": "power.topology",
+      "state": "decided",
+      "blocking": true,
+      "choice": "TPS54360B（C524806）非同步 buck 24V_IN→5V（额定 3.5A，负载 0.6A）；TLV75533（C404027）5V→3V3（0.5A，负载 0.25A）；TLV75518（C2877863）3V3→1V8（0.5A，负载 0.2A）",
+      "reason": "24V 到 5V 压差 19V，线性方案耗散 (30−5)×0.6=15W 不可行，必须开关降压；两级 LDO 压差与耗散都在 Tj≤125°C 内（见 power.ratings）",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:06:00.000Z"
+    },
+    {
+      "path": "power.sequencing",
+      "state": "decided",
+      "blocking": true,
+      "choice": "三条 EN 依赖边全为 en：5V.EN←24V_IN（TPS54360B EN 经 523k/84.5k 分压接 24V_IN，UVLO 起 8V）；3V3.EN←5V（TLV75533 EN 直连 5V）；1V8.EN←3V3（TLV75518 EN 直连 3V3）",
+      "reason": "上电次序 24V_IN→5V→3V3→1V8 由各自上游轨门控，不需要时序 IC；buck 的 UVLO 起 8V 低于 18V 输入下限，24V_IN 建立后 5V 必然先建立",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:06:10.000Z"
+    },
+    {
+      "path": "input.protection",
+      "state": "decided",
+      "blocking": true,
+      "choice": "24V 端子 J1 → 1A/63V 1206 保险丝 F1（0466001.NRHF）→ SMBJ40A TVS D1 对地 → P-MOSFET Q1（DMP4015SK3，D=输入侧/S=24V_IN，栅极 10k/10k 分压，30V 输入时 Vgs=−15V）→ 24V_IN",
+      "reason": "保险丝断过流、TVS 吸收浪涌、P-FET 阻断反接；SMBJ40A 的 VRWM=40V 使 30V 上限占比 75%（SMBJ33A 会到 91%，超 G2.A 80% 降额）",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:06:20.000Z"
+    },
+    {
+      "path": "protection.class3",
+      "state": "decided",
+      "blocking": false,
+      "choice": "入口与保护段（J1/F1/D1/Q1/R1/R2 及 24V_IN 铜皮）按项目自定 Class 3 加严一档的间距/环宽设计，其余按 Class 2",
+      "reason": "项目自定分段加严（不是 IPC 原文要求）；报告中写明「Class 3 仅指板 3 入口保护段的项目自定加严」",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:06:30.000Z"
+    },
+    {
+      "path": "pcb.stackup",
+      "state": "decided",
+      "blocking": true,
+      "choice": "4 层：L1 信号 / L2 GND 完整平面 / L3 PWR 平面 / L4 信号；70×45 mm，板厚 1.6mm，外层 1oz",
+      "reason": "T1 D1 要求完整 GND 与 PWR 参考平面；入口保护段与 buck 大电流回路在 L1 顶层短路径，L2 GND 提供回流",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:06:40.000Z"
+    },
+    {
+      "path": "decoupling.strategy",
+      "state": "decided",
+      "blocking": false,
+      "choice": "24V_IN：3×2.2µF/100V（Yageo CC1210KKX7R0BB225，C577271，K-SIM 官方 DC-Bias 曲线，30V 下比例 0.629935）+ 100nF/50V；5V：2×10µF/25V(0805) + 100nF/50V；3V3：10µF+2×100nF；1V8：10µF+2×100nF；MCU/收发器各 0.1µF",
+      "reason": "满足 G2.B 每颗 IC 电源脚 ≥1 颗对地去耦与 100nF 下限；24V_IN 三颗 2.2µF 并联的有效容值 3×2.2µF×0.629935=4.158µF ≥ TPS54360B 8.2.2.6 要求的 3µF；100V 额定对 30V 上限占比 30%（同时满足 G2.A 80% 与 G2.B 50% 降额）",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-23T06:16:30.000Z"
+    },
+    {
+      "path": "power.ratings",
+      "state": "decided",
+      "blocking": true,
+      "choice": "按负载/0.6 降额：5V 0.6A→buck 3.5A；3V3 0.25A→TLV75533 0.5A；1V8 0.2A→TLV75518 0.5A。Tj=Ta+P·θJA：buck P=5×0.6×(1/0.88−1)=0.409W、θJA 42→42.2°C；TLV75533 P=(5.15−3.3)×0.25=0.4625W、θJA 取 EVM 100.8→71.6°C；TLV75518 P=(3.3495−1.8)×0.2=0.31W、θJA 231.1→96.6°C",
+      "reason": "D5 降额规则（负载 ≤60% 额定）；θJA 用器件手册值，EVM 布局值比 JEDEC 2s2p 更接近本板 4 层铺铜条件；24V_IN 输入去耦 3×2.2µF/100V 按 K-SIM 曲线 30V 比例 0.629935 得有效 4.158µF（≥3µF）",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-23T06:16:30.000Z"
+    },
+    {
+      "path": "schematic.pages",
+      "state": "decided",
+      "blocking": false,
+      "choice": "2 页：P1 输入保护与 buck（24V 端子/保险丝/TVS/反接 MOS/ buck 与 5V 输出）；P2 接口与 MCU（3V3/1V8 LDO、STM32G030、RS-485、CAN、SWD 与测试点）",
+      "reason": "D6 要求 ≥2 页；按功能分区，页 1 从输入看到 5V，页 2 收低压轨与总线接口",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:07:10.000Z"
+    },
+    {
+      "path": "interfaces.bus",
+      "state": "decided",
+      "blocking": false,
+      "choice": "RS-485 用 SP3485（C8963，3.3V，A/B 出 4P 端子 J2，120Ω 终端 R10）；CAN 用 SN65HVD230（C12084，3.3V，CANH/CANL 出 4P 端子 J3，120Ω 终端 R12，Rs 经 10k 斜率控制）",
+      "reason": "两路现场总线均 3.3V 供电，与 MCU 电平一致；STM32G030F6P6 无 CAN 外设，CAN 的 TXD/RXD 接 PA6/PA7 GPIO 作软 CAN/外部控制器接入，此限制写入 risks",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:07:20.000Z"
+    },
+    {
+      "path": "mcu.assignment",
+      "state": "decided",
+      "blocking": false,
+      "choice": "STM32G030F6P6（C724040，TSSOP-20 0.65mm）：PA2/PA3=USART2 TX/RX→RS-485 DI/RO，PA5=RS-485 DE/RE#，PA6/PA7=CAN TXD/RXD，PA13=SWDIO，PA14/BOOT0=SWCLK+R9 10k 下拉，NRST 100nF",
+      "reason": "TSSOP-20 上 PA9/PA10 未引出，USART2（PA2/PA3）是可用串口；PA14 与 BOOT0 同脚，SWCLK 与 10k 下拉可共存",
+      "decided_by": "model",
+      "confirmed_at": "2026-12-22T11:07:30.000Z"
+    }
+  ],
+  "power_tree": {
+    "rails": {
+      "24V_IN": {
+        "kind": "input",
+        "order": 0,
+        "vout": 24,
+        "vmin": 18,
+        "vmax": 30,
+        "iout_max": 0.3,
+        "current_max_a": 0.3,
+        "source": {
+          "type": "model_derived",
+          "derivation": "vout=24V 为工业 24V 额定输入（用户给定 18–30 V 宽压范围，取 vmin/vmax=18/30V）；iout_max=0.3A = 5V 轨 0.6A 经 TPS54360B（η≈0.88）折算到 24V 约 0.19A，加 RS-485/CAN 收发器与静态余量后取 0.3A",
+          "confirmed_at": "2026-12-22T11:05:00.000Z"
+        }
+      },
+      "5V": {
+        "kind": "regulator",
+        "regulator": "U1",
+        "vin": "24V_IN",
+        "order": 1,
+        "vout": 5,
+        "vmin": 4.85,
+        "vmax": 5.15,
+        "iout_max": 0.6,
+        "current_max_a": 0.6,
+        "enabled_by": "24V_IN",
+        "source": {
+          "type": "model_derived",
+          "derivation": "vout=5V 由 TPS54360B 0.8V 基准 + 53.6k/10.2k 反馈分压：0.8×(1+53.6/10.2)=5.004V；窗口取 ±3%（基准 ±1% + 分压 ±2%）=4.85–5.15V；iout_max=0.6A 为需求 §2.3，rated 3.5A ≥ 0.6/0.6=1.0A",
+          "confirmed_at": "2026-12-22T11:05:10.000Z"
+        },
+        "accuracy_model": {
+          "divider": {
+            "r_top": {
+              "tolerance_pct": 1
+            },
+            "r_bottom": {
+              "tolerance_pct": 1
+            },
+            "vref_pct": {
+              "value": 1,
+              "source": {
+                "type": "datasheet",
+                "doc": "TI TPS54360B SNVSB93（data/datasheets/C524806.pdf）p1 Features：0.8 V 1% Internal Voltage Reference",
+                "file": "data/datasheets/C524806.pdf",
+                "page": 1,
+                "quote": "0.8 V 1% Internal Voltage Reference"
+              }
+            }
+          }
+        }
+      },
+      "3V3": {
+        "kind": "regulator",
+        "regulator": "U2",
+        "vin": "5V",
+        "order": 2,
+        "vout": 3.3,
+        "vmin": 3.2505,
+        "vmax": 3.3495,
+        "iout_max": 0.25,
+        "current_max_a": 0.25,
+        "enabled_by": "5V",
+        "source": {
+          "type": "model_derived",
+          "derivation": "vout=3.3V 由 TLV75533 固定输出；vmin/vmax 按全温 ±1.5%（data/parts/C404027.pdf p5）取 3.2505/3.3495V；iout_max=0.25A 为需求，rated 0.5A ≥ 0.25/0.6=0.4167A",
+          "confirmed_at": "2026-12-22T11:05:20.000Z"
+        }
+      },
+      "1V8": {
+        "kind": "regulator",
+        "regulator": "U3",
+        "vin": "3V3",
+        "order": 3,
+        "vout": 1.8,
+        "vmin": 1.773,
+        "vmax": 1.827,
+        "iout_max": 0.2,
+        "current_max_a": 0.2,
+        "enabled_by": "3V3",
+        "source": {
+          "type": "model_derived",
+          "derivation": "vout=1.8V 由 TLV75518 固定输出；vmin/vmax 按全温 ±1.5%（data/parts/C2877863.pdf p5）取 1.773/1.827V；iout_max=0.2A 为需求，rated 0.5A ≥ 0.2/0.6=0.3333A",
+          "confirmed_at": "2026-12-22T11:05:30.000Z"
+        }
+      },
+      "GND": {
+        "kind": "input",
+        "order": 0,
+        "source": {
+          "type": "user_stated",
+          "quote": "GND 为整板参考地，24V 输入端子 GND 与各连接器 GND 同网"
+        }
+      }
+    },
+    "constraints": [],
+    "net_currents": {
+      "24V_IN_TERM": 0.3,
+      "24V_IN_RAW": 0.3,
+      "24V_IN": 0.3,
+      "5V": 0.6,
+      "5V_SW": 0.6,
+      "3V3": 0.25,
+      "1V8": 0.2
+    }
+  },
+  "interfaces": [
+    {
+      "name": "24V 输入端子 J1",
+      "pins": [
+        "24V_IN_TERM",
+        "GND"
+      ],
+      "voltage": 24,
+      "constraints": "KF128-5.08-2P 螺钉端子；18–30V 宽压输入，先经 1A 保险丝与 SMBJ40A TVS，再过反接保护 P-MOSFET 到 24V_IN",
+      "sheets": [
+        "input-power"
+      ]
+    },
+    {
+      "name": "RS-485 接口 J2",
+      "pins": [
+        "3V3_RS485_A",
+        "3V3_RS485_B",
+        "GND"
+      ],
+      "voltage": 3.3,
+      "constraints": "SP3485 半双工，120Ω 终端电阻 R10，A/B 出 4P 2.54mm 排针",
+      "sheets": [
+        "mcu-iface"
+      ]
+    },
+    {
+      "name": "CAN 接口 J3",
+      "pins": [
+        "3V3_CANH",
+        "3V3_CANL",
+        "GND"
+      ],
+      "voltage": 3.3,
+      "constraints": "SN65HVD230 3.3V CAN 收发器，120Ω 终端电阻 R12，Rs 经 10k 斜率控制，CANH/CANL 出 4P 排针",
+      "sheets": [
+        "mcu-iface"
+      ]
+    },
+    {
+      "name": "SWD 调试口 J4",
+      "pins": [
+        "3V3",
+        "3V3_SWDIO",
+        "3V3_SWCLK",
+        "GND"
+      ],
+      "voltage": 3.3,
+      "constraints": "4P 2.54mm 排针：3V3/SWDIO/SWCLK/GND；PA14 与 BOOT0 同脚，经 10k 下拉保证从 Flash 启动",
+      "sheets": [
+        "mcu-iface"
+      ]
+    },
+    {
+      "name": "测试点 TP1–TP4",
+      "pins": [
+        "24V_IN",
+        "5V",
+        "3V3",
+        "1V8"
+      ],
+      "constraints": "每轨一个测试点，用于上电次序与轨电压实测",
+      "sheets": [
+        "input-power",
+        "mcu-iface"
+      ]
+    }
+  ],
+  "blocks": {
+    "definitions": {
+      "INPUT": {
+        "version": "1.0",
+        "ports": {
+          "V24_TERM": "signal",
+          "V24": "rail",
+          "GND": "rail"
+        },
+        "parts": [
+          {
+            "id": "J1",
+            "kind": "connector",
+            "requirement": "KF128-5.08-2P 螺钉式接线端子，24V 输入，额定 ≥24A/250V"
+          },
+          {
+            "id": "F1",
+            "kind": "fuse",
+            "requirement": "一次性贴片保险丝 1206，1A/63V，串在端子与 TVS 之间"
+          },
+          {
+            "id": "D1",
+            "kind": "tvs",
+            "requirement": "单向 TVS SMBJ40A，VRWM 40V，钳位 ≤64.5V，阴极接 24V_IN_RAW、阳极接 GND"
+          },
+          {
+            "id": "Q1",
+            "kind": "mosfet",
+            "requirement": "P 沟道 MOSFET，VDS ≥40V，反接保护，D=输入侧 / S=24V_IN，RDS(on) ≤15mΩ"
+          },
+          {
+            "id": "R1",
+            "kind": "resistor",
+            "requirement": "10kΩ ±1% 0603，Q1 栅源分压上臂（24V_IN→GATE）"
+          },
+          {
+            "id": "R2",
+            "kind": "resistor",
+            "requirement": "10kΩ ±1% 0603，Q1 栅极下拉（GATE→GND），30V 输入时 Vgs=−15V"
+          },
+          {
+            "id": "C1",
+            "kind": "capacitor",
+            "requirement": "4.7µF 100V 1210 X7R，24V_IN 输入储能去耦"
+          },
+          {
+            "id": "C2",
+            "kind": "capacitor",
+            "requirement": "4.7µF 100V 1210 X7R，24V_IN 输入储能去耦（第二颗）"
+          },
+          {
+            "id": "TP1",
+            "kind": "testpoint",
+            "requirement": "测试点，24V_IN"
+          },
+          {
+            "id": "C21",
+            "kind": "capacitor",
+            "requirement": "2.2µF 100V 1210 X7R，24V_IN 第三颗输入储能去耦（Yageo C577271）"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 3,
+          "min_effective_capacitance_f": 0.000003
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "Littelfuse 466 系列 + SMBJ40A + DMP4015SK3 典型应用：保险丝→TVS 对地→P-MOSFET 反接保护（栅极电阻分压）"
+          },
+          "requirements": [
+            {
+              "id": "IN.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J1",
+                "pin": "1"
+              },
+              "net": "24V_IN_TERM",
+              "requirement": "24V 端子 1 脚接输入"
+            },
+            {
+              "id": "IN.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "F1",
+                "pin": "1"
+              },
+              "net": "24V_IN_TERM",
+              "requirement": "保险丝一端接端子"
+            },
+            {
+              "id": "IN.R3",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "F1",
+                "pin": "2"
+              },
+              "net": "24V_IN_RAW",
+              "requirement": "保险丝另一端为 24V_IN_RAW"
+            },
+            {
+              "id": "IN.R4",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "D1",
+                "pin": "1"
+              },
+              "net": "24V_IN_RAW",
+              "requirement": "TVS 阴极接 24V_IN_RAW"
+            },
+            {
+              "id": "IN.R5",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "D1",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "TVS 阳极接 GND"
+            },
+            {
+              "id": "IN.R6",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "Q1",
+                "pin": "D"
+              },
+              "net": "24V_IN_RAW",
+              "requirement": "P-MOSFET 漏极接输入侧"
+            },
+            {
+              "id": "IN.R7",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "Q1",
+                "pin": "S"
+              },
+              "net": "24V_IN",
+              "requirement": "P-MOSFET 源极为 24V_IN 轨"
+            },
+            {
+              "id": "IN.R8",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "Q1",
+                "pin": "G"
+              },
+              "net": "24V_IN_GATE",
+              "requirement": "栅极接分压中点"
+            },
+            {
+              "id": "IN.R9",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R1",
+                "pin": "1"
+              },
+              "net": "24V_IN",
+              "requirement": "R1 上臂接 24V_IN"
+            },
+            {
+              "id": "IN.R10",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R1",
+                "pin": "2"
+              },
+              "net": "24V_IN_GATE",
+              "requirement": "R1 下臂接 GATE"
+            },
+            {
+              "id": "IN.R11",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R2",
+                "pin": "1"
+              },
+              "net": "24V_IN_GATE",
+              "requirement": "R2 接 GATE"
+            },
+            {
+              "id": "IN.R12",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R2",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "R2 另一端接 GND"
+            },
+            {
+              "id": "IN.R13",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C1",
+                "pin": "1"
+              },
+              "to": "24V_IN",
+              "min_capacitance_f": 0.0000022,
+              "requirement": "24V_IN 储能 ≥4.7µF"
+            },
+            {
+              "id": "IN.R14",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C2",
+                "pin": "1"
+              },
+              "to": "24V_IN",
+              "min_capacitance_f": 0.0000022,
+              "requirement": "24V_IN 储能 ≥4.7µF（第二颗）"
+            },
+            {
+              "id": "IN.R15",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "TP1",
+                "pin": "1"
+              },
+              "net": "24V_IN",
+              "requirement": "24V_IN 测试点"
+            },
+            {
+              "id": "IN.R16",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C21",
+                "pin": "1"
+              },
+              "to": "24V_IN",
+              "min_capacitance_f": 0.0000022,
+              "requirement": "24V_IN 储能 ≥2.2µF（第三颗，三颗并联满足 TPS54360B 8.2.2.6 的 3µF 有效容值）"
+            }
+          ]
+        }
+      },
+      "BUCK_5V": {
+        "version": "1.0",
+        "ports": {
+          "V24": "rail",
+          "V5": "rail",
+          "GND": "rail"
+        },
+        "parts": [
+          {
+            "id": "U1",
+            "kind": "ic",
+            "requirement": "TPS54360B 60V/3.5A 非同步降压（SOIC-8-EP，有 EN，需外部电感/续流二极管/补偿）"
+          },
+          {
+            "id": "L1",
+            "kind": "inductor",
+            "requirement": "10µH ±20% 功率电感，Isat ≥3A，Irms ≥2.5A"
+          },
+          {
+            "id": "D2",
+            "kind": "diode",
+            "requirement": "SS56 60V/5A 肖特基续流二极管（SMA），反向耐压 ≥60V"
+          },
+          {
+            "id": "C3",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，BOOT-SW 自举电容"
+          },
+          {
+            "id": "R3",
+            "kind": "resistor",
+            "requirement": "523kΩ ±1% 0603，EN/UVLO 分压上臂（24V_IN→EN）"
+          },
+          {
+            "id": "R4",
+            "kind": "resistor",
+            "requirement": "84.5kΩ ±1% 0603，EN/UVLO 分压下臂（EN→GND）"
+          },
+          {
+            "id": "R5",
+            "kind": "resistor",
+            "requirement": "162kΩ ±1% 0603，RT/CLK 定时电阻（约 600kHz）"
+          },
+          {
+            "id": "R6",
+            "kind": "resistor",
+            "requirement": "53.6kΩ ±1% 0603，FB 分压上臂（5V→FB）"
+          },
+          {
+            "id": "R7",
+            "kind": "resistor",
+            "requirement": "10.2kΩ ±1% 0603，FB 分压下臂（FB→GND）"
+          },
+          {
+            "id": "R8",
+            "kind": "resistor",
+            "requirement": "13.0kΩ ±1% 0603，COMP 补偿电阻"
+          },
+          {
+            "id": "C4",
+            "kind": "capacitor",
+            "requirement": "6.8nF/50V 0603 X7R，COMP 补偿电容"
+          },
+          {
+            "id": "C5",
+            "kind": "capacitor",
+            "requirement": "10µF/25V 0805 X5R，5V 输出储能"
+          },
+          {
+            "id": "C6",
+            "kind": "capacitor",
+            "requirement": "10µF/25V 0805 X5R，5V 输出储能（第二颗）"
+          },
+          {
+            "id": "C7",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，5V 高频去耦"
+          },
+          {
+            "id": "TP2",
+            "kind": "testpoint",
+            "requirement": "测试点，5V"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 3,
+          "min_effective_capacitance_f": 0.000003
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "TI TPS54360B SNVSB93 Figure 32（5V 输出设计例）：L=8.2µH 改用 10µH、R5/R6=53.6k/10.2k、R4=13.0k、C5=6.8nF、RT=162k、两路 2.2µF 输入改 2×4.7µF/100V"
+          },
+          "requirements": [
+            {
+              "id": "BK.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U1",
+                "pin": "VIN"
+              },
+              "net": "24V_IN",
+              "requirement": "buck 输入接 24V_IN"
+            },
+            {
+              "id": "BK.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U1",
+                "pin": "EN"
+              },
+              "net": "24V_IN_EN",
+              "requirement": "EN 经分压接 24V_IN 侧"
+            },
+            {
+              "id": "BK.R3",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U1",
+                "pin": "SW"
+              },
+              "net": "5V_SW",
+              "requirement": "SW 为开关节点"
+            },
+            {
+              "id": "BK.R4",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U1",
+                "pin": "BOOT"
+              },
+              "net": "5V_BOOT",
+              "requirement": "BOOT 接自举电容"
+            },
+            {
+              "id": "BK.R5",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U1",
+                "pin": "FB"
+              },
+              "net": "5V_FB",
+              "requirement": "FB 接反馈分压"
+            },
+            {
+              "id": "BK.R6",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U1",
+                "pin": "COMP"
+              },
+              "net": "5V_COMP",
+              "requirement": "COMP 接补偿网络"
+            },
+            {
+              "id": "BK.R7",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U1",
+                "pin": "RT/CLK"
+              },
+              "net": "5V_RT",
+              "requirement": "RT/CLK 接定时电阻"
+            },
+            {
+              "id": "BK.R8",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "L1",
+                "pin": "1"
+              },
+              "net": "5V_SW",
+              "requirement": "电感接 SW"
+            },
+            {
+              "id": "BK.R9",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "L1",
+                "pin": "2"
+              },
+              "net": "5V",
+              "requirement": "电感输出为 5V"
+            },
+            {
+              "id": "BK.R10",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "D2",
+                "pin": "1"
+              },
+              "net": "5V_SW",
+              "requirement": "续流二极管阴极接 SW"
+            },
+            {
+              "id": "BK.R11",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "D2",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "续流二极管阳极接 GND"
+            },
+            {
+              "id": "BK.R12",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R3",
+                "pin": "1"
+              },
+              "net": "24V_IN",
+              "requirement": "UVLO 上臂接 24V_IN"
+            },
+            {
+              "id": "BK.R13",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R3",
+                "pin": "2"
+              },
+              "net": "24V_IN_EN",
+              "requirement": "UVLO 中点接 EN"
+            },
+            {
+              "id": "BK.R14",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R4",
+                "pin": "1"
+              },
+              "net": "24V_IN_EN",
+              "requirement": "UVLO 下臂接 EN"
+            },
+            {
+              "id": "BK.R15",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R4",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "UVLO 下臂接 GND"
+            },
+            {
+              "id": "BK.R16",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R6",
+                "pin": "1"
+              },
+              "net": "5V",
+              "requirement": "FB 上臂接 5V"
+            },
+            {
+              "id": "BK.R17",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R6",
+                "pin": "2"
+              },
+              "net": "5V_FB",
+              "requirement": "FB 上臂接 FB"
+            },
+            {
+              "id": "BK.R18",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R7",
+                "pin": "1"
+              },
+              "net": "5V_FB",
+              "requirement": "FB 下臂接 FB"
+            },
+            {
+              "id": "BK.R19",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R7",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "FB 下臂接 GND"
+            },
+            {
+              "id": "BK.R20",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C5",
+                "pin": "1"
+              },
+              "to": "5V",
+              "min_capacitance_f": 0.00001,
+              "requirement": "5V 输出 ≥10µF"
+            },
+            {
+              "id": "BK.R21",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C6",
+                "pin": "1"
+              },
+              "to": "5V",
+              "min_capacitance_f": 0.00001,
+              "requirement": "5V 输出 ≥10µF（第二颗）"
+            },
+            {
+              "id": "BK.R22",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C7",
+                "pin": "1"
+              },
+              "to": "5V",
+              "min_capacitance_f": 1e-7,
+              "requirement": "5V 高频去耦 ≥0.1µF"
+            },
+            {
+              "id": "BK.R23",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "TP2",
+                "pin": "1"
+              },
+              "net": "5V",
+              "requirement": "5V 测试点"
+            }
+          ]
+        }
+      },
+      "REG_3V3": {
+        "version": "1.0",
+        "ports": {
+          "VIN": "rail",
+          "VOUT": "rail",
+          "GND": "rail"
+        },
+        "parts": [
+          {
+            "id": "U2",
+            "kind": "ic",
+            "requirement": "TLV75533 3.3V/0.5A LDO（SOT-23-5，有 EN，θJA EVM 100.8°C/W）"
+          },
+          {
+            "id": "C8",
+            "kind": "capacitor",
+            "requirement": "10µF/25V 0805 X5R，3V3 输出储能"
+          },
+          {
+            "id": "C9",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，3V3 高频去耦"
+          },
+          {
+            "id": "C10",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，3V3 高频去耦（第二颗）"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 3,
+          "min_effective_capacitance_f": 1e-7
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "TI TLV755P SBVS320D 典型应用：VIN 与 VOUT 各 1µF 以上陶瓷电容，EN 接 VIN"
+          },
+          "requirements": [
+            {
+              "id": "33.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U2",
+                "pin": "IN"
+              },
+              "net": "5V",
+              "requirement": "LDO 输入接 5V"
+            },
+            {
+              "id": "33.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U2",
+                "pin": "EN"
+              },
+              "net": "5V",
+              "requirement": "EN 接 5V（上电随 5V）"
+            },
+            {
+              "id": "33.R3",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U2",
+                "pin": "OUT"
+              },
+              "net": "3V3",
+              "requirement": "输出为 3V3"
+            },
+            {
+              "id": "33.R4",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C8",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 0.00001,
+              "requirement": "3V3 ≥10µF"
+            },
+            {
+              "id": "33.R5",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C9",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 1e-7,
+              "requirement": "3V3 高频去耦"
+            },
+            {
+              "id": "33.R6",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C10",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 1e-7,
+              "requirement": "3V3 高频去耦（第二颗）"
+            }
+          ]
+        }
+      },
+      "REG_1V8": {
+        "version": "1.0",
+        "ports": {
+          "VIN": "rail",
+          "VOUT": "rail",
+          "GND": "rail"
+        },
+        "parts": [
+          {
+            "id": "U3",
+            "kind": "ic",
+            "requirement": "TLV75518 1.8V/0.5A LDO（SOT-23-5，有 EN，θJA 231.1°C/W）"
+          },
+          {
+            "id": "C11",
+            "kind": "capacitor",
+            "requirement": "10µF/25V 0805 X5R，1V8 输出储能"
+          },
+          {
+            "id": "C12",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，1V8 高频去耦"
+          },
+          {
+            "id": "C13",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，1V8 高频去耦（第二颗）"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 3,
+          "min_effective_capacitance_f": 1e-7
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "TI TLV755P SBVS320D 典型应用：VIN/VOUT 陶瓷电容，EN 接 VIN"
+          },
+          "requirements": [
+            {
+              "id": "18.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U3",
+                "pin": "IN"
+              },
+              "net": "3V3",
+              "requirement": "LDO 输入接 3V3"
+            },
+            {
+              "id": "18.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U3",
+                "pin": "EN"
+              },
+              "net": "3V3",
+              "requirement": "EN 接 3V3"
+            },
+            {
+              "id": "18.R3",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U3",
+                "pin": "OUT"
+              },
+              "net": "1V8",
+              "requirement": "输出为 1V8"
+            },
+            {
+              "id": "18.R4",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C11",
+                "pin": "1"
+              },
+              "to": "1V8",
+              "min_capacitance_f": 0.00001,
+              "requirement": "1V8 ≥10µF"
+            },
+            {
+              "id": "18.R5",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C12",
+                "pin": "1"
+              },
+              "to": "1V8",
+              "min_capacitance_f": 1e-7,
+              "requirement": "1V8 高频去耦"
+            },
+            {
+              "id": "18.R6",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C13",
+                "pin": "1"
+              },
+              "to": "1V8",
+              "min_capacitance_f": 1e-7,
+              "requirement": "1V8 高频去耦（第二颗）"
+            }
+          ]
+        }
+      },
+      "MCU": {
+        "version": "1.0",
+        "ports": {
+          "V3": "rail",
+          "GND": "rail",
+          "SWDIO": "signal",
+          "SWCLK": "signal"
+        },
+        "parts": [
+          {
+            "id": "U4",
+            "kind": "ic",
+            "requirement": "STM32G030F6P6 Cortex-M0+ 32KB Flash TSSOP-20（0.65mm 间距），USART2 + SWD"
+          },
+          {
+            "id": "C14",
+            "kind": "capacitor",
+            "requirement": "10µF/25V 0805 X5R，VDD 储能"
+          },
+          {
+            "id": "C15",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，VDD 去耦"
+          },
+          {
+            "id": "C16",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，VDDA 去耦"
+          },
+          {
+            "id": "R9",
+            "kind": "resistor",
+            "requirement": "10kΩ ±1% 0603，BOOT0/PA14 下拉保证从 Flash 启动"
+          },
+          {
+            "id": "C17",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，NRST 复位滤波"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 3,
+          "min_effective_capacitance_f": 1e-7
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "ST DS12991 Rev 6 典型连接：VDD/VDDA 100nF+4.7µF 去耦、NRST 100nF、BOOT0 10k 下拉、SWD 引出"
+          },
+          "requirements": [
+            {
+              "id": "MC.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U4",
+                "pin": "VDD/VDDA"
+              },
+              "net": "3V3",
+              "requirement": "VDD/VDDA 接 3V3"
+            },
+            {
+              "id": "MC.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U4",
+                "pin": "NRST"
+              },
+              "net": "3V3_NRST",
+              "requirement": "NRST 接复位滤波"
+            },
+            {
+              "id": "MC.R3",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C17",
+                "pin": "1"
+              },
+              "to": "3V3_NRST",
+              "min_capacitance_f": 1e-7,
+              "requirement": "NRST 对地 100nF"
+            },
+            {
+              "id": "MC.R4",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U4",
+                "pin": "PA13"
+              },
+              "net": "3V3_SWDIO",
+              "requirement": "PA13 = SWDIO"
+            },
+            {
+              "id": "MC.R5",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U4",
+                "pin": "PA15/PA14-BOOT0"
+              },
+              "net": "3V3_SWCLK",
+              "requirement": "PA14/BOOT0 = SWCLK 兼 BOOT0"
+            },
+            {
+              "id": "MC.R6",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R9",
+                "pin": "1"
+              },
+              "net": "3V3_SWCLK",
+              "requirement": "BOOT0 下拉接 PA14"
+            },
+            {
+              "id": "MC.R7",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R9",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "BOOT0 下拉另一端接 GND"
+            },
+            {
+              "id": "MC.R8",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C14",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 0.00001,
+              "requirement": "VDD 储能 ≥10µF"
+            },
+            {
+              "id": "MC.R9",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C15",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 1e-7,
+              "requirement": "VDD 去耦 ≥100nF"
+            },
+            {
+              "id": "MC.R10",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C16",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 1e-7,
+              "requirement": "VDDA 去耦 ≥100nF"
+            }
+          ]
+        }
+      },
+      "RS485": {
+        "version": "1.0",
+        "ports": {
+          "V3": "rail",
+          "TX": "signal",
+          "RX": "signal",
+          "DE": "signal",
+          "A": "signal",
+          "B": "signal",
+          "GND": "rail"
+        },
+        "parts": [
+          {
+            "id": "U5",
+            "kind": "ic",
+            "requirement": "SP3485EN 3.3V 半双工 RS-485 收发器（SOIC-8，10Mbps）"
+          },
+          {
+            "id": "C18",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，收发器 VCC 去耦"
+          },
+          {
+            "id": "R10",
+            "kind": "resistor",
+            "requirement": "120Ω ±1% 0603，A-B 终端电阻"
+          },
+          {
+            "id": "R11",
+            "kind": "resistor",
+            "requirement": "10kΩ ±1% 0603，DE/RE# 下拉（默认接收）"
+          },
+          {
+            "id": "J2",
+            "kind": "connector",
+            "requirement": "2.54mm 1×4 排针，RS-485 A/B/GND"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 1,
+          "min_effective_capacitance_f": 1e-7
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "Sipex SP3485 典型应用：VCC 0.1µF 去耦、A/B 120Ω 终端、DE/RE# 并联控制"
+          },
+          "requirements": [
+            {
+              "id": "48.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U5",
+                "pin": "VCC"
+              },
+              "net": "3V3",
+              "requirement": "VCC 接 3V3"
+            },
+            {
+              "id": "48.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U5",
+                "pin": "DI"
+              },
+              "net": "3V3_UART_TX",
+              "requirement": "DI 接 MCU TX"
+            },
+            {
+              "id": "48.R3",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U5",
+                "pin": "RO"
+              },
+              "net": "3V3_UART_RX",
+              "requirement": "RO 接 MCU RX"
+            },
+            {
+              "id": "48.R4",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U5",
+                "pin": "DE"
+              },
+              "net": "3V3_RS485_DE",
+              "requirement": "DE 接方向控制"
+            },
+            {
+              "id": "48.R5",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U5",
+                "pin": "RE#"
+              },
+              "net": "3V3_RS485_DE",
+              "requirement": "RE# 与 DE 并联"
+            },
+            {
+              "id": "48.R6",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U5",
+                "pin": "A"
+              },
+              "net": "3V3_RS485_A",
+              "requirement": "A 出总线"
+            },
+            {
+              "id": "48.R7",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U5",
+                "pin": "B"
+              },
+              "net": "3V3_RS485_B",
+              "requirement": "B 出总线"
+            },
+            {
+              "id": "48.R8",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R10",
+                "pin": "1"
+              },
+              "net": "3V3_RS485_A",
+              "requirement": "终端电阻接 A"
+            },
+            {
+              "id": "48.R9",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R10",
+                "pin": "2"
+              },
+              "net": "3V3_RS485_B",
+              "requirement": "终端电阻接 B"
+            },
+            {
+              "id": "48.R10",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J2",
+                "pin": "1"
+              },
+              "net": "3V3_RS485_A",
+              "requirement": "端子 A"
+            },
+            {
+              "id": "48.R11",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J2",
+                "pin": "2"
+              },
+              "net": "3V3_RS485_B",
+              "requirement": "端子 B"
+            },
+            {
+              "id": "48.R12",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R11",
+                "pin": "1"
+              },
+              "net": "3V3_RS485_DE",
+              "requirement": "DE 下拉"
+            },
+            {
+              "id": "48.R13",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R11",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "DE 下拉到 GND"
+            },
+            {
+              "id": "48.R14",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C18",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 1e-7,
+              "requirement": "VCC 去耦 ≥100nF"
+            }
+          ]
+        }
+      },
+      "CAN": {
+        "version": "1.0",
+        "ports": {
+          "V3": "rail",
+          "TX": "signal",
+          "RX": "signal",
+          "CANH": "signal",
+          "CANL": "signal",
+          "GND": "rail"
+        },
+        "parts": [
+          {
+            "id": "U6",
+            "kind": "ic",
+            "requirement": "SN65HVD230 3.3V CAN 收发器（SOIC-8，1Mbps，Rs 斜率控制）"
+          },
+          {
+            "id": "C19",
+            "kind": "capacitor",
+            "requirement": "100nF/50V 0603 X7R，收发器 VCC 去耦"
+          },
+          {
+            "id": "R12",
+            "kind": "resistor",
+            "requirement": "120Ω ±1% 0603，CANH-CANL 终端电阻"
+          },
+          {
+            "id": "R13",
+            "kind": "resistor",
+            "requirement": "10kΩ ±1% 0603，Rs 斜率控制电阻到 GND"
+          },
+          {
+            "id": "J3",
+            "kind": "connector",
+            "requirement": "2.54mm 1×4 排针，CANH/CANL/GND"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 1,
+          "min_effective_capacitance_f": 1e-7
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "TI SN65HVD230 SLOS346O 典型应用：VCC 100nF 去耦、CANH/CANL 120Ω 终端、Rs 斜率控制"
+          },
+          "requirements": [
+            {
+              "id": "CN.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U6",
+                "pin": "VCC"
+              },
+              "net": "3V3",
+              "requirement": "VCC 接 3V3"
+            },
+            {
+              "id": "CN.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U6",
+                "pin": "D"
+              },
+              "net": "3V3_CAN_TX",
+              "requirement": "D 接 MCU TXD"
+            },
+            {
+              "id": "CN.R3",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U6",
+                "pin": "R"
+              },
+              "net": "3V3_CAN_RX",
+              "requirement": "R 接 MCU RXD"
+            },
+            {
+              "id": "CN.R4",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U6",
+                "pin": "CANH"
+              },
+              "net": "3V3_CANH",
+              "requirement": "CANH 出总线"
+            },
+            {
+              "id": "CN.R5",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U6",
+                "pin": "CANL"
+              },
+              "net": "3V3_CANL",
+              "requirement": "CANL 出总线"
+            },
+            {
+              "id": "CN.R6",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "U6",
+                "pin": "RS"
+              },
+              "net": "3V3_CAN_RS",
+              "requirement": "Rs 接斜率控制"
+            },
+            {
+              "id": "CN.R7",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R12",
+                "pin": "1"
+              },
+              "net": "3V3_CANH",
+              "requirement": "终端电阻接 CANH"
+            },
+            {
+              "id": "CN.R8",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R12",
+                "pin": "2"
+              },
+              "net": "3V3_CANL",
+              "requirement": "终端电阻接 CANL"
+            },
+            {
+              "id": "CN.R9",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J3",
+                "pin": "1"
+              },
+              "net": "3V3_CANH",
+              "requirement": "端子 CANH"
+            },
+            {
+              "id": "CN.R10",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J3",
+                "pin": "2"
+              },
+              "net": "3V3_CANL",
+              "requirement": "端子 CANL"
+            },
+            {
+              "id": "CN.R11",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R13",
+                "pin": "1"
+              },
+              "net": "3V3_CAN_RS",
+              "requirement": "Rs 电阻"
+            },
+            {
+              "id": "CN.R12",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "R13",
+                "pin": "2"
+              },
+              "net": "GND",
+              "requirement": "Rs 电阻到 GND"
+            },
+            {
+              "id": "CN.R13",
+              "type": "decoupling",
+              "endpoint": {
+                "part": "C19",
+                "pin": "1"
+              },
+              "to": "3V3",
+              "min_capacitance_f": 1e-7,
+              "requirement": "VCC 去耦 ≥100nF"
+            }
+          ]
+        }
+      },
+      "CONN": {
+        "version": "1.0",
+        "ports": {
+          "V3": "rail",
+          "SWDIO": "signal",
+          "SWCLK": "signal",
+          "GND": "rail",
+          "V1V8": "rail"
+        },
+        "parts": [
+          {
+            "id": "J4",
+            "kind": "connector",
+            "requirement": "2.54mm 1×4 排针，SWD 调试口"
+          },
+          {
+            "id": "TP3",
+            "kind": "testpoint",
+            "requirement": "测试点，3V3"
+          },
+          {
+            "id": "TP4",
+            "kind": "testpoint",
+            "requirement": "测试点，1V8"
+          }
+        ],
+        "decoupling": {
+          "min_capacitors": 0,
+          "min_effective_capacitance_f": 0
+        },
+        "typical_application": {
+          "source": {
+            "type": "datasheet",
+            "doc": "ST SWD 调试口典型连接：3V3/SWDIO/SWCLK/GND"
+          },
+          "requirements": [
+            {
+              "id": "CO.R1",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J4",
+                "pin": "1"
+              },
+              "net": "3V3",
+              "requirement": "调试口 3V3"
+            },
+            {
+              "id": "CO.R2",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J4",
+                "pin": "2"
+              },
+              "net": "3V3_SWDIO",
+              "requirement": "调试口 SWDIO"
+            },
+            {
+              "id": "CO.R3",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J4",
+                "pin": "3"
+              },
+              "net": "3V3_SWCLK",
+              "requirement": "调试口 SWCLK"
+            },
+            {
+              "id": "CO.R4",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "J4",
+                "pin": "4"
+              },
+              "net": "GND",
+              "requirement": "调试口 GND"
+            },
+            {
+              "id": "CO.R5",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "TP3",
+                "pin": "1"
+              },
+              "net": "3V3",
+              "requirement": "3V3 测试点"
+            },
+            {
+              "id": "CO.R6",
+              "type": "pin_in_net",
+              "endpoint": {
+                "part": "TP4",
+                "pin": "1"
+              },
+              "net": "1V8",
+              "requirement": "1V8 测试点"
+            }
+          ]
+        }
+      }
+    },
+    "instances": [
+      {
+        "id": "IN1",
+        "block": "INPUT",
+        "desig": "IN1",
+        "slots": {
+          "J1": "J1",
+          "F1": "F1",
+          "D1": "D1",
+          "Q1": "Q1",
+          "R1": "R1",
+          "R2": "R2",
+          "C1": "C1",
+          "C2": "C2",
+          "TP1": "TP1",
+          "C21": "C21"
+        },
+        "port_map": {
+          "V24_TERM": "24V_IN_TERM",
+          "V24": "24V_IN",
+          "GND": "GND"
+        }
+      },
+      {
+        "id": "BUCK5V",
+        "block": "BUCK_5V",
+        "desig": "BUCK5V",
+        "slots": {
+          "U1": "U1",
+          "L1": "L1",
+          "D2": "D2",
+          "C3": "C3",
+          "R3": "R3",
+          "R4": "R4",
+          "R5": "R5",
+          "R6": "R6",
+          "R7": "R7",
+          "R8": "R8",
+          "C4": "C4",
+          "C5": "C5",
+          "C6": "C6",
+          "C7": "C7",
+          "TP2": "TP2"
+        },
+        "port_map": {
+          "V24": "24V_IN",
+          "V5": "5V",
+          "GND": "GND"
+        }
+      },
+      {
+        "id": "PWR3V3",
+        "block": "REG_3V3",
+        "desig": "PWR3V3",
+        "slots": {
+          "U2": "U2",
+          "C8": "C8",
+          "C9": "C9",
+          "C10": "C10"
+        },
+        "port_map": {
+          "VIN": "5V",
+          "VOUT": "3V3",
+          "GND": "GND"
+        }
+      },
+      {
+        "id": "PWR1V8",
+        "block": "REG_1V8",
+        "desig": "PWR1V8",
+        "slots": {
+          "U3": "U3",
+          "C11": "C11",
+          "C12": "C12",
+          "C13": "C13"
+        },
+        "port_map": {
+          "VIN": "3V3",
+          "VOUT": "1V8",
+          "GND": "GND"
+        }
+      },
+      {
+        "id": "MCU1",
+        "block": "MCU",
+        "desig": "MCU1",
+        "slots": {
+          "U4": "U4",
+          "C14": "C14",
+          "C15": "C15",
+          "C16": "C16",
+          "R9": "R9",
+          "C17": "C17"
+        },
+        "port_map": {
+          "V3": "3V3",
+          "GND": "GND",
+          "SWDIO": "3V3_SWDIO",
+          "SWCLK": "3V3_SWCLK"
+        }
+      },
+      {
+        "id": "RS485_1",
+        "block": "RS485",
+        "desig": "RS485_1",
+        "slots": {
+          "U5": "U5",
+          "C18": "C18",
+          "R10": "R10",
+          "R11": "R11",
+          "J2": "J2"
+        },
+        "port_map": {
+          "V3": "3V3",
+          "TX": "3V3_UART_TX",
+          "RX": "3V3_UART_RX",
+          "DE": "3V3_RS485_DE",
+          "A": "3V3_RS485_A",
+          "B": "3V3_RS485_B",
+          "GND": "GND"
+        }
+      },
+      {
+        "id": "CAN1",
+        "block": "CAN",
+        "desig": "CAN1",
+        "slots": {
+          "U6": "U6",
+          "C19": "C19",
+          "R12": "R12",
+          "R13": "R13",
+          "J3": "J3"
+        },
+        "port_map": {
+          "V3": "3V3",
+          "TX": "3V3_CAN_TX",
+          "RX": "3V3_CAN_RX",
+          "CANH": "3V3_CANH",
+          "CANL": "3V3_CANL",
+          "GND": "GND"
+        }
+      },
+      {
+        "id": "CONN1",
+        "block": "CONN",
+        "desig": "CONN1",
+        "slots": {
+          "J4": "J4",
+          "TP3": "TP3",
+          "TP4": "TP4"
+        },
+        "port_map": {
+          "V3": "3V3",
+          "SWDIO": "3V3_SWDIO",
+          "SWCLK": "3V3_SWCLK",
+          "GND": "GND",
+          "V1V8": "1V8"
+        }
+      }
+    ]
+  },
+  "parts": [
+    {
+      "desig": "J1",
+      "sheet": "input-power",
+      "requirement": "24V 输入螺钉式接线端子 2P/5.08mm，额定 ≥24A/250V",
+      "part_number_source": "library",
+      "part_number": "KF128-5.08-2P-AA",
+      "lcsc": "C474952",
+      "footprint": "TERM-5.08-2P",
+      "params": {
+        "current_rating": {
+          "value": 24,
+          "unit": "A",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C474952",
+            "page": 1,
+            "table": "Current Rating",
+            "excerpt": "24A"
+          },
+          "snapshot": "parts/C474952"
+        },
+        "voltage_rating": {
+          "value": 250,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C474952",
+            "page": 1,
+            "table": "Voltage Rating (Max)",
+            "excerpt": "250V"
+          },
+          "snapshot": "parts/C474952"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "TERM-5.08-2P"
+        },
+        "2": {
+          "number": "2",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "TERM-5.08-2P"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "螺钉式接线端子为机械/连接件，手册为图形页无文本、无绝对最大额定表；按立创属性 250V/24A 校核，24V 工作远低于额定",
+        "evidence": "data/datasheets/C474952.pdf 为图形页（无文本层）；data/parts/C474952.json parameters: voltage_rating_max=250V、current_rating=24A"
+      }
+    },
+    {
+      "desig": "F1",
+      "sheet": "input-power",
+      "requirement": "一次性贴片保险丝 1206，1A/63V",
+      "part_number_source": "library",
+      "part_number": "0466001.NRHF",
+      "lcsc": "C151135",
+      "footprint": "F1206",
+      "params": {
+        "current_rating": {
+          "value": 1,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Littelfuse 466 Series（data/datasheets/C151135.pdf）",
+            "page": 1,
+            "table": "Electrical Specifications by Item",
+            "excerpt": "1.00 001. 63"
+          },
+          "snapshot": "parts/C151135"
+        },
+        "voltage_rating": {
+          "value": 63,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Littelfuse 466 Series（C151135.pdf）",
+            "page": 1,
+            "table": "Max Voltage Rating",
+            "excerpt": "1.00 001. 63"
+          },
+          "snapshot": "parts/C151135"
+        },
+        "melting_i2t": {
+          "value": 0.0423,
+          "unit": "A²s",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Littelfuse 466 Series（C151135.pdf）",
+            "page": 1,
+            "table": "Nominal Melting I2t",
+            "excerpt": "0.075 0.0423 79.97 0.0800"
+          },
+          "snapshot": "parts/C151135"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "F1206"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "F1206"
+        }
+      }
+    },
+    {
+      "desig": "D1",
+      "sheet": "input-power",
+      "requirement": "单向 TVS SMBJ40A，VRWM 40V，钳位 ≤64.5V",
+      "part_number_source": "library",
+      "part_number": "SMBJ40A",
+      "lcsc": "C114003",
+      "footprint": "SMB",
+      "params": {
+        "voltage_rating": {
+          "value": 40,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Vishay SMBJ（C114003.pdf）",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "SMBJ40A Reverse Stand-off Voltage 40V"
+          },
+          "snapshot": "parts/C114003"
+        },
+        "clamping_voltage": {
+          "value": 64.5,
+          "unit": "V",
+          "condition": "@IPP 9.3A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Vishay SMBJ（C114003.pdf）",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "SMBJ40A Clamping Voltage 64.5V @ 9.3A"
+          },
+          "snapshot": "parts/C114003"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SMB"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SMB"
+        }
+      }
+    },
+    {
+      "desig": "Q1",
+      "sheet": "input-power",
+      "requirement": "P 沟道 MOSFET VDS ≥40V，TO-252，反接保护",
+      "part_number_source": "library",
+      "part_number": "DMP4015SK3-13",
+      "lcsc": "C513222",
+      "footprint": "TO-252",
+      "params": {
+        "vds_abs_max": {
+          "value": 40,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Diodes DMP4015SK3（C513222.pdf）",
+            "page": 2,
+            "table": "Maximum Ratings",
+            "excerpt": "Drain-Source Voltage VDSS -40 V"
+          },
+          "snapshot": "parts/C513222"
+        },
+        "rds_on": {
+          "value": 0.011,
+          "unit": "Ω",
+          "condition": "VGS=-10V,ID=-9.8A,max",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Diodes DMP4015SK3（C513222.pdf）",
+            "page": 2,
+            "table": "ON CHARACTERISTICS",
+            "excerpt": "RDS(ON) 7 11 mΩ VGS = -10V, ID = -9.8A"
+          },
+          "snapshot": "parts/C513222"
+        }
+      },
+      "pins": {
+        "D": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Diodes DMP4015SK3（C513222.pdf）",
+            "page": 1,
+            "table": "Pin-Out（TO252）",
+            "excerpt": "Top View G S D；Package: TO252 (DPAK)"
+          },
+          "snapshot": "parts/C513222"
+        },
+        "G": {
+          "number": "1",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Diodes DMP4015SK3（C513222.pdf）",
+            "page": 1,
+            "table": "Pin-Out（TO252）",
+            "excerpt": "Top View G S D；Package: TO252 (DPAK)"
+          },
+          "snapshot": "parts/C513222"
+        },
+        "S": {
+          "number": "3",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Diodes DMP4015SK3（C513222.pdf）",
+            "page": 1,
+            "table": "Pin-Out（TO252）",
+            "excerpt": "Top View G S D；Package: TO252 (DPAK)"
+          },
+          "snapshot": "parts/C513222"
+        }
+      }
+    },
+    {
+      "desig": "R1",
+      "sheet": "input-power",
+      "requirement": "10kΩ ±1% 0603，Q1 栅源分压",
+      "part_number_source": "library",
+      "part_number": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 10000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "10kΩ"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "75V"
+          },
+          "snapshot": "parts/C25804"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R2",
+      "sheet": "input-power",
+      "requirement": "10kΩ ±1% 0603，Q1 栅极下拉",
+      "part_number_source": "library",
+      "part_number": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 10000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "10kΩ"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C25804"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "C1",
+      "sheet": "input-power",
+      "requirement": "2.2µF 100V 1210 X7R，24V_IN 输入储能（Yageo，K-SIM 有官方 DC-Bias 曲线）",
+      "part_number_source": "library",
+      "part_number": "CC1210KKX7R0BB225",
+      "lcsc": "C577271",
+      "footprint": "C1210",
+      "params": {
+        "capacitance": {
+          "value": 0.0000022,
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+            "page": 1,
+            "table": "Capacitance",
+            "excerpt": "2.2uF"
+          },
+          "snapshot": "parts/C577271"
+        },
+        "voltage_rating": {
+          "value": 100,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "100V"
+          },
+          "snapshot": "parts/C577271"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C1210"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C1210"
+        }
+      }
+    },
+    {
+      "desig": "C2",
+      "sheet": "input-power",
+      "requirement": "2.2µF 100V 1210 X7R，24V_IN 输入储能（第二颗，Yageo，K-SIM 有官方 DC-Bias 曲线）",
+      "part_number_source": "library",
+      "part_number": "CC1210KKX7R0BB225",
+      "lcsc": "C577271",
+      "footprint": "C1210",
+      "params": {
+        "capacitance": {
+          "value": 0.0000022,
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+            "page": 1,
+            "table": "Capacitance",
+            "excerpt": "2.2uF"
+          },
+          "snapshot": "parts/C577271"
+        },
+        "voltage_rating": {
+          "value": 100,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "100V"
+          },
+          "snapshot": "parts/C577271"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C1210"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C1210"
+        }
+      }
+    },
+    {
+      "desig": "TP1",
+      "sheet": "input-power",
+      "requirement": "测试点/测试环，24V_IN",
+      "part_number_source": "library",
+      "part_number": "5001",
+      "lcsc": "C238122",
+      "footprint": "TP-1.0MM",
+      "params": {
+        "mounting_hole_diameter": {
+          "value": 1,
+          "unit": "mm",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C238122",
+            "page": 1,
+            "table": "尺寸",
+            "excerpt": "5001 测试环"
+          },
+          "snapshot": "parts/C238122"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "test_point",
+          "source": "footprint",
+          "footprint": "TP-1.0MM"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "测试点为机械测试环，无电气绝对最大额定；只承受所在电源轨电压（24V_IN ≤30V），测试环金属件额定远高于此",
+        "evidence": "data/parts/C238122.json 无电压额定参数（立创库仅尺寸/材质/颜色）"
+      }
+    },
+    {
+      "desig": "U1",
+      "sheet": "input-power",
+      "requirement": "TPS54360B 60V/3.5A 非同步降压（SOIC-8-EP）",
+      "part_number_source": "library",
+      "part_number": "TPS54360BDDAR",
+      "lcsc": "C524806",
+      "footprint": "SOIC-8-EP",
+      "params": {
+        "vin_abs_max": {
+          "value": 65,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B SNVSB93（C524806.pdf）",
+            "page": 4,
+            "table": "6.1 Absolute Maximum Ratings",
+            "excerpt": "VIN –0.3 65"
+          },
+          "snapshot": "parts/C524806"
+        },
+        "iout_max": {
+          "value": 3.5,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B SNVSB93（C524806.pdf）",
+            "page": 1,
+            "table": "1 Features",
+            "excerpt": "3.5-A Continuous Current, 4.5-A Minimum Peak"
+          },
+          "snapshot": "parts/C524806"
+        },
+        "theta_ja": {
+          "value": 42,
+          "unit": "°C/W",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B SNVSB93（C524806.pdf）",
+            "page": 4,
+            "table": "6.4 Thermal Information",
+            "excerpt": "Junction-to-ambient thermal resistance 42"
+          },
+          "snapshot": "parts/C524806"
+        },
+        "tj_max": {
+          "value": 150,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B SNVSB93（C524806.pdf）",
+            "page": 4,
+            "table": "6.1 Absolute Maximum Ratings",
+            "excerpt": "Operating junction temperature –40 150"
+          },
+          "snapshot": "parts/C524806"
+        },
+        "vout": {
+          "value": 0.8,
+          "unit": "V",
+          "condition": "内部基准 VREF",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B SNVSB93（C524806.pdf）",
+            "page": 1,
+            "table": "1 Features",
+            "excerpt": "0.8 V 1% Internal Voltage Reference"
+          },
+          "snapshot": "parts/C524806"
+        }
+      },
+      "pins": {
+        "BOOT": {
+          "number": "1",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "BOOT 1 O A bootstrap capacitor is required between BOOT and SW."
+          },
+          "snapshot": "parts/C524806"
+        },
+        "VIN": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "VIN 2 I Input supply voltage with 4.5 V to 60 V operating range."
+          },
+          "snapshot": "parts/C524806"
+        },
+        "EN": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "Pull below 1.2 V to disable. Float to enable."
+          },
+          "snapshot": "parts/C524806"
+        },
+        "RT/CLK": {
+          "number": "4",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "RT/CLK 4 I Resistor Timing and External Clock."
+          },
+          "snapshot": "parts/C524806"
+        },
+        "FB": {
+          "number": "5",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "FB 5 I Inverting input of the transconductance (gm) error amplifier."
+          },
+          "snapshot": "parts/C524806"
+        },
+        "COMP": {
+          "number": "6",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "COMP 6 O Error amplifier output and input to the output switch current (PWM) comparator."
+          },
+          "snapshot": "parts/C524806"
+        },
+        "GND": {
+          "number": "7",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "GND 7 – Ground"
+          },
+          "snapshot": "parts/C524806"
+        },
+        "SW": {
+          "number": "8",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "SW 8 I The source of the internal high-side power MOSFET and switching node of the converter."
+          },
+          "snapshot": "parts/C524806"
+        },
+        "PAD": {
+          "number": "9",
+          "kind": "passive",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TPS54360B（C524806.pdf）",
+            "page": 3,
+            "table": "5 Pin Configuration and Functions",
+            "excerpt": "Thermal Pad 9 – GND pin must be electrically connected to the exposed pad"
+          },
+          "snapshot": "parts/C524806"
+        }
+      }
+    },
+    {
+      "desig": "L1",
+      "sheet": "input-power",
+      "requirement": "10µH ±20% 功率电感 6×6mm，Isat ≥3A",
+      "part_number_source": "library",
+      "part_number": "SRN6045-100M",
+      "lcsc": "C476261",
+      "footprint": "IND-6X6",
+      "params": {
+        "inductance": {
+          "value": 0.00001,
+          "unit": "H",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Bourns SRN6045（C476261.pdf）",
+            "page": 1,
+            "table": "Electrical Specifications",
+            "excerpt": "SRN6045-100M 10 20 17 2.52 15 0.0586 2.5 3.0"
+          },
+          "snapshot": "parts/C476261"
+        },
+        "current_rating": {
+          "value": 2.5,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Bourns SRN6045（C476261.pdf）",
+            "page": 1,
+            "table": "Irms",
+            "excerpt": "SRN6045-100M Irms 2.5 A"
+          },
+          "snapshot": "parts/C476261"
+        },
+        "current_saturation": {
+          "value": 3,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Bourns SRN6045（C476261.pdf）",
+            "page": 1,
+            "table": "Isat",
+            "excerpt": "SRN6045-100M Isat 3.0 A"
+          },
+          "snapshot": "parts/C476261"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "IND-6X6"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "IND-6X6"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "功率电感无绝对最大电压额定概念；线圈绝缘/漆包线耐压远高于 5V 输出与 30V 开关节点电压",
+        "evidence": "data/datasheets/C476261.pdf p1 电气规格只有 L/DCR/Irms/Isat，无电压额定项"
+      }
+    },
+    {
+      "desig": "D2",
+      "sheet": "input-power",
+      "requirement": "SS56 肖特基二极管 60V/5A（SMA），续流",
+      "part_number_source": "library",
+      "part_number": "SS56",
+      "lcsc": "C65009",
+      "footprint": "SMA",
+      "params": {
+        "voltage_rating": {
+          "value": 60,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "MDD SS56（C65009.pdf）",
+            "page": 1,
+            "table": "Maximum Ratings — VRRM",
+            "excerpt": "Maximum repetitive peak reverse voltage VRRM 20 30 40 50 60"
+          },
+          "snapshot": "parts/C65009"
+        },
+        "current_rating": {
+          "value": 5,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "MDD SS56（C65009.pdf）",
+            "page": 1,
+            "table": "Forward Current",
+            "excerpt": "Forward Current - 5.0 Ampere"
+          },
+          "snapshot": "parts/C65009"
+        },
+        "vf": {
+          "value": 0.7,
+          "unit": "V",
+          "condition": "@5A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "MDD SS56（C65009.pdf）",
+            "page": 1,
+            "table": "VF",
+            "excerpt": "VF 0.55 0.70 0.85"
+          },
+          "snapshot": "parts/C65009"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SMA"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SMA"
+        }
+      }
+    },
+    {
+      "desig": "C3",
+      "sheet": "input-power",
+      "requirement": "100nF 50V 0603 X7R，BOOT-SW 自举",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "R3",
+      "sheet": "input-power",
+      "requirement": "523kΩ ±1% 0603，EN/UVLO 分压上臂",
+      "part_number_source": "library",
+      "part_number": "0603WAF5233T5E",
+      "lcsc": "C23076",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 523000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C23076",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "523kΩ"
+          },
+          "snapshot": "parts/C23076"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C23076",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C23076"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C23076.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C23076"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R4",
+      "sheet": "input-power",
+      "requirement": "84.5kΩ ±1% 0603，EN/UVLO 分压下臂",
+      "part_number_source": "library",
+      "part_number": "0603WAF8452T5E",
+      "lcsc": "C23118",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 84500,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C23118",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "84.5kΩ"
+          },
+          "snapshot": "parts/C23118"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C23118",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C23118"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C23118.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C23118"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R5",
+      "sheet": "input-power",
+      "requirement": "162kΩ ±1% 0603，RT/CLK 定时（600kHz）",
+      "part_number_source": "library",
+      "part_number": "0603WAF1623T5E",
+      "lcsc": "C22815",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 162000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22815",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "162kΩ"
+          },
+          "snapshot": "parts/C22815"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22815",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C22815"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C22815.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C22815"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R6",
+      "sheet": "input-power",
+      "requirement": "53.6kΩ ±1% 0603，FB 分压上臂",
+      "part_number_source": "library",
+      "part_number": "0603WAF5362T5E",
+      "lcsc": "C23074",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 53600,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C23074",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "53.6kΩ"
+          },
+          "snapshot": "parts/C23074"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C23074",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C23074"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C23074.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C23074"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R7",
+      "sheet": "input-power",
+      "requirement": "10.2kΩ ±1% 0603，FB 分压下臂",
+      "part_number_source": "library",
+      "part_number": "0603WAF1022T5E",
+      "lcsc": "C22772",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 10200,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22772",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "10.2kΩ"
+          },
+          "snapshot": "parts/C22772"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22772",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C22772"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C22772.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C22772"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R8",
+      "sheet": "input-power",
+      "requirement": "13.0kΩ ±1% 0603，COMP 补偿",
+      "part_number_source": "library",
+      "part_number": "0603WAF1302T5E",
+      "lcsc": "C22797",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 13000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22797",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "13kΩ"
+          },
+          "snapshot": "parts/C22797"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22797",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C22797"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C22797.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C22797"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "C4",
+      "sheet": "input-power",
+      "requirement": "6.8nF 50V 0603 X7R，COMP 补偿",
+      "part_number_source": "library",
+      "part_number": "0603B682K500NT",
+      "lcsc": "C1631",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 6.8e-9,
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C1631",
+            "page": 1,
+            "table": "Capacitance",
+            "excerpt": "6.8nF"
+          },
+          "snapshot": "parts/C1631"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C1631",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "50V"
+          },
+          "snapshot": "parts/C1631"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "C5",
+      "sheet": "input-power",
+      "requirement": "10µF 25V 0805 X5R，5V 输出储能",
+      "part_number_source": "library",
+      "part_number": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "footprint": "C0805",
+      "params": {
+        "capacitance": {
+          "value": 0.00001,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Product Lineup",
+            "excerpt": "CL21A106KAYNNN 10 ㎌ 25 10% 1.45"
+          },
+          "snapshot": "parts/C15850"
+        },
+        "voltage_rating": {
+          "value": 25,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Rated Voltage",
+            "excerpt": "CL21A106KAYNNN 额定电压 25"
+          },
+          "snapshot": "parts/C15850"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        }
+      }
+    },
+    {
+      "desig": "C6",
+      "sheet": "input-power",
+      "requirement": "10µF 25V 0805 X5R，5V 输出储能（第二颗）",
+      "part_number_source": "library",
+      "part_number": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "footprint": "C0805",
+      "params": {
+        "capacitance": {
+          "value": 0.00001,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Product Lineup",
+            "excerpt": "CL21A106KAYNNN 10 ㎌ 25 10% 1.45"
+          },
+          "snapshot": "parts/C15850"
+        },
+        "voltage_rating": {
+          "value": 25,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Rated Voltage",
+            "excerpt": "CL21A106KAYNNN 额定电压 25"
+          },
+          "snapshot": "parts/C15850"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        }
+      }
+    },
+    {
+      "desig": "C7",
+      "sheet": "input-power",
+      "requirement": "100nF 50V 0603 X7R，5V 高频去耦",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "TP2",
+      "sheet": "input-power",
+      "requirement": "测试点/测试环，5V",
+      "part_number_source": "library",
+      "part_number": "5001",
+      "lcsc": "C238122",
+      "footprint": "TP-1.0MM",
+      "params": {
+        "mounting_hole_diameter": {
+          "value": 1,
+          "unit": "mm",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C238122",
+            "page": 1,
+            "table": "尺寸",
+            "excerpt": "5001 测试环"
+          },
+          "snapshot": "parts/C238122"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "test_point",
+          "source": "footprint",
+          "footprint": "TP-1.0MM"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "测试点为机械测试环，无电气绝对最大额定；只承受所在电源轨电压（5V ≤5.15V）",
+        "evidence": "data/parts/C238122.json 无电压额定参数"
+      }
+    },
+    {
+      "desig": "U2",
+      "sheet": "mcu-iface",
+      "requirement": "TLV75533 3.3V/0.5A LDO（SOT-23-5，有 EN）",
+      "part_number_source": "library",
+      "part_number": "TLV75533PDBVR",
+      "lcsc": "C404027",
+      "footprint": "SOT-23-5",
+      "params": {
+        "vin_abs_max": {
+          "value": 6,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P SBVS320D（C404027.pdf）",
+            "page": 4,
+            "table": "5.1 Absolute Maximum Ratings",
+            "excerpt": "Supply voltage, VIN −0.3 6.0"
+          },
+          "snapshot": "parts/C404027"
+        },
+        "dropout_v": {
+          "value": 0.238,
+          "unit": "V",
+          "condition": "IOUT=500mA, 3.3V≤VOUT<5.0V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C404027.pdf）",
+            "page": 6,
+            "table": "Dropout voltage",
+            "excerpt": "3.3V ≤ VOUT < 5.0V 238"
+          },
+          "snapshot": "parts/C404027"
+        },
+        "theta_ja": {
+          "value": 100.8,
+          "unit": "°C/W",
+          "condition": "EVM 布局 DBV",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C404027.pdf）",
+            "page": 5,
+            "table": "5.4 Thermal Information",
+            "excerpt": "Junction-to-ambient thermal resistance 60.3 N/A 100.8"
+          },
+          "snapshot": "parts/C404027"
+        },
+        "tj_max": {
+          "value": 125,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C404027.pdf）",
+            "page": 5,
+            "table": "Thermal Information",
+            "excerpt": "TJ = –40°C to 125°C"
+          },
+          "snapshot": "parts/C404027"
+        }
+      },
+      "pins": {
+        "IN": {
+          "number": "1",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C404027.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "IN 4 1 1 6 I Input pin."
+          },
+          "snapshot": "parts/C404027"
+        },
+        "GND": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C404027.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "GND 2 2 2 3 — Ground pin."
+          },
+          "snapshot": "parts/C404027"
+        },
+        "EN": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C404027.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "EN 3 3 3 4 I Enable pin."
+          },
+          "snapshot": "parts/C404027"
+        },
+        "NC": {
+          "number": "4",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "SOT-23-5"
+        },
+        "OUT": {
+          "number": "5",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C404027.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "OUT 1 5 5 1 O Regulated output voltage pin."
+          },
+          "snapshot": "parts/C404027"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "TLV75533 推荐工作 VIN 1.45–5.5V；5V 轨 vmax 5.15V 在推荐范围内。绝对最大 6.0V 的 80%=4.8V 低于 5V 标准轨，按 80% 判会误判",
+        "evidence": "data/datasheets/C404027.pdf p4 5.1 Absolute Maximum Ratings: VIN −0.3…6.0V；p4 Recommended Operating Conditions: VIN 1.45…5.5V"
+      }
+    },
+    {
+      "desig": "C8",
+      "sheet": "mcu-iface",
+      "requirement": "10µF 25V 0805 X5R，3V3 输出储能",
+      "part_number_source": "library",
+      "part_number": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "footprint": "C0805",
+      "params": {
+        "capacitance": {
+          "value": 0.00001,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Product Lineup",
+            "excerpt": "CL21A106KAYNNN 10 ㎌ 25 10% 1.45"
+          },
+          "snapshot": "parts/C15850"
+        },
+        "voltage_rating": {
+          "value": 25,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Rated Voltage",
+            "excerpt": "额定电压 25"
+          },
+          "snapshot": "parts/C15850"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        }
+      }
+    },
+    {
+      "desig": "C9",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，3V3 高频去耦",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "C10",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，3V3 高频去耦（第二颗）",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "U3",
+      "sheet": "mcu-iface",
+      "requirement": "TLV75518 1.8V/0.5A LDO（SOT-23-5，有 EN）",
+      "part_number_source": "library",
+      "part_number": "TLV75518PDBVR",
+      "lcsc": "C2877863",
+      "footprint": "SOT-23-5",
+      "params": {
+        "vin_abs_max": {
+          "value": 6,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 4,
+            "table": "5.1 Absolute Maximum Ratings",
+            "excerpt": "Supply voltage, VIN −0.3 6.0"
+          },
+          "snapshot": "parts/C2877863"
+        },
+        "dropout_v": {
+          "value": 0.38,
+          "unit": "V",
+          "condition": "IOUT=500mA",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 5,
+            "table": "Dropout voltage",
+            "excerpt": "VDO 380"
+          },
+          "snapshot": "parts/C2877863"
+        },
+        "theta_ja": {
+          "value": 231.1,
+          "unit": "°C/W",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 5,
+            "table": "5.4 Thermal Information",
+            "excerpt": "Junction-to-ambient thermal resistance 231.1"
+          },
+          "snapshot": "parts/C2877863"
+        },
+        "tj_max": {
+          "value": 125,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 5,
+            "table": "Thermal Information",
+            "excerpt": "TJ = –40°C to 125°C"
+          },
+          "snapshot": "parts/C2877863"
+        }
+      },
+      "pins": {
+        "IN": {
+          "number": "1",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "IN 4 1 1 6 I Input pin."
+          },
+          "snapshot": "parts/C2877863"
+        },
+        "GND": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "GND 2 2 2 3 — Ground pin."
+          },
+          "snapshot": "parts/C2877863"
+        },
+        "EN": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "EN 3 3 3 4 I Enable pin."
+          },
+          "snapshot": "parts/C2877863"
+        },
+        "NC": {
+          "number": "4",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "SOT-23-5"
+        },
+        "OUT": {
+          "number": "5",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI TLV755P（C2877863.pdf）",
+            "page": 3,
+            "table": "Table 4-1 Pin Functions（DBV）",
+            "excerpt": "OUT 1 5 5 1 O Regulated output voltage pin."
+          },
+          "snapshot": "parts/C2877863"
+        }
+      }
+    },
+    {
+      "desig": "C11",
+      "sheet": "mcu-iface",
+      "requirement": "10µF 25V 0805 X5R，1V8 输出储能",
+      "part_number_source": "library",
+      "part_number": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "footprint": "C0805",
+      "params": {
+        "capacitance": {
+          "value": 0.00001,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Product Lineup",
+            "excerpt": "CL21A106KAYNNN 10 ㎌ 25 10% 1.45"
+          },
+          "snapshot": "parts/C15850"
+        },
+        "voltage_rating": {
+          "value": 25,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Rated Voltage",
+            "excerpt": "额定电压 25"
+          },
+          "snapshot": "parts/C15850"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        }
+      }
+    },
+    {
+      "desig": "C12",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，1V8 高频去耦",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "C13",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，1V8 高频去耦（第二颗）",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "C14",
+      "sheet": "mcu-iface",
+      "requirement": "10µF 25V 0805 X5R，VDD 储能",
+      "part_number_source": "library",
+      "part_number": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "footprint": "C0805",
+      "params": {
+        "capacitance": {
+          "value": 0.00001,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Product Lineup",
+            "excerpt": "CL21A106KAYNNN 10 ㎌ 25 10% 1.45"
+          },
+          "snapshot": "parts/C15850"
+        },
+        "voltage_rating": {
+          "value": 25,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "SAMSUNG MLCC Catalog 2015（C15850.pdf）",
+            "page": 21,
+            "table": "Rated Voltage",
+            "excerpt": "额定电压 25"
+          },
+          "snapshot": "parts/C15850"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0805"
+        }
+      }
+    },
+    {
+      "desig": "C15",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，VDD 去耦",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "C16",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，VDDA 去耦",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "R9",
+      "sheet": "mcu-iface",
+      "requirement": "10kΩ ±1% 0603，BOOT0/PA14 下拉",
+      "part_number_source": "library",
+      "part_number": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 10000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "10kΩ"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "75V"
+          },
+          "snapshot": "parts/C25804"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "C17",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，NRST 滤波",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "U4",
+      "sheet": "mcu-iface",
+      "requirement": "STM32G030F6P6 Cortex-M0+ 32KB Flash TSSOP-20（0.65mm 间距），USART2 + SWD",
+      "part_number_source": "library",
+      "part_number": "STM32G030F6P6",
+      "lcsc": "C724040",
+      "footprint": "TSSOP-20",
+      "params": {
+        "vdd_abs_max": {
+          "value": 4,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST STM32G030x6/x8 DS12991 Rev 6（C724040.pdf）",
+            "page": 40,
+            "table": "Table 18. Voltage characteristics",
+            "excerpt": "VDD External supply voltage -0.3 4.0 V"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "vdd_rec_max": {
+          "value": 3.6,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 41,
+            "table": "Table 21. General operating conditions",
+            "excerpt": "VDD/DDA Supply voltage 2.0 3.6 V"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "vmax": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "推荐工作电源电压上限",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 41,
+            "table": "Table 21. General operating conditions",
+            "excerpt": "VDD/DDA Supply voltage 2.0 3.6 V"
+          },
+          "snapshot": "parts/C724040"
+        }
+      },
+      "pins": {
+        "PB7/PB8": {
+          "number": "1",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PB9/PC14-OSC32_IN": {
+          "number": "2",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PC15-OSC32_OUT": {
+          "number": "3",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "VDD/VDDA": {
+          "number": "4",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 31,
+            "table": "Table 12. Pin assignment and description",
+            "excerpt": "VDD/VDDA | 4 | 6 | 6 | 10 | S | - | - | - | -"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "VSS/VSSA": {
+          "number": "5",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 31,
+            "table": "Table 12. Pin assignment and description",
+            "excerpt": "VSS/VSSA | 3 | 5 | 5 | 7 | S | - | - | - | -"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "NRST": {
+          "number": "6",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 31,
+            "table": "Table 12. Pin assignment and description",
+            "excerpt": "NRST | 4 | 6 | 6 | 10 | I/O | RST | NRST"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PA0": {
+          "number": "7",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PA1": {
+          "number": "8",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PA2": {
+          "number": "9",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 31,
+            "table": "Table 12. Pin assignment and description",
+            "excerpt": "PA2 | - | 9 | 9 | 13 | I/O | FT_a | USART2_TX"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PA3": {
+          "number": "10",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 31,
+            "table": "Table 12. Pin assignment and description",
+            "excerpt": "PA3 | - | 10 | 10 | 14 | I/O | FT_ea | ADC_IN3"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PA4": {
+          "number": "11",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PA5": {
+          "number": "12",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 32,
+            "table": "Table 12 (continued)",
+            "excerpt": "12 12 16 PA5 I/O FT_ea ADC_IN5"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PA6": {
+          "number": "13",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 32,
+            "table": "Table 12 (continued)",
+            "excerpt": "13 13 17 PA6 I/O FT_ea TIM3_CH1, TIM1_BK, TIM16_CH1"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PA7": {
+          "number": "14",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 32,
+            "table": "Table 12 (continued)",
+            "excerpt": "14 14 18 PA7 I/O FT_a TIM3_CH2, TIM1_CH1N, TIM14_CH1, TIM17_CH1"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PB0/PB1/PB2/PA8": {
+          "number": "15",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PA11[PA9]": {
+          "number": "16",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PA12[PA10]": {
+          "number": "17",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        },
+        "PA13": {
+          "number": "18",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 33,
+            "table": "Table 12 (continued)",
+            "excerpt": "PA13 | 7 | 18 | 24 | 35 | I/O | FT_ea | SWDIO, IR_OUT, EVENTOUT"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PA15/PA14-BOOT0": {
+          "number": "19",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "ST DS12991 Rev 6（C724040.pdf）",
+            "page": 33,
+            "table": "Table 12 (continued)",
+            "excerpt": "PA14-BOOT0 | 8 | 19 | 25 | 36 | I/O | FT_a | ADC_IN18, BOOT0"
+          },
+          "snapshot": "parts/C724040"
+        },
+        "PB3/PB4/PB5/PB6": {
+          "number": "20",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "TSSOP-20"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "STM32G030 VDD 绝对最大 4.0V 是损坏极限，推荐工作范围 2.0–3.6V；3V3 上限 3.3495V 在推荐范围内（93% of 3.6V）。按绝对最大 80%=3.2V 会误判 3.3V 标准轨",
+        "evidence": "data/datasheets/C724040.pdf p40 Table 18: VDD −0.3…4.0V；p41 Table 21: VDD 2.0…3.6V"
+      }
+    },
+    {
+      "desig": "U5",
+      "sheet": "mcu-iface",
+      "requirement": "SP3485EN 3.3V 半双工 RS-485 收发器（SOIC-8）",
+      "part_number_source": "library",
+      "part_number": "SP3485EN-L/TR",
+      "lcsc": "C8963",
+      "footprint": "SOIC-8",
+      "params": {
+        "vcc_abs_max": {
+          "value": 6,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 2,
+            "table": "Absolute Maximum Ratings",
+            "excerpt": "VCC................................................................................ 6.0V"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "theta_ja": {
+          "value": 128.4,
+          "unit": "°C/W",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 2,
+            "table": "Package Power Dissipation",
+            "excerpt": "8-pin NSOIC ѲJA 128.4˚C/W"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "tj_max": {
+          "value": 125,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 2,
+            "table": "Absolute Maximum Ratings",
+            "excerpt": "Maximum Junction Temperature, TJ 125˚C"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "vmax": {
+          "value": 3.465,
+          "unit": "V",
+          "condition": "推荐工作 VCC 3.3V ±5%",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "VCC = 3.3V ±5%"
+          },
+          "snapshot": "parts/C8963"
+        }
+      },
+      "pins": {
+        "RO": {
+          "number": "1",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "RO 1 R 8 VCC"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "RE#": {
+          "number": "2",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "RE 2 7 B"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "DE": {
+          "number": "3",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "DE 3 6 A"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "DI": {
+          "number": "4",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "DI 4 D 5 GND"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "GND": {
+          "number": "5",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "DI 4 D 5 GND"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "A": {
+          "number": "6",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "DE 3 6 A"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "B": {
+          "number": "7",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "RE 2 7 B"
+          },
+          "snapshot": "parts/C8963"
+        },
+        "VCC": {
+          "number": "8",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "Sipex SP3485（C8963.pdf）",
+            "page": 1,
+            "table": "Block Diagram",
+            "excerpt": "RO 1 R 8 VCC"
+          },
+          "snapshot": "parts/C8963"
+        }
+      }
+    },
+    {
+      "desig": "C18",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，RS-485 VCC 去耦",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "R10",
+      "sheet": "mcu-iface",
+      "requirement": "120Ω ±1% 0603，RS-485 A-B 终端",
+      "part_number_source": "library",
+      "part_number": "0603WAF1200T5E",
+      "lcsc": "C22787",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 120,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22787",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "120Ω"
+          },
+          "snapshot": "parts/C22787"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22787",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C22787"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C22787.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C22787"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R11",
+      "sheet": "mcu-iface",
+      "requirement": "10kΩ ±1% 0603，RS-485 DE/RE# 下拉",
+      "part_number_source": "library",
+      "part_number": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 10000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "10kΩ"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "75V"
+          },
+          "snapshot": "parts/C25804"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "U6",
+      "sheet": "mcu-iface",
+      "requirement": "SN65HVD230 3.3V CAN 收发器（SOIC-8，Rs 斜率控制）",
+      "part_number_source": "library",
+      "part_number": "SN65HVD230DR",
+      "lcsc": "C12084",
+      "footprint": "SOIC-8",
+      "params": {
+        "vcc_abs_max": {
+          "value": 6,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230 SLOS346O（C12084.pdf）",
+            "page": 5,
+            "table": "8.1 Absolute Maximum Ratings",
+            "excerpt": "Supply voltage, VCC –0.3 6 V"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "theta_ja": {
+          "value": 76.8,
+          "unit": "°C/W",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 6,
+            "table": "8.4 Thermal Information",
+            "excerpt": "Junction-to-ambient thermal resistance 76.8"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "tj_max": {
+          "value": 125,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 6,
+            "table": "Thermal shutdown",
+            "excerpt": "Thermal shutdown temperature 165"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "vmax": {
+          "value": 3.6,
+          "unit": "V",
+          "condition": "推荐工作 VCC 上限",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230 SLOS346O（C12084.pdf）",
+            "page": 6,
+            "table": "8.3 Recommended Operating Conditions",
+            "excerpt": "Supply voltage, VCC 3 3.6 V"
+          },
+          "snapshot": "parts/C12084"
+        }
+      },
+      "pins": {
+        "D": {
+          "number": "1",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions",
+            "excerpt": "D 1 I CAN transmit data input (LOW for dominant and HIGH for recessive bus states), also called TXD, driver"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "GND": {
+          "number": "2",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions",
+            "excerpt": "GND 2 GND Ground connection"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "VCC": {
+          "number": "3",
+          "kind": "power",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions",
+            "excerpt": "VCC 3 Supply Transceiver 3.3V supply voltage"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "R": {
+          "number": "4",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions",
+            "excerpt": "R 4 O CAN receive data output (LOW for dominant and HIGH for recessive bus states), also called RXD"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "VREF": {
+          "number": "5",
+          "kind": "nc",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230 SLOS346O（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions — Pin Functions",
+            "excerpt": "Vref 5 O SN65HVD230 and SN65HVD231: VCC / 2 reference output pin"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "CANL": {
+          "number": "6",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions",
+            "excerpt": "VCC 3 6 CANL"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "CANH": {
+          "number": "7",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions",
+            "excerpt": "GND 2 7 CANH"
+          },
+          "snapshot": "parts/C12084"
+        },
+        "RS": {
+          "number": "8",
+          "kind": "io",
+          "source": "datasheet",
+          "detail": {
+            "doc": "TI SN65HVD230（C12084.pdf）",
+            "page": 5,
+            "table": "7 Pin Configuration and Functions",
+            "excerpt": "D 1 8 RS"
+          },
+          "snapshot": "parts/C12084"
+        }
+      }
+    },
+    {
+      "desig": "C19",
+      "sheet": "mcu-iface",
+      "requirement": "100nF 50V 0603 X7R，CAN VCC 去耦",
+      "part_number_source": "library",
+      "part_number": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "footprint": "C0603",
+      "params": {
+        "capacitance": {
+          "value": 1e-7,
+          "unit": "F",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "CAPACITANCE VALUE",
+            "excerpt": "104 = 100 nF"
+          },
+          "snapshot": "parts/C14663"
+        },
+        "voltage_rating": {
+          "value": 50,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "YAGEO X7R 系列（C14663.pdf）",
+            "page": 2,
+            "table": "RATED VOLTAGE",
+            "excerpt": "9 = 50 V"
+          },
+          "snapshot": "parts/C14663"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C0603"
+        }
+      }
+    },
+    {
+      "desig": "R12",
+      "sheet": "mcu-iface",
+      "requirement": "120Ω ±1% 0603，CANH-CANL 终端",
+      "part_number_source": "library",
+      "part_number": "0603WAF1200T5E",
+      "lcsc": "C22787",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 120,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22787",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "120Ω"
+          },
+          "snapshot": "parts/C22787"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C22787",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C22787"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "UNI-ROYAL 0603 规格书（C22787.pdf）",
+            "page": 5,
+            "table": "Rated Voltage 表",
+            "excerpt": "0603 75V 150V 300V"
+          },
+          "snapshot": "parts/C22787"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "R13",
+      "sheet": "mcu-iface",
+      "requirement": "10kΩ ±1% 0603，CAN Rs 斜率控制到 GND",
+      "part_number_source": "library",
+      "part_number": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "footprint": "R0603",
+      "params": {
+        "resistance": {
+          "value": 10000,
+          "unit": "Ω",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Resistance",
+            "excerpt": "10kΩ"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "tolerance": {
+          "value": 1,
+          "unit": "%",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Tolerance",
+            "excerpt": "±1%"
+          },
+          "snapshot": "parts/C25804"
+        },
+        "voltage_rating": {
+          "value": 75,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C25804",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "75V"
+          },
+          "snapshot": "parts/C25804"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "R0603"
+        }
+      }
+    },
+    {
+      "desig": "J2",
+      "sheet": "mcu-iface",
+      "requirement": "2.54mm 1×4 排针，RS-485 A/B/GND（第 4 脚 NC）",
+      "part_number_source": "library",
+      "part_number": "2.54-1*4",
+      "lcsc": "C5116483",
+      "footprint": "HDR-1X4-P2.54",
+      "params": {
+        "voltage_rating": {
+          "value": 500,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C5116483",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "500V"
+          },
+          "snapshot": "parts/C5116483"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "2": {
+          "number": "2",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "3": {
+          "number": "3",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "4": {
+          "number": "4",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        }
+      }
+    },
+    {
+      "desig": "J3",
+      "sheet": "mcu-iface",
+      "requirement": "2.54mm 1×4 排针，CANH/CANL/GND（第 4 脚 NC）",
+      "part_number_source": "library",
+      "part_number": "2.54-1*4",
+      "lcsc": "C5116483",
+      "footprint": "HDR-1X4-P2.54",
+      "params": {
+        "voltage_rating": {
+          "value": 500,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C5116483",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "500V"
+          },
+          "snapshot": "parts/C5116483"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "2": {
+          "number": "2",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "3": {
+          "number": "3",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "4": {
+          "number": "4",
+          "kind": "nc",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        }
+      }
+    },
+    {
+      "desig": "J4",
+      "sheet": "mcu-iface",
+      "requirement": "2.54mm 1×4 排针，SWD：3V3/SWDIO/SWCLK/GND",
+      "part_number_source": "library",
+      "part_number": "2.54-1*4",
+      "lcsc": "C5116483",
+      "footprint": "HDR-1X4-P2.54",
+      "params": {
+        "voltage_rating": {
+          "value": 500,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C5116483",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "500V"
+          },
+          "snapshot": "parts/C5116483"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "2": {
+          "number": "2",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "3": {
+          "number": "3",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        },
+        "4": {
+          "number": "4",
+          "kind": "connector",
+          "source": "footprint",
+          "footprint": "HDR-1X4-P2.54"
+        }
+      }
+    },
+    {
+      "desig": "TP3",
+      "sheet": "mcu-iface",
+      "requirement": "测试点/测试环，3V3",
+      "part_number_source": "library",
+      "part_number": "5001",
+      "lcsc": "C238122",
+      "footprint": "TP-1.0MM",
+      "params": {
+        "mounting_hole_diameter": {
+          "value": 1,
+          "unit": "mm",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C238122",
+            "page": 1,
+            "table": "尺寸",
+            "excerpt": "5001 测试环"
+          },
+          "snapshot": "parts/C238122"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "test_point",
+          "source": "footprint",
+          "footprint": "TP-1.0MM"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "测试点为机械测试环，无电气绝对最大额定；只承受所在电源轨电压（3V3 ≤3.3495V）",
+        "evidence": "data/parts/C238122.json 无电压额定参数"
+      }
+    },
+    {
+      "desig": "TP4",
+      "sheet": "mcu-iface",
+      "requirement": "测试点/测试环，1V8",
+      "part_number_source": "library",
+      "part_number": "5001",
+      "lcsc": "C238122",
+      "footprint": "TP-1.0MM",
+      "params": {
+        "mounting_hole_diameter": {
+          "value": 1,
+          "unit": "mm",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C238122",
+            "page": 1,
+            "table": "尺寸",
+            "excerpt": "5001 测试环"
+          },
+          "snapshot": "parts/C238122"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "test_point",
+          "source": "footprint",
+          "footprint": "TP-1.0MM"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "测试点为机械测试环，无电气绝对最大额定；只承受所在电源轨电压（1V8 ≤1.827V）",
+        "evidence": "data/parts/C238122.json 无电压额定参数"
+      }
+    },
+    {
+      "desig": "C21",
+      "sheet": "input-power",
+      "requirement": "2.2µF 100V 1210 X7R，24V_IN 第三颗输入储能（Yageo，K-SIM 有官方 DC-Bias 曲线）",
+      "part_number_source": "library",
+      "part_number": "CC1210KKX7R0BB225",
+      "lcsc": "C577271",
+      "footprint": "C1210",
+      "params": {
+        "capacitance": {
+          "value": 0.0000022,
+          "unit": "F",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+            "page": 1,
+            "table": "Capacitance",
+            "excerpt": "2.2uF"
+          },
+          "snapshot": "parts/C577271"
+        },
+        "voltage_rating": {
+          "value": 100,
+          "unit": "V",
+          "source": "cli_library",
+          "detail": {
+            "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
+            "page": 1,
+            "table": "Voltage Rating",
+            "excerpt": "100V"
+          },
+          "snapshot": "parts/C577271"
+        }
+      },
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C1210"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "C1210"
+        }
+      }
+    }
+  ],
+  "design_estimates": {},
+  "thermal": {},
+  "bom": {
+    "items": [],
+    "total": null
+  },
+  "constraints": {
+    "board": {
+      "value": {
+        "width": 70,
+        "height": 45,
+        "layers": 4,
+        "stackup": [
+          "signal",
+          "GND",
+          "PWR",
+          "signal"
+        ],
+        "thickness_mm": 1.6,
+        "outer_copper_oz": 1,
+        "unit": "mm"
+      },
+      "source": "user_stated",
+      "raw": "70×45 mm、4 层、板厚 1.6 mm、外层 1 oz"
+    },
+    "cost": {
+      "value": {
+        "currency": "CNY",
+        "basis": "bom_actual_price",
+        "limit": null
+      },
+      "source": "user_stated",
+      "raw": "成本按 BOM 实价算（无硬上限）"
+    },
+    "environment": {
+      "value": {
+        "ambient_c": 25,
+        "temp_min": 15,
+        "temp_max": 35,
+        "unit": "C"
+      },
+      "source": "user_stated",
+      "raw": "环境 25°C 常温"
+    },
+    "thermal": {
+      "value": {
+        "ambient_c": 25
+      },
+      "source": "user_stated",
+      "raw": "环境 25°C 常温（G2 规则 D 的 Ta 取此值）"
+    }
+  },
+  "pcb": {
+    "board": {
+      "width": 2756,
+      "height": 1772,
+      "unit": "mil",
+      "layers": 4,
+      "thickness_mm": 1.6,
+      "outer_copper_oz": 1,
+      "stackup": [
+        "L1_signal",
+        "L2_GND",
+        "L3_PWR",
+        "L4_signal"
+      ]
+    },
+    "rules": {
+      "min_spacing_mil": 6,
+      "min_track_mil": 6,
+      "time_budget_ms": 1800000,
+      "cell_mil": 2.5
+    },
+    "layout": {
+      "boardMargin": 100,
+      "clearance": 30
+    }
+  },
+  "acceptance": {
+    "G1": {
+      "required": true,
+      "items": [
+        {
+          "id": "G1.rails",
+          "check": "4 条轨上电后分别为 24V_IN≈24V（18–30 V 输入范围内）、5V≈5.0V、3V3≈3.3V、1V8≈1.8V；所有非 NC 引脚都接入网表且单网归属",
+          "method": "给接线端子加 24V 后用万用表/示波器逐轨测量测试点；网表覆盖由 S6 G1 自动核对",
+          "fail_if": "任一轨偏差超过该轨容差，或存在未连接的非 NC 引脚/多网归属",
+          "executor": "auto"
+        },
+        {
+          "id": "G1.seq",
+          "check": "上电次序由依赖边决定：L0 24V_IN → L1 5V → L2 3V3 → L3 1V8；三条依赖边均为 en：buck 的 EN/UVLO 经分压接 24V_IN，TLV75533(3V3) EN 接 5V，TLV75518(1V8) EN 接 3V3",
+          "method": "示波器同时抓 24V_IN/5V/3V3/1V8 上电波形，核对每条下游轨上升沿晚于其上游轨进入稳态；EN 接上游轨由 S6 G2 规则 C 与网表核对",
+          "fail_if": "任一轨先于其依赖上游轨建立，或 EN 未接电源上游轨",
+          "executor": "manual"
+        },
+        {
+          "id": "G1.protect",
+          "check": "24V 接线端子输入先经保险丝、TVS 对地、反接保护 P-MOSFET 后才进入 24V_IN；入口与保护段按项目自定 Class 3 加严（间距/环宽加严一档），其余按 Class 2",
+          "method": "S6 G1 核对保护器件引脚接入网表；原理图与 S5 间距报告人工复核入口段；报告中写明「Class 3 仅指板 3 入口保护段的项目自定加严」",
+          "fail_if": "保险丝/TVS/MOSFET 未串在输入与电源树之间，或入口段间距未按加严档执行",
+          "executor": "auto"
+        },
+        {
+          "id": "G1.iface",
+          "check": "STM32G030F6P6 的 RS-485 收发器（SP3485）与 CAN 收发器（SN65HVD230）引脚全部接入网表：A/B 与 CANH/CANL 到接线端子，TXD/RXD/DE/RE 到 MCU GPIO",
+          "method": "S6 G1 网表覆盖 + 典型应用 DSL 核对；原理图人工复核收发器使能与终端电阻",
+          "fail_if": "收发器任一非 NC 引脚悬空，或总线脚未出到连接器",
+          "executor": "auto"
+        }
+      ]
+    },
+    "G2": {
+      "required": true,
+      "derating": 0.8,
+      "dropout_margin_v": 0.1,
+      "items": [
+        {
+          "id": "G2.A",
+          "check": "各器件工作电压不超过器件绝对最大额定的 80%（含 30 V 输入上限、24V_IN 上的 TVS/MOSFET/保险丝、buck 的 VIN、各 LDO 的 VIN、收发器总线脚）",
+          "method": "S6 G2 规则 A 按 data/parts 的绝对最大额定与各轨 vmax 自动核对",
+          "fail_if": "任一器件工作电压 > 80% 绝对最大额定",
+          "executor": "auto"
+        },
+        {
+          "id": "G2.B",
+          "check": "每颗 IC 的电源脚有对地去耦（输入轨 2×10µF+0.1µF，5V/3V3/1V8 每轨 10µF+2×0.1µF，收发器与 MCU 各 0.1µF）；电容工作电压不超过额定 50%，并做 DC-Bias 有效容值校验",
+          "method": "S6 G2 规则 B 按轨 vmax、去耦容量与 DC-Bias 曲线（data/parts 的 dc_bias_curve）自动核对",
+          "fail_if": "缺去耦、电容超 50% 额定、或 DC-Bias 后有效容值低于要求",
+          "executor": "auto"
+        },
+        {
+          "id": "G2.C",
+          "check": "每条下游轨 EN 接其电源上游轨（5V.EN←24V_IN 经分压、3V3.EN←5V、1V8.EN←3V3）；上游轨 vmin − 下游轨 vmax − Iout×R_drop ≥ dropout（线性段）",
+          "method": "S6 G2 规则 C 按 power_tree/sequence 与 data/parts 的 dropout/load_regulation 参数自动核对",
+          "fail_if": "EN 错接、依赖边与电源树不一致，或压差不足",
+          "executor": "auto"
+        },
+        {
+          "id": "G2.D",
+          "check": "buck 结温 Tj = Ta + P×θJA（P = Vout×Iout×(1/η−1)）与线性稳压器 Tj = Ta + (Vin_max−Vout)×Iout×θJA 均 ≤ 125°C（Ta=25°C，算术估算，不是热仿真）",
+          "method": "S6 G2 规则 D 按 data/parts 的 theta_ja/tj_max/efficiency 与 constraints.thermal.ambient_c 自动重算",
+          "fail_if": "任一稳压器 Tj > 125°C 或关键参数缺失（记 undetermined 不算通过）",
+          "executor": "auto"
+        }
+      ]
+    },
+    "G3": {
+      "required": true,
+      "vout_tolerance_pct": 5,
+      "items": [
+        {
+          "id": "G3.acc",
+          "check": "3 条稳压轨（5V/3V3/1V8）全温最坏情况直流精度在 ±5% 内",
+          "method": "S6 G3 按 data/parts 的初始精度/线性调整率/负载调整率逐项相加（并列 RSS）自动重算",
+          "fail_if": "任一轨 worst-case > 5% 或关键精度参数缺失",
+          "executor": "auto"
+        }
+      ]
+    },
+    "G4": {
+      "required": true,
+      "bom_total_max": 100,
+      "items": [
+        {
+          "id": "G4.total",
+          "check": "BOM 按立创价格快照阶梯价 × 数量合计 + 板面积成本 ≤100 元 sanity ceiling 并如实报数；用户给定无硬上限，本阈值只用于让 G4 可判定，不是用户成本约束",
+          "method": "S6 G4 读 data/prices 快照、data/fab/pcb-price.json 与 spec.parts/bom 计算总价",
+          "fail_if": "总价 > 100 元、任一器件缺价格快照，或 spec.bom 与 parts 不一致",
+          "executor": "auto"
+        }
+      ],
+      "source": "model_derived",
+      "derivation": "用户明确「成本按 BOM 实价算（无硬上限）」；G4 判据必须带正数阈值，故取 100 元作为 sanity 上限（预计实际 BOM 约 20–35 元）",
+      "confirmed_at": "2026-12-22T10:48:36.000Z"
+    },
+    "G5": {
+      "required": true,
+      "min_routability": 0.95,
+      "drc_errors": 0,
+      "unrouted": 0,
+      "items": [
+        {
+          "id": "G5.s4",
+          "check": "S4 工程检查 A1–A10 全过（结构/格式/打开/元件/网表/BOM/预览/三方脚号/质量几何/功能分区可读性）",
+          "method": "mg_check_project 自动跑 A1–A10 并导出预览图",
+          "fail_if": "任一 A 项 fail/skipped/undetermined",
+          "executor": "auto"
+        },
+        {
+          "id": "G5.s5",
+          "check": "S5 布线 B1–B8 全过，DRC 错误 0、未布通 0，4 层板含 GND/PWR 参考平面，IPC-2221 载流线宽与 IPC-2221B Table 6-1 间距满足（入口保护段按项目自定 Class 3 加严一档）",
+          "method": "mg_route_board 布线后用 DRC 独立复验；mg_gates 的 G5 核对 s4/s5 报告、routes.json、载流与间距",
+          "fail_if": "任一 B 项 fail、DRC>0、未布通>0、线宽或间距不足",
+          "executor": "auto"
+        }
+      ]
+    },
+    "G6": {
+      "required": true,
+      "allow_discontinued": false,
+      "items": [
+        {
+          "id": "G6.fab",
+          "check": "所有器件有库存且非停产/停售；4 层、板厚 1.6 mm、线宽/线距/孔径在嘉立创工艺能力内",
+          "method": "S6 G6 读 data/prices 库存、data/fab/capability.json、data/fab/pcb-price.json 自动核对",
+          "fail_if": "任一器件无库存/停产，或板子参数超出 fab 工艺能力",
+          "executor": "auto"
+        }
+      ]
+    }
+  },
+  "unresolved": [],
+  "exclusions": [
+    "不做 SI/PI 仿真（含电源完整性仿真）",
+    "不做 EMI 仿真/测试与整改",
+    "不做热仿真（只做 Tj = Ta + P·θJA 算术估算）",
+    "不做 SPICE 仿真",
+    "不做阻抗控制（不引用 IPC-2141）",
+    "不引用 DJI / 华为内部规范（公开检索无官方文本，统一按 IPC 公开标准族 + 嘉立创能力快照 + 器件手册基线）"
+  ],
+  "risks": [
+    {
+      "id": "R1",
+      "kind": "失效路径",
+      "risk": "TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏"
+    },
+    {
+      "id": "R2",
+      "kind": "未验证假设",
+      "risk": "3V3 LDO（C404027）θJA 取 EVM 100.8°C/W 时 Tj=71.6°C；按同手册 JEDEC 2s2p 231.1°C/W 则 Tj=137.7°C 超 125°C。散热依赖 4 层铺铜与平面，必须实测"
+    },
+    {
+      "id": "R3",
+      "kind": "未验证假设",
+      "risk": "24V_IN 用 3×2.2µF/100V（Yageo C577271），K-SIM 官方曲线 30V 下比例 0.629935 → 有效 4.158µF ≥ 3µF；但实板温度/老化后的容值与输入纹波未实测（按 6.6µF 名义估算约 0.35V）"
+    },
+    {
+      "id": "R4",
+      "kind": "未验证假设",
+      "risk": "buck 效率 0.88 取自 TPS54360B Figure 43 图（24Vin/0.6A），非表格值；η≥0.7 时 Tj≤79°C，结论不敏感，但轻载 Eco-mode 纹波/效率未验证"
+    },
+    {
+      "id": "R5",
+      "kind": "取舍代价",
+      "risk": "STM32G030F6P6 无 CAN 外设：CAN TXD/RXD 接 PA6/PA7 GPIO，只能软 CAN 或外接控制器；1Mbps CAN 软件实现不现实"
+    },
+    {
+      "id": "R6",
+      "kind": "失效路径",
+      "risk": "RS-485/CAN 总线无隔离、无总线 TVS：现场浪涌或共模超出收发器绝对最大（CAN 总线 −4..16V、RS-485 接收器 ±15V）时收发器可能损坏"
+    },
+    {
+      "id": "R7",
+      "kind": "取舍代价",
+      "risk": "反接保护 P-MOSFET 栅极 10k/10k 分压：30V 输入时 Vgs=−15V（±25V 内），18V 时 −9V、Rds(on) 上升；分压常态耗流约 1.2mA@24V"
+    },
+    {
+      "id": "R8",
+      "kind": "边界条件",
+      "risk": "Class 3 仅指入口保护段（J1/F1/D1/Q1/R1/R2 与 24V_IN 铜皮）的项目自定加严，不是 IPC 原文要求；其余按 Class 2"
+    },
+    {
+      "id": "R9",
+      "kind": "取舍代价",
+      "risk": "U6.VREF（VCC/2 参考输出）按用户要求保持悬空（kind=nc，带 datasheet 出处），不接去耦、不做分裂终端；若后续需要分裂终端，需另加 100nF 并引到 J3 空脚"
+    }
+  ],
+  "followups": [
+    {
+      "affects": "G5.s4 / G1.blocks",
+      "owner": "model",
+      "stage": "S4",
+      "what": "出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性"
+    },
+    {
+      "affects": "G5.s5 / G1.protect",
+      "owner": "model",
+      "stage": "S5",
+      "what": "布线后核对入口保护段（J1/F1/D1/Q1/R1/R2）按 Class 3 加严一档的间距与环宽"
+    },
+    {
+      "affects": "G1.seq 人工判据、G2.D 与 R2/R3/R4",
+      "owner": "user（板子主人）",
+      "stage": "S7",
+      "what": "台架实测：上电次序 24V_IN→5V→3V3→1V8、5V 纹波、3V3 结温、24V_IN 三颗 2.2µF 的有效容值与纹波、RS-485/CAN 通信"
+    }
+  ],
+  "reverse_checked_at": "2026-12-23T06:18:05.950Z",
+  "revisions": [],
+  "quality": {
+    "completeness": null,
+    "traceability": null,
+    "assumptions_exposed": null
+  },
+  "sheets": [
+    {
+      "name": "input-power",
+      "title": "P1 输入保护与 buck（24V 端子 / 保险丝 / TVS / 反接 MOSFET / 5V buck）",
+      "instances": [
+        "J1",
+        "F1",
+        "D1",
+        "Q1",
+        "R1",
+        "R2",
+        "C1",
+        "C2",
+        "TP1",
+        "U1",
+        "L1",
+        "D2",
+        "C3",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "TP2",
+        "C21"
+      ]
+    },
+    {
+      "name": "mcu-iface",
+      "title": "P2 接口与 MCU（3V3/1V8 LDO、STM32G030、RS-485、CAN、SWD 与测试点）",
+      "instances": [
+        "U2",
+        "C8",
+        "C9",
+        "C10",
+        "U3",
+        "C11",
+        "C12",
+        "C13",
+        "U4",
+        "C14",
+        "C15",
+        "C16",
+        "R9",
+        "C17",
+        "U5",
+        "C18",
+        "R10",
+        "R11",
+        "U6",
+        "C19",
+        "R12",
+        "R13",
+        "J2",
+        "J3",
+        "J4",
+        "TP3",
+        "TP4"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "24V_IN_TERM",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "J1",
+          "pin": "1"
+        },
+        {
+          "desig": "F1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "24V_IN_RAW",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "F1",
+          "pin": "2"
+        },
+        {
+          "desig": "D1",
+          "pin": "1"
+        },
+        {
+          "desig": "Q1",
+          "pin": "D"
+        }
+      ]
+    },
+    {
+      "name": "24V_IN",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "Q1",
+          "pin": "S"
+        },
+        {
+          "desig": "R1",
+          "pin": "1"
+        },
+        {
+          "desig": "C1",
+          "pin": "1"
+        },
+        {
+          "desig": "C2",
+          "pin": "1"
+        },
+        {
+          "desig": "U1",
+          "pin": "VIN"
+        },
+        {
+          "desig": "R3",
+          "pin": "1"
+        },
+        {
+          "desig": "TP1",
+          "pin": "1"
+        },
+        {
+          "desig": "C21",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "24V_IN_GATE",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "Q1",
+          "pin": "G"
+        },
+        {
+          "desig": "R1",
+          "pin": "2"
+        },
+        {
+          "desig": "R2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "24V_IN_EN",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "R3",
+          "pin": "2"
+        },
+        {
+          "desig": "R4",
+          "pin": "1"
+        },
+        {
+          "desig": "U1",
+          "pin": "EN"
+        }
+      ]
+    },
+    {
+      "name": "5V",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "L1",
+          "pin": "2"
+        },
+        {
+          "desig": "C5",
+          "pin": "1"
+        },
+        {
+          "desig": "C6",
+          "pin": "1"
+        },
+        {
+          "desig": "C7",
+          "pin": "1"
+        },
+        {
+          "desig": "R6",
+          "pin": "1"
+        },
+        {
+          "desig": "U2",
+          "pin": "IN"
+        },
+        {
+          "desig": "U2",
+          "pin": "EN"
+        },
+        {
+          "desig": "TP2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_SW",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U1",
+          "pin": "SW"
+        },
+        {
+          "desig": "C3",
+          "pin": "2"
+        },
+        {
+          "desig": "L1",
+          "pin": "1"
+        },
+        {
+          "desig": "D2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_BOOT",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U1",
+          "pin": "BOOT"
+        },
+        {
+          "desig": "C3",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_COMP",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U1",
+          "pin": "COMP"
+        },
+        {
+          "desig": "R8",
+          "pin": "1"
+        },
+        {
+          "desig": "C4",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_FB",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U1",
+          "pin": "FB"
+        },
+        {
+          "desig": "R6",
+          "pin": "2"
+        },
+        {
+          "desig": "R7",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_RT",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U1",
+          "pin": "RT/CLK"
+        },
+        {
+          "desig": "R5",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U2",
+          "pin": "OUT"
+        },
+        {
+          "desig": "C8",
+          "pin": "1"
+        },
+        {
+          "desig": "C9",
+          "pin": "1"
+        },
+        {
+          "desig": "C10",
+          "pin": "1"
+        },
+        {
+          "desig": "U3",
+          "pin": "IN"
+        },
+        {
+          "desig": "U3",
+          "pin": "EN"
+        },
+        {
+          "desig": "U4",
+          "pin": "VDD/VDDA"
+        },
+        {
+          "desig": "C14",
+          "pin": "1"
+        },
+        {
+          "desig": "C15",
+          "pin": "1"
+        },
+        {
+          "desig": "C16",
+          "pin": "1"
+        },
+        {
+          "desig": "U5",
+          "pin": "VCC"
+        },
+        {
+          "desig": "C18",
+          "pin": "1"
+        },
+        {
+          "desig": "U6",
+          "pin": "VCC"
+        },
+        {
+          "desig": "C19",
+          "pin": "1"
+        },
+        {
+          "desig": "J4",
+          "pin": "1"
+        },
+        {
+          "desig": "TP3",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "1V8",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U3",
+          "pin": "OUT"
+        },
+        {
+          "desig": "C11",
+          "pin": "1"
+        },
+        {
+          "desig": "C12",
+          "pin": "1"
+        },
+        {
+          "desig": "C13",
+          "pin": "1"
+        },
+        {
+          "desig": "TP4",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3_UART_TX",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U4",
+          "pin": "PA2"
+        },
+        {
+          "desig": "U5",
+          "pin": "DI"
+        }
+      ]
+    },
+    {
+      "name": "3V3_UART_RX",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U5",
+          "pin": "RO"
+        },
+        {
+          "desig": "U4",
+          "pin": "PA3"
+        }
+      ]
+    },
+    {
+      "name": "3V3_RS485_DE",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U4",
+          "pin": "PA5"
+        },
+        {
+          "desig": "U5",
+          "pin": "DE"
+        },
+        {
+          "desig": "U5",
+          "pin": "RE#"
+        },
+        {
+          "desig": "R11",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3_RS485_A",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U5",
+          "pin": "A"
+        },
+        {
+          "desig": "R10",
+          "pin": "1"
+        },
+        {
+          "desig": "J2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3_RS485_B",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U5",
+          "pin": "B"
+        },
+        {
+          "desig": "R10",
+          "pin": "2"
+        },
+        {
+          "desig": "J2",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "3V3_CAN_TX",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U4",
+          "pin": "PA6"
+        },
+        {
+          "desig": "U6",
+          "pin": "D"
+        }
+      ]
+    },
+    {
+      "name": "3V3_CAN_RX",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U6",
+          "pin": "R"
+        },
+        {
+          "desig": "U4",
+          "pin": "PA7"
+        }
+      ]
+    },
+    {
+      "name": "3V3_CANH",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U6",
+          "pin": "CANH"
+        },
+        {
+          "desig": "R12",
+          "pin": "1"
+        },
+        {
+          "desig": "J3",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3_CANL",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U6",
+          "pin": "CANL"
+        },
+        {
+          "desig": "R12",
+          "pin": "2"
+        },
+        {
+          "desig": "J3",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "3V3_CAN_RS",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U6",
+          "pin": "RS"
+        },
+        {
+          "desig": "R13",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3_NRST",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U4",
+          "pin": "NRST"
+        },
+        {
+          "desig": "C17",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "3V3_SWCLK",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U4",
+          "pin": "PA15/PA14-BOOT0"
+        },
+        {
+          "desig": "R9",
+          "pin": "1"
+        },
+        {
+          "desig": "J4",
+          "pin": "3"
+        }
+      ]
+    },
+    {
+      "name": "3V3_SWDIO",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "U4",
+          "pin": "PA13"
+        },
+        {
+          "desig": "J4",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "GND",
+      "scope": "global",
+      "members": [
+        {
+          "desig": "J1",
+          "pin": "2"
+        },
+        {
+          "desig": "D1",
+          "pin": "2"
+        },
+        {
+          "desig": "R2",
+          "pin": "2"
+        },
+        {
+          "desig": "C1",
+          "pin": "2"
+        },
+        {
+          "desig": "C2",
+          "pin": "2"
+        },
+        {
+          "desig": "U1",
+          "pin": "GND"
+        },
+        {
+          "desig": "U1",
+          "pin": "PAD"
+        },
+        {
+          "desig": "D2",
+          "pin": "2"
+        },
+        {
+          "desig": "R4",
+          "pin": "2"
+        },
+        {
+          "desig": "R5",
+          "pin": "2"
+        },
+        {
+          "desig": "R7",
+          "pin": "2"
+        },
+        {
+          "desig": "R8",
+          "pin": "2"
+        },
+        {
+          "desig": "C4",
+          "pin": "2"
+        },
+        {
+          "desig": "C5",
+          "pin": "2"
+        },
+        {
+          "desig": "C6",
+          "pin": "2"
+        },
+        {
+          "desig": "C7",
+          "pin": "2"
+        },
+        {
+          "desig": "U2",
+          "pin": "GND"
+        },
+        {
+          "desig": "C8",
+          "pin": "2"
+        },
+        {
+          "desig": "C9",
+          "pin": "2"
+        },
+        {
+          "desig": "C10",
+          "pin": "2"
+        },
+        {
+          "desig": "U3",
+          "pin": "GND"
+        },
+        {
+          "desig": "C11",
+          "pin": "2"
+        },
+        {
+          "desig": "C12",
+          "pin": "2"
+        },
+        {
+          "desig": "C13",
+          "pin": "2"
+        },
+        {
+          "desig": "U4",
+          "pin": "VSS/VSSA"
+        },
+        {
+          "desig": "C14",
+          "pin": "2"
+        },
+        {
+          "desig": "C15",
+          "pin": "2"
+        },
+        {
+          "desig": "C16",
+          "pin": "2"
+        },
+        {
+          "desig": "R9",
+          "pin": "2"
+        },
+        {
+          "desig": "C17",
+          "pin": "2"
+        },
+        {
+          "desig": "U5",
+          "pin": "GND"
+        },
+        {
+          "desig": "C18",
+          "pin": "2"
+        },
+        {
+          "desig": "R11",
+          "pin": "2"
+        },
+        {
+          "desig": "U6",
+          "pin": "GND"
+        },
+        {
+          "desig": "C19",
+          "pin": "2"
+        },
+        {
+          "desig": "R13",
+          "pin": "2"
+        },
+        {
+          "desig": "J2",
+          "pin": "3"
+        },
+        {
+          "desig": "J3",
+          "pin": "3"
+        },
+        {
+          "desig": "J4",
+          "pin": "4"
+        },
+        {
+          "desig": "C21",
+          "pin": "2"
+        }
+      ]
+    }
+  ]
+}

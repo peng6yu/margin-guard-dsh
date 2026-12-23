@@ -1,0 +1,1244 @@
+{
+  "ran_at": "2026-12-23T07:38:14.663Z",
+  "duration_ms": 508709,
+  "spec_version": "v3",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 2756,
+    "minY": 0,
+    "maxY": 1772,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 27,
+      "multiPadNets": 27,
+      "edges": 108,
+      "routedEdges": 108,
+      "unroutedEdges": 0,
+      "segments": 581,
+      "rawSegments": 687,
+      "mergedSegments": 106,
+      "totalLengthMil": 28808.197,
+      "diagonalSegments": 282,
+      "writeLengthMil": 28808.197,
+      "ripups": 32,
+      "vias": 76,
+      "timeBudgetMs": 1800000,
+      "budgetExhausted": false,
+      "elapsedMs": 465838,
+      "netStats": [
+        {
+          "net": "3V3_CAN_RS",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_GATE",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_TERM",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_EN",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_RS485_DE",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CANH",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CANL",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_NRST",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_UART_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_RT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CAN_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_BOOT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "1V8",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_RS485_A",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_UART_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_COMP",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CAN_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_RS485_B",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_FB",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_SW",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_SWDIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_SWCLK",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "5V",
+          "pads": 8,
+          "edges": 7,
+          "routed": 7,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN",
+          "pads": 8,
+          "edges": 7,
+          "routed": 7,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_RAW",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3",
+          "pads": 16,
+          "edges": 15,
+          "routed": 15,
+          "widthMil": 15
+        },
+        {
+          "net": "GND",
+          "pads": 40,
+          "edges": 39,
+          "routed": 39,
+          "widthMil": 15
+        }
+      ]
+    },
+    "unrouted": []
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [],
+      "failures": [],
+      "alreadyWired": 56,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "3V3_CAN_RS",
+        "24V_IN_GATE",
+        "24V_IN_TERM",
+        "24V_IN_EN",
+        "3V3_RS485_DE",
+        "3V3_CANH",
+        "3V3_CANL",
+        "3V3_NRST",
+        "3V3_UART_TX",
+        "5V_RT",
+        "3V3_CAN_RX",
+        "5V_BOOT",
+        "1V8",
+        "3V3_RS485_A",
+        "3V3_UART_RX",
+        "5V_COMP",
+        "3V3_CAN_TX",
+        "3V3_RS485_B",
+        "5V_FB",
+        "5V_SW",
+        "3V3_SWDIO",
+        "3V3_SWCLK",
+        "5V",
+        "24V_IN",
+        "24V_IN_RAW",
+        "3V3",
+        "GND"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 150,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 27,
+        "multiPadNets": 27,
+        "edges": 108,
+        "routedEdges": 108,
+        "unroutedEdges": 0,
+        "segments": 581,
+        "rawSegments": 687,
+        "mergedSegments": 106,
+        "totalLengthMil": 28808.197,
+        "diagonalSegments": 282,
+        "writeLengthMil": 28808.197,
+        "ripups": 32,
+        "vias": 76,
+        "timeBudgetMs": 1800000,
+        "budgetExhausted": false,
+        "elapsedMs": 465838,
+        "netStats": [
+          {
+            "net": "3V3_CAN_RS",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_GATE",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_TERM",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_EN",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_RS485_DE",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CANH",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CANL",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_NRST",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_UART_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_RT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CAN_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_BOOT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "1V8",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_RS485_A",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_UART_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_COMP",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CAN_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_RS485_B",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_FB",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_SW",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_SWDIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_SWCLK",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "5V",
+            "pads": 8,
+            "edges": 7,
+            "routed": 7,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN",
+            "pads": 8,
+            "edges": 7,
+            "routed": 7,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_RAW",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3",
+            "pads": 16,
+            "edges": 15,
+            "routed": 15,
+            "widthMil": 15
+          },
+          {
+            "net": "GND",
+            "pads": 40,
+            "edges": 39,
+            "routed": 39,
+            "widthMil": 15
+          }
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 2756,
+        "minY": 0,
+        "maxY": 1772,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 581,
+      "vias": 76,
+      "failures": [],
+      "cleared": {
+        "lines": 614,
+        "vias": 76
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 149,
+        "totalCount": 149,
+        "types": [
+          "No Connection"
+        ],
+        "violations": [
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "df0ed3608df77cd6",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err0"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "525671265dba2403",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err1"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "47bb1d672813fe63",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err2"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "871a80e548af74a1",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err3"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "a02723ce2cef3672",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err4"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "d4e51d7c2c4eb094",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err5"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "00b87507316269e5",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err6"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "bc49b890723a6bcb",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err7"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "273ac58160f625e9",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err8"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "de6d77f56241a2d6",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err9"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b7ec8f6b5064f35e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err10"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "61c846be8fae496a",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err11"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "ede8de7d84c15a2e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err12"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "7b0003f3703e6f7a",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err13"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "df30684468b5fe7c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err14"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "d2fec95f0c9b8c72",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err15"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "8da54cdcc29c7979",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err16"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "ad64d2bcc7580fd1",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err17"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "2590501e49e78907",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err18"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "2cd78b48c843d531",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err19"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "892a27699723378b",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err20"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5058e4a89deece7c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err21"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b26d15c5243f8b0e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err22"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "b4da41c281df6922",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err23"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "65505d8bc2c43a40",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err24"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "b6523ac87a511257",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err25"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "24a1cbe10fc6f9dc",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err26"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "59189e448880cb45",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err27"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "ffa67046df98aa0e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err28"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "cf77241e010ace15",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err29"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "54717fdc3d604bac",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err30"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "6dde7364a977d5b5",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err31"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "6b42495249736fa2",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err32"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "369f7f1a1abc547f",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err33"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "4160e0de831039bf",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err34"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "2b86429816524e41",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err35"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "c9c2f3210efd48c1",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err36"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "d9038c9fc93c647c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err37"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "c3bb858c0c233239",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err38"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "675b5422d1e11709",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err39"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "dd7d0aa013e12009",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err40"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "6aa41476613b0756",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err41"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "4359d545866068f6",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err42"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "f160e60f195a5fcc",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err43"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "8bfa4fa6bc07b817",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err44"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "433830ab6a679957",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err45"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "79d00fcb0bccc491",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err46"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "58a2df8da828a14d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err47"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "ed697350badd874e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err48"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "bc6a37192a1b758d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err49"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              15
+            ],
+            "obj1": "1a72266828fd8b7a",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err50"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "1f7ad004ff0d4dd7",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err51"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "4a45cc33d757a011",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err52"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "6a4bff6bf0f04758",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err53"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "bb734ba0b6e5b95f",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err54"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "b1994c2fef926b59",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err55"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "0cb030b4783449bb",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err56"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "010e14115422137f",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err57"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "dfcc1ebda68e855f",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err58"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "af7666a1503660a7",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err59"
+          }
+        ]
+      },
+      "saved": true,
+      "ratlines": 76
+    }
+  ],
+  "after": {
+    "drc": {
+      "state": "passed",
+      "failedItems": 0,
+      "totalCount": 0,
+      "violations": [],
+      "keys": [
+        "state",
+        "totalCount",
+        "failedItems",
+        "violations",
+        "checkedAt",
+        "groups"
+      ]
+    },
+    "lines": 593,
+    "vias": 76,
+    "nets": [
+      "3V3_CAN_RS",
+      "24V_IN_GATE",
+      "24V_IN_TERM",
+      "24V_IN_EN",
+      "3V3_RS485_DE",
+      "3V3_CANH",
+      "3V3_CANL",
+      "3V3_NRST",
+      "3V3_UART_TX",
+      "5V_RT",
+      "3V3_CAN_RX",
+      "5V_BOOT",
+      "1V8",
+      "3V3_RS485_A",
+      "3V3_UART_RX",
+      "5V_COMP",
+      "3V3_CAN_TX",
+      "3V3_RS485_B",
+      "5V_FB",
+      "5V_SW",
+      "3V3_SWDIO",
+      "3V3_SWCLK",
+      "5V",
+      "24V_IN",
+      "24V_IN_RAW",
+      "3V3",
+      "GND"
+    ],
+    "ratlines": 0
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/gerber.zip",
+        "bytes": 57462
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/pick-and-place.csv",
+        "bytes": 16726
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/bom.csv",
+        "bytes": 2735
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "ok": true
+}

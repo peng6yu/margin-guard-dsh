@@ -1,0 +1,357 @@
+{
+  "checked_at": "2026-12-23T03:19:02.681Z",
+  "spec_version": "v1",
+  "ok": true,
+  "checks": [
+    {
+      "id": "A1",
+      "verdict": "pass",
+      "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 2 个图页 / 1 块 PCB",
+      "data": {
+        "projectDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board",
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/Board.eprj3",
+        "dirName": "Board",
+        "indexName": "Board",
+        "counts": {
+          "schematics": 1,
+          "sheets": 2,
+          "pcbs": 1
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "verdict": "pass",
+      "detail": "3 个文件（2 .esch2 / 1 .epcb2）格式校验无 error",
+      "data": {
+        "files": [
+          {
+            "file": "sch/Schematic1/input-power.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/mcu-iface.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          }
+        ],
+        "counts": {
+          "esch2": 2,
+          "epcb2": 1
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "verdict": "pass",
+      "detail": "工程已用真编辑器打开（session d7b92f3f-1f67-4335-9224-2ec427b49dba，headless）",
+      "data": {
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/Board.eprj3",
+        "sessionId": "d7b92f3f-1f67-4335-9224-2ec427b49dba",
+        "headless": true,
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/Board.eprj3"
+      }
+    },
+    {
+      "id": "A4",
+      "verdict": "pass",
+      "detail": "51 个位号全部放置、器件名一致，且工程内没有多余位号（2 个图页）",
+      "data": {
+        "specDesignators": [
+          "J1",
+          "F1",
+          "D1",
+          "Q1",
+          "R1",
+          "R2",
+          "C1",
+          "C2",
+          "TP1",
+          "U1",
+          "L1",
+          "D2",
+          "C3",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "R7",
+          "R8",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "TP2",
+          "U2",
+          "C8",
+          "C9",
+          "C10",
+          "U3",
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16",
+          "R9",
+          "C17",
+          "U4",
+          "U5",
+          "C18",
+          "R10",
+          "R11",
+          "U6",
+          "C19",
+          "R12",
+          "R13",
+          "J2",
+          "J3",
+          "J4",
+          "TP3",
+          "TP4"
+        ],
+        "pageCount": 2,
+        "found": [
+          "J1",
+          "F1",
+          "D1",
+          "Q1",
+          "R1",
+          "R2",
+          "C1",
+          "C2",
+          "TP1",
+          "U1",
+          "L1",
+          "D2",
+          "C3",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "R7",
+          "R8",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "TP2",
+          "U2",
+          "C8",
+          "C9",
+          "C10",
+          "U3",
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16",
+          "R9",
+          "C17",
+          "U4",
+          "U5",
+          "C18",
+          "R10",
+          "R11",
+          "U6",
+          "C19",
+          "R12",
+          "R13",
+          "J2",
+          "J3",
+          "J4",
+          "TP3",
+          "TP4"
+        ],
+        "enumerated": true,
+        "extra": []
+      }
+    },
+    {
+      "id": "A5",
+      "verdict": "pass",
+      "detail": "网表与 spec.nets 一致：27 个网络 / 133 个引脚键，格式 jlc-json",
+      "data": {
+        "expectedNets": 27,
+        "expectedPins": 133,
+        "bytes": 101333,
+        "netlistType": "JLCEDA",
+        "format": "jlc-json",
+        "actualNets": 27,
+        "actualDesignators": 51
+      }
+    },
+    {
+      "id": "A6",
+      "verdict": "pass",
+      "detail": "BOM 与 spec.parts 一致：51 个位号，器件名一致",
+      "data": {
+        "specParts": 51,
+        "encoding": "utf8",
+        "delimiter": "tab",
+        "rows": 51
+      }
+    },
+    {
+      "id": "A7",
+      "verdict": "pass",
+      "detail": "多图页预览已解包并验过 2 张 PNG：第一页 761027 字节",
+      "data": {
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/preview/schematic.png",
+        "writtenPath": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/preview/schematic.png",
+        "bytes": 1021000,
+        "pages": [
+          {
+            "index": 1,
+            "name": "SCH_Schematic1_1-input-power_2026-12-23.png",
+            "bytes": 761027,
+            "file": "schematic.png"
+          },
+          {
+            "index": 2,
+            "name": "SCH_Schematic1_2-mcu-iface_2026-12-23.png",
+            "bytes": 259631,
+            "file": "preview-2.png"
+          }
+        ],
+        "zipBytes": 1021000
+      }
+    },
+    {
+      "id": "A8",
+      "verdict": "pass",
+      "detail": "三方脚号一致：51 个位号、148 个符号脚、148 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "data": {
+        "specParts": 51,
+        "files": [
+          "sch/Schematic1/input-power.esch2",
+          "sch/Schematic1/mcu-iface.esch2"
+        ],
+        "counts": {
+          "symbols": 51,
+          "footprints": 51,
+          "pages": 2
+        },
+        "pinsChecked": 148,
+        "padsChecked": 148,
+        "missing": [],
+        "symbolFootprintMismatch": [],
+        "specMismatch": [],
+        "symbolPinsErrors": [],
+        "invisibleNumbers": []
+      }
+    },
+    {
+      "id": "A9",
+      "verdict": "pass",
+      "detail": "几何质量通过：51 个符号无 40×40 占位；51 个封装无 60×30 占位且多脚封装非单行；原理图 51 个元件重叠 0、压线 0",
+      "data": {
+        "symbols": 51,
+        "footprints": 51,
+        "placeholderSymbols": [],
+        "placeholderFootprints": [],
+        "singleRowFootprints": [],
+        "singleRowAllowed": [],
+        "schematic": {
+          "placed": 51,
+          "overlaps": 0,
+          "crossings": 0,
+          "overlapPairs": [],
+          "crossingPairs": []
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "verdict": "pass",
+      "detail": "功能分区可读性通过：2 页、51 个元件全部落在 8 个分区框内，标题/网络标签齐全且无重叠压字",
+      "data": {
+        "pages": [
+          {
+            "name": "input-power",
+            "title": "P1 输入保护与 buck（24V 端子 / 保险丝 / TVS / 反接 MOSFET / 5V buck）",
+            "components": 24,
+            "frames": 2,
+            "texts": 3,
+            "netLabels": 54,
+            "expectedNets": 12,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 72,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 1620
+          },
+          {
+            "name": "mcu-iface",
+            "title": "P2 接口与 MCU（3V3/1V8 LDO、STM32G030、RS-485、CAN、SWD 与测试点）",
+            "components": 27,
+            "frames": 6,
+            "texts": 7,
+            "netLabels": 79,
+            "expectedNets": 17,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 81,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 2370
+          }
+        ],
+        "totals": {
+          "frames": 8,
+          "components": 51,
+          "pages": 2
+        }
+      }
+    }
+  ],
+  "summary": {
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "undetermined": 0
+  }
+}

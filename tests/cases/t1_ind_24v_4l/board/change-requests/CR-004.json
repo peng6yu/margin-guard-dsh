@@ -1,0 +1,36 @@
+{
+  "id": "CR-004",
+  "at": "2026-12-23T06:36:37.380Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v2",
+    "hash": "sha256:d49934f7c0776d1c"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v2 的 S5 布线：107/108 边布通，唯一未布通为 3V3_SWDIO（J4.2 → U4.18，blocked conflicts=467），DRC 只剩该网 2 处 No Connection；重布时路由预算未耗尽（531s/1800s），属策略性阻塞。参照板 2 v6 已验证的 order/ripup 参数（CR-006）：order=power、ripup_rounds=2、ripup_depth=3、max_ripups=250，请求把该组参数加进 v2 的 pcb.rules，然后重跑 S4→S5。"
+  },
+  "scope": [
+    "pcb"
+  ],
+  "changes": {
+    "pcb.rules": "在现有 {min_spacing_mil:6, min_track_mil:6, time_budget_ms:1800000, cell_mil:2.5} 基础上增加：order=\"power\"、ripup_rounds=2、ripup_depth=3、max_ripups=250（与板 2 v6 相同参数）。"
+  },
+  "invalidated": [
+    "v2 的 S5 s5-report.json（108 边、107 布通、1 未布通，DRC 2 处 No Connection）",
+    "v2 的 Gerber/坐标/BOM（将按新版本重出）"
+  ],
+  "preserved": [
+    "v2 锁定版本（sha256:d49934f7c0776d1c）继续可验，新版本 manifest.based_on 指向 v2",
+    "v2 的 S4 10/10（52 位号、2 页、150 脚一致）不变；器件/网表/摆放不变",
+    "G1–G4、G6 的判据与口径不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-23T06:48:36.685Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

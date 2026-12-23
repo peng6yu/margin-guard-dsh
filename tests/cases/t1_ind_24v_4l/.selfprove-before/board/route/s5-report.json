@@ -1,0 +1,574 @@
+{
+  "ran_at": "2026-12-23T03:22:21.760Z",
+  "duration_ms": 192526,
+  "spec_version": "v1",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 2756,
+    "minY": 0,
+    "maxY": 1772,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 27,
+      "multiPadNets": 27,
+      "edges": 106,
+      "routedEdges": 106,
+      "unroutedEdges": 0,
+      "segments": 532,
+      "rawSegments": 626,
+      "mergedSegments": 94,
+      "totalLengthMil": 28588.073,
+      "diagonalSegments": 259,
+      "writeLengthMil": 28588.073,
+      "ripups": 10,
+      "vias": 58,
+      "timeBudgetMs": 1800000,
+      "budgetExhausted": false,
+      "elapsedMs": 159256,
+      "netStats": [
+        {
+          "net": "5V_BOOT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_TERM",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CAN_RS",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_EN",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_NRST",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_RS485_DE",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CAN_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_RS485_B",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_UART_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CANL",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_GATE",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "1V8",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CANH",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_RS485_A",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_CAN_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_RT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_UART_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_FB",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_COMP",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_SW",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_SWDIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3_SWCLK",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "5V",
+          "pads": 8,
+          "edges": 7,
+          "routed": 7,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN",
+          "pads": 7,
+          "edges": 6,
+          "routed": 6,
+          "widthMil": 15
+        },
+        {
+          "net": "24V_IN_RAW",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3",
+          "pads": 16,
+          "edges": 15,
+          "routed": 15,
+          "widthMil": 15
+        },
+        {
+          "net": "GND",
+          "pads": 39,
+          "edges": 38,
+          "routed": 38,
+          "widthMil": 15
+        }
+      ]
+    },
+    "unrouted": []
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [],
+      "failures": [],
+      "alreadyWired": 54,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "24V_IN_TERM",
+        "GND",
+        "24V_IN_RAW",
+        "24V_IN_GATE",
+        "24V_IN",
+        "5V_BOOT",
+        "24V_IN_EN",
+        "5V_RT",
+        "5V_SW",
+        "5V_COMP",
+        "5V_FB",
+        "5V",
+        "3V3",
+        "1V8",
+        "3V3_SWCLK",
+        "3V3_NRST",
+        "3V3_UART_TX",
+        "3V3_UART_RX",
+        "3V3_SWDIO",
+        "3V3_CAN_RX",
+        "3V3_CAN_TX",
+        "3V3_RS485_DE",
+        "3V3_RS485_B",
+        "3V3_RS485_A",
+        "3V3_CANL",
+        "3V3_CANH",
+        "3V3_CAN_RS"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 148,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 27,
+        "multiPadNets": 27,
+        "edges": 106,
+        "routedEdges": 106,
+        "unroutedEdges": 0,
+        "segments": 532,
+        "rawSegments": 626,
+        "mergedSegments": 94,
+        "totalLengthMil": 28588.073,
+        "diagonalSegments": 259,
+        "writeLengthMil": 28588.073,
+        "ripups": 10,
+        "vias": 58,
+        "timeBudgetMs": 1800000,
+        "budgetExhausted": false,
+        "elapsedMs": 159256,
+        "netStats": [
+          {
+            "net": "5V_BOOT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_TERM",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CAN_RS",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_EN",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_NRST",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_RS485_DE",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CAN_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_RS485_B",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_UART_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CANL",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_GATE",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "1V8",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CANH",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_RS485_A",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_CAN_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_RT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_UART_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_FB",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_COMP",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_SW",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_SWDIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3_SWCLK",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "5V",
+            "pads": 8,
+            "edges": 7,
+            "routed": 7,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN",
+            "pads": 7,
+            "edges": 6,
+            "routed": 6,
+            "widthMil": 15
+          },
+          {
+            "net": "24V_IN_RAW",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3",
+            "pads": 16,
+            "edges": 15,
+            "routed": 15,
+            "widthMil": 15
+          },
+          {
+            "net": "GND",
+            "pads": 39,
+            "edges": 38,
+            "routed": 38,
+            "widthMil": 15
+          }
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 2756,
+        "minY": 0,
+        "maxY": 1772,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 532,
+      "vias": 58,
+      "failures": [],
+      "cleared": {
+        "lines": 0,
+        "vias": 0
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 113,
+        "totalCount": 113,
+        "types": [
+          "No Connection"
+        ]
+      },
+      "saved": true,
+      "ratlines": 57
+    }
+  ],
+  "after": {
+    "drc": {
+      "state": "passed",
+      "failedItems": 0,
+      "totalCount": 0,
+      "violations": []
+    },
+    "lines": 538,
+    "vias": 58,
+    "nets": [
+      "5V_BOOT",
+      "24V_IN_TERM",
+      "3V3_CAN_RS",
+      "24V_IN_EN",
+      "3V3_NRST",
+      "3V3_RS485_DE",
+      "3V3_CAN_RX",
+      "3V3_RS485_B",
+      "3V3_UART_RX",
+      "3V3_CANL",
+      "24V_IN_GATE",
+      "1V8",
+      "3V3_CANH",
+      "3V3_RS485_A",
+      "3V3_CAN_TX",
+      "5V_RT",
+      "3V3_UART_TX",
+      "5V_FB",
+      "5V_COMP",
+      "5V_SW",
+      "3V3_SWDIO",
+      "3V3_SWCLK",
+      "5V",
+      "24V_IN",
+      "24V_IN_RAW",
+      "3V3",
+      "GND"
+    ],
+    "ratlines": 0
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/gerber.zip",
+        "bytes": 55799
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/pick-and-place.csv",
+        "bytes": 16454
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/bom.csv",
+        "bytes": 2689
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "ok": true
+}

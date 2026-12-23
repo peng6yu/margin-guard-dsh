@@ -4,7 +4,7 @@
   "category": "贴片电容(mlcc)",
   "manufacturer": "YAGEO(国巨)",
   "package": "1210",
-  "datasheet_file": null,
+  "datasheet_file": "data/datasheets/C577271.pdf",
   "datasheet_url": "https://item.szlcsc.com/datasheet/CC1210KKX7R0BB225/604762.html",
   "pdf_path": "/upload/public/pdf/source/20250214/096C4C206003071F5D32E5F0D8E7F8DF.pdf",
   "parameters": {
@@ -29,13 +29,15 @@
       }
     },
     "voltage_rating": {
-      "value": "100V",
-      "unit": null,
+      "value": 100,
+      "unit": "V",
+      "condition": "1210 X7R 2.2µF 额定电压（料号电压段 0）",
       "source": {
-        "doc": "立创EDA官方库 C577271（CC1210KKX7R0BB225）",
-        "page": null,
-        "table": "Voltage Rating",
-        "excerpt": "100V"
+        "file": "data/datasheets/C577271.pdf",
+        "page": 2,
+        "table": "ORDERING INFORMATION — (4) RATED VOLTAGE",
+        "quote": "0 = 100 V",
+        "note": "料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
       }
     },
     "temperature_coefficient": {
@@ -156,5 +158,6 @@
     "origin": "lceda-official-library",
     "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C577271",
     "fetched_at": "2026-12-23T04:49:12.226Z"
-  }
+  },
+  "datasheet_pulled_at": "2026-12-23T06:17:26.892Z"
 }
