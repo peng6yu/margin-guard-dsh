@@ -1788,9 +1788,24 @@ function checkReadability({ spec, projectDir }) {
       const fontSize = Number(payload.fontSize) || 7.5
       const { w, h } = titleTextSize(value, fontSize)
       const align = String(payload.align ?? 'LEFT_BOTTOM')
-      const bx1 = align.startsWith('CENTER') ? x - w / 2 : align.startsWith('RIGHT') ? x - w : x
-      const by1 = align.endsWith('TOP') ? y - h : align.endsWith('MIDDLE') ? y - h / 2 : y
-      return { value, x1: bx1, x2: bx1 + w, y1: by1, y2: by1 + h, fontSize }
+      // 未旋转时的局部框（锚点为原点，x 向右、y 向上）；再按 rotation 逆时针旋转到页坐标取外接框。
+      // T2（板 1 A10）：竖排网络标签 rotation=90 时文字沿 +y 展开（实测预览：3V3_SYS 自锚点向上读），
+      // 旧实现忽略 rotation 把竖排标签当横框判重叠，误报 labelPairOn（相邻脚 10 单位、竖排宽仅 7.5）
+      // 也漏报真实的竖排标签压字（标签向上伸进元件属性文字/页标题）。
+      const u1 = align.startsWith('CENTER') ? -w / 2 : align.startsWith('RIGHT') ? -w : 0
+      const v1 = align.endsWith('TOP') ? -h : align.endsWith('MIDDLE') ? -h / 2 : 0
+      const rot = ((Math.round(Number(payload.rotation) || 0) % 360) + 360) % 360
+      const rad = (rot * Math.PI) / 180
+      const cos = Math.round(Math.cos(rad) * 1e6) / 1e6
+      const sin = Math.round(Math.sin(rad) * 1e6) / 1e6
+      let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity
+      for (const [u, v] of [[u1, v1], [u1 + w, v1], [u1, v1 + h], [u1 + w, v1 + h]]) {
+        const px = x + u * cos - v * sin
+        const py = y + u * sin + v * cos
+        x1 = Math.min(x1, px); x2 = Math.max(x2, px)
+        y1 = Math.min(y1, py); y2 = Math.max(y2, py)
+      }
+      return { value, x1, x2, y1, y2, fontSize }
     }
     const ownerOf = new Map(comps.map((c) => [c.id, c.designator]))
     for (const [head, payload] of page.recs) {

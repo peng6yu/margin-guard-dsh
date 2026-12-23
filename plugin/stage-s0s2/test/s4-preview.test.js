@@ -11,20 +11,24 @@ import test from 'node:test'
 import { attach } from '../lib/domain/store.js'
 import { labelAlignFor, s4State } from '../lib/s4.js'
 
-test('labelAlignFor：左右脚外移 32；上下脚按 side+length 躲开元件属性文字并逐层错开', () => {
+test('labelAlignFor：左右脚外移 32；上下脚锚点贴脚端（上 +4、下 −4−文字宽），不按 length 推、不再错层', () => {
   const bodyBBox = { minX: 100, minY: -50, maxX: 160, maxY: 50 }
   // 左脚：x 在 body 左侧
   assert.deepEqual(labelAlignFor({ x: 80, y: -20, side: 'left', bodyBBox }), { mode: 8, lx: 48, ly: -20 })
   // 右脚：x 在 body 右侧
   assert.deepEqual(labelAlignFor({ x: 180, y: -20, side: 'right', bodyBBox }), { mode: 2, lx: 212, ly: -20 })
-  // 上脚（length 10）：标签框要躲开位号文字（体顶 + 6 + 9.375），再按 stagger 逐层向上错开 10
-  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }), { mode: 2, lx: 134, ly: 91 })
-  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 2), { mode: 2, lx: 134, ly: 111 })
-  // 下脚（length 10）：躲开 Name+Value 文字（体底 − 6 − 2×9.375 − 2 = −26.75），向下错开
-  assert.deepEqual(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }), { mode: 2, lx: 134, ly: -102 })
-  assert.deepEqual(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 1), { mode: 2, lx: 134, ly: -112 })
-  // 长脚（D1 型 length 20）：体边离连接点更远，标签跟着往里收
-  assert.deepEqual(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 20 }), { mode: 2, lx: 134, ly: -92 })
+  // 上脚：锚点在脚端上方 4，竖排文字自锚点向上（stagger 保留参数，调用方传 0）
+  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 0, 'GND'), { mode: 2, lx: 134, ly: 84 })
+  assert.deepEqual(labelAlignFor({ x: 130, y: 80, side: 'top', length: 10 }, 2, 'GND'), { mode: 2, lx: 134, ly: 104 })
+  // 下脚：锚点 = 脚端下方 4 + 文字宽（3 字符 × 0.62 × 6 = 11.16），文字顶端停在脚端下方 4
+  const gndW = 3 * 0.62 * 6
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 0, 'GND').ly - (-80 - 4 - gndW)) < 1e-9)
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 1, 'GND').ly - (-80 - 4 - gndW - 10)) < 1e-9)
+  // 长脚（D1 型 length 20）：锚点只跟脚端（连接点）走，与 length 无关
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 20 }, 0, 'GND').ly - (-80 - 4 - gndW)) < 1e-9)
+  // 长网络名：文字宽跟着变长，锚点更往下，顶端仍停在脚端下方 4
+  const longW = 8 * 0.62 * 6
+  assert.ok(Math.abs(labelAlignFor({ x: 130, y: -80, side: 'bottom', length: 10 }, 0, 'SPI1_SCK').ly - (-80 - 4 - longW)) < 1e-9)
   // 没有 side 时退回 bodyBBox 判断（与旧版一致）
   assert.deepEqual(labelAlignFor({ x: 130, y: 80, bodyBBox }), { mode: 2, lx: 134, ly: 88 })
   assert.deepEqual(labelAlignFor({ x: 130, y: -80, bodyBBox }, 1), { mode: 2, lx: 134, ly: -98 })

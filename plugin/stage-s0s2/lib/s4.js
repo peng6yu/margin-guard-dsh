@@ -92,30 +92,32 @@ export function pinNetMap(spec) {
  * P2：网络标签的落点规则（纯函数，单测直接覆盖；生成的编辑器脚本里注入同一份
  * 函数源码执行，避免两处规则漂移）。
  *
- * 输入是编辑器 sch_SourcePin.getGeometry 返回的引脚几何（g.x/g.y + bodyBBox，
+ * 输入是编辑器 sch_SourcePin.getGeometry 返回的引脚几何（g.x/g.y = 引脚连接点（脚端），
  * 文件坐标 Y-up）；输出 { mode, lx, ly }：
- *  - 左侧引脚（连接点在 bodyBBox.minX 左边）：RIGHT_MIDDLE、脚外 32、6 号字；
- *  - 右侧引脚（连接点在 bodyBBox.maxX 右边）：LEFT_MIDDLE、脚外 32、6 号字；
- *  - 竖直引脚（本体上方/下方）：默认标签贴脚居中，10 单位脚距的多脚会互压
- *    （U4 顶部 GND/OUT/IN 三个标签）。改到脚外沿、LEFT_MIDDLE、6 号字，
- *    并按 stagger 逐层错开（每层 10 单位，文字高 7.5）；
- *  - 拿不到 bodyBBox 或脚落在本体内：mode=0（保持编辑器默认，不后处理）。
+ *  - 左侧引脚：RIGHT_MIDDLE、脚外 32、6 号字；
+ *  - 右侧引脚：LEFT_MIDDLE、脚外 32、6 号字；
+ *  - 竖直引脚（本体上方/下方）：LEFT_MIDDLE、6 号字、竖排（rotation 90，文字自锚点沿 +y 向上）。
+ *    上脚：锚点在脚端上方 4，文字向上离开本体；下脚：锚点在脚端下方 4 + 文字宽，文字顶端停在脚端下方 4。
+ *    这样标签不伸进本体也不压邻件文字（T2 板 1 A10 实测：旧版按 length 推锚点 + 逐层错开 10，
+ *    下脚被推到晶振 Y1 的文字上、上脚被推到页标题上；相邻脚 10 单位、竖排宽 7.5，不需要错层）。
+ *  - 拿不到 side/bodyBBox 或脚落在本体内：mode=0（保持编辑器默认，不后处理）。
  * 字号 6 是为了 10 单位脚距的多脚连接器（J1）标签互不压字。
  */
-export function labelAlignFor(g, stagger = 0) {
+export function labelAlignFor(g, stagger = 0, text = '') {
   const body = g && g.bodyBBox
   const side = g && g.side
-  const len = Number(g && g.length) || 0
   const step = 10 * Math.max(0, Math.floor(Number(stagger) || 0))
+  // 竖排文字占用的长度（与 schlayout.titleTextSize 同口径：中文 1.05、其余 0.62，字号 6）。
+  let units = 0
+  for (const ch of String(text ?? '')) units += /[\u2E80-\uFFFF]/.test(ch) ? 1.05 : 0.62
+  const width = Math.max(6, units * 6)
   // 2026-12-22 实测（板 2 v3）：sch_SourcePin.getGeometry 的 bodyBBox 在 Y 方向是
   // 相对元件原点翻转过的（U4 RECT y=-30..20 → bodyBBox y=-20..30），不能拿它比
-  // 上下；引脚自带 side（left/right/top/bottom）与 length 才可靠。
-  // 竖直脚标签要躲开元件属性文字：位号框在体上方占 gap 6 + 字高 9.375；
-  // Name+Value 在体下方占 gap 6 + 两行 9.375 + 行距 2 = 26.75；6 号标签半高 3.75，留 1.5。
+  // 上下；引脚自带 side（left/right/top/bottom）才可靠。g.x/g.y 是引脚连接点（脚端）。
   if (side === 'left') return { mode: 8, lx: g.x - 32, ly: g.y }
   if (side === 'right') return { mode: 2, lx: g.x + 32, ly: g.y }
-  if (side === 'top') return { mode: 2, lx: g.x + 4, ly: g.y - len + 21 + step }
-  if (side === 'bottom') return { mode: 2, lx: g.x + 4, ly: g.y + len - 32 - step }
+  if (side === 'top') return { mode: 2, lx: g.x + 4, ly: g.y + 4 + step }
+  if (side === 'bottom') return { mode: 2, lx: g.x + 4, ly: g.y - 4 - width - step }
   if (!body) return { mode: 0, lx: g.x, ly: g.y }
   if (g.x < body.minX - 1) return { mode: 8, lx: g.x - 32, ly: g.y }
   if (g.x > body.maxX + 1) return { mode: 2, lx: g.x + 32, ly: g.y }
@@ -150,14 +152,8 @@ for (let i = 0; i < pages.length; i++) {
     const d = c.getState_Designator()
     const geo = await eda.sch_SourcePin.getGeometry({ projectId: proj.uuid, schematicName: sch.name, pageName: page.name, primitiveId: c.getState_PrimitiveId() })
     const items = (geo && geo.ok && geo.value) || []
-    // T1（板 2 A10）：竖直脚（本体上方/下方）的网络标签逐层错开——按同侧出现顺序给 stagger。
-    const staggerOf = new Map()
-    let topN = 0, botN = 0
-    for (const gg of items) {
-      const bb = gg && gg.bodyBBox
-      if (!bb || gg.x < bb.minX - 1 || gg.x > bb.maxX + 1) continue
-      if (gg.y > bb.maxY + 1) { staggerOf.set(gg, topN); topN += 1 } else if (gg.y < bb.minY - 1) { staggerOf.set(gg, botN); botN += 1 }
-    }
+    // T2（板 1 A10）：竖直脚不再逐层错开（stagger=0）。相邻脚 10 单位、竖排宽 7.5 不互压；
+    // 错层会把标签推离脚端，压到邻件文字（晶振 Y1）和页标题上。
     for (const g of items) {
       const net = want[d + '.' + String(g.pinNumber)]
       if (!net) continue
@@ -166,7 +162,7 @@ for (let i = 0; i < pages.length; i++) {
         // 2026-12-18（P2）：网络标签默认 7.5 号字、贴引脚 30，J1 这类 10 间距的多脚
         // 会互压。左右脚改为 6 号字、脚外 32、右/左对齐（RIGHT_MIDDLE / LEFT_MIDDLE）；
         // 竖直脚保持默认。只改本次 createNetLabel 新建的那条 key='Name' 属性。
-        const place = __labelAlign(g, staggerOf.get(g) || 0)
+        const place = __labelAlign(g, 0, net)
         if (place.mode) {
           const attrs = (await eda.sch_PrimitiveAttribute.getAll()) || []
           let best = null, bestD = Infinity

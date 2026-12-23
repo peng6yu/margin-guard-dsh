@@ -1144,6 +1144,37 @@ test('A10：网络标签互相重叠即 fail', async () => {
   assert.ok(a10.data.pages[0].labelPairOn.length >= 1)
 })
 
+test('A10：竖排（rotation 90）网络标签按旋转后的框判重叠——相邻 10 单位不误报', async () => {
+  const project = withProject()
+  mutateFixture(project, (text) => {
+    const extra = [
+      rec({ type: 'ATTR', ticket: 925, id: 'net-rot-1' },
+        { key: 'NET', value: 'VCC_24V', parentId: 'wire-1', x: 200, y: 130, rotation: 90, align: 'LEFT_MIDDLE', fontSize: 7.5, valueVisible: false }),
+      rec({ type: 'ATTR', ticket: 926, id: 'net-rot-2' },
+        { key: 'NET', value: 'VCC_24V', parentId: 'wire-1', x: 210, y: 130, rotation: 90, align: 'LEFT_MIDDLE', fontSize: 7.5, valueVisible: false }),
+    ].join('\n')
+    return text.replace(/(\{"type":"WIRE"[^\n]*"wire-1"[^\n]*\})/, `${extra}\n$1`)
+  })
+  const report = await validateProject({ spec: makeSpec(), projectDir: project.dir, bridge: healthyBridge() })
+  const a10 = verdictOf(report, 'A10')
+  assert.equal(a10.verdict, 'pass', a10.detail)
+  assert.deepEqual(a10.data.pages[0].labelPairOn, [])
+})
+
+test('A10：竖排网络标签（rotation 90）向上展开压到别的文字即 fail', async () => {
+  const project = withProject()
+  mutateFixture(project, (text) => {
+    const extra = rec({ type: 'ATTR', ticket: 927, id: 'net-rot-3' },
+      { key: 'NET', value: 'VCC_24V', parentId: 'wire-1', x: 130, y: 130, rotation: 90, align: 'LEFT_MIDDLE', fontSize: 7.5, valueVisible: false })
+    return text.replace(/(\{"type":"WIRE"[^\n]*"wire-1"[^\n]*\})/, `${extra}\n$1`)
+  })
+  const report = await validateProject({ spec: makeSpec(), projectDir: project.dir, bridge: healthyBridge() })
+  const a10 = verdictOf(report, 'A10')
+  assert.equal(a10.verdict, 'fail')
+  assert.match(a10.detail, /网络标签互相重叠/)
+  assert.ok(a10.data.pages[0].labelPairOn.length >= 1)
+})
+
 test('A10：网络标签压在元件本体上即 fail', async () => {
   const project = withProject()
   mutateFixture(project, (text) => text.split('\n').map((line) => (
