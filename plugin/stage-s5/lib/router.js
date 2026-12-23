@@ -1079,8 +1079,10 @@ export function planRoutes(input = {}) {
     return Number.isFinite(v) && v > 0 ? v : 0
   }
   const edgeWidth = (edge, netWidth, net) => {
-    let w = netWidth
     const floor = Math.max(MIN_TRACK_MIL, netMinWidth(net))
+    // 基准线宽低于 IPC 载流下限时，整条线抬到下限（板 3 v3：5V 电源基准 15mil，
+    // IPC 要求 15.207mil → 15.5mil；出口缩线只能在下限之上收窄）。
+    let w = Math.max(netWidth, floor)
     for (const p of [edge.from, edge.to]) {
       if (!p || !Number.isFinite(Number(p.x))) continue
       const cap = escapeCap(p)

@@ -108,3 +108,13 @@ test('T1 板 2：rules.netMinWidths 给功率网设线宽下限，出口缩线�
   assert.ok(segs.length > 0)
   assert.ok(segs.every((s) => s.widthMil >= 12), `设了下限 12mil，实际 ${segs.map((s) => s.widthMil)}`)
 })
+test('T1 板 3：基准线宽低于 IPC 载流下限时整条线抬到下限（5V 15mil → 15.5mil）', () => {
+  const pads = [pad('5V', 0, 0), pad('5V', 400, 0), pad('5V', 400, 300)]
+  const outline = { points: [[-100, -150], [500, -150], [500, 400], [-100, 400]] }
+  const r = planRoutes({ pads, outline, rules: { netMinWidths: { '5V': 15.5 } } })
+  assert.equal(r.stats.edges, 2)
+  assert.equal(r.stats.routedEdges, 2)
+  const segs = r.segments.filter((s) => s.net === '5V')
+  assert.ok(segs.length > 0)
+  assert.ok(segs.every((s) => s.widthMil >= 15.5), `下限 15.5mil，实际 ${segs.map((s) => s.widthMil)}`)
+})
