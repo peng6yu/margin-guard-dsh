@@ -26,6 +26,7 @@ import { MARGINGUARD_SECTION, MARGINGUARD_SECTION_ORDER, guidanceForWorkspace } 
 import { datasheetSnapshotId, priceFor, priceSnapshot } from './domain/catalog.js'
 import { pullDatasheet, pullPart, searchParts } from './domain/pull.js'
 import { recordPartParam } from './domain/partfacts.js'
+import { recordPartDcBias } from './domain/dcbias.js'
 import { pullLibgeo } from './domain/libgeo-pull.js'
 import {
   MAX_QUESTIONS_PER_ROUND, MAX_STALLED_ROUNDS,
@@ -735,6 +736,19 @@ export function apply(ctx, config = {}) {
   }
 
   /**
+   * 拉官方 DC-Bias 曲线并写进 data/parts/<lcsc>.json（带出处）。
+   * 数据来源是厂商官方页面（Samsung 产品页内嵌 datasheetData / Yageo K-SIM），
+   * 取不到就返回失败，由 MG 换料——曲线不许手填。
+   */
+  async function pullDcBiasAction(input) {
+    try {
+      return await recordPartDcBias(input, { partsDir: snapshotsDir })
+    } catch (error) {
+      return { ok: false, error: String(error?.message ?? error) }
+    }
+  }
+
+  /**
    * 从本机 lceda-pro 器件库拉一个 lcsc 的官方符号/封装几何，写 data/libgeo。
    * 宿主工程：workspace 已出的工程优先，否则用仓库夹具工程复制到临时目录。
    */
@@ -1093,6 +1107,13 @@ export function apply(ctx, config = {}) {
       },
       ['lcsc', 'key', 'value', 'page', 'quote'],
       partParamAction,
+    ),
+    tool(
+      'mg_pull_dc_bias',
+      '从厂商官方页面拉一个电容的官方 DC-Bias 曲线，写进 data/parts/<lcsc>.json 的 parameters.dc_bias_curve（带出处）。给 lcsc：按快照里的厂家料号去 Samsung 产品页（内嵌 datasheetData 的 DCBias 图）或 Yageo K-SIM（sim/plot 的 vbias_values）取数。G2.B 的有效容值要用它；官方页取不到（HTTP 4xx/5xx、无曲线、Murata 等未接通）就返回失败——此时用 mg_pull_part 换一颗有官方曲线的料，不要手填曲线。',
+      { lcsc: str('立创编号，例如 C7229285。') },
+      ['lcsc'],
+      pullDcBiasAction,
     ),
     tool(
       'mg_pull_libgeo',

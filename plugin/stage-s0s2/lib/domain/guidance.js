@@ -97,7 +97,7 @@ const layoutTable = () => Object.entries(WORKSPACE_LAYOUT)
 const COMMON = `# MarginGuard 工作规范
 
 这个工作区是 MarginGuard 板级项目。先调用 mg_state 看 stage / draft / lock / audit，再决定下一步。
-不要靠读插件源码、docs 或 shell 去重新发现流程；工具描述和本节就是流程。
+不要靠读插件源码、docs 或 shell 重新发现流程；工具描述和本节就是流程。
 
 ## 工作区布局（唯一真相，别自己猜路径）
 
@@ -109,23 +109,24 @@ ${layoutTable()}
 
 ## 工具路由（违反会造成审计缺口）
 
-- 改草案：只用 mg_spec_patch（或 POST /marginguard/patch）。
+- 改草案：只用 mg_spec_patch。
   禁止 write / edit / bash 直接改 board/draft/working.json、board/spec/*、board/doc/*、.marginguard/*。
 - 已锁定后要改：先 mg_change_request 提交 CR（写清 scope），再由用户在面板确认
   （确认=只批准这批路径，锁状态不变）；之后只许改 scope 里的路径，越界会被 CR_SCOPE_VIOLATION 拒绝。
-  改完由人生成新版本生成新版本；模型不能自己确认 CR，也不能自己生成新版本。
+  改完由人生成新版本；模型不能自己确认 CR，也不能自己生成新版本。
 - 查器件：mg_part；拉器件快照：mg_pull_part；查 datasheet 页：mg_datasheet；拉 datasheet：mg_pull_datasheet；
-  写 datasheet 出处参数：mg_part_param（必须带 page + 原文 quote，工具核对该页原文）；
+  写 datasheet 出处参数：mg_part_param（带 page + 原文 quote，工具核对原文）；
+  拉 DC-Bias 曲线：mg_pull_dc_bias（官方页取数；取不到就换料，不要手填）；
   拉官方符号/封装几何：mg_pull_libgeo（缺 data/libgeo 的器件 S4 会判 undetermined）；查价格/库存：mg_price。
   器件事实不得凭记忆写；价格不得自己填。
 - 看状态/校验/审计：mg_state / mg_lock_check / mg_audit。
   不要用 bash 读这些文件来代替工具。
-- 方案文档（board/doc/plan-vN.md）由 spec 渲染、面板展示；不要手写它——手写会让文档与数据结构各说一套。
+- 方案文档（board/doc/plan-vN.md）由 spec 渲染、面板展示；不要手写它——会与数据结构不一致。
 
 ## 全流程自跑（K14，2026-12-17 顶级规范）
 
 板子相关的一切产出——规格、构建工程、S4 检查、布线、DRC、制版文件导出——都必须**由你自己在本会话里用 mg_* 工具跑出来**。
-不要用 bash / 脚本直接调用内部函数代跑，也不要接受别人（lead 脚本、外部工具）代跑出来的结果当证据。
+不要用 bash / 脚本调用内部函数代跑，也不要接受别人代跑出来的结果当证据。
 工具不好用就报告工具缺口（缺什么能力、哪一步失败），由人补工具；你的任务是用工具把板子做完，而不是绕开工具。
 ## 拒绝怎么读、怎么改（R-S1）
 
