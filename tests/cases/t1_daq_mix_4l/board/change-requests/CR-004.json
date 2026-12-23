@@ -1,0 +1,46 @@
+{
+  "id": "CR-004",
+  "at": "2026-12-22T10:31:55.975Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v3",
+    "hash": "sha256:b4e24919d7125ed9"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "CR-003 被用户以“保留 J4（1V8_D 唯一负载）”驳回；按用户拍板重提：U1 两脚改名收尾（G2 剩 2 项）、间距回 6 mil、预算 30 min、只删 TP1–TP4（47→43）、43 个位号手写 floorplan（J4 保留在数字区右下）。v3 现状：S4 10/10 pass，S5 115 边/600 s 只布 75，GND 41 边只布 7，DRC 76。"
+  },
+  "scope": [
+    "parts",
+    "sheets",
+    "blocks",
+    "nets",
+    "acceptance",
+    "design_estimates",
+    "pcb.rules.min_spacing_mil",
+    "pcb.rules.time_budget_ms",
+    "pcb.placements"
+  ],
+  "changes": [
+    "U1 引脚改名：VIN-(2)→IN-(2)、VOUT(6)→OUT(6)，其余脚不变；同步 nets.21.members（3V3_A_AINN 的 U1 成员 → IN-）、nets.25.members（3V3_A_VOUT 的 U1 成员 → OUT）、AFE.R2 endpoint → IN-、AFE.R6 endpoint → OUT；解决 G2.B 剩下两项（isPowerPinName 把 VIN-/VOUT 当电源脚）",
+    "pcb.rules.min_spacing_mil：4 → 6 mil（与编辑器 DRC 的 safeClearance 对齐；v3 的 4 mil 引入 28 条 Safe Spacing）",
+    "pcb.rules.time_budget_ms：600000 → 1800000（30 min；v3 在 600 s 内 115 边只布 75 条）",
+    "删件：只删 TP1、TP2、TP3、TP4 共 4 个位号，47 → 43（≥30 满足 D2）；保留 J4（1.8V 输出排针，1V8_D 的唯一负载 U6.OUT/C13/C14/J4.1/J4.3）与 C9、C17、R9、R10；同步 parts / sheets(analog 去 TP2/TP4=22 件、digital 去 TP1/TP3=21 件) / blocks(TPIO 只剩 J3/J4；删 TP 槽位) / nets(去 TP*.1 成员) / acceptance(G1.rails 改为在 C15/C4/C10/C7 焊盘与 J4.1 测量) / design_estimates(parts_count 47→43)",
+    "floorplan（spec.pcb.placements，43 个位号全部给坐标、rotation 0）：模拟区 x≈90–960、数字区 x≈1000–1890，中间 ~40 mil GND 主干（moat）；J1(280,1230) 左上、J2(1650,1180) 右上、J3(1250,200)、J4(1700,120) 数字区右下（保留 1.8V 输出）；U1 INA333(250,950) + R3/R4/R5/C2、U2 ADS1115(650,950) + R6/C3/R7/R8；U3 TPS7A26(180,700)+C4/C5、U4 TLV1117LV(700,650)+C7/C8/C9 靠 moat 内侧；数字侧 U5 TLV75533(1100,800)+C10/C11/C12、U6 TLV75518(1100,600)+C13/C14、U7 STM32(1600,700)+R9/R10、U8 CH340N(1550,300)+C17。依据：v3 的 GND 41 条边只布 7 条，GND 长度与冲突是瓶颈；去耦电容与 IC 中心距 ≤200 mil、GND 密集簇靠板中部，缩短 GND 边与过孔；大连接器贴边。删 4 个 TP 后约 111 条边（115-4）"
+  ],
+  "invalidated": [
+    "v3 的 S4 s4-report、S5 s5-report、S6 s6-report、S7 selfprove（v4 全部重跑）"
+  ],
+  "preserved": [
+    "5 轨电源树与 EN 依赖链、模拟/数字供电分离、2 页、40/60 降额与 Tj 结论、G3 精度模型、G4 成本口径、G6 可制造、A1–A10 已通过项、J4 作为 1V8_D 唯一负载"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T10:32:27.767Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099",
+    "panel": "panel"
+  }
+}

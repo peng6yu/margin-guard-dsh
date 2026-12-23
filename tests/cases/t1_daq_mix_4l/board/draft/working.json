@@ -1,15 +1,15 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v3",
-    "spec_hash": "sha256:b4e24919d7125ed9",
+    "spec_version": "v11",
+    "spec_hash": "sha256:d1bb855009a1397b",
     "lock": {
       "status": "locked",
-      "version": "v3",
-      "hash": "sha256:b4e24919d7125ed9",
-      "base_version": "v2",
-      "base_hash": "sha256:5e0696954c206caa",
-      "locked_at": "2026-12-22T09:27:25.631Z",
+      "version": "v11",
+      "hash": "sha256:d1bb855009a1397b",
+      "base_version": "v10",
+      "base_hash": "sha256:a2357ee3265be7ed",
+      "locked_at": "2026-12-23T02:48:43.908Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
@@ -1171,6 +1171,946 @@
         "source": null,
         "before": null,
         "after": "2026-12-22T09:26:38.140Z"
+      },
+      {
+        "seq": 71,
+        "at": "2026-12-22T10:34:30.201Z",
+        "path": "parts",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"sheet\":\"analog\",\"requirement\":\"1×4 2.54mm 排针，差分模拟输入 IN+/IN− + 2×GND\",\"part_number_source\":\"library\",\"part_number\":\"2.54-1*4\",\"lcsc\":\"C5116483\",\"footprint\":\"2.54-1*4\",\"params\":{\"voltage"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"sheet\":\"analog\",\"requirement\":\"1×4 2.54mm 排针，差分模拟输入 IN+/IN− + 2×GND\",\"part_number_source\":\"library\",\"part_number\":\"2.54-1*4\",\"lcsc\":\"C5116483\",\"footprint\":\"2.54-1*4\",\"params\":{\"voltage"
+        }
+      },
+      {
+        "seq": 72,
+        "at": "2026-12-22T10:34:39.300Z",
+        "path": "sheets",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"name\":\"analog\",\"title\":\"P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）\",\"instances\":[\"J1\",\"R1\",\"R2\",\"D1\",\"C1\",\"U1\",\"R3\",\"R4\",\"R5\",\"C2\",\"R6\",\"C3\",\"U2\",\"R7\",\"R8\",\"U3\",\"C4\",\"C5\",\"U4\",\"C7\",\"C8\",\"C"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"name\":\"analog\",\"title\":\"P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）\",\"instances\":[\"J1\",\"R1\",\"R2\",\"D1\",\"C1\",\"U1\",\"R3\",\"R4\",\"R5\",\"C2\",\"R6\",\"C3\",\"U2\",\"R7\",\"R8\",\"U3\",\"C4\",\"C5\",\"U4\",\"C7\",\"C8\",\"C"
+        }
+      },
+      {
+        "seq": 73,
+        "at": "2026-12-22T10:34:46.437Z",
+        "path": "blocks.definitions.TPIO.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"J3\",\"kind\":\"connector\",\"requirement\":\"1×4 2.54mm 排针，SWD 调试口\"},{\"id\":\"J4\",\"kind\":\"connector\",\"requirement\":\"1×4 2.54mm 排针，1.8V 数字电源输出\"},{\"id\":\"TP1\",\"kind\":\"testpoint\",\"requirement\":\"测试点 5001，5V"
+        },
+        "after": [
+          {
+            "id": "J3",
+            "kind": "connector",
+            "requirement": "1×4 2.54mm 排针，SWD 调试口"
+          },
+          {
+            "id": "J4",
+            "kind": "connector",
+            "requirement": "1×4 2.54mm 排针，1.8V 数字电源输出（1V8_D 唯一负载）"
+          }
+        ]
+      },
+      {
+        "seq": 74,
+        "at": "2026-12-22T10:34:53.560Z",
+        "path": "blocks.definitions.TPIO.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"IO.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"J3\",\"pin\":\"1\"},\"net\":\"3V3_D\",\"requirement\":\"SWD 口供电\"},{\"id\":\"IO.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"J3\",\"pin\":\"2\"},\"net\":\"SWDIO\",\"require"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"IO.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"J3\",\"pin\":\"1\"},\"net\":\"3V3_D\",\"requirement\":\"SWD 口供电\"},{\"id\":\"IO.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"J3\",\"pin\":\"2\"},\"net\":\"SWDIO\",\"require"
+        }
+      },
+      {
+        "seq": 75,
+        "at": "2026-12-22T10:34:59.253Z",
+        "path": "blocks.instances.9.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "J3": "J3",
+          "J4": "J4",
+          "TP1": "TP1",
+          "TP2": "TP2",
+          "TP3": "TP3",
+          "TP4": "TP4"
+        },
+        "after": {
+          "J3": "J3",
+          "J4": "J4"
+        }
+      },
+      {
+        "seq": 76,
+        "at": "2026-12-22T10:35:06.485Z",
+        "path": "nets.1.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"F1\",\"pin\":\"2\"},{\"desig\":\"D2\",\"pin\":\"1\"},{\"desig\":\"C15\",\"pin\":\"1\"},{\"desig\":\"C16\",\"pin\":\"1\"},{\"desig\":\"U3\",\"pin\":\"IN\"},{\"desig\":\"U3\",\"pin\":\"EN\"},{\"desig\":\"U5\",\"pin\":\"IN\"},{\"desig\":\"U5\",\"pin\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"F1\",\"pin\":\"2\"},{\"desig\":\"D2\",\"pin\":\"1\"},{\"desig\":\"C15\",\"pin\":\"1\"},{\"desig\":\"C16\",\"pin\":\"1\"},{\"desig\":\"U3\",\"pin\":\"IN\"},{\"desig\":\"U3\",\"pin\":\"EN\"},{\"desig\":\"U5\",\"pin\":\"IN\"},{\"desig\":\"U5\",\"pin\""
+        }
+      },
+      {
+        "seq": 77,
+        "at": "2026-12-22T10:35:12.769Z",
+        "path": "nets.2.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "U3",
+            "pin": "OUT"
+          },
+          {
+            "desig": "C4",
+            "pin": "1"
+          },
+          {
+            "desig": "C5",
+            "pin": "1"
+          },
+          {
+            "desig": "U1",
+            "pin": "V+"
+          },
+          {
+            "desig": "D1",
+            "pin": "2"
+          },
+          {
+            "desig": "TP2",
+            "pin": "1"
+          },
+          {
+            "desig": "U4",
+            "pin": "IN"
+          }
+        ],
+        "after": [
+          {
+            "desig": "U3",
+            "pin": "OUT"
+          },
+          {
+            "desig": "C4",
+            "pin": "1"
+          },
+          {
+            "desig": "C5",
+            "pin": "1"
+          },
+          {
+            "desig": "U1",
+            "pin": "V+"
+          },
+          {
+            "desig": "D1",
+            "pin": "2"
+          },
+          {
+            "desig": "U4",
+            "pin": "IN"
+          }
+        ]
+      },
+      {
+        "seq": 78,
+        "at": "2026-12-22T10:35:19.776Z",
+        "path": "nets.3.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"U5\",\"pin\":\"OUT\"},{\"desig\":\"U6\",\"pin\":\"IN\"},{\"desig\":\"U6\",\"pin\":\"EN\"},{\"desig\":\"C10\",\"pin\":\"1\"},{\"desig\":\"C11\",\"pin\":\"1\"},{\"desig\":\"C12\",\"pin\":\"1\"},{\"desig\":\"C17\",\"pin\":\"1\"},{\"desig\":\"U7\",\"p"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"U5\",\"pin\":\"OUT\"},{\"desig\":\"U6\",\"pin\":\"IN\"},{\"desig\":\"U6\",\"pin\":\"EN\"},{\"desig\":\"C10\",\"pin\":\"1\"},{\"desig\":\"C11\",\"pin\":\"1\"},{\"desig\":\"C12\",\"pin\":\"1\"},{\"desig\":\"C17\",\"pin\":\"1\"},{\"desig\":\"U7\",\"p"
+        }
+      },
+      {
+        "seq": 79,
+        "at": "2026-12-22T10:35:26.644Z",
+        "path": "nets.4.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"U4\",\"pin\":\"OUT\"},{\"desig\":\"U4\",\"pin\":\"OUT_TAB\"},{\"desig\":\"C7\",\"pin\":\"1\"},{\"desig\":\"C8\",\"pin\":\"1\"},{\"desig\":\"C9\",\"pin\":\"1\"},{\"desig\":\"U2\",\"pin\":\"VDD\"},{\"desig\":\"R4\",\"pin\":\"1\"},{\"desig\":\"R7\","
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"U4\",\"pin\":\"OUT\"},{\"desig\":\"U4\",\"pin\":\"OUT_TAB\"},{\"desig\":\"C7\",\"pin\":\"1\"},{\"desig\":\"C8\",\"pin\":\"1\"},{\"desig\":\"C9\",\"pin\":\"1\"},{\"desig\":\"U2\",\"pin\":\"VDD\"},{\"desig\":\"R4\",\"pin\":\"1\"},{\"desig\":\"R7\","
+        }
+      },
+      {
+        "seq": 80,
+        "at": "2026-12-22T10:35:32.951Z",
+        "path": "nets.21.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "R2",
+            "pin": "2"
+          },
+          {
+            "desig": "C1",
+            "pin": "2"
+          },
+          {
+            "desig": "U1",
+            "pin": "VIN-"
+          }
+        ],
+        "after": [
+          {
+            "desig": "R2",
+            "pin": "2"
+          },
+          {
+            "desig": "C1",
+            "pin": "2"
+          },
+          {
+            "desig": "U1",
+            "pin": "IN-"
+          }
+        ]
+      },
+      {
+        "seq": 81,
+        "at": "2026-12-22T10:35:38.842Z",
+        "path": "nets.25.members",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [
+          {
+            "desig": "U1",
+            "pin": "VOUT"
+          },
+          {
+            "desig": "R6",
+            "pin": "1"
+          }
+        ],
+        "after": [
+          {
+            "desig": "U1",
+            "pin": "OUT"
+          },
+          {
+            "desig": "R6",
+            "pin": "1"
+          }
+        ]
+      },
+      {
+        "seq": 82,
+        "at": "2026-12-22T10:35:50.508Z",
+        "path": "blocks.definitions.AFE.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"VI"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"AFE.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN+\"},\"net\":\"3V3_A_AINP\",\"requirement\":\"INA333 IN+ 接限流滤波后的 IN+\"},{\"id\":\"AFE.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"U1\",\"pin\":\"IN"
+        }
+      },
+      {
+        "seq": 83,
+        "at": "2026-12-22T10:35:59.816Z",
+        "path": "acceptance.G1.items",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"G1.rails\",\"check\":\"5 条轨上电后分别为 5V_IN≈5.0V（TP1）、3V3_A≈3.30V（TP2）、3V3_D≈3.30V（TP3）、2V5_VREF≈2.50V（TP4）、1V8_D≈1.80V（J4 引脚 1）；所有非 NC 引脚都接入网表\",\"method\":\"给 Type-C 加 5V 后用万用表/示波器逐轨测量测试点；网表覆盖由 S6 G1 自动"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"check\":\"5 条轨上电后分别为 5V_IN≈5.0V（C15 焊盘）、3V3_A≈3.30V（C4 焊盘）、3V3_D≈3.30V（C10 焊盘）、2V5_VREF≈2.50V（C7 焊盘）、1V8_D≈1.80V（J4 引脚 1）；所有非 NC 引脚都接入网表\",\"executor\":\"auto\",\"fail_if\":\"任一轨偏差超过该轨容差（±5%），或存在未连接的非 NC 引脚\""
+        }
+      },
+      {
+        "seq": 84,
+        "at": "2026-12-22T10:36:06.545Z",
+        "path": "design_estimates.parts_count",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": {
+          "type": "model_derived",
+          "derivation": "S1 位号表 47 个 - 删 TP1–TP4 四个测试点 = 43（含 3 连接器 J1/J2/J3/J4、无测试点）；≥30 满足 D2",
+          "confirmed_at": "2026-12-22T10:36:00.000Z"
+        },
+        "before": {
+          "value": 47,
+          "unit": "pcs",
+          "source": {
+            "type": "model_derived",
+            "derivation": "S1 位号表计数：24 个模拟页器件 + 23 个数字页器件 = 47（含 4 测试点、4 连接器）",
+            "confirmed_at": "2026-12-22T07:41:00.000Z"
+          }
+        },
+        "after": {
+          "value": 43,
+          "unit": "pcs",
+          "source": {
+            "type": "model_derived",
+            "derivation": "S1 位号表 47 个 - 删 TP1–TP4 四个测试点 = 43（含 3 连接器 J1/J2/J3/J4、无测试点）；≥30 满足 D2",
+            "confirmed_at": "2026-12-22T10:36:00.000Z"
+          }
+        }
+      },
+      {
+        "seq": 85,
+        "at": "2026-12-22T10:36:15.816Z",
+        "path": "pcb.rules.min_spacing_mil",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": 4,
+        "after": 6
+      },
+      {
+        "seq": 86,
+        "at": "2026-12-22T10:36:15.846Z",
+        "path": "pcb.rules.time_budget_ms",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": 600000,
+        "after": 1800000
+      },
+      {
+        "seq": 87,
+        "at": "2026-12-22T10:36:32.410Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":280,\"y\":1230,\"rotation\":0},{\"desig\":\"R1\",\"x\":560,\"y\":1250,\"rotation\":0},{\"desig\":\"R2\",\"x\":560,\"y\":1190,\"rotation\":0},{\"desig\":\"D1\",\"x\":720,\"y\":1230,\"rotation\":0},{\"desig\":\"C1\",\"x\":5"
+        }
+      },
+      {
+        "seq": 88,
+        "at": "2026-12-22T10:36:48.168Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）离 125°C 有余量，但实际 θJA 依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂"
+        }
+      },
+      {
+        "seq": 89,
+        "at": "2026-12-22T10:36:48.181Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 90,
+        "at": "2026-12-22T10:36:48.195Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T10:36:48.159Z"
+      },
+      {
+        "seq": 91,
+        "at": "2026-12-22T10:37:07.961Z",
+        "path": "parts.36.params.vmax",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": "datasheet",
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"value\":3.6,\"unit\":\"V\",\"source\":\"datasheet\",\"detail\":{\"doc\":\"ST STM32G030x6/x8 DS12991 Rev 6（data/datasheets/C724040.pdf）\",\"page\":41,\"table\":\"Table 21. General operating conditions\",\"excerpt\":\"VDD/DD"
+        }
+      },
+      {
+        "seq": 92,
+        "at": "2026-12-22T10:37:21.416Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）离 125°C 有余量，但实际 θJA 依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）离 125°C 有余量，但实际 θJA 依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 "
+        }
+      },
+      {
+        "seq": 93,
+        "at": "2026-12-22T10:37:21.429Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 94,
+        "at": "2026-12-22T10:37:21.441Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T10:37:21.406Z"
+      },
+      {
+        "seq": 95,
+        "at": "2026-12-22T11:08:59.759Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":280,\"y\":1230,\"rotation\":0},{\"desig\":\"R1\",\"x\":560,\"y\":1250,\"rotation\":0},{\"desig\":\"R2\",\"x\":560,\"y\":1190,\"rotation\":0},{\"desig\":\"D1\",\"x\":720,\"y\":1230,\"rotation\":0},{\"desig\":\"C1\",\"x\":5"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        }
+      },
+      {
+        "seq": 96,
+        "at": "2026-12-22T11:09:17.835Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）离 125°C 有余量，但实际 θJA 依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 "
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 97,
+        "at": "2026-12-22T11:09:17.913Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 98,
+        "at": "2026-12-22T11:09:17.932Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T11:09:17.795Z"
+      },
+      {
+        "seq": 99,
+        "at": "2026-12-22T13:31:43.892Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        }
+      },
+      {
+        "seq": 100,
+        "at": "2026-12-22T13:31:49.038Z",
+        "path": "pcb.rules.order",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "power"
+      },
+      {
+        "seq": 101,
+        "at": "2026-12-22T13:31:52.882Z",
+        "path": "pcb.rules.ripup_rounds",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": 2
+      },
+      {
+        "seq": 102,
+        "at": "2026-12-22T13:31:56.698Z",
+        "path": "pcb.rules.ripup_depth",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": 3
+      },
+      {
+        "seq": 103,
+        "at": "2026-12-22T13:32:00.827Z",
+        "path": "pcb.rules.max_ripups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": 250
+      },
+      {
+        "seq": 104,
+        "at": "2026-12-22T13:32:32.498Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 105,
+        "at": "2026-12-22T13:32:32.511Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 106,
+        "at": "2026-12-22T13:32:32.529Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T13:32:32.486Z"
+      },
+      {
+        "seq": 107,
+        "at": "2026-12-22T14:24:07.783Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        }
+      },
+      {
+        "seq": 108,
+        "at": "2026-12-22T14:24:12.742Z",
+        "path": "pcb.rules.order",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "power",
+        "after": "length"
+      },
+      {
+        "seq": 109,
+        "at": "2026-12-22T14:24:32.827Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 110,
+        "at": "2026-12-22T14:24:32.846Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 111,
+        "at": "2026-12-22T14:24:32.865Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T14:24:32.814Z"
+      },
+      {
+        "seq": 112,
+        "at": "2026-12-22T15:58:19.740Z",
+        "path": "pcb.rules",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "min_spacing_mil": 6,
+          "min_track_mil": 6,
+          "time_budget_ms": 1800000,
+          "cell_mil": 2.5,
+          "order": "length",
+          "ripup_rounds": 2,
+          "ripup_depth": 3,
+          "max_ripups": 250
+        },
+        "after": {
+          "min_spacing_mil": 6,
+          "min_track_mil": 6,
+          "time_budget_ms": 1800000,
+          "cell_mil": 2.5
+        }
+      },
+      {
+        "seq": 113,
+        "at": "2026-12-22T15:58:27.401Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        }
+      },
+      {
+        "seq": 114,
+        "at": "2026-12-22T15:58:47.331Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 115,
+        "at": "2026-12-22T15:58:47.350Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 116,
+        "at": "2026-12-22T15:58:47.371Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T15:58:47.320Z"
+      },
+      {
+        "seq": 117,
+        "at": "2026-12-22T16:25:55.059Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        }
+      },
+      {
+        "seq": 118,
+        "at": "2026-12-22T16:26:13.566Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 119,
+        "at": "2026-12-22T16:26:13.597Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 120,
+        "at": "2026-12-22T16:26:13.621Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T16:26:13.552Z"
+      },
+      {
+        "seq": 121,
+        "at": "2026-12-22T16:56:58.733Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        }
+      },
+      {
+        "seq": 122,
+        "at": "2026-12-22T16:57:24.007Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 123,
+        "at": "2026-12-22T16:57:24.024Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 124,
+        "at": "2026-12-22T16:57:24.041Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-22T16:57:23.995Z"
+      },
+      {
+        "seq": 125,
+        "at": "2026-12-23T02:35:05.887Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        }
+      },
+      {
+        "seq": 126,
+        "at": "2026-12-23T02:35:27.917Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 127,
+        "at": "2026-12-23T02:35:27.938Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        }
+      },
+      {
+        "seq": 128,
+        "at": "2026-12-23T02:35:27.958Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-23T02:35:27.901Z"
       }
     ],
     "asking": {
@@ -1182,7 +2122,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-22T06:54:27.608Z",
-    "locked_at": "2026-12-22T09:27:25.631Z"
+    "locked_at": "2026-12-23T02:48:43.908Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -2003,7 +2943,7 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "U1",
-                  "pin": "VIN-"
+                  "pin": "IN-"
                 },
                 "net": "3V3_A_AINN",
                 "requirement": "INA333 IN− 接限流滤波后的 IN−"
@@ -2043,7 +2983,7 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "U1",
-                  "pin": "VOUT"
+                  "pin": "OUT"
                 },
                 "net": "3V3_A_VOUT",
                 "requirement": "INA333 输出"
@@ -3009,27 +3949,7 @@
             {
               "id": "J4",
               "kind": "connector",
-              "requirement": "1×4 2.54mm 排针，1.8V 数字电源输出"
-            },
-            {
-              "id": "TP1",
-              "kind": "testpoint",
-              "requirement": "测试点 5001，5V_IN"
-            },
-            {
-              "id": "TP2",
-              "kind": "testpoint",
-              "requirement": "测试点 5001，3V3_A"
-            },
-            {
-              "id": "TP3",
-              "kind": "testpoint",
-              "requirement": "测试点 5001，3V3_D"
-            },
-            {
-              "id": "TP4",
-              "kind": "testpoint",
-              "requirement": "测试点 5001，2V5_VREF"
+              "requirement": "1×4 2.54mm 排针，1.8V 数字电源输出（1V8_D 唯一负载）"
             }
           ],
           "typical_application": {
@@ -3086,7 +4006,7 @@
                   "pin": "1"
                 },
                 "net": "1V8_D",
-                "requirement": "1.8V 输出"
+                "requirement": "1.8V 输出（1V8_D 唯一负载）"
               },
               {
                 "id": "IO.R6",
@@ -3117,46 +4037,6 @@
                 },
                 "net": "GND",
                 "requirement": "1.8V 输出地（第二脚）"
-              },
-              {
-                "id": "IO.R9",
-                "type": "pin_in_net",
-                "endpoint": {
-                  "part": "TP1",
-                  "pin": "1"
-                },
-                "net": "5V_IN",
-                "requirement": "5V_IN 测试点"
-              },
-              {
-                "id": "IO.R10",
-                "type": "pin_in_net",
-                "endpoint": {
-                  "part": "TP2",
-                  "pin": "1"
-                },
-                "net": "3V3_A",
-                "requirement": "3V3_A 测试点"
-              },
-              {
-                "id": "IO.R11",
-                "type": "pin_in_net",
-                "endpoint": {
-                  "part": "TP3",
-                  "pin": "1"
-                },
-                "net": "3V3_D",
-                "requirement": "3V3_D 测试点"
-              },
-              {
-                "id": "IO.R12",
-                "type": "pin_in_net",
-                "endpoint": {
-                  "part": "TP4",
-                  "pin": "1"
-                },
-                "net": "2V5_VREF",
-                "requirement": "2V5_VREF 测试点"
               }
             ]
           }
@@ -3332,11 +4212,7 @@
           "desig": "IO1",
           "slots": {
             "J3": "J3",
-            "J4": "J4",
-            "TP1": "TP1",
-            "TP2": "TP2",
-            "TP3": "TP3",
-            "TP4": "TP4"
+            "J4": "J4"
           },
           "port_map": {
             "V5": "5V_IN",
@@ -3418,7 +4294,7 @@
               "doc": "UNI-ROYAL Thick Film Chip Resistors（data/datasheets/C21190.pdf）",
               "page": 2,
               "table": "2.4 8th~11th codes: Resistance Value",
-              "excerpt": "1001 = 100 × 10^1 = 1 kΩ（四位标记：前三位有效数字 + 倍乘）；料号 0603WAF1001T5E"
+              "excerpt": "1001 = 100 × 10^1 = 1 kΩ"
             },
             "snapshot": "parts/C21190"
           },
@@ -3430,7 +4306,7 @@
               "doc": "UNI-ROYAL Thick Film Chip Resistors（data/datasheets/C21190.pdf）",
               "page": 2,
               "table": "2.3 7th code: Tolerance",
-              "excerpt": "F=±1%；料号第 7 位为 F"
+              "excerpt": "F=±1%"
             },
             "snapshot": "parts/C21190"
           }
@@ -3467,7 +4343,7 @@
               "doc": "UNI-ROYAL Thick Film Chip Resistors（data/datasheets/C21190.pdf）",
               "page": 2,
               "table": "2.4 8th~11th codes: Resistance Value",
-              "excerpt": "1001 = 100 × 10^1 = 1 kΩ；料号 0603WAF1001T5E"
+              "excerpt": "1001 = 100 × 10^1 = 1 kΩ"
             },
             "snapshot": "parts/C21190"
           },
@@ -3559,7 +4435,7 @@
               "doc": "YAGEO MLCC 规格书（data/datasheets/C14663.pdf）",
               "page": 2,
               "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
-              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+              "excerpt": "104 = 100 nF"
             },
             "snapshot": "parts/C14663"
           },
@@ -3638,7 +4514,7 @@
             },
             "snapshot": "parts/C19450"
           },
-          "VIN-": {
+          "IN-": {
             "number": "2",
             "kind": "io",
             "source": "datasheet",
@@ -3686,7 +4562,7 @@
             },
             "snapshot": "parts/C19450"
           },
-          "VOUT": {
+          "OUT": {
             "number": "6",
             "kind": "io",
             "source": "datasheet",
@@ -3778,7 +4654,7 @@
               "doc": "UNI-ROYAL Thick Film Chip Resistors（data/datasheets/C25804.pdf）",
               "page": 2,
               "table": "2.4 8th~11th codes: Resistance Value",
-              "excerpt": "1002 = 100 × 10^2 = 10 kΩ；料号 0603WAF1002T5E"
+              "excerpt": "1002 = 100 × 10^2 = 10 kΩ"
             },
             "snapshot": "parts/C25804"
           },
@@ -4575,76 +5451,6 @@
         }
       },
       {
-        "desig": "TP2",
-        "sheet": "analog",
-        "requirement": "测试点 5001（1.0mm），3V3_A 测试",
-        "part_number_source": "library",
-        "part_number": "5001",
-        "lcsc": "C238122",
-        "footprint": "5001_C238122",
-        "params": {
-          "mounting_hole_diameter": {
-            "value": 1,
-            "unit": "mm",
-            "source": "datasheet",
-            "detail": {
-              "doc": "Keystone THM Test Points 规格书（data/datasheets/C238122.pdf）",
-              "page": 1,
-              "table": "SPECIFICATIONS (MINIATURE)",
-              "excerpt": "Mtg. Hole: .040 (1.0) Diameter"
-            },
-            "snapshot": "parts/C238122"
-          }
-        },
-        "pins": {
-          "1": {
-            "number": "1",
-            "kind": "test_point",
-            "source": "footprint",
-            "footprint": "5001_C238122"
-          }
-        },
-        "electrical_exempt": {
-          "reason": "测试点 5001 是纯机械焊盘，datasheet 没有绝对最大额定表，不按额定值 80% 降额判定",
-          "evidence": "data/datasheets/C238122.pdf 只有机械规格（Mtg. Hole 1.0mm），无 ABSOLUTE MAXIMUM RATINGS；立创库 C238122 参数为空"
-        }
-      },
-      {
-        "desig": "TP4",
-        "sheet": "analog",
-        "requirement": "测试点 5001（1.0mm），2V5_VREF 测试",
-        "part_number_source": "library",
-        "part_number": "5001",
-        "lcsc": "C238122",
-        "footprint": "5001_C238122",
-        "params": {
-          "mounting_hole_diameter": {
-            "value": 1,
-            "unit": "mm",
-            "source": "datasheet",
-            "detail": {
-              "doc": "Keystone THM Test Points 规格书（data/datasheets/C238122.pdf）",
-              "page": 1,
-              "table": "SPECIFICATIONS (MINIATURE)",
-              "excerpt": "Mtg. Hole: .040 (1.0) Diameter"
-            },
-            "snapshot": "parts/C238122"
-          }
-        },
-        "pins": {
-          "1": {
-            "number": "1",
-            "kind": "test_point",
-            "source": "footprint",
-            "footprint": "5001_C238122"
-          }
-        },
-        "electrical_exempt": {
-          "reason": "测试点 5001 是纯机械焊盘，datasheet 没有绝对最大额定表，不按额定值 80% 降额判定",
-          "evidence": "data/datasheets/C238122.pdf 只有机械规格（Mtg. Hole 1.0mm），无 ABSOLUTE MAXIMUM RATINGS；立创库 C238122 参数为空"
-        }
-      },
-      {
         "desig": "J2",
         "sheet": "digital",
         "requirement": "Type-C 16P 母座，卧贴，VBUS 额定 5V/3A，5V 输入 + USB 数据",
@@ -4754,7 +5560,7 @@
       {
         "desig": "F1",
         "sheet": "digital",
-        "requirement": "一次性贴片保险丝 1206，1A / 63V，串在 VBUS 与 5V_IN 之间",
+        "requirement": "一次性贴片保险丝 1206，1A / 63V，串在 VBUS_RAW 与 5V_IN 之间",
         "part_number_source": "library",
         "part_number": "SF-1206S100-2",
         "lcsc": "C3167176",
@@ -5903,7 +6709,7 @@
       {
         "desig": "J4",
         "sheet": "digital",
-        "requirement": "1×4 2.54mm 排针，1.8V 数字电源输出",
+        "requirement": "1×4 2.54mm 排针，1.8V 数字电源输出（1V8_D 唯一负载）",
         "part_number_source": "library",
         "part_number": "2.54-1*4",
         "lcsc": "C5116483",
@@ -5948,76 +6754,6 @@
             "footprint": "2.54-1*4"
           }
         }
-      },
-      {
-        "desig": "TP1",
-        "sheet": "digital",
-        "requirement": "测试点 5001（1.0mm），5V_IN 测试",
-        "part_number_source": "library",
-        "part_number": "5001",
-        "lcsc": "C238122",
-        "footprint": "5001_C238122",
-        "params": {
-          "mounting_hole_diameter": {
-            "value": 1,
-            "unit": "mm",
-            "source": "datasheet",
-            "detail": {
-              "doc": "Keystone THM Test Points 规格书（data/datasheets/C238122.pdf）",
-              "page": 1,
-              "table": "SPECIFICATIONS (MINIATURE)",
-              "excerpt": "Mtg. Hole: .040 (1.0) Diameter"
-            },
-            "snapshot": "parts/C238122"
-          }
-        },
-        "pins": {
-          "1": {
-            "number": "1",
-            "kind": "test_point",
-            "source": "footprint",
-            "footprint": "5001_C238122"
-          }
-        },
-        "electrical_exempt": {
-          "reason": "测试点 5001 是纯机械焊盘，datasheet 没有绝对最大额定表，不按额定值 80% 降额判定",
-          "evidence": "data/datasheets/C238122.pdf 只有机械规格（Mtg. Hole 1.0mm），无 ABSOLUTE MAXIMUM RATINGS；立创库 C238122 参数为空"
-        }
-      },
-      {
-        "desig": "TP3",
-        "sheet": "digital",
-        "requirement": "测试点 5001（1.0mm），3V3_D 测试",
-        "part_number_source": "library",
-        "part_number": "5001",
-        "lcsc": "C238122",
-        "footprint": "5001_C238122",
-        "params": {
-          "mounting_hole_diameter": {
-            "value": 1,
-            "unit": "mm",
-            "source": "datasheet",
-            "detail": {
-              "doc": "Keystone THM Test Points 规格书（data/datasheets/C238122.pdf）",
-              "page": 1,
-              "table": "SPECIFICATIONS (MINIATURE)",
-              "excerpt": "Mtg. Hole: .040 (1.0) Diameter"
-            },
-            "snapshot": "parts/C238122"
-          }
-        },
-        "pins": {
-          "1": {
-            "number": "1",
-            "kind": "test_point",
-            "source": "footprint",
-            "footprint": "5001_C238122"
-          }
-        },
-        "electrical_exempt": {
-          "reason": "测试点 5001 是纯机械焊盘，datasheet 没有绝对最大额定表，不按额定值 80% 降额判定",
-          "evidence": "data/datasheets/C238122.pdf 只有机械规格（Mtg. Hole 1.0mm），无 ABSOLUTE MAXIMUM RATINGS；立创库 C238122 参数为空"
-        }
       }
     ],
     "design_estimates": {
@@ -6031,12 +6767,12 @@
         }
       },
       "parts_count": {
-        "value": 47,
+        "value": 43,
         "unit": "pcs",
         "source": {
           "type": "model_derived",
-          "derivation": "S1 位号表计数：24 个模拟页器件 + 23 个数字页器件 = 47（含 4 测试点、4 连接器）",
-          "confirmed_at": "2026-12-22T07:41:00.000Z"
+          "derivation": "S1 位号表 47 个 - 删 TP1–TP4 四个测试点 = 43（含 3 连接器 J1/J2/J3/J4、无测试点）；≥30 满足 D2",
+          "confirmed_at": "2026-12-22T10:36:00.000Z"
         }
       },
       "bom_estimate_cny": {
@@ -6136,47 +6872,307 @@
         ]
       },
       "rules": {
-        "min_spacing_mil": 4,
+        "min_spacing_mil": 6,
         "min_track_mil": 6,
-        "time_budget_ms": 600000,
+        "time_budget_ms": 1800000,
         "cell_mil": 2.5
       },
       "layout": {
         "boardMargin": 100,
         "clearance": 30
-      }
+      },
+      "placements": [
+        {
+          "desig": "J1",
+          "rotation": 0,
+          "x": 280,
+          "y": 1240
+        },
+        {
+          "desig": "R1",
+          "rotation": 0,
+          "x": 520,
+          "y": 1250
+        },
+        {
+          "desig": "R2",
+          "rotation": 0,
+          "x": 520,
+          "y": 1180
+        },
+        {
+          "desig": "D1",
+          "rotation": 0,
+          "x": 700,
+          "y": 1240
+        },
+        {
+          "desig": "C1",
+          "rotation": 0,
+          "x": 520,
+          "y": 1090
+        },
+        {
+          "desig": "U1",
+          "rotation": 0,
+          "x": 250,
+          "y": 950
+        },
+        {
+          "desig": "R3",
+          "rotation": 90,
+          "x": 150,
+          "y": 950
+        },
+        {
+          "desig": "R4",
+          "rotation": 0,
+          "x": 400,
+          "y": 1180
+        },
+        {
+          "desig": "R5",
+          "rotation": 0,
+          "x": 400,
+          "y": 1050
+        },
+        {
+          "desig": "C2",
+          "rotation": 0,
+          "x": 400,
+          "y": 960
+        },
+        {
+          "desig": "R6",
+          "rotation": 0,
+          "x": 540,
+          "y": 900
+        },
+        {
+          "desig": "C3",
+          "rotation": 0,
+          "x": 810,
+          "y": 995
+        },
+        {
+          "desig": "U2",
+          "rotation": 0,
+          "x": 650,
+          "y": 950
+        },
+        {
+          "desig": "R7",
+          "rotation": 0,
+          "x": 1330,
+          "y": 960
+        },
+        {
+          "desig": "R8",
+          "rotation": 0,
+          "x": 1330,
+          "y": 890
+        },
+        {
+          "desig": "U3",
+          "rotation": 0,
+          "x": 870,
+          "y": 780
+        },
+        {
+          "desig": "C4",
+          "rotation": 0,
+          "x": 720,
+          "y": 780
+        },
+        {
+          "desig": "C5",
+          "rotation": 0,
+          "x": 720,
+          "y": 700
+        },
+        {
+          "desig": "U4",
+          "rotation": 0,
+          "x": 800,
+          "y": 560
+        },
+        {
+          "desig": "C7",
+          "rotation": 0,
+          "x": 700,
+          "y": 400
+        },
+        {
+          "desig": "C8",
+          "rotation": 0,
+          "x": 700,
+          "y": 330
+        },
+        {
+          "desig": "C9",
+          "rotation": 0,
+          "x": 700,
+          "y": 260
+        },
+        {
+          "desig": "J2",
+          "rotation": 180,
+          "x": 1650,
+          "y": 1181.1
+        },
+        {
+          "desig": "F1",
+          "rotation": 0,
+          "x": 980,
+          "y": 1150
+        },
+        {
+          "desig": "D2",
+          "rotation": 0,
+          "x": 1000,
+          "y": 1040
+        },
+        {
+          "desig": "C15",
+          "rotation": 0,
+          "x": 1180,
+          "y": 1160
+        },
+        {
+          "desig": "C16",
+          "rotation": 0,
+          "x": 1250,
+          "y": 1080
+        },
+        {
+          "desig": "R11",
+          "rotation": 0,
+          "x": 1400,
+          "y": 1250
+        },
+        {
+          "desig": "R12",
+          "rotation": 0,
+          "x": 1400,
+          "y": 1200
+        },
+        {
+          "desig": "U5",
+          "rotation": 0,
+          "x": 1050,
+          "y": 800
+        },
+        {
+          "desig": "C10",
+          "rotation": 0,
+          "x": 1050,
+          "y": 900
+        },
+        {
+          "desig": "C11",
+          "rotation": 0,
+          "x": 1050,
+          "y": 680
+        },
+        {
+          "desig": "C12",
+          "rotation": 0,
+          "x": 1050,
+          "y": 610
+        },
+        {
+          "desig": "U6",
+          "rotation": 0,
+          "x": 1050,
+          "y": 500
+        },
+        {
+          "desig": "C13",
+          "rotation": 0,
+          "x": 1210,
+          "y": 500
+        },
+        {
+          "desig": "C14",
+          "rotation": 0,
+          "x": 1180,
+          "y": 420
+        },
+        {
+          "desig": "U7",
+          "rotation": 0,
+          "x": 1600,
+          "y": 700
+        },
+        {
+          "desig": "R9",
+          "rotation": 0,
+          "x": 1870,
+          "y": 850
+        },
+        {
+          "desig": "R10",
+          "rotation": 0,
+          "x": 1870,
+          "y": 780
+        },
+        {
+          "desig": "U8",
+          "rotation": 0,
+          "x": 1530,
+          "y": 320
+        },
+        {
+          "desig": "C17",
+          "rotation": 0,
+          "x": 1720,
+          "y": 330
+        },
+        {
+          "desig": "J3",
+          "rotation": 0,
+          "x": 1250,
+          "y": 200
+        },
+        {
+          "desig": "J4",
+          "rotation": 0,
+          "x": 1700,
+          "y": 120
+        }
+      ]
     },
     "acceptance": {
       "G1": {
         "required": true,
         "items": [
           {
-            "id": "G1.rails",
-            "check": "5 条轨上电后分别为 5V_IN≈5.0V（TP1）、3V3_A≈3.30V（TP2）、3V3_D≈3.30V（TP3）、2V5_VREF≈2.50V（TP4）、1V8_D≈1.80V（J4 引脚 1）；所有非 NC 引脚都接入网表",
-            "method": "给 Type-C 加 5V 后用万用表/示波器逐轨测量测试点；网表覆盖由 S6 G1 自动核对",
+            "check": "5 条轨上电后分别为 5V_IN≈5.0V（C15 焊盘）、3V3_A≈3.30V（C4 焊盘）、3V3_D≈3.30V（C10 焊盘）、2V5_VREF≈2.50V（C7 焊盘）、1V8_D≈1.80V（J4 引脚 1）；所有非 NC 引脚都接入网表",
+            "executor": "auto",
             "fail_if": "任一轨偏差超过该轨容差（±5%），或存在未连接的非 NC 引脚",
-            "executor": "auto"
+            "id": "G1.rails",
+            "method": "给 Type-C 加 5V 后用万用表/示波器在各轨去耦电容焊盘与 J4.1 测量；网表覆盖由 S6 G1 自动核对"
           },
           {
-            "id": "G1.seq",
             "check": "上电次序由依赖边决定：L0 5V_IN → L1 3V3_A 与 3V3_D → L2 2V5_VREF 与 1V8_D；3V3_A/3V3_D/1V8_D 的 EN 接各自电源上游轨（U3.EN/U5.EN→5V_IN，U6.EN→3V3_D）；2V5_VREF 由无 EN 引脚的 TLV1117LV25 生成（power 常开边）",
-            "method": "示波器同时抓 5V_IN/3V3_A/3V3_D/1V8_D/2V5_VREF 上电波形，核对下游上升沿晚于上游进入稳态；EN 接上游轨由 S6 G2 规则 C 与网表核对",
+            "executor": "manual",
             "fail_if": "任一轨先于其依赖上游轨建立，或 EN 未接电源上游轨",
-            "executor": "manual"
+            "id": "G1.seq",
+            "method": "示波器同时抓 5V_IN/3V3_A/3V3_D/1V8_D/2V5_VREF 上电波形，核对下游上升沿晚于上游进入稳态；EN 接上游轨由 S6 G2 规则 C 与网表核对"
           },
           {
-            "id": "G1.afe",
             "check": "差分模拟输入 J1 → R1/R2 1k 限流 + BAV99 钳位 + C1 差分滤波 → INA333（Rg=1k，G=101，REF=1.25V）→ R6/C3 抗混叠 → ADS1115 AIN0/AIN1 差分（VDD=2V5_VREF，满量程 ±2.048V）→ I2C（PA9/PA10，上拉到 2V5_VREF）→ STM32G030 → CH340N UD+/UD− → Type-C USB 的完整信号链，全部引脚接入网表",
-            "method": "S6 G1 核对每条 net 的端点与块典型应用；原理图人工复核信号链",
+            "executor": "auto",
             "fail_if": "信号链断路、ADC 模拟输入未接、I2C 未接或 USB 差分对未接",
-            "executor": "auto"
+            "id": "G1.afe",
+            "method": "S6 G1 核对每条 net 的端点与块典型应用；原理图人工复核信号链"
           },
           {
-            "id": "G1.protect",
             "check": "5V 输入经保险丝 F1 与 TVS D2 保护后进入电源树；Type-C VBUS 与 CC1/CC2（各 5.1kΩ 下拉）按典型应用接好",
-            "method": "S6 G1 核对保护器件引脚接入网表；原理图人工复核 Type-C CC 下拉",
+            "executor": "auto",
             "fail_if": "保险丝/TVS 未串在 VBUS 与电源树之间，或 CC 悬空",
-            "executor": "auto"
+            "id": "G1.protect",
+            "method": "S6 G1 核对保护器件引脚接入网表；原理图人工复核 Type-C CC 下拉"
           }
         ]
       },
@@ -6293,57 +7289,97 @@
       {
         "id": "R1",
         "kind": "取舍代价",
-        "risk": "3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜"
+        "risk": "3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜"
       },
       {
         "id": "R2",
         "kind": "未验证假设",
-        "risk": "TLV1117LV25 手册只给 TA=25°C 的 DC 输出精度，2V5_VREF 温漂按 0.5% 假设计入 G3"
+        "risk": "TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3"
       },
       {
         "id": "R3",
         "kind": "失效路径",
-        "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准轨噪声与温漂直接进入 ADC 码值；PSRR/噪声未实测"
+        "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准噪声/温漂直接进码值；PSRR/噪声未实测"
       },
       {
         "id": "R4",
         "kind": "失效路径",
-        "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=2.31V 高 0.19V；长线或大夹具电容会压缩上升沿余量"
+        "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=2.31V 高 0.19V"
       },
       {
         "id": "R5",
         "kind": "失效路径",
-        "risk": "BAV99 正向钳位约 3V3_A+0.7≈4.0V，高于 INA333 输入绝对最大 3.6V；靠 R1/R2 1k 把注入电流限在 10mA 以内"
+        "risk": "BAV99 钳位约 4.0V，高于 INA333 输入绝对最大 3.6V；靠 R1/R2 1k 限流 10mA"
       },
       {
         "id": "R6",
         "kind": "未验证假设",
-        "risk": "J2/TP1–TP4（机械件）与 U5/U7 走 electrical_exempt：80% 绝对最大额定改为按推荐工作上限校核，需人工复核认可"
+        "risk": "J2 与 U5/U7 走 electrical_exempt：80% 绝对最大额定按推荐工作上限校核，需人工复核"
       },
       {
         "id": "R7",
         "kind": "取舍代价",
-        "risk": "3V3_D 用 TLV75533PDRVR（C2861750，WSON）替代需求 §2.2 写的 C404027（DBV/SOT-23-5）：同型号仅封装不同，T1 scorecard 的 D5 regulator 口径需同步更新"
+        "risk": "3V3_D 用 TLV75533PDRVR（WSON）替代需求 §2.2 的 C404027（DBV）：同型号仅封装不同，T1 scorecard 的 D5 regulator 口径需同步更新"
       },
       {
         "id": "R8",
         "kind": "未验证假设",
-        "risk": "1V8_D 的 0.20A 是外部 1.8V 模块预算，板上没有真实负载"
+        "risk": "1V8_D 的 0.20A 是外部 1.8V 模块预算；J4 是唯一负载，实际电流未知"
       },
       {
         "id": "R9",
         "kind": "失效路径",
-        "risk": "布线 115 边 + 4 mil 间距，即使 time_budget_ms=600000 仍可能布不通；若 budgetExhausted 仍 true 或 DRC>0，需要减位号（例如去部分测试点/去耦）或改 PCB placements"
+        "risk": "v10 布线 111 边/6.3min 布通 107（4 条 block：CC1 96 / USB_DP→U8.1 367 / UART_RX 63 / USB_DN 30），DRC 8 全 No Connection、Safe Spacing 0。v11 只改 J2 朝向与 y 坐标，其余全保持；若 J2 簇仍有残余，说明瓶颈还在 U8 方向或槽孔禁布区"
       },
       {
         "id": "R10",
         "kind": "取舍代价",
-        "risk": "CR-002 的 scope 按 nets 下标写成 19/20/22/23/26，但 U1 的 VIN-/VOUT 改名实际需要 nets.21（3V3_A_AINN）与 nets.25（3V3_A_VOUT）；本轮只能完成 parts.5.pins 的 IN+/RG1 与 nets.20/22，v3 仍留 2 项 G2.B fail（U1.VIN-、U1.VOUT），需 CR-003 收尾。根因是我把 nets 数组下标数错了，已在报告里如实说明。"
+        "risk": "删 TP1–TP4 后无测试点，台架测轨压只能扎 C15/C4/C10/C7 焊盘与 J4.1，探针短路风险升高"
       },
       {
         "id": "R11",
         "kind": "未验证假设",
-        "risk": "A10 工具修复（componentTextLayout bbox 翻转 + labelAlignFor 竖直脚 stagger）尚未在 v3 实测验证；若仍有文字/标签重叠，需另开 CR 或工具再修"
+        "risk": "v5 手写 floorplan 曾用 libgeo 焊盘 extents 脚本校验（43 器件两两无重叠），但未经 S5 实测；封装焊盘与丝印/器件体可能比焊盘 extents 大"
+      },
+      {
+        "id": "R12",
+        "kind": "工程记录",
+        "risk": "CR-003 驳回；CR-004 删 TP1–4；CR-005 placements（v5 104/111）；CR-006 8 处摆放+order/ripup（v6 106/111）；CR-007 两处焊盘重叠+order 回 length（v7 105/111）；CR-008 去 ripup 三项+U8 移位（v8 106/111，Safe Spacing 归零）；CR-009 U7/R9/R10（v9 107/111）；CR-010 只回 U7（v10 107/111）；CR-011 J2 旋转 180°+y=1181.1"
+      },
+      {
+        "id": "R13",
+        "kind": "工程记录",
+        "risk": "已证伪四条因果：① 焊盘重叠→Safe Spacing；② ripup 三项→J2 簇翻转；③ U7 右侧通道窄→USB_DP 不通；④ CC1 需要 U7≥1600（v10 在 1600 仍断，真正变量是 R9/R10 的 x）。目前有效事实：CC1 与 VBUS_RAW 在 R9/R10 x 上零和，J2 簇残余全卡在焊盘行逃逸"
+      },
+      {
+        "id": "R14",
+        "kind": "工程记录",
+        "risk": "CC1 与 VBUS_RAW 的零和已试三档：R9/R10=1750（CC1 在 v7 通、VBUS_RAW 断）、1810（CC1 v8 通、VBUS_RAW 断）、1870（VBUS_RAW v9/v10 通、CC1 断）。v11 不改 R9/R10，靠 J2 朝向改定这条冲突能否自然消失"
+      },
+      {
+        "id": "R15",
+        "kind": "取舍代价",
+        "risk": "R9/R10 在 1870：焊盘右缘 1901、距板框 1969 仅 68 mil，PnP 贴装工艺余量变紧（构建器可能提示非硬门）；但这是 VBUS_RAW 2 条布通的直接原因，暂不回调"
+      },
+      {
+        "id": "R16",
+        "kind": "工程记录",
+        "risk": "J2 焊盘逃逸的几何硬限（焊盘行下沿 1295.2、上侧 GND 1243.8/8.0 mil、下侧 USB_DN 1303.8/8.6 mil、需求 22 mil）已在 CR-011 里通过旋转 180° 避开：焊盘行移到 1065.96–1109.27，下方变 268.7 mil 开放区。是否真能放平 4 条待 v11 实测"
+      },
+      {
+        "id": "R17",
+        "kind": "工程记录",
+        "risk": "「J2 上移 30 mil」方案已被否决：该方向会让开口从 983.1 缩到 953.1（更往板内），不能在机械上成立；正是这一否决促成了朝向缺陷的发现"
+      },
+      {
+        "id": "R18",
+        "kind": "失效路径",
+        "risk": "J2 朝向缺陷是 v1–v10 一直存在的板级错误：开口朝板内（距边 395 mil）、焊脚贴板边，插头插不进来；S4 的 connector-edge 只查中心距 ≤400 mil 未查朝向，所以十一版都没拦住。v11 用旋转 180° + y=1181.1 修正，但实物插拔仍需打样后复测"
+      },
+      {
+        "id": "R19",
+        "kind": "取舍代价",
+        "risk": "J2 旋转后本体新占 y 1088.6–1378、x 1474.8–1825.2 的 350×289 mil 区域，原先在该区走的 USB_DN（y≈1308.8）等走线须改到本体上方；另新增两个通孔槽（1109.26 / 1274.62）作为全层禁布区，可能产生新的绕线与过孔需求"
       }
     ],
     "followups": [
@@ -6370,9 +7406,33 @@
         "owner": "lead",
         "stage": "S7",
         "what": "把 T1 scorecard / t1-criteria.json 的 D5 regulator 口径从 C404027 更新为 C2861750（等价封装替换），并如实记录原因"
+      },
+      {
+        "affects": "S4 connector-edge 与 R18",
+        "owner": "lead",
+        "stage": "S4",
+        "what": "给 S4 的 connector-edge 加朝向判定（开口朝最近板边且距边 ≤30 mil）：现有实现只查中心距 ≤400 mil，导致 J2 开口朝内这种机械不可插的错误能从 v1 一路通到 v10"
+      },
+      {
+        "affects": "S5 可布通性与 D8",
+        "owner": "lead",
+        "stage": "S4",
+        "what": "v11 跑完若 J2 簇仍有残余（CC1 / USB_DP→U8.1 / UART_RX / USB_DN），按事实停下报，不自行改设计；下一步候选只剩「R11/R12 移近 J2」或「USB_DP 走 L4 绕行」这类改布线策略的路"
+      },
+      {
+        "affects": "机械复测",
+        "owner": "user（板子主人）",
+        "stage": "S7",
+        "what": "打样后实际插入 Type-C 插头验证：v11 的 J2 旋转 180° + y=1181.1 是在封装数据上算出来的（开口与 y=1378 齐平、丝印前边线 1377.0），需实物确认插头/锁扣不受板边影响"
+      },
+      {
+        "affects": "routes.json 历史对比能力与自证口径",
+        "owner": "lead",
+        "stage": "S4",
+        "what": "两项工具缺口：① S5 把 routes.json 按版本归档（现在每次覆盖，v5 的路由已不可追）；② mg_selfprove 的 beforeDir 能指向「上一版工作区快照」（现在只有 v1 快照，跨版本翻转看不见）"
       }
     ],
-    "reverse_checked_at": "2026-12-22T09:26:38.140Z",
+    "reverse_checked_at": "2026-12-23T02:35:27.901Z",
     "revisions": [],
     "quality": {
       "completeness": null,
@@ -6405,9 +7465,7 @@
           "U4",
           "C7",
           "C8",
-          "C9",
-          "TP2",
-          "TP4"
+          "C9"
         ]
       },
       {
@@ -6434,9 +7492,7 @@
           "U8",
           "C17",
           "J3",
-          "J4",
-          "TP1",
-          "TP3"
+          "J4"
         ]
       }
     ],
@@ -6490,10 +7546,6 @@
           {
             "desig": "U5",
             "pin": "EN"
-          },
-          {
-            "desig": "TP1",
-            "pin": "1"
           }
         ]
       },
@@ -6520,10 +7572,6 @@
           {
             "desig": "D1",
             "pin": "2"
-          },
-          {
-            "desig": "TP2",
-            "pin": "1"
           },
           {
             "desig": "U4",
@@ -6580,10 +7628,6 @@
             "pin": "1"
           },
           {
-            "desig": "TP3",
-            "pin": "1"
-          },
-          {
             "desig": "R9",
             "pin": "2"
           }
@@ -6628,10 +7672,6 @@
           {
             "desig": "R8",
             "pin": "2"
-          },
-          {
-            "desig": "TP4",
-            "pin": "1"
           }
         ]
       },
@@ -7057,7 +8097,7 @@
           },
           {
             "desig": "U1",
-            "pin": "VIN-"
+            "pin": "IN-"
           }
         ]
       },
@@ -7125,7 +8165,7 @@
         "members": [
           {
             "desig": "U1",
-            "pin": "VOUT"
+            "pin": "OUT"
           },
           {
             "desig": "R6",

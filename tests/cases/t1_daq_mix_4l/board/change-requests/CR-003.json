@@ -1,0 +1,49 @@
+{
+  "id": "CR-003",
+  "at": "2026-12-22T10:28:42.386Z",
+  "status": "rejected",
+  "base": {
+    "spec": "v3",
+    "hash": "sha256:b4e24919d7125ed9"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v3 结果：S4 已 10/10；S5 115 边只布 75（600 s 预算耗尽，GND 41 边只布 7，DRC 76 含 28 条 4 mil 间距造成的 Safe Spacing）；G2 只剩 U1.VIN-/U1.VOUT 两项。需要一次 CR 把「U1 剩余两脚改名 + 间距回 6 mil + 预算 30 min + 删 TP1–4/J4 降边数 + 手写 floorplan」一起落地，预期 42 位号、约 107 条边。"
+  },
+  "scope": [
+    "parts",
+    "sheets",
+    "blocks",
+    "nets",
+    "acceptance",
+    "design_estimates",
+    "pcb.rules.min_spacing_mil",
+    "pcb.rules.time_budget_ms",
+    "pcb.placements"
+  ],
+  "changes": [
+    "U1 引脚改名：VIN-(2)→IN-(2)、VOUT(6)→OUT(6)，其余脚不变；同步 nets.21.members（3V3_A_AINN 的 U1 成员 → IN-）、nets.25.members（3V3_A_VOUT 的 U1 成员 → OUT）、AFE.R2 endpoint → IN-、AFE.R6 endpoint → OUT；解决 G2.B 剩下两项（isPowerPinName 把 VIN-/VOUT 当电源脚）",
+    "pcb.rules.min_spacing_mil：4 → 6 mil（与编辑器 DRC 的 safeClearance 对齐；v3 的 4 mil 引入 28 条 Safe Spacing）",
+    "pcb.rules.time_budget_ms：600000 → 1800000（30 min；v3 在 600 s 内 115 边只布 75 条）",
+    "删件：TP1、TP2、TP3、TP4、J4（1.8V 输出排针）共 5 个位号，47 → 42；保留 C9、C17、R9、R10（去耦与 NRST/BOOT0 上下拉是正确的）；同步 parts / sheets(analog 去 TP2/TP4、digital 去 TP1/TP3/J4) / blocks(TPIO 只剩 J3；删实例槽位) / nets(去 TP*.1 与 J4.* 成员) / acceptance(G1.rails 改为在 C15/C4/C10/C7/C13 焊盘测量) / design_estimates(parts_count 47→42)；42 ≥ 30 满足 D2",
+    "floorplan（spec.pcb.placements，42 个位号全部给坐标、rotation 0）：模拟区 x≈90–960、数字区 x≈1000–1890，中间留 ~40 mil GND 主干（moat）；J1 在左上、J2 在右上、J3 在右下；U1 INA333(250,950)、U2 ADS1115(650,950) 及其 R/C 紧邻；U3 TPS7A26(180,700)+C4/C5、U4 TLV1117LV(700,650)+C7/C8/C9 靠 moat 内侧；数字侧 U5 TLV75533(1100,800)+C10/C11/C12、U6 TLV75518(1100,600)+C13/C14、U7 STM32(1600,700)、U8 CH340N(1550,300)+C17；去耦电容与其 IC 中心距 ≤200 mil，GND 密集簇靠近板中部，缩短 GND 边与过孔数。依据：v3 的 GND 41 条边只布 7 条，GND 长度与冲突是瓶颈；同时把大连接器贴边减少占用"
+  ],
+  "invalidated": [
+    "v3 的 S4 s4-report、S5 s5-report、S6 s6-report、S7 selfprove（v4 全部重跑）"
+  ],
+  "preserved": [
+    "5 轨电源树与 EN 依赖链、模拟/数字供电分离、2 页、40/60 降额与 Tj 结论、G3 精度模型、G4 成本口径（删 5 件后成本会降）、G6 可制造、A1–A10 已通过的检查项"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": null,
+  "confirmed_by": null,
+  "rejected_at": "2026-12-22T10:31:17.189Z",
+  "rejected_by": "user",
+  "rejected_reason": "驳回：保留 J4。1V8_D 只有 J4 这一个负载（U6.OUT/C13/C14/J4.1/J4.3），删掉 J4 后该轨无消费者，违背 D3/D5 的设计意图；只删 TP1–TP4。其余（U1 改名、min_spacing 6、time_budget 1800000、floorplan）同意，请据此提交 CR-004。",
+  "reject_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099",
+    "panel": "panel"
+  }
+}

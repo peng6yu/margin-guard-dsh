@@ -1,0 +1,41 @@
+{
+  "id": "CR-005",
+  "at": "2026-12-22T11:07:27.459Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v4",
+    "hash": "sha256:4ddd788211ed6bb4"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v4 S5：111 边布通 102、9 条未布通（5V_IN 5、3V3_A_AINP 2、3V3_D_SDA 1、3V3_A_RG2 1），DRC 17，时间只用了 17.2/30 min（budgetExhausted=false）→ 不是时间问题而是局部拥塞。按用户拍板只改 floorplan（scope=pce.placements）：5V_IN 星点、R3 贴 RG、R1/R2/C1 与 U1 输入同侧、R7/R8 移到 U2–U7 之间、U3/U4 右移靠 moat。"
+  },
+  "scope": [
+    "pcb.placements"
+  ],
+  "changes": [
+    "只改 floorplan（spec.pcb.placements，43 条全部重给坐标，rotation 除 R3=90° 外均为 0），不动 parts/nets/blocks/sheets/acceptance/规则/间距/预算；43 位号不变、J4 保留",
+    "5V_IN 星点（建议 1）：把 F1(980,1150)、D2(1000,1040)、C15(1180,1160)、C16(1250,1080) 从原 x≈1250–1450 移到 U3/U5 之间（x 900–1300, y 1000–1180）；U3(870,780)/U5(1050,800) 仍在星点下方，5V_IN 的 8 个 pad 全部落在 ~380×380 mil 内，VVBUS_RAW 只保留 J2→F1 一条长边",
+    "R3 靠近 U1 的 RG 脚（建议 2）：R3 从 (430,980) 移到 (150,950) 且旋转 90°——INA333 封装 pin1(RG1) 在左下、pin8(RG2) 在左上，R3 竖放在 U1 左侧 38 mil 处，两根 RG 线不再跨越 U1 本体",
+    "输入部件与 U1 输入脚同侧（建议 2）：R1(520,1250)/R2(520,1180)/C1(520,1090) 在 J1 与 U1 之间的左列，D1(700,1240) 在输入节点侧；R4(400,1100)/R5(400,1030)/C2(400,960) 分压链在 U1 左上",
+    "R7/R8 移到 U2 与 U7 之间（建议 3）：R7(880,930)、R8(880,860)（原 820,920/820,860 移到更靠板中、U2 右侧 200 mil），SDA/SCL 到 U7(1450,750) 的跨板边缩短；U7 也从 (1600,700) 移到 (1450,750)",
+    "U3/U4 靠 moat（建议 4）：U3 从 (180,700) 移到 (870,780)、U4 从 (700,650) 移到 (800,560)，3V3_A/2V5 模拟电源簇与去耦 C4(720,780)/C5(720,700)/C7(700,400)/C8(700,330)/C9(700,260) 一起收在板中部；数字侧 U5(1050,800)/U6(1050,500)/C10–C14 也在 moat 另一侧，5V_IN→3V3_A/3V3_D 两条支路各自就近",
+    "其余微调：C3(780,900) 贴近 U2 AIN1；R6(540,900) 在 U1 VOUT 与 U2 AIN0 之间；R9(1750,850)/R10(1750,780) 贴 U7；U8(1550,300)/C17(1720,330)/J3(1250,200)/J4(1700,120) 右侧底部不变；C11(1050,680)/C12(1050,610) 在 U5 与 U6 之间",
+    "坐标已经用 libgeo 焊盘 extents 做脚本校验：43 个器件两两无重叠、全部在 1969×1378 mil 框内（含 80 mil 板边）；本 CR 不含任何电气/网表/规则变更"
+  ],
+  "invalidated": [
+    "v4 的 S4 s4-report / S5 s5-report / S6 s6-report / S7 selfprove（v5 全部重跑）"
+  ],
+  "preserved": [
+    "43 个位号与器件事实、5 轨电源树与 EN 依赖链、2 页归属、网表 27 网、G1–G4/G6 结论、min_spacing 6 mil、time_budget 1800000 ms、S4 A1–A10 已通过项"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T11:08:21.582Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099",
+    "panel": "panel"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "CR-006",
+  "at": "2026-12-22T13:27:05.381Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v5",
+    "hash": "sha256:81d892a686c67142"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v5 全套结果：S4 A1–A10 10/10 pass、G1/G2/G3/G4/G6 pass，但 S5 仍 104/111 布通（7 条未布通：SWDIO 1、SWCLK 2、3V3_D_SCL 1、2V5_VREF_REF 2、3V3_A 1）、DRC 18（5 Safe Spacing + 13 No Connection），带宽修复已验证有效（G5.ipc.3V3_D 由 5mil 改到 6mil 后 pass，要求 5.846mil）。用户拍板方向 1：只调 pcb.placements 解开 U7 周边与模拟簇拥塞，同时允许把新加的 pcb.rules 透传项（order / ripup_rounds / ripup_depth / max_ripups）写进同一张 CR；min_spacing_mil 保持 6 不动。明确要求：保留 CR-005 的 5V_IN 星点（F1/D2/C15/C16/U3/U5）与 R3 位置，不回退。"
+  },
+  "scope": [
+    "pcb.placements",
+    "pcb.rules.order",
+    "pcb.rules.ripup_rounds",
+    "pcb.rules.ripup_depth",
+    "pcb.rules.max_ripups"
+  ],
+  "changes": [
+    "U7 STM32G030F6P6：(1450,750) → (1600,700)，rotation 0。理由：v4 的 U7 就在 (1600,700)，当时 SWDIO(J3.2→U7.18) 与 SWCLK(J3.3→U7.19、U7.19→R10.1) 三条边全部布通；v5 为缩短 SDA/SCL 把 U7 左移 150 mil 后，U7.16/18/19 正好落进 J3、U5、U6 与 moat 之间的小口袋，这三条边分别以 87–197 个冲突被判定无法通过。v4 的 SDA 只差 1 条边，而那条边在本 CR 里改用 R7/R8 移位解决，所以不必靠挪 U7 换 I2C。",
+    "R9：(1750,850) → (1810,850)，rotation 0；R10：(1750,780) → (1810,780)，rotation 0。理由：U7 回到 (1600,700) 后，它与 R9/R10 的中心距只剩约 170 mil，而 TSSOP-20（7×7 mm 级别）左右焊盘半宽约 135 mil，会压到 R9/R10 的焊盘；同步右移 60 mil 把中心距拉回 ≥230 mil，同时给 NRST（R9→U7）与 BOOT0/SWCLK（R10→U7）留出短跳线口。右移后右边缘 ≈1841 mil，仍在 1969 mil 板框内（板边余量 >120 mil）。",
+    "R7：(880,930) → (1330,960)，rotation 0。理由：3V3_D_SCL 的 R8.1→U7.16 在 v5 里冲突 326，是原地被别的网络占死、ripup 也解不开的数字；同时 R7/R8 原先挤在 U3(870,780)/C4(720,780) 的口袋上方，上拉既够不到 3V3_D 也够不到 U7。移到 U7 左侧焊盘区外侧的空带（U7 左焊盘边缘 ≈1465，R7 右焊盘边缘 ≈1362，净距 >100 mil），SDA/SCL 到 U7 只剩 ~135 mil 短跳，3V3_D 从 U5(1050,800) 过来约 280 mil，且不再穿过模拟电源簇。与 C10(1050,900) 中心距 283 mil、与 C16(1250,1080) 中心距 144 mil（焊盘不重叠）。",
+    "R8：(880,860) → (1330,890)，rotation 0。理由同上（R8 是 SCL 上拉，对应 3V3_D_SCL 的 R8.1→U7.16 那条边）；与 R7 保持 70 mil 间距、与 U7 中心距约 330 mil。",
+    "C3：(780,900) → (850,1000)，rotation 0。理由：2V5_VREF_REF 的 U2.5→C3.2 冲突 96，根因是 C3.1 焊盘（≈745 mil）已经压进 U2 ADS1115（MSOP-10，右侧焊盘边缘 ≈750 mil）的焊盘场里，两条边都没有走廊。右移 70 mil + 下移 100 mil 后，C3 左焊盘边缘 ≈819 mil，距 U2 右侧焊盘 69 mil，距 D2 左侧焊盘约 74 mil，且落在 SDA/SCL 新走线带（y≈890–960）下方、5V_IN 星点上方，不占任何新通道；仍与 U2.5 保持 204 mil 中心距，符合抗混叠电容就近放置的要求。",
+    "R4：(400,1100) → (400,1180)，rotation 0；R5：(400,1030) → (400,1050)，rotation 0。理由：2V5_VREF_REF 的 R5.1→R4.2 是 70 mil 间距下两个横向焊盘的对角挤压（冲突 72）——两条边要从只有 ~30 mil 的两体缝里穿。拉开到 130 mil 后，R5 顶边与 R4 底边之间留 96 mil 直通走廊，R5 与 C2(400,960) 的间距也从 30 mil 提到 56 mil；R4 移到 y=1180 后与 R2(520,1180) 焊盘净距 58 mil、与 C1(520,1090) 对角净距 58 mil，均在 6 mil 规则之上。",
+    "pcb.rules.order：缺省 length → power。理由：本板 5V_IN/3V3_A/3V3_D/GND 是 15 mil 宽网，v5 里它们占总长度的大头（GND 41 边、3V3_D 11 边），先走宽网可以把 10 mil 的 SWD/I2C 信号留到后面贴边走；v5 现有 5 处 Safe Spacing 也多是宽网被信号挤出来的。",
+    "pcb.rules.ripup_rounds：未设（默认）→ 2；ripup_depth：未设 → 3；max_ripups：未设 → 250。理由：v5 已发生 62 次 ripup 且时间只用了 570/1800 s（budgetExhausted=false），说明预算不是瓶颈、是由于单层 ripup 深度不够反复在同一处卡死；给到 2 轮 × 深度 3 上限 250 次，让路由在对 U7 周边与 U3/U4 之间这种局部拥塞上多试几遍。min_spacing_mil 保持 6、min_track_mil 保持 6、time_budget_ms 保持 1800000、cell_mil 保持 2.5，全部不动。",
+    "说明（如实披露，作为本 CR 的已知风险）：本会话没有 shell，新坐标没有像 v5 那样跑过 libgeo 焊盘 extents 的重叠脚本；上面每处都用手算的中心距 + 焊盘半宽 + 已知封装尺寸核对过（0603 焊盘半宽约 31/17 mil、MSOP-10 约 100 mil、TSSOP-20 约 135 mil、SMB 与 SOT-223 按大焊盘留 70 mil 以上），但仍可能出现器件体/丝印级重叠；S5 若再报重叠或未布通，按事实停下报告，不自行改设计。"
+  ],
+  "invalidated": [
+    "v5 的 S4 s4-report / S5 s5-report（含 DRC 18、7 条未布通）/ S6 s6-report / S7 selfprove —— 用户确认本 CR 并生成 v6 后必须整套重跑（mg_build_project → mg_check_project → mg_route_board → mg_gates → mg_selfprove）"
+  ],
+  "preserved": [
+    "CR-005 的 5V_IN 星点（F1 980,1150 / D2 1000,1040 / C15 1180,1160 / C16 1250,1080 与 U3 870,780、U5 1050,800 的相对关系）与 R3 (150,950) rot90 —— 用户明确要求不回退",
+    "43 个位号与全部器件事实（part_number / lcsc / params / pins / footprint）、5 轨电源树与 EN 依赖链、2 页归属、27 网 136 引脚键",
+    "min_spacing_mil=6 / min_track_mil=6 / time_budget_ms=1800000 / cell_mil=2.5 与板框 1969×1378 mil",
+    "G1/G2/G3/G4/G6 的结论与 G5.ipc 全部通过的线宽账（3V3_D 6 mil ≥ 5.846 mil 等）"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T13:31:06.241Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

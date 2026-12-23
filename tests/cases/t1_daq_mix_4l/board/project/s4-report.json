@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-22T09:35:20.101Z",
-  "spec_version": "v3",
-  "ok": false,
+  "checked_at": "2026-12-23T02:50:24.666Z",
+  "spec_version": "v11",
+  "ok": true,
   "checks": [
     {
       "id": "A1",
@@ -77,18 +77,18 @@
     {
       "id": "A3",
       "verdict": "pass",
-      "detail": "工程已用真编辑器打开（session b993e0c0-506b-4479-b983-1c62011f6f4a，headless）",
+      "detail": "工程已用真编辑器打开（session 96545bb1-1913-4188-bca9-1f22e895329c，headless）",
       "data": {
         "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/Board.eprj3",
-        "sessionId": "b993e0c0-506b-4479-b983-1c62011f6f4a",
+        "sessionId": "96545bb1-1913-4188-bca9-1f22e895329c",
         "headless": true,
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/Board.eprj3"
       }
     },
     {
       "id": "A4",
-      "verdict": "undetermined",
-      "detail": "查询已放置元件失败（REQUEST_TIMEOUT）：invoke timed out after 119750ms (budget 120000ms; gave up waiting; the code may still be running in the render, and its result will be discarded)",
+      "verdict": "pass",
+      "detail": "43 个位号全部放置、器件名一致，且工程内没有多余位号（2 个图页）",
       "data": {
         "specDesignators": [
           "J1",
@@ -113,8 +113,6 @@
           "C7",
           "C8",
           "C9",
-          "TP2",
-          "TP4",
           "J2",
           "F1",
           "D2",
@@ -135,83 +133,125 @@
           "U8",
           "C17",
           "J3",
-          "J4",
-          "TP1",
-          "TP3"
+          "J4"
         ],
-        "error": {
-          "code": "REQUEST_TIMEOUT",
-          "message": "invoke timed out after 119750ms (budget 120000ms; gave up waiting; the code may still be running in the render, and its result will be discarded)"
-        }
+        "pageCount": 2,
+        "found": [
+          "J1",
+          "R1",
+          "R2",
+          "D1",
+          "C1",
+          "U1",
+          "R3",
+          "R4",
+          "R5",
+          "C2",
+          "R6",
+          "C3",
+          "U2",
+          "R7",
+          "R8",
+          "U3",
+          "C4",
+          "C5",
+          "U4",
+          "C7",
+          "C8",
+          "C9",
+          "J2",
+          "F1",
+          "D2",
+          "C15",
+          "C16",
+          "R11",
+          "R12",
+          "U5",
+          "C10",
+          "C11",
+          "C12",
+          "U6",
+          "C13",
+          "C14",
+          "U7",
+          "R9",
+          "R10",
+          "U8",
+          "C17",
+          "J3",
+          "J4"
+        ],
+        "enumerated": true,
+        "extra": []
       }
     },
     {
       "id": "A5",
       "verdict": "pass",
-      "detail": "网表与 spec.nets 一致：27 个网络 / 140 个引脚键，格式 jlc-json",
+      "detail": "网表与 spec.nets 一致：27 个网络 / 136 个引脚键，格式 jlc-json",
       "data": {
         "expectedNets": 27,
-        "expectedPins": 140,
-        "bytes": 102708,
+        "expectedPins": 136,
+        "bytes": 97785,
         "netlistType": "JLCEDA",
         "format": "jlc-json",
         "actualNets": 27,
-        "actualDesignators": 47
+        "actualDesignators": 43
       }
     },
     {
       "id": "A6",
       "verdict": "pass",
-      "detail": "BOM 与 spec.parts 一致：47 个位号，器件名一致",
+      "detail": "BOM 与 spec.parts 一致：43 个位号，器件名一致",
       "data": {
-        "specParts": 47,
+        "specParts": 43,
         "encoding": "utf8",
         "delimiter": "tab",
-        "rows": 47
+        "rows": 43
       }
     },
     {
       "id": "A7",
       "verdict": "pass",
-      "detail": "多图页预览已解包并验过 2 张 PNG：第一页 372425 字节",
+      "detail": "多图页预览已解包并验过 2 张 PNG：第一页 496381 字节",
       "data": {
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/preview/schematic.png",
         "writtenPath": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/project/Board/preview/schematic.png",
-        "bytes": 775063,
+        "bytes": 741120,
         "pages": [
           {
             "index": 1,
-            "name": "SCH_Schematic1_1-analog_2026-12-22.png",
-            "bytes": 372425,
+            "name": "SCH_Schematic1_1-analog_2026-12-23.png",
+            "bytes": 496381,
             "file": "schematic.png"
           },
           {
             "index": 2,
-            "name": "SCH_Schematic1_2-digital_2026-12-22.png",
-            "bytes": 402310,
+            "name": "SCH_Schematic1_2-digital_2026-12-23.png",
+            "bytes": 244411,
             "file": "preview-2.png"
           }
         ],
-        "zipBytes": 775063
+        "zipBytes": 741120
       }
     },
     {
       "id": "A8",
       "verdict": "pass",
-      "detail": "三方脚号一致：47 个位号、162 个符号脚、164 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "detail": "三方脚号一致：43 个位号、158 个符号脚、160 个焊盘；符号脚号全部可见，无机械脚以外的错配",
       "data": {
-        "specParts": 47,
+        "specParts": 43,
         "files": [
           "sch/Schematic1/analog.esch2",
           "sch/Schematic1/digital.esch2"
         ],
         "counts": {
-          "symbols": 47,
-          "footprints": 47,
+          "symbols": 43,
+          "footprints": 43,
           "pages": 2
         },
-        "pinsChecked": 162,
-        "padsChecked": 164,
+        "pinsChecked": 158,
+        "padsChecked": 160,
         "missing": [],
         "symbolFootprintMismatch": [],
         "specMismatch": [],
@@ -222,16 +262,16 @@
     {
       "id": "A9",
       "verdict": "pass",
-      "detail": "几何质量通过：47 个符号无 40×40 占位；47 个封装无 60×30 占位且多脚封装非单行；原理图 47 个元件重叠 0、压线 0",
+      "detail": "几何质量通过：43 个符号无 40×40 占位；43 个封装无 60×30 占位且多脚封装非单行；原理图 43 个元件重叠 0、压线 0",
       "data": {
-        "symbols": 47,
-        "footprints": 47,
+        "symbols": 43,
+        "footprints": 43,
         "placeholderSymbols": [],
         "placeholderFootprints": [],
         "singleRowFootprints": [],
         "singleRowAllowed": [],
         "schematic": {
-          "placed": 47,
+          "placed": 43,
           "overlaps": 0,
           "crossings": 0,
           "overlapPairs": [],
@@ -241,67 +281,61 @@
     },
     {
       "id": "A10",
-      "verdict": "fail",
-      "detail": "可读性门禁未过：页「P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）」有 5 处网络标签压字/压元件：GND×D1.Value、GND×U3.Designator、GND×U4.Name、GND×U4.Value、2V5_VREF×U4.Value",
+      "verdict": "pass",
+      "detail": "功能分区可读性通过：2 页、43 个元件全部落在 10 个分区框内，标题/网络标签齐全且无重叠压字",
       "data": {
         "pages": [
           {
             "name": "analog",
             "title": "P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）",
-            "components": 24,
-            "frames": 5,
-            "texts": 6,
-            "netLabels": 65,
+            "components": 22,
+            "frames": 4,
+            "texts": 5,
+            "netLabels": 63,
             "expectedNets": 15,
             "inside": 1,
             "outside": [],
             "textOverlaps": 0,
             "textHits": [],
-            "attrTexts": 72,
+            "attrTexts": 66,
             "textOnBody": [],
             "textPairOn": [],
             "labelPairOn": [],
-            "labelOnBody": [
-              "GND×D1.Value",
-              "GND×U3.Designator",
-              "GND×U4.Name",
-              "GND×U4.Value",
-              "2V5_VREF×U4.Value"
-            ],
-            "wireMil": 1950
+            "labelOnBody": [],
+            "wireMil": 1890
           },
           {
             "name": "digital",
             "title": "P2 数字与接口（Type-C 输入 / 3V3_D 与 1V8_D / MCU / CH340N / SWD）",
-            "components": 23,
+            "components": 21,
             "frames": 6,
             "texts": 7,
-            "netLabels": 75,
+            "netLabels": 73,
             "expectedNets": 16,
             "inside": 1,
             "outside": [],
             "textOverlaps": 0,
             "textHits": [],
-            "attrTexts": 69,
+            "attrTexts": 63,
             "textOnBody": [],
             "textPairOn": [],
             "labelPairOn": [],
             "labelOnBody": [],
-            "wireMil": 2250
+            "wireMil": 2190
           }
         ],
         "totals": {
-          "frames": 11,
-          "components": 47,
+          "frames": 10,
+          "components": 43,
           "pages": 2
         }
       }
     }
   ],
   "summary": {
-    "pass": 8,
-    "fail": 1,
+    "pass": 10,
+    "fail": 0,
     "skipped": 0,
-    "undetermined": 1
+    "undetermined": 0
   }
 }

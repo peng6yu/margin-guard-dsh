@@ -1,0 +1,39 @@
+{
+  "id": "CR-010",
+  "at": "2026-12-22T16:51:08.538Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v9",
+    "hash": "sha256:b73bd74f75c10f88"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v9 结果已核对（107/111、未通 4、DRC 7 全 No Connection、Safe Spacing 0、G5.ipc 全 pass）。用户决定：CR-010 只做单变量——U7 (1560,700)→(1600,700)，R9/R10 留在 (1870,850)/(1870,780)，其余位号与 pcb.rules 全部不动（U8 留 1530,320；J4 留 1700,120），scope 只写 pcb.placements。依据：CC1 在 U7=1600 的 v7/v8 能通、在 1450/1560 断；VBUS_RAW 在 R9/R10=1870 的 v9 通了，两处都要保住。用户同时以官方库几何核算否决了「U8 回 1550,300 + J4 右移 1750,120」（U8.3/U8.4 与 J4 pad1 在 x 向仍重叠、y 向间隙 4.21mil，与 v7 同一几何），确认 U8 必须留在 (1530,320)、J4 不动。锁 v10 后跑全套并重点报 CC1 是否恢复、VBUS_RAW 是否守住、CC2/USB_DP 的冲突数、DRC/Safe Spacing；若 CC2/USB_DP 仍断，下一步从 J2 焊盘逃逸通道入手，不要动 U8/J4。"
+  },
+  "scope": [
+    "pcb.placements"
+  ],
+  "changes": [
+    "U7：(1560,700) → (1600,700)，rotation 0。理由（单变量对照）：CC1（J2.A5→R11.1）在 v6（U7=1450）与 v9（U7=1560）的冲突数都是 83、都被判死，而在 v7/v8（U7=1600）能布通——可复现的阈值在 1560 与 1600 之间，所以把 U7 退回 1600 是恢复 CC1 的最小手段。同时 v9 已证明 U7 左移并不能帮到 USB_DP（冲突从 377 涨到 529），左移的收益为零、代价是丢 CC1，所以这条退让没有保留价值。",
+    "不改动（其余 42 个位号逐字保留）：R9 留 (1870,850)、R10 留 (1870,780)（v9 里正是这两处右移把 15 mil 宽的 VBUS_RAW 两条从断变通，必须保住）；U8 留 (1530,320)、J4 留 (1700,120)（用户已用官方库几何核算否决「U8 回 1550,300 + J4 右移 1750,120」：U8.3/U8.4 的 x 范围 1562.6–1587.4 / 1612.6–1637.4 与 J4 在 1750 的 pad1 x 1566.5–1633.5 仍然 x 向重叠，y 向间隙只有 4.21 mil = 0.107 mm，与 v7 报 0.4213 mm < 0.6 mm Safe Spacing 是同一几何；U8 必须留在 (1530,320)，v8/v9 实测 Safe Spacing 0、几何间隙 24.21 mil）；C3 留 (810,995)、C13 留 (1210,500)、R7 留 (1330,960)、R8 留 (1330,890)、R4/R5 留 (400,1180)/(400,1050)、5V_IN 星点与 R3(150,950) rot90、J2 留 (1650,1180)、F1 留 (980,1150) 全部不动。pcb.rules 一个字不动（当前 v5 口径 4 键）。",
+    "本 CR 的判读方法：v9 → v10 只有 U7 一个变量，所以下轮结果里 ① CC1 恢复 = 满足预期；② VBUS_RAW 若回退 = 说明它依赖的是 R9/R10=1870 与 U7 位置的组合，需重新评估；③ USB_DP 冲突数（v9=529）若不变或变差，就确认瓶颈在 J2 焊盘逃逸、进入下一步（J2 周边调整）；④ CC2（v6–v9 恒为 48）如仍断，与 U7 无关，一并归入 J2 逃逸问题。"
+  ],
+  "invalidated": [
+    "v9 的 S4 s4-report / S5 s5-report / S6 s6-report / S7 selfprove —— 用户确认本 CR 并锁定 v10 后必须整套重跑（mg_build_project → mg_check_project → mg_route_board → mg_gates → mg_selfprove → mg_verify → mg_export_fab）"
+  ],
+  "preserved": [
+    "R9(1870,850)/R10(1870,780) —— v9 里正是这两处把 VBUS_RAW 2 条布通",
+    "U8(1530,320)/J4(1700,120) 与 0.6mm Safe Spacing 达标（Safe Spacing 0）",
+    "v9 已通的保护网络 SWDIO / SWCLK×2 / 3V3_D_SCL / 2V5_VREF_REF / 3V3_A_AINP",
+    "pcb.rules 的 v5 口径 4 键（min_spacing_mil 6 / min_track_mil 6 / time_budget_ms 1800000 / cell_mil 2.5）",
+    "43 位号、27 网 136 引脚键、5 轨电源树、2 页归属、G1–G4/G6、G5.ipc 全 pass"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T16:55:39.504Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

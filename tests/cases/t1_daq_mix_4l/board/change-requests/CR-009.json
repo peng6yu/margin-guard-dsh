@@ -1,0 +1,40 @@
+{
+  "id": "CR-009",
+  "at": "2026-12-22T16:22:16.292Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v8",
+    "hash": "sha256:51d88574bea95194"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v8 结果已核对：106/111 布通、DRC 8 条全是 No Connection、Safe Spacing 0、G5.ipc 全 pass（VBUS_RAW 因未布通 undetermined）；只剩 J2 簇 5 条（CC2、VBUS_RAW×2、USB_DP×2）。用户要求提 CR-009（只改 pcb.placements、不动 rules）：目标把 J2 簇 5 条布通，同时保住 v8 已通的 SWDIO/SWCLK/3V3_D_SCL/2V5_VREF_REF/3V3_A_AINP 不回退。对照依据：v5 时 J2 簇全通、未通 7 条在 SWD/I2C/参考簇；CR-006 只动摆放后 J2 簇就断了。用户推断：U7 移到 (1600,700) 后占住了 J2–U8 的纵向通道（v8 的 USB_DN 是靠 layer15 x=1591 从 U7 底下穿过去的，USB_DP 要同样的通道但冲突 377）；优先候选是 U7 折中回移（1500,700 或 1520,720）、必要时 R7/R8 同步回移，若瓶颈在 U8/J2 附近也可那样改；提案要写清每处改动的预期与风险、以及第一版仍差几条时的备选。"
+  },
+  "scope": [
+    "pcb.placements"
+  ],
+  "changes": [
+    "U7：(1600,700) → (1560,700)，rotation 0。理由（基于 v8 现盘 routes.json 的实测）：USB_DN 走 layer 15 的 x≈1591 纵向穿过 U7 体下，3V3_D_SCL 又在 layer 1 的 x≈1587.2（y 813–862）压在同一 x 列，J2(1650,1180)→U8(1530,320) 的差分对需要第二条同向通道；而 U7 右焊盘列 1700–1735 与 R9/R10 左焊盘边缘 1779 之间只有 44 mil，扣掉 6 mil 双边间距只够 1 条 10 mil 线，USB_DP 因此冲突 377。U7 左移 40 mil 后右焊盘列变为 1660–1695，与 R9/R10 新位置(见下)的 1839 之间留 144 mil，可容 4–5 条 10 mil 线。左移幅度刻意控制在 40 mil（不是回 v5 的 1450）：v5 在 (1450,750) 时 SWDIO/SWCLK 断了，v8 在 1600 时全通，40 mil 是这两点之间的最小让步。左侧与 R7/R8 的间隙由 104 mil 降到 64 mil（U7 左焊盘 1425 vs R7/R8 右焊盘 1361），仍远大于 6 mil，且 SDA/SCL 仍从 R7/R8(1330) 就近打，不动 R7/R8 就避免重演 CR-005→CR-006 那次「R7/R8 回移把 SCL 弄断」。",
+    "R9：(1810,850) → (1870,850)，rotation 0；R10：(1810,780) → (1870,780)，rotation 0。理由：这是把 J2–U8 纵向通道加宽的主力——只动 R9/R10 不碰任何 U7 引脚，因此对 v8 已通的 SWDIO/SWCLK/3V3_D_SCL 零风险。右移 60 mil 后左焊盘边缘 1839，与 U7 右焊盘列（1660–1695）之间 144 mil；右焊盘边缘 1901，距板框 1969 还剩 68 mil（与 U8/J4 那侧的余量同量级）。R9/R10 是 NRST/BOOT0 的 10k 上/下拉，属于短距离网络，右移 60 mil 只增加约 60 mil 的连线长度，不影响电气。",
+    "不改动：J1/R1/R2/D1/C1/U1/R3/R4/R5/C2/R6/C3/U2/R7/R8/U3/C4/C5/U4/C7/C8/C9/J2/F1/D2/C15/C16/R11/R12/U5/C10/C11/C12/U6/C13/C14/U8/C17/J3/J4 共 40 个位号逐字保留，其中重点保留：U8(1530,320)（CR-008 为 0.6mm 间距刚调的，不能回退）、C3(810,995)/C13(1210,500)（CR-007 修焊盘重叠的）、R7(1330,960)/R8(1330,890)（v8 里 SCL 靠它们布通）。pcb.rules 一个字不动（当前就是 v5 口径：min_spacing_mil 6 / min_track_mil 6 / time_budget_ms 1800000 / cell_mil 2.5）。",
+    "备选（本 CR 不实施，写清以便下一版直接取用）：① 若 v9 仍差 1–2 条且报的仍是 USB_DP，则 U7 再退到 (1520,700)、R7/R8 同步退到 (1290,960)/(1290,890)（左间隙 64→104 mil，右间隙再增 40）；② 若冲突集中在 U8 端（U8.1 附近），则 U8 回 (1550,300) 同时 J4 右移到 (1750,120) 补 0.6mm 间距（J4 焊盘右缘 1931、距板框 38 mil，需 lead 确认该边距可接受）；③ 若 VBUS_RAW 那 2 条仍断（J2 内部 A4B9→B4A9 仅 27 冲突，像是 J2 大功率焊盘的逃逸道），则把 F1 从 (980,1150) 右移到 (1250,1150) 缩短 F1→J2 的 15 mil 宽走线，但这会动 CR-005 的 5V_IN 星点（当前 7/7 全通），属于有代价的候选，需 lead 单独拍板。"
+  ],
+  "invalidated": [
+    "v8 的 S4 s4-report / S5 s5-report / S6 s6-report / S7 selfprove —— 用户确认本 CR 并锁定 v9 后必须整套重跑（mg_build_project → mg_check_project → mg_route_board → mg_gates → mg_selfprove → mg_verify → mg_export_fab）"
+  ],
+  "preserved": [
+    "v8 已布通且必须保住的 5 条：SWDIO(J3.2→U7.18)、SWCLK(J3.3→U7.19 与 U7.19→R10.1)、3V3_D_SCL、2V5_VREF_REF(U2.5→C3.2)、3V3_A_AINP",
+    "pcb.rules 与 v5 完全一致的 4 个键（min_spacing_mil 6 / min_track_mil 6 / time_budget_ms 1800000 / cell_mil 2.5）—— 本 CR 不碰 rules",
+    "U8(1530,320) 与 J4(1700,120) 的 0.6mm 焊盘间距（v8 里 Safe Spacing 已归零）",
+    "43 位号、27 网 136 引脚键、5 轨电源树、2 页归属、G1–G4/G6 结论、G5.ipc 全部 pass 的线宽账",
+    "5V_IN 星点（F1 980,1150 / D2 1000,1040 / C15 1180,1160 / C16 1250,1080 / U3 870,780 / U5 1050,800）与 R3(150,950) rot90 —— 5V_IN 当前 7/7 全通"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T16:25:22.626Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

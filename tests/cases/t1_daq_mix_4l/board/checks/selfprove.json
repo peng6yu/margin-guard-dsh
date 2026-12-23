@@ -1,9 +1,9 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-22T09:47:19.745Z",
-  "ok": false,
-  "verdict": "regressed",
+  "computed_at": "2026-12-23T02:55:42.127Z",
+  "ok": true,
+  "verdict": "improved",
   "before": {
     "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/.selfprove-before",
     "spec_version": "v1",
@@ -21,16 +21,16 @@
   },
   "after": {
     "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l",
-    "spec_version": "v3",
-    "spec_hash": "sha256:b4e24919d7125ed9",
+    "spec_version": "v11",
+    "spec_hash": "sha256:d1bb855009a1397b",
     "spec_verified": true,
-    "gates_ok": false,
+    "gates_ok": true,
     "gates": {
       "G1": "pass",
-      "G2": "fail",
+      "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "fail",
+      "G5": "pass",
       "G6": "pass"
     }
   },
@@ -45,34 +45,35 @@
     },
     "after": {
       "G1": "pass",
-      "G2": "fail",
+      "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "fail",
+      "G5": "pass",
       "G6": "pass"
     },
     "improved": [
-      "G1"
+      "G1",
+      "G2",
+      "G5"
     ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
-      "G2",
       "G3",
       "G4",
-      "G5",
       "G6"
     ],
     "items": {
       "improved": [
         "G1.block.AFE1",
         "G1.pin_coverage",
-        "G5.ipc.3V3_A_VOUT"
+        "G5.drc",
+        "G5.s4",
+        "G5.s5",
+        "G5.unrouted"
       ],
       "regressed": [],
-      "undetermined": [
-        "G5.ipc.5V_IN"
-      ],
+      "undetermined": [],
       "unchanged": [
         "G1.block.A1",
         "G1.block.IN1",
@@ -119,10 +120,6 @@
         "G2.A.R7",
         "G2.A.R8",
         "G2.A.R9",
-        "G2.A.TP1",
-        "G2.A.TP2",
-        "G2.A.TP3",
-        "G2.A.TP4",
         "G2.A.U1",
         "G2.A.U2",
         "G2.A.U3",
@@ -131,8 +128,6 @@
         "G2.A.U6",
         "G2.A.U7",
         "G2.A.U8",
-        "G2.B.U1.VIN-",
-        "G2.B.U1.VOUT",
         "G2.B.U1.V_",
         "G2.B.U2.VDD",
         "G2.B.U3.IN",
@@ -190,17 +185,13 @@
         "G4.budget",
         "G4.pcb_price",
         "G4.snapshot",
-        "G5.drc",
         "G5.ipc.1V8_D",
         "G5.ipc.2V5_VREF",
         "G5.ipc.3V3_A",
-        "G5.ipc.3V3_A_AINN",
         "G5.ipc.3V3_D",
+        "G5.ipc.5V_IN",
         "G5.ipc.VBUS_RAW",
-        "G5.s4",
-        "G5.s5",
         "G5.spacing",
-        "G5.unrouted",
         "G6.fab.layers",
         "G6.fab.min_drill",
         "G6.fab.snapshot",
@@ -213,7 +204,6 @@
         "G6.stock.C19450",
         "G6.stock.C21190",
         "G6.stock.C224024",
-        "G6.stock.C238122",
         "G6.stock.C2500",
         "G6.stock.C25804",
         "G6.stock.C25905",
@@ -230,8 +220,17 @@
       ],
       "added": [],
       "removed": [
+        "G2.A.TP1",
+        "G2.A.TP2",
+        "G2.A.TP3",
+        "G2.A.TP4",
+        "G2.B.U1.VIN-",
         "G2.B.U1.VIN_",
-        "G5.ipc.3V3_A_AINP"
+        "G2.B.U1.VOUT",
+        "G5.ipc.3V3_A_AINN",
+        "G5.ipc.3V3_A_AINP",
+        "G5.ipc.3V3_A_VOUT",
+        "G6.stock.C238122"
       ]
     }
   },
@@ -245,9 +244,9 @@
       },
       "A10": {
         "before": "fail",
-        "after": "fail",
-        "change": "unchanged",
-        "detail": "可读性门禁未过：页「P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）」有 5 处网络标签压字/压元件：GND×D1.Value、GND×U3.Designator、GND×U4.Name、GND×U4.Value、2V5_VREF×U4.Value"
+        "after": "pass",
+        "change": "improved",
+        "detail": "功能分区可读性通过：2 页、43 个元件全部落在 10 个分区框内，标题/网络标签齐全且无重叠压字"
       },
       "A2": {
         "before": "pass",
@@ -259,57 +258,56 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session b993e0c0-506b-4479-b983-1c62011f6f4a，headless）"
+        "detail": "工程已用真编辑器打开（session 96545bb1-1913-4188-bca9-1f22e895329c，headless）"
       },
       "A4": {
         "before": "pass",
-        "after": "undetermined",
-        "change": "undetermined",
-        "detail": "查询已放置元件失败（REQUEST_TIMEOUT）：invoke timed out after 119750ms (budget 120000ms; gave up waiting; the code may still be running in the render, and its result will be discarded)"
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "43 个位号全部放置、器件名一致，且工程内没有多余位号（2 个图页）"
       },
       "A5": {
         "before": "fail",
         "after": "pass",
         "change": "improved",
-        "detail": "网表与 spec.nets 一致：27 个网络 / 140 个引脚键，格式 jlc-json"
+        "detail": "网表与 spec.nets 一致：27 个网络 / 136 个引脚键，格式 jlc-json"
       },
       "A6": {
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "BOM 与 spec.parts 一致：47 个位号，器件名一致"
+        "detail": "BOM 与 spec.parts 一致：43 个位号，器件名一致"
       },
       "A7": {
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "多图页预览已解包并验过 2 张 PNG：第一页 372425 字节"
+        "detail": "多图页预览已解包并验过 2 张 PNG：第一页 496381 字节"
       },
       "A8": {
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "三方脚号一致：47 个位号、162 个符号脚、164 个焊盘；符号脚号全部可见，无机械脚以外的错配"
+        "detail": "三方脚号一致：43 个位号、158 个符号脚、160 个焊盘；符号脚号全部可见，无机械脚以外的错配"
       },
       "A9": {
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "几何质量通过：47 个符号无 40×40 占位；47 个封装无 60×30 占位且多脚封装非单行；原理图 47 个元件重叠 0、压线 0"
+        "detail": "几何质量通过：43 个符号无 40×40 占位；43 个封装无 60×30 占位且多脚封装非单行；原理图 43 个元件重叠 0、压线 0"
       }
     },
     "improved": [
+      "A10",
       "A5"
     ],
     "regressed": [],
-    "undetermined": [
-      "A4"
-    ],
+    "undetermined": [],
     "unchanged": [
       "A1",
-      "A10",
       "A2",
       "A3",
+      "A4",
       "A6",
       "A7",
       "A8",
@@ -326,22 +324,22 @@
       "spec_version": "v1"
     },
     "after": {
-      "ok": false,
-      "unrouted_edges": 52,
-      "drc_failed_items": 90,
-      "ratlines": 52,
+      "ok": true,
+      "unrouted_edges": 0,
+      "drc_failed_items": 0,
+      "ratlines": 0,
       "fabrication_files": 3,
-      "spec_version": "v3"
+      "spec_version": "v11"
     },
-    "improved": [],
-    "regressed": [
+    "improved": [
+      "ok",
       "unrouted_edges",
       "drc_failed_items",
       "ratlines"
     ],
+    "regressed": [],
     "undetermined": [],
     "unchanged": [
-      "ok",
       "fabrication_files"
     ]
   },
@@ -353,22 +351,30 @@
     },
     "after": {
       "nets": 27,
-      "members": 137
+      "members": 133
     },
     "added": [
+      "3V3_A_AINN:U1:IN-",
       "3V3_A_AINP:U1:IN+",
-      "3V3_A_RG1:U1:RG1"
+      "3V3_A_RG1:U1:RG1",
+      "3V3_A_VOUT:U1:OUT"
     ],
     "removed": [
+      "2V5_VREF:TP4:1",
+      "3V3_A:TP2:1",
+      "3V3_A_AINN:U1:VIN-",
       "3V3_A_AINP:U1:VIN+",
       "3V3_A_RG1:U1:RG",
+      "3V3_A_VOUT:U1:VOUT",
+      "3V3_D:TP3:1",
+      "5V_IN:TP1:1",
       "GND:C3:2"
     ]
   },
   "cost": {
     "before_total_cny": 70.1552,
-    "after_total_cny": 70.1552,
-    "delta": 0,
+    "after_total_cny": 62.2988,
+    "delta": -7.8564,
     "currency": "CNY"
   },
   "accuracy": {
@@ -414,6 +420,22 @@
         "evidence": []
       },
       {
+        "area": "gate",
+        "id": "G2",
+        "before": "fail",
+        "after": "pass",
+        "detail": "G2 由 fail 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "gate",
+        "id": "G5",
+        "before": "fail",
+        "after": "pass",
+        "detail": "G5 由 fail 变为 pass",
+        "evidence": []
+      },
+      {
         "area": "item",
         "id": "G1.block.AFE1",
         "gate": "G1",
@@ -424,10 +446,10 @@
         "detail": "通过 26 条（AFE.R1,AFE.R2,AFE.R3,AFE.R4,AFE.R5,AFE.R6,AFE.R7,AFE.R8,AFE.R9,AFE.R10,AFE.R11,AFE.R12,AFE.R13,AFE.R14,AFE.R15,AFE.R16,AFE.R17,AFE.R18,AFE.R19,AFE.R20,AFE.R21,AFE.R22,AFE.R23,AFE.R24,AFE.R25,AFE.R26）",
         "evidence": [
           {
-            "file": "board/spec/v3.json"
+            "file": "board/spec/v11.json"
           },
           {
-            "file": "board/spec/v3.json",
+            "file": "board/spec/v11.json",
             "quote": "doc: INA333 datasheet §9.2（Rg 增益设置 / REF 引脚设置输出共模）+ ADS1115 datasheet §9（差分输入、VDD 作为基准、I2C 上拉） | datasheet"
           }
         ]
@@ -440,28 +462,83 @@
         "target": null,
         "before": "fail",
         "after": "pass",
-        "detail": "已核对 137 个非 NC 引脚，全部接入且仅接入一个网表",
+        "detail": "已核对 133 个非 NC 引脚，全部接入且仅接入一个网表",
         "evidence": [
           {
-            "file": "board/spec/v3.json"
+            "file": "board/spec/v11.json"
           }
         ]
       },
       {
         "area": "item",
-        "id": "G5.ipc.3V3_A_VOUT",
+        "id": "G5.drc",
         "gate": "G5",
         "rule": null,
-        "target": "3V3_A_VOUT",
-        "before": "undetermined",
+        "target": null,
+        "before": "fail",
         "after": "pass",
-        "detail": "3V3_A_VOUT 电流 0.25A（power_tree.rails.3V3_A.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 4.546mil，实际最小 15mil",
+        "detail": "DRC state=passed，failedItems=0，violations=0，ratlines=0",
         "evidence": [
           {
-            "file": "board/route/routes.json"
-          },
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.s4",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "S4 A1–A10 全部 pass（spec_version=v11）",
+        "evidence": [
           {
-            "file": "board/spec/v3.json"
+            "file": "board/project/s4-report.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.s5",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "S5 报告 ok=true，制造文件 3 个（B8）",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.unrouted",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "未布通边 0（nets=27, edges=111, routedEdges=111）",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A10",
+        "before": "fail",
+        "after": "pass",
+        "detail": "功能分区可读性通过：2 页、43 个元件全部落在 10 个分区框内，标题/网络标签齐全且无重叠压字",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A10"
           }
         ]
       },
@@ -470,22 +547,32 @@
         "id": "A5",
         "before": "fail",
         "after": "pass",
-        "detail": "网表与 spec.nets 一致：27 个网络 / 140 个引脚键，格式 jlc-json",
+        "detail": "网表与 spec.nets 一致：27 个网络 / 136 个引脚键，格式 jlc-json",
         "evidence": [
           {
             "file": "board/project/s4-report.json",
             "quote": "A5"
           }
         ]
-      }
-    ],
-    "regressed": [
+      },
+      {
+        "area": "s5",
+        "id": "ok",
+        "before": false,
+        "after": true,
+        "detail": "S5 ok: false -> true",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
       {
         "area": "s5",
         "id": "unrouted_edges",
         "before": 40,
-        "after": 52,
-        "detail": "S5 unrouted_edges: 40 -> 52",
+        "after": 0,
+        "detail": "S5 unrouted_edges: 40 -> 0",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
@@ -496,8 +583,8 @@
         "area": "s5",
         "id": "drc_failed_items",
         "before": 49,
-        "after": 90,
-        "detail": "S5 drc_failed_items: 49 -> 90",
+        "after": 0,
+        "detail": "S5 drc_failed_items: 49 -> 0",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
@@ -508,54 +595,31 @@
         "area": "s5",
         "id": "ratlines",
         "before": 40,
-        "after": 52,
-        "detail": "S5 ratlines: 40 -> 52",
+        "after": 0,
+        "detail": "S5 ratlines: 40 -> 0",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
           }
         ]
-      }
-    ],
-    "undetermined": [
-      {
-        "area": "item",
-        "id": "G5.ipc.5V_IN",
-        "gate": "G5",
-        "rule": null,
-        "target": "5V_IN",
-        "before": "pass",
-        "after": "undetermined",
-        "detail": "5V_IN 为功率网，但没有布线段（routes.json 无该网 segments），无法核对线宽",
-        "evidence": [
-          {
-            "file": "board/route/routes.json"
-          }
-        ]
       },
-      {
-        "area": "s4",
-        "id": "A4",
-        "before": "pass",
-        "after": "undetermined",
-        "detail": "查询已放置元件失败（REQUEST_TIMEOUT）：invoke timed out after 119750ms (budget 120000ms; gave up waiting; the code may still be running in the render, and its result will be discarded)",
-        "evidence": [
-          {
-            "file": "board/project/s4-report.json",
-            "quote": "A4"
-          }
-        ]
-      }
-    ],
-    "unchanged": [
       {
         "area": "cost",
         "id": "bom",
         "before": 70.1552,
-        "after": 70.1552,
-        "detail": "BOM 成本不变：70.1552 CNY",
-        "evidence": []
-      },
+        "after": 62.2988,
+        "detail": "BOM 成本 70.1552 -> 62.2988 CNY（降低 7.8564）",
+        "evidence": [
+          {
+            "file": "board/checks/s6-report.json",
+            "quote": "gates.G4.items[G4.bom].measured.total_cny"
+          }
+        ]
+      }
+    ],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
       {
         "area": "accuracy",
         "id": "1V8_D",
@@ -591,10 +655,10 @@
     ]
   },
   "summary": {
-    "improved": 5,
-    "regressed": 3,
-    "undetermined": 2,
-    "unchanged": 5
+    "improved": 16,
+    "regressed": 0,
+    "undetermined": 0,
+    "unchanged": 4
   },
   "report_path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_daq_mix_4l/board/checks/selfprove.json"
 }

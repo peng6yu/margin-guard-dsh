@@ -1,0 +1,45 @@
+{
+  "id": "CR-008",
+  "at": "2026-12-22T15:51:59.073Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v7",
+    "hash": "sha256:b18cc10f6aaa5455"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "lead 对 v7 结果给出方向：① CR-008 回退 ripup 三项做对照——pcb.rules 回到 v5 口径（去掉 order/ripup_rounds/ripup_depth/max_ripups，只留 min_spacing_mil 6、min_track_mil 6、time_budget_ms 1800000、cell_mil 2.5），锁 v8 跑全套，看 J2/F1 簇是否回到 v5 的 4 条全通；② 同一 CR 里修 U8/J4 焊盘间距——DRC Safe Spacing 要求 clearance 0.6mm，现 U8 的 SMD 焊盘 vs J4 的 TH 焊盘仅 0.4213mm（2 条），挪 U8 或 J4 使焊盘间距 ≥ 0.6mm；③ 5V_IN 的 5 条 Safe Spacing 是工具侧问题（编辑器对 5V_IN 长走线的自动吸附/合并），lead 在处理，不改摆放；④ 修完锁 v8 后跑全套（S4→S8）并报结果。"
+  },
+  "scope": [
+    "pcb.rules",
+    "pcb.rules.order",
+    "pcb.rules.ripup_rounds",
+    "pcb.rules.ripup_depth",
+    "pcb.rules.max_ripups",
+    "pcb.placements"
+  ],
+  "changes": [
+    "pcb.rules 整体回到 v5 口径：只留 {min_spacing_mil: 6, min_track_mil: 6, time_budget_ms: 1800000, cell_mil: 2.5}，删掉 order / ripup_rounds / ripup_depth / max_ripups 四个透传键。理由：v5（length 缺省 + 无 ripup 参数）时 J2/F1 簇的 4 条边（VBUS_RAW 2、CC1、CC2、USB_DP 2）全部布通；v6（power + ripup 2/3/250）断 CC1/CC2/USB_DP；v7（length + ripup 2/3/250）断 VBUS_RAW 2 条 + CC2 + USB_DP 2 条，同时 VBUS_RAW 没线段导致 G5.ipc.VBUS_RAW 变 undetermined。v5 与 v6/v7 唯一的规则差异就是这四项，这是 lead 指定的对照实验：v8 若把 J2/F1 簇拉回 v5 的 4 条全通，就证明 ripup 三项是翻转原因。",
+    "U8：(1550,300) → (1530,320)，rotation 0。理由：DRC 报 U8 的 SMD 焊盘与 J4 的 TH 焊盘间隙 0.4213 mm，低于 safeClearance 要求的 0.6 mm，缺 0.1787 mm ≈ 7.04 mil（2 条违规）。两个轴向同时远离 J4(1700,120)——dx 由 150 增到 170（+20 mil）、dy 由 180 增到 200（+20 mil），几何上对该焊盘对的增益 ≥20 mil ≈ 0.51 mm，即 0.4213 + ~0.51 ≈ 0.93 mm ≥ 0.6 mm，留约 0.33 mm 余量；斜向位移 28 mil。选 U8 而不是 J4：J4 是贴板边（y=120，焊盘底边距板边约 58 mil）的对外连接器，再往下移会压到板边/焊盘到板边间距；J4 所在的 1V8_D 是短电源网（v7 已 4/4 布通），动它反而容易打破。U8 周围 190 mil 内只有 C17(1720,330)（移动后中心距 190 mil）、J3(1250,200)（302 mil）、U7(1600,700)（386 mil），不产生新的占位框重叠。",
+    "不改动：5V_IN 的 5 条 Safe Spacing 按 lead 判断属于工具侧（编辑器对 5V_IN 长走线的自动吸附/合并），本 CR 不碰 5V_IN 相关的摆放与网络；min_spacing_mil=6、min_track_mil=6、time_budget_ms=1800000、cell_mil=2.5 保持 v5 值；43 位号、网表 27 网 136 引脚键、CR-005 的 5V_IN 星点、CR-006 的 U7/R9/R10/R7/R8/R4/R5、CR-007 的 C3(810,995)/C13(1210,500) 全部保留。"
+  ],
+  "invalidated": [
+    "v7 的 S4 s4-report / S5 s5-report / S6 s6-report / S7 selfprove —— 用户确认本 CR 并锁定 v8 后必须整套重跑（mg_build_project → mg_check_project → mg_route_board → mg_gates → mg_selfprove → mg_verify → mg_export_fab）"
+  ],
+  "preserved": [
+    "43 个位号与全部器件事实、5 轨电源树与 EN 依赖链、2 页归属、27 网 136 引脚键",
+    "min_spacing_mil=6 / min_track_mil=6 / time_budget_ms=1800000 / cell_mil=2.5（v8 只删四个透传键，这四个保留）",
+    "CR-005 的 5V_IN 星点（F1/D2/C15/C16/U3/U5）与 R3(150,950) rot90",
+    "CR-006 的 U7(1600,700)/R9(1810,850)/R10(1810,780)/R7(1330,960)/R8(1330,890)/R4(400,1180)/R5(400,1050)",
+    "CR-007 的 C3(810,995)/C13(1210,500) —— 这两处在 v7 里把 2V5_VREF_REF 拉到 5/5 全通、CC1 布通，不回退",
+    "G1/G2/G3/G4/G6 的结论；5V_IN 的 Safe Spacing 按 lead 归到工具侧问题，不在本 CR 处理"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T15:57:30.509Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

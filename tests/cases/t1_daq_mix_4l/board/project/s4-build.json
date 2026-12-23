@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-22T09:32:37.652Z",
-  "spec_version": "v3",
-  "spec_hash": "sha256:b4e24919d7125ed9",
+  "built_at": "2026-12-23T02:49:48.425Z",
+  "spec_version": "v11",
+  "spec_hash": "sha256:d1bb855009a1397b",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -11,59 +11,69 @@
       "name": "analog",
       "title": "P1 模拟前端（差分输入 / INA333 / ADS1115 / 3V3_A 与 2V5_VREF）",
       "uuid": "b524dcb301a1bdbc",
-      "components": 24,
-      "frames": 5
+      "components": 22,
+      "frames": 4
     },
     {
       "name": "digital",
       "title": "P2 数字与接口（Type-C 输入 / 3V3_D 与 1V8_D / MCU / CH340N / SWD）",
       "uuid": "d6adbfdc00bd0a29",
-      "components": 23,
+      "components": 21,
       "frames": 6
     }
   ],
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 21022.962,
+    "hpwl_mil": 22850.66,
     "crossings": 0,
-    "constraint_violations": 1,
+    "constraint_violations": 3,
     "constraint_violation_items": [
       {
-        "desig": "U6",
+        "desig": "D2",
         "rule": "power-order",
-        "detail": "电源链路第 4 级（regulator）中心 x=200.4 比第 3 级起点 x=1546.6 左移超过容差 300mil"
+        "detail": "电源链路第 1 级（protection）中心 x=1000 比第 0 级起点 x=1650 左移超过容差 300mil"
+      },
+      {
+        "desig": "F1",
+        "rule": "power-order",
+        "detail": "电源链路第 1 级（protection）中心 x=980 比第 0 级起点 x=1650 左移超过容差 300mil"
+      },
+      {
+        "desig": "U1",
+        "rule": "power-order",
+        "detail": "电源链路第 6 级（load）中心 x=250 比第 5 级起点 x=801.6 左移超过容差 300mil"
       }
     ],
     "baseline": {
-      "hpwl_mil": 69700.456,
+      "hpwl_mil": 22850.66,
       "crossings": 0,
-      "constraint_violations": 49
+      "constraint_violations": 3
     },
     "improvements": {
-      "hpwl_delta_mil": 48677.494,
-      "hpwl_pct": 69.84,
+      "hpwl_delta_mil": 0,
+      "hpwl_pct": 0,
       "crossings_delta": 0,
-      "violations_delta": 48
+      "violations_delta": 0
     },
-    "improvement_pct": 69.84
+    "improvement_pct": 0
   },
   "files": 5,
   "nets": {
-    "labeled": 140,
+    "labeled": 136,
     "failures": [],
     "pages": [
       {
         "name": "analog",
-        "labeled": 65,
-        "comps": 24,
-        "aligned": 64
+        "labeled": 63,
+        "comps": 22,
+        "aligned": 63
       },
       {
         "name": "digital",
-        "labeled": 75,
-        "comps": 23,
-        "aligned": 75
+        "labeled": 73,
+        "comps": 21,
+        "aligned": 73
       }
     ]
   },

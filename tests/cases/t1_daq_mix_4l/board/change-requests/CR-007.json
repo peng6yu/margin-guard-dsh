@@ -1,0 +1,42 @@
+{
+  "id": "CR-007",
+  "at": "2026-12-22T14:19:01.793Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v6",
+    "hash": "sha256:3866a80baf145359"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v6 全套结果：S4 10/10 pass，S5 111 边布通 106、未通 5、DRC 15（6 Safe Spacing + 9 No Connection），G5 fail（G1–G4/G6 pass）。两个问题要修：① 焊盘级重叠——C3@(850,1000).pad2 与 D2@(1000,1040).pad1 真实重叠（C3.2 x 861.8–893.3/y 982.3–1017.7 vs D2.1 x 866.8–947.4/y 996.8–1083.2），C13@(1180,500).pad1 与 U6 右侧三个焊盘重叠（C13.1 x 1112.9–1168.4 vs U6 pad1/2/3 x 1073.6–1113.0、y 450–549）；U8.2/3/4 与 J4.1/2 的 4.21 mil 先不动。② CC1/CC2/USB_DP 在 v5→v6 回退，而 J2/R11/R12/U8 坐标未动，怀疑 order=power。用户要求开 CR-007：只改 pcb.placements（C3、C13 移开、与相邻焊盘 ≥6 mil）与 pcb.rules.order（回 length），ripup 三项由我判断。同时工具新增硬门：mg_build_project 遇占位框 overlap 直接 ok:false(PLACEMENT_OVERLAP)，不再带重叠进布线。板 3 等板 2 过了再继续。"
+  },
+  "scope": [
+    "pcb.placements",
+    "pcb.rules.order"
+  ],
+  "changes": [
+    "C3：(850,1000) → (810,995)，rotation 0。理由：你给的实测焊盘显示 C3.2（x 861.8–893.3、y 982.3–1017.7）与 D2.1（x 866.8–947.4、y 996.8–1083.2）在 x 上重叠 26.5 mil、y 上重叠 20.9 mil，是真实焊盘重叠（构建器已报 C3 与 D2 占位框重叠）。C3 的焊盘占位为中心 ±27.55、单盘宽 31.5 mil，即左右边缘 = 中心 ∓43.3；同时要避开 U2（ADS1115 MSOP-10）右侧焊盘边缘 747 mil，x 只能是 796.3–817.5（左边缘 ≥753、右边缘 ≤860.8）。取 810 后：C3 焊盘占位 x 766.7–853.3，距 D2.1 左边缘 13.5 mil、距 U2 右侧焊盘 19.7 mil，均 ≥6 mil；y 取 995 使 C3.2 与 U2.5（AIN1）中心距从 204 mil 缩到 186 mil，比 v6 更贴近 AIN1，符合抗混叠电容就近放置（G1.block.AFE 的 C3 要求不变）。",
+    "C13：(1180,500) → (1210,500)，rotation 0。理由：C13.1（x 1112.9–1168.4）与 U6 右侧三个焊盘（x 1073.6–1113.0、y 450–549）在 x 上重叠 0.1 mil，形成一条细重叠带（构建器报 C13 与 U6 占位框重叠，v5/v6 都在）。C13 是 0805（CL21A106），焊盘中心 ±39.35、单盘宽 55.5，即左右边缘 = 中心 ∓67.1；要离开 U6 右侧焊盘 1113.0 留 ≥6 mil，中心必须 ≥1186.1。取 1210 后：C13.1 x 1142.9–1198.4，距 U6 右侧焊盘 29.9 mil；C13.2 x 1221.6–1277.1，与 C14(1180,420) 的焊盘（x 1136.8–1223.3、y 402–438）在 y 上相隔 ≥34 mil，不形成新重叠；仍在 1V8_D 的就近去耦范围内（U6.OUT/C14/J4 连线长度只增 ~25 mil）。",
+    "pcb.rules.order：power → length（回到缺省）。理由：v5→v6 之间 J2(1650,1180)、R11(1400,1250)、R12(1400,1200)、U8(1550,300) 的位置逐字未动，唯一变化是 rules（order=power + ripup 三项）与 C3/C13 等摆放；而 CC1(J2.A5→R11.1, 冲突 83)、CC2(J2.B5→R12.1, 48)、USB_DP(J2.A6→J2.B6, 20；J2.A6→U8.1, 498) 这三条在 v5（order=length）全部布通、在 v6 全断，且总长由 26332 mil 涨到 29323 mil（+11%），与「15 mil 宽网先占道、10 mil 信号被迫绕远/被墙住」一致。C3/C13 的移位都远离 J2/USB 簇（C3 在 x≈810 的模拟区、C13 在 x≈1210），不会影响这三条边的可用通道，所以回退 order 是解除该回退的直接手段。",
+    "pcb.rules.ripup_rounds / ripup_depth / max_ripups：保持 2 / 3 / 250，不回退。判断依据：v6 实际只用了 47 次 ripup（上限 250），ripup 深度/轮次只是放宽重试、不会主动改写已布好的走线次序，与 CC1/CC2/USB_DP 回退之间没有可见的因果；它们对 2V5_VREF_REF 那条 U2.5→C3.2 的反复卡死仍是正面手段（v6 里该边冲突由 96 降到 73，说明重试确实在推进）。如果你更希望一次只改一个变量，可把这三项也一起回退，我按你的选择重提。",
+    "min_spacing_mil=6、min_track_mil=6、time_budget_ms=1800000、cell_mil=2.5 与板框 1969×1378 mil 全部不动。U8.2/3/4 与 J4.1/2 的 4.21 mil 间距按你的指示先不动（v5 就有、DRC 未报）。"
+  ],
+  "invalidated": [
+    "v6 的 S4 s4-report / S5 s5-report / S6 s6-report / S7 selfprove —— 用户确认本 CR 并锁定 v7 后必须整套重跑（mg_build_project → mg_check_project → mg_route_board → mg_gates → mg_selfprove → mg_verify → mg_export_fab），且 mg_build_project 现在的新硬门 PLACEMENT_OVERLAP 会在重叠未清时直接 ok:false"
+  ],
+  "preserved": [
+    "43 个位号与全部器件事实（part_number / lcsc / params / pins / footprint）、5 轨电源树与 EN 依赖链、2 页归属、27 网 136 引脚键",
+    "CR-005 的 5V_IN 星点（F1 980,1150 / D2 1000,1040 / C15 1180,1160 / C16 1250,1080 / U3 870,780 / U5 1050,800）与 R3 (150,950) rot90",
+    "CR-006 已生效的 U7(1600,700)、R9/R10(1810,850/780)、R7(1330,960)、R8(1330,890)、R4(400,1180)、R5(400,1050) —— 这些在 v6 里把 SWDIO/SWCLK/3V3_D_SCL/3V3_A 四条布通了，不回退",
+    "min_spacing_mil=6 / min_track_mil=6 / time_budget_ms=1800000 / cell_mil=2.5 / ripup_rounds=2 / ripup_depth=3 / max_ripups=250",
+    "G1/G2/G3/G4/G6 的结论与 G5.ipc 6 项全 pass 的线宽账（含 5V_IN 13.5 mil ≥ 13.487 mil）"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T14:23:00.206Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

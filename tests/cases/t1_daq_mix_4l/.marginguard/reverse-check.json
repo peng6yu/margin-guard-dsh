@@ -1,80 +1,120 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-22T09:26:38.140Z",
+  "checked_at": "2026-12-23T02:35:27.901Z",
   "checked_by": "model",
   "questions": {
     "boundary": {
-      "answer": "边界：不做 SI/PI、EMI、热仿真、SPICE、阻抗控制；Tj 只是算术估算；上电次序/环路稳定性/基准温漂必须打样后实测；电气间距按 IPC-2221B Table 6-1（Class 2）；机械接口件与 3.3V 逻辑/5V 输入器件的 80% 绝对最大额定豁免已在 spec 写明理由与手册页码，需人工复核。布线间距 4 mil（IPC-2221B Class 2 ≤15 V 档 0.1 mm≈3.94 mil），布线预算本次放宽到 600 s。",
-      "basis": "exclusions；acceptance.G2.A；docs/设计/高难度板清单与规范基线.md §三/§四；data/standards/ipc-2221b-spacing.json bands[0]；data/fab/capability.json"
+      "answer": "边界：不做 SI/PI、EMI、热仿真、SPICE、阻抗控制；Tj 只是 Tj=Ta+P·θJA 算术估算；上电次序/环路稳定性/基准温漂必须打样后实测；电气间距 6 mil（≥ IPC-2221B Class 2 ≤15 V 档 0.1 mm≈3.94 mil）。CR-011 只改 J2 一个位号的 x/y/rotation（(1650,1180,rot0)→(1650,1181.1,rot180)），其余 42 个位号（含 U8 1530,320 与 J4 1700,120 的 0.6mm）与 pcb.rules 四键逐字不动。v1–v10 的布线成绩均建立在「开口朝内」的错误朝向上，与 v11 不可直接横比。",
+      "basis": "exclusions；acceptance.G1；data/standards/ipc-2221b-spacing.json；CR-011 的 scope/preserved；用户提供的 C2765186 封装几何与本休/焊盘/槽孔坐标"
     },
     "failure_mode": {
-      "answer": "最可能的失效路径：① 5V_IN 在 4.75V 下限时，TLV1117LV 的 2.5V 档压差余量最小（3.267−2.5375−0.00175−0.285=0.443V）；② ADS1115 以 VDD=2V5_VREF 为基准，基准轨噪声/温漂直接进码值；③ I2C 上拉到 2.5V，STM32 读高电平 2.5V 仅比 VIH(min) 2.31V 高 0.19V；④ 模拟输入经 BAV99 钳位约 4.0V，高于 INA333 输入绝对最大 3.6V，靠 R1/R2 1k 限流兜底；⑤ 布线密度 115 边在 50×35 mm 上——本次把 time_budget_ms 放宽到 600 s 验证能否全部布通。",
-      "basis": "power_tree 电压窗口与 data/parts 的 dropout/θJA；ADS1115 手册 §5.1；STM32G030 手册 p64；INA333 手册 §6.1 注 2；v1 s5-report（edges=115, routed=75, budgetExhausted=true）"
+      "answer": "主要失效路径：① 机械——J2 原本开口朝板内（世界 y=983.1、距板边 395 mil），插头插不进来，这是 v1–v10 一直存在的板级缺陷，现已由旋转 180°+y=1181.1 修正（开口与 y=1378 齐平）；② 布线——v10 残余 4 条（CC1 96 / USB_DP→U8.1 367 / UART_RX 63 / USB_DN 30）全部卡在焊盘行下方 8.0/8.6 mil 的缝里（10 mil 线要 22 mil），旋转后焊盘行从 1272.5–1295.2 移到 1065.96–1109.27，下方变成 268.7 mil 开放区；③ 电气——TLV1117LV 压差 0.443V、ADS1115 以 VDD 为基准、BAV99 钳位 4.0V > INA333 3.6V。",
+      "basis": "power_tree 与 data/parts 的 dropout/θJA；ADS1115 §5.1；INA333 §6.1 注2；v10 s5-report（edges=111 routed=107 unrouted=4 drc=8）；用户给的 J2 封装局部坐标与世界坐标推算"
     },
     "tradeoffs": {
-      "answer": "① 3V3_D 选 WSON 封装（θJA 100.2）而不是 SOT-23-5（231.1），代价是封装更小、手工返修更难；② 2V5_VREF 用 1A 能力的 TLV1117LV25 当基准/激励源，换来无 EN 的 power 常开边与足够降额；③ ADS1115 用 2.5V 供电把满量程压到 ±2.048V，换来基准与供电同源、I2C 不超绝对最大；④ INA333 增益取 101；⑤ 布线间距 4 mil 更贴工艺下限；⑥ CR-002 的 scope 列了 nets.19/20/22/23/26，但实际需要改的是 nets.20/21/22/25（19/26 不需要），本轮只能改 20/22 与 parts 里的 RG1/IN+，VIN-/VOUT 两条引脚与 nets.21/25 留给 CR-003。",
-      "basis": "D5 降额与 G2.D 的 Tj 公式；TLV755P 手册 p5 θJA 表；ADS1115 手册 §5.1；IPC-2221B Table 6-1 B2；nets 数组实际下标核对（18 AIN_INP / 19 AIN_INN / 20 3V3_A_AINP / 21 3V3_A_AINN / 22 RG1 / 23 RG2 / 24 REF / 25 VOUT / 26 ADC0）"
+      "answer": "① 3V3_D 用 WSON（θJA 100.2）替代 DBV；② 2V5_VREF 用 1A LDO 当基准；③ ADS1115 2.5V 供电；④ INA333 增益 101；⑤ 删 4 个测试点换布通率；⑥ 保留 5V_IN 星点；⑦ U7 固定 1600；⑧ R9/R10 固定 1870（保 VBUS_RAW 2 条，代价是 CC1 断，两者是同一参数的零和，已试 1750/1810/1870 三档）；⑨ J2 旋转 180° 让连接器本体新占 y 1088.6–1378 的 350×289 mil 区域，换取焊盘行下方 268.7 mil 的逃逸空间——这是本轮唯一能同时解开 4 条的改动。",
+      "basis": "D5 降额与 G2.D；TLV755P p5 θJA；v5–v10 六版 s5-report 的逐网冲突对比；用户给的 J2 封装坐标"
     },
     "unverified_assumptions": {
-      "answer": "① TLV1117LV25 手册没有全温精度指标，2V5_VREF 温漂按 0.5% 假设计入 G3；② 各 LDO 的 θJA 取 JEDEC 2s2p 标准板值；③ 1V8_D 的 0.20A 是外部模块预算；④ TLV75533 用 WSON 替代 DBV；⑤ 600 s 预算能否把 115 边全部布通仍待实测；⑥ v3 仍然带 2 项 G2.B 已知 fail（U1.VIN- 与 U1.VOUT 被 isPowerPinName 当成电源脚），因为改它们需要 nets.21/25，而 CR-002 scope 写的是 nets.19/26（下标写错），必须 CR-003 收尾。",
-      "basis": "data/parts/C507263.json；TLV755P/TPS7A26 手册 θJA；power_tree.rails.1V8_D；v1 s5-report；CR-002 scope 与实际 nets 下标核对"
+      "answer": "① TLV1117LV25 无全温精度，2V5 温漂按 0.5% 假设；② θJA 取 JEDEC 2s2p；③ 1V8_D 0.20A 是外部模块预算；④ 旋转后焊盘行下方 268.7 mil 开放区可容纳 USB_DP/USB_DN/CC1/CC2 是几何推算，实际还受槽孔 1109.26/1274.62 禁布区、本体下方回流与 U8 方向路径限制，未经实测；⑤ 连接器朝向修正后 v11 的布线结果与 v1–v10 不可直接横比（那十一版都是开口朝内）。",
+      "basis": "data/parts/C507263.json；TLV755P/TPS7A26 θJA；v10 s5-report；用户提供的 C2765186 封装局部坐标与本体整体范围"
     }
   },
   "risks": [
     {
       "id": "R1",
       "kind": "取舍代价",
-      "risk": "3V3_D 负载 0.30A 正好是 TLV75533 0.5A 的 60%（D5 上限），Tj=83.6°C（θJA 100.2°C/W，JEDEC 2s2p）离 125°C 有余量，但实际 θJA 依赖本板铺铜"
+      "risk": "3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜"
     },
     {
       "id": "R2",
       "kind": "未验证假设",
-      "risk": "TLV1117LV25 手册只给 TA=25°C 的 DC 输出精度，2V5_VREF 温漂按 0.5% 假设计入 G3"
+      "risk": "TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3"
     },
     {
       "id": "R3",
       "kind": "失效路径",
-      "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准轨噪声与温漂直接进入 ADC 码值；PSRR/噪声未实测"
+      "risk": "ADS1115 以 VDD=2V5_VREF 为基准，基准噪声/温漂直接进码值；PSRR/噪声未实测"
     },
     {
       "id": "R4",
       "kind": "失效路径",
-      "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=2.31V 高 0.19V；长线或大夹具电容会压缩上升沿余量"
+      "risk": "I2C 上拉到 2V5_VREF，STM32 读高电平 2.5V 仅比 VIH(min)=2.31V 高 0.19V"
     },
     {
       "id": "R5",
       "kind": "失效路径",
-      "risk": "BAV99 正向钳位约 3V3_A+0.7≈4.0V，高于 INA333 输入绝对最大 3.6V；靠 R1/R2 1k 把注入电流限在 10mA 以内"
+      "risk": "BAV99 钳位约 4.0V，高于 INA333 输入绝对最大 3.6V；靠 R1/R2 1k 限流 10mA"
     },
     {
       "id": "R6",
       "kind": "未验证假设",
-      "risk": "J2/TP1–TP4（机械件）与 U5/U7 走 electrical_exempt：80% 绝对最大额定改为按推荐工作上限校核，需人工复核认可"
+      "risk": "J2 与 U5/U7 走 electrical_exempt：80% 绝对最大额定按推荐工作上限校核，需人工复核"
     },
     {
       "id": "R7",
       "kind": "取舍代价",
-      "risk": "3V3_D 用 TLV75533PDRVR（C2861750，WSON）替代需求 §2.2 写的 C404027（DBV/SOT-23-5）：同型号仅封装不同，T1 scorecard 的 D5 regulator 口径需同步更新"
+      "risk": "3V3_D 用 TLV75533PDRVR（WSON）替代需求 §2.2 的 C404027（DBV）：同型号仅封装不同，T1 scorecard 的 D5 regulator 口径需同步更新"
     },
     {
       "id": "R8",
       "kind": "未验证假设",
-      "risk": "1V8_D 的 0.20A 是外部 1.8V 模块预算，板上没有真实负载"
+      "risk": "1V8_D 的 0.20A 是外部 1.8V 模块预算；J4 是唯一负载，实际电流未知"
     },
     {
       "id": "R9",
       "kind": "失效路径",
-      "risk": "布线 115 边 + 4 mil 间距，即使 time_budget_ms=600000 仍可能布不通；若 budgetExhausted 仍 true 或 DRC>0，需要减位号（例如去部分测试点/去耦）或改 PCB placements"
+      "risk": "v10 布线 111 边/6.3min 布通 107（4 条 block：CC1 96 / USB_DP→U8.1 367 / UART_RX 63 / USB_DN 30），DRC 8 全 No Connection、Safe Spacing 0。v11 只改 J2 朝向与 y 坐标，其余全保持；若 J2 簇仍有残余，说明瓶颈还在 U8 方向或槽孔禁布区"
     },
     {
       "id": "R10",
       "kind": "取舍代价",
-      "risk": "CR-002 的 scope 按 nets 下标写成 19/20/22/23/26，但 U1 的 VIN-/VOUT 改名实际需要 nets.21（3V3_A_AINN）与 nets.25（3V3_A_VOUT）；本轮只能完成 parts.5.pins 的 IN+/RG1 与 nets.20/22，v3 仍留 2 项 G2.B fail（U1.VIN-、U1.VOUT），需 CR-003 收尾。根因是我把 nets 数组下标数错了，已在报告里如实说明。"
+      "risk": "删 TP1–TP4 后无测试点，台架测轨压只能扎 C15/C4/C10/C7 焊盘与 J4.1，探针短路风险升高"
     },
     {
       "id": "R11",
       "kind": "未验证假设",
-      "risk": "A10 工具修复（componentTextLayout bbox 翻转 + labelAlignFor 竖直脚 stagger）尚未在 v3 实测验证；若仍有文字/标签重叠，需另开 CR 或工具再修"
+      "risk": "v5 手写 floorplan 曾用 libgeo 焊盘 extents 脚本校验（43 器件两两无重叠），但未经 S5 实测；封装焊盘与丝印/器件体可能比焊盘 extents 大"
+    },
+    {
+      "id": "R12",
+      "kind": "工程记录",
+      "risk": "CR-003 驳回；CR-004 删 TP1–4；CR-005 placements（v5 104/111）；CR-006 8 处摆放+order/ripup（v6 106/111）；CR-007 两处焊盘重叠+order 回 length（v7 105/111）；CR-008 去 ripup 三项+U8 移位（v8 106/111，Safe Spacing 归零）；CR-009 U7/R9/R10（v9 107/111）；CR-010 只回 U7（v10 107/111）；CR-011 J2 旋转 180°+y=1181.1"
+    },
+    {
+      "id": "R13",
+      "kind": "工程记录",
+      "risk": "已证伪四条因果：① 焊盘重叠→Safe Spacing；② ripup 三项→J2 簇翻转；③ U7 右侧通道窄→USB_DP 不通；④ CC1 需要 U7≥1600（v10 在 1600 仍断，真正变量是 R9/R10 的 x）。目前有效事实：CC1 与 VBUS_RAW 在 R9/R10 x 上零和，J2 簇残余全卡在焊盘行逃逸"
+    },
+    {
+      "id": "R14",
+      "kind": "工程记录",
+      "risk": "CC1 与 VBUS_RAW 的零和已试三档：R9/R10=1750（CC1 在 v7 通、VBUS_RAW 断）、1810（CC1 v8 通、VBUS_RAW 断）、1870（VBUS_RAW v9/v10 通、CC1 断）。v11 不改 R9/R10，靠 J2 朝向改定这条冲突能否自然消失"
+    },
+    {
+      "id": "R15",
+      "kind": "取舍代价",
+      "risk": "R9/R10 在 1870：焊盘右缘 1901、距板框 1969 仅 68 mil，PnP 贴装工艺余量变紧（构建器可能提示非硬门）；但这是 VBUS_RAW 2 条布通的直接原因，暂不回调"
+    },
+    {
+      "id": "R16",
+      "kind": "工程记录",
+      "risk": "J2 焊盘逃逸的几何硬限（焊盘行下沿 1295.2、上侧 GND 1243.8/8.0 mil、下侧 USB_DN 1303.8/8.6 mil、需求 22 mil）已在 CR-011 里通过旋转 180° 避开：焊盘行移到 1065.96–1109.27，下方变 268.7 mil 开放区。是否真能放平 4 条待 v11 实测"
+    },
+    {
+      "id": "R17",
+      "kind": "工程记录",
+      "risk": "「J2 上移 30 mil」方案已被否决：该方向会让开口从 983.1 缩到 953.1（更往板内），不能在机械上成立；正是这一否决促成了朝向缺陷的发现"
+    },
+    {
+      "id": "R18",
+      "kind": "失效路径",
+      "risk": "J2 朝向缺陷是 v1–v10 一直存在的板级错误：开口朝板内（距边 395 mil）、焊脚贴板边，插头插不进来；S4 的 connector-edge 只查中心距 ≤400 mil 未查朝向，所以十一版都没拦住。v11 用旋转 180° + y=1181.1 修正，但实物插拔仍需打样后复测"
+    },
+    {
+      "id": "R19",
+      "kind": "取舍代价",
+      "risk": "J2 旋转后本体新占 y 1088.6–1378、x 1474.8–1825.2 的 350×289 mil 区域，原先在该区走的 USB_DN（y≈1308.8）等走线须改到本体上方；另新增两个通孔槽（1109.26 / 1274.62）作为全层禁布区，可能产生新的绕线与过孔需求"
     }
   ]
 }
