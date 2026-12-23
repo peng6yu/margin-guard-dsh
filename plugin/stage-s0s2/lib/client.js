@@ -252,7 +252,7 @@ window.__ModuleLoader__.load({
     function needsPanelToken(path) {
       return (
         typeof path === 'string' &&
-        /\/marginguard\/(lock|rollback|change-request|advance-stage|patch|s4\/(build|check))(?=\/|\?|$)/.test(path)
+        /\/marginguard\/(lock|rollback|change-request|advance-stage|patch|s4\/(build|check|open-eda))(?=\/|\?|$)/.test(path)
       )
     }
 
@@ -2246,6 +2246,8 @@ window.__ModuleLoader__.load({
       const [editValue, setEditValue] = react.useState('')
       const [editError, setEditError] = react.useState(null)
       const [audit, setAudit] = react.useState(null)
+      // S3 已锁定后方案内容默认收起：页面按「下一步 → 设计图 → 工程 → 出板」排。
+      const [planOpen, setPlanOpen] = react.useState(false)
       // 驳回 CR 的内联输入：同一时刻只开一张卡片，理由与错误都不弹 window.prompt。
       const [rejectingId, setRejectingId] = react.useState(null)
       const [rejectReason, setRejectReason] = react.useState('')
@@ -2358,6 +2360,22 @@ window.__ModuleLoader__.load({
           const result = await call(`/marginguard/audit?workspace=${encodeURIComponent(workspace)}`)
           setAudit(result)
           if (!result.ok) setError('审计未通过')
+        } catch (failure) {
+          setError(String(failure.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      // 锁定之后的主流程动作（生成工程 / 检查工程 / 布线并校验 / 导出制版文件）共用：
+      // 调面板接口 → 刷新整个面板状态。按钮与「下一步」卡都用它，行为保持一致。
+      const runPanelAction = async (path) => {
+        if (!workspace) return
+        setBusy(true)
+        setError(null)
+        try {
+          await call(path, { workspace })
+          await refresh(workspace)
         } catch (failure) {
           setError(String(failure.message ?? failure))
         } finally {
@@ -3226,7 +3244,10 @@ window.__ModuleLoader__.load({
       const bar = h('div', { style: CSS.pgBar },
         h('span', { style: CSS.pgPath }, workspace),
         h('button', { style: CSS.pgBtn, disabled: busy, onClick: () => refresh(workspace) }, busy ? '读取中…' : '刷新'),
-        h('button', { style: CSS.pgBtn, disabled: busy || state === null, onClick: check }, checkLabel),
+        // 锁定校验是锁定前的动作；锁定后不再占主条的位置。
+        stage === 'S3' && lock?.status === 'locked'
+          ? null
+          : h('button', { style: CSS.pgBtn, disabled: busy || state === null, onClick: check }, checkLabel),
         h('button', { style: CSS.pgBtn, disabled: busy || state === null, onClick: runAudit }, '审计链'),
       )
 
@@ -3464,9 +3485,9 @@ window.__ModuleLoader__.load({
             ? `布线 ${stats?.routedEdges ?? 0}/${stats?.edges ?? 0} 条连接（${stats?.segments ?? 0} 段、${stats?.vias ?? 0} 个过孔），DRC ${drc?.state ?? '?'}。制版文件：${fab.length ? fab.map(f => String(f.file).split('/').pop()).join(' / ') : '未导出'}。`
             : '把原理图的网络标到 PCB 上，按确定性两层规则布线，再用 DRC 独立复验，最后出 Gerber / 坐标文件 / BOM。有未布通或 DRC 不通过都不会算通过。'),
           h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
-            h('button', { style: CSS.pgPrimary, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/route') },
+            h('button', { style: !report || !report.ok ? CSS.pgPrimary : CSS.pgBtn, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/route') },
               report ? '重新布线' : '布线并校验'),
-            h('button', { style: CSS.pgBtn, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/fab') }, '导出制版文件'),
+            h('button', { style: report?.ok && !fab.length ? CSS.pgPrimary : CSS.pgBtn, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/fab') }, '导出制版文件'),
             s5?.gerber?.includes('gerber.zip')
               ? h('a', {
                   style: CSS.pgBtn,
@@ -3489,6 +3510,74 @@ window.__ModuleLoader__.load({
                   key: `${v.type}-${i}`,
                   style: { fontSize: 12, color: '#f87171' },
                 }, `DRC ${v.type}${v.rule ? ` · ${v.rule}` : ''}`)))
+            : null,
+        )
+      }
+
+      // ── 设计图卡：官方 EasyEDA viewer（只读），支持全屏与在 EDA 中打开 ──
+      const ViewerCard = () => {
+        const wrapRef = react.useRef(null)
+        const [key, setKey] = react.useState(0)
+        const [full, setFull] = react.useState(false)
+        const [opening, setOpening] = react.useState(false)
+        const [msg, setMsg] = react.useState(null)
+        react.useEffect(() => {
+          const onChange = () => setFull(Boolean(document.fullscreenElement))
+          document.addEventListener('fullscreenchange', onChange)
+          return () => document.removeEventListener('fullscreenchange', onChange)
+        }, [])
+        const toggleFull = async () => {
+          const el = wrapRef.current
+          if (!el) return
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen()
+            else await el.requestFullscreen()
+          } catch (failure) {
+            setMsg({ ok: false, text: `全屏失败：${failure?.message ?? failure}` })
+          }
+        }
+        const openEda = async () => {
+          setOpening(true)
+          setMsg(null)
+          try {
+            const result = await call('/marginguard/s4/open-eda', { workspace })
+            setMsg(result?.ok
+              ? { ok: true, text: `已在嘉立创EDA专业版中打开：${result.file}` }
+              : { ok: false, text: result?.error ?? '打开失败' })
+          } catch (failure) {
+            setMsg({ ok: false, text: String(failure.message ?? failure) })
+          } finally {
+            setOpening(false)
+          }
+        }
+        const height = full ? 'calc(100vh - 96px)' : 'clamp(480px, 72vh, 900px)'
+        // 全屏时容器是深色底，按钮继承的文字色是浅色主题下的深色，得单独给一套。
+        const btnStyle = full
+          ? { ...CSS.pgBtn, color: '#e2e8f0', border: '1px solid #334155', background: '#1e293b' }
+          : CSS.pgBtn
+        return h('div', { style: CSS.pgCard },
+          h('div', { style: CSS.pgCardHead },
+            h('span', { style: CSS.pgCardTitle }, '设计图'),
+            h('span', { style: CSS.pgCardCount }, '官方 EasyEDA viewer（只读）· 原理图 / PCB 可切换'),
+          ),
+          h('div', {
+            ref: wrapRef,
+            style: { padding: full ? '10px 14px' : 0, background: full ? '#0b1117' : 'transparent', color: full ? '#e2e8f0' : 'inherit', boxSizing: 'border-box' },
+          },
+            h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: full ? 0 : 10, marginBottom: 8 } },
+              h('button', { style: btnStyle, onClick: toggleFull }, full ? '退出全屏' : '全屏'),
+              h('button', { style: btnStyle, disabled: opening || !s4?.build, onClick: openEda }, opening ? '正在打开…' : '在 EDA 中打开'),
+              h('button', { style: btnStyle, onClick: () => setKey(k => k + 1) }, '重新加载'),
+            ),
+            h('iframe', {
+              key: `viewer-${key}`,
+              src: `/marginguard/s4/viewer?workspace=${encodeURIComponent(workspace)}`,
+              title: 'EDA 实时渲染',
+              style: { width: '100%', height, border: '1px solid #1e293b', borderRadius: 6, background: '#0b1117', display: 'block' },
+            }),
+          ),
+          msg
+            ? h('div', { style: { ...CSS.pgHint, marginTop: 8, color: msg.ok ? '#34d399' : '#f87171' } }, msg.text)
             : null,
         )
       }
@@ -3546,9 +3635,9 @@ window.__ModuleLoader__.load({
             ? `工程：${built.project_dir}；生成于 ${built.built_at ?? '?'}。S4 把锁定的 ${lock.version} 翻译成 .eprj3（原理图 + PCB 摆放），不布线、不导出 Gerber。`
             : '锁定之后可以把方案生成嘉立创EDA工程：原理图 + PCB（已摆好），并检查结构 / 网表 / BOM / 预览。'),
           h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
-            h('button', { style: CSS.pgPrimary, disabled: busy, onClick: () => run('/marginguard/s4/build') },
+            h('button', { style: built ? CSS.pgBtn : CSS.pgPrimary, disabled: busy, onClick: () => run('/marginguard/s4/build') },
               built ? '重新生成工程' : '生成工程'),
-            h('button', { style: CSS.pgBtn, disabled: busy || !built, onClick: () => run('/marginguard/s4/check') }, '检查工程'),
+            h('button', { style: built && !report ? CSS.pgPrimary : CSS.pgBtn, disabled: busy || !built, onClick: () => run('/marginguard/s4/check') }, '检查工程'),
             h('button', { style: CSS.pgBtn, disabled: busy || !built, onClick: () => openPreview(previewPage) }, '看预览图'),
           ),
           previewPages.length > 1
@@ -3561,16 +3650,6 @@ window.__ModuleLoader__.load({
                   onClick: () => openPreview(i + 1),
                 }, p.name || `页 ${i + 1}`)))
             : null,
-          h('div', { style: { marginTop: 10 } },
-            h('div', { style: { ...CSS.pgHint, marginBottom: 6 } },
-              '实时渲染：官方 EasyEDA viewer（只读），工程变化后自动重载。'),
-            h('iframe', {
-              key: 'viewer',
-              src: `/marginguard/s4/viewer?workspace=${encodeURIComponent(workspace)}`,
-              title: 'EDA 实时渲染',
-              style: { width: '100%', height: 460, border: '1px solid #1e293b', borderRadius: 6, background: '#0b1117' },
-            }),
-          ),
           report
             ? h('div', { style: { ...CSS.stack, marginTop: 8 } },
                 (report.checks || []).map((check) => h('div', {
@@ -3774,15 +3853,74 @@ window.__ModuleLoader__.load({
           )
         : null
 
+      const lockedS3 = stage === 'S3' && lock?.status === 'locked'
+      const pendingChangeRequests = (state?.change_requests ?? []).filter(entry => entry.status === 'pending')
+      // 锁定之后，页面按用户做板的顺序回答「下一步做什么」。
+      const nextStep = (() => {
+        if (!lockedS3) return null
+        const built = s4?.build ?? null
+        const report = s4?.report ?? null
+        const s5report = s5?.report ?? null
+        const fab = s5report?.fabrication?.written ?? []
+        if (!built) return { text: '把锁定的方案翻译成嘉立创EDA工程（原理图 + PCB 摆放）', button: { label: '生成工程', path: '/marginguard/s4/build' } }
+        if (!report) return { text: '对已生成的工程跑 A1–A10 十项检查并导出预览图', button: { label: '检查工程', path: '/marginguard/s4/check' } }
+        if (!s5report) return { text: '按规则布线，再用 DRC 独立复验', button: { label: '布线并校验', path: '/marginguard/s5/route' } }
+        if (!s5report.ok) {
+          return {
+            text: `布线未通过：${s5report.plan?.stats?.unroutedEdges ?? 0} 条未布通、DRC ${s5report.after?.drc?.failedItems ?? '?'} 处，需要修好后再布线`,
+            button: { label: '重新布线', path: '/marginguard/s5/route' },
+          }
+        }
+        if (!fab.length) return { text: '导出 Gerber / 坐标文件 / BOM', button: { label: '导出制版文件', path: '/marginguard/s5/fab' } }
+        return { text: `制版文件已导出（${fab.map(f => String(f.file).split('/').pop()).join(' / ')}）`, button: null }
+      })()
+      const nextStepCard = nextStep
+        ? h('div', { style: { ...CSS.pgCard, borderColor: nextStep.button ? 'rgba(59,130,246,.5)' : 'rgba(52,211,153,.5)' } },
+            h('div', { style: CSS.pgCardHead },
+              h('span', { style: CSS.pgCardTitle }, '下一步'),
+              h('span', { style: CSS.pgCardCount }, nextStep.text),
+            ),
+            nextStep.button
+              ? h('button', { style: CSS.pgPrimary, disabled: busy, onClick: () => runPanelAction(nextStep.button.path) }, nextStep.button.label)
+              : h('a', {
+                  style: CSS.pgBtn,
+                  href: `/marginguard/s5/gerber.zip?workspace=${encodeURIComponent(workspace)}`,
+                  target: '_blank',
+                  rel: 'noreferrer',
+                }, '下载 Gerber'),
+          )
+        : null
+      const planCards = sections.filter(s => s.id !== 'goal')
       const detailBody = h('div', { style: CSS.pgBody },
-        sections.filter(s => s.id !== 'goal').map(renderSimpleSection),
-        advanceS2Card,
-        advanceS3Card,
+        // S3 已锁定：按用户做板的顺序排——下一步 → 设计图 → 工程 → 出板 → 锁定/方案
+        lockedS3 ? nextStepCard : null,
+        lockedS3 && pendingChangeRequests.length > 0 ? lockPanel : null,
+        lockedS3 ? h(ViewerCard) : null,
+        lockedS3 ? h(S4Card) : null,
+        lockedS3 && s4?.build ? h(S5Card) : null,
+        lockedS3 && pendingChangeRequests.length === 0 ? lockPanel : null,
+        lockedS3
+          ? h('div', { style: CSS.pgCard },
+              h('button', {
+                style: { display: 'flex', alignItems: 'center', gap: 8, padding: 0, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit', fontSize: 13, fontWeight: 600, width: '100%', textAlign: 'left' },
+                onClick: () => setPlanOpen(open => !open),
+              },
+                h('span', null, planOpen ? '▾' : '▸'),
+                h('span', null, '方案内容'),
+                h('span', { style: { ...CSS.pgCardCount, fontWeight: 400 } }, `${lock?.version ?? ''} · 已锁定 · ${planCards.length} 项`),
+              ),
+              planOpen
+                ? h('div', { style: { ...CSS.pgBody, marginTop: 12 } }, planCards.map(renderSimpleSection))
+                : null,
+            )
+          : null,
+        // 锁定之前：方案内容 + 该阶段的推进/确认动作。
+        lockedS3 ? null : planCards.map(renderSimpleSection),
+        lockedS3 ? null : advanceS2Card,
+        lockedS3 ? null : advanceS3Card,
         // 锁定卡片上方：先把"能给你什么 / 花多少 / 要接受什么"和四问摆出来。
-        showLockReview ? h(LockReview, { spec: state?.draft ?? null, reverseCheck, compact: false }) : null,
-        stage === 'S3' ? lockPanel : null,
-        stage === 'S3' && lock?.status === 'locked' ? h(S4Card) : null,
-        stage === 'S3' && lock?.status === 'locked' && s4?.build ? h(S5Card) : null,
+        !lockedS3 && showLockReview ? h(LockReview, { spec: state?.draft ?? null, reverseCheck, compact: false }) : null,
+        lockedS3 ? null : stage === 'S3' ? lockPanel : null,
         setupCard,
       )
 

@@ -8,7 +8,7 @@
  * 改动时先改这里、再抄过去。单测见 `test/panel-routes.test.js`。
  */
 
-const PANEL_ROUTE_PATTERN = /\/marginguard\/(lock|rollback|change-request|advance-stage|patch|s4\/(build|check))(?=\/|\?|$)/
+const PANEL_ROUTE_PATTERN = /\/marginguard\/(lock|rollback|change-request|advance-stage|patch|s4\/(build|check|open-eda))(?=\/|\?|$)/
 
 export function needsPanelToken(path) {
   return typeof path === 'string' && PANEL_ROUTE_PATTERN.test(path)
@@ -23,4 +23,5 @@ export const PANEL_ACTIONS = [
   'patch', // 越界补写
   's4/build', // 生成工程
   's4/check', // 生成后十项检查（A1–A10）
+  's4/open-eda', // 在嘉立创EDA专业版里打开工程
 ]

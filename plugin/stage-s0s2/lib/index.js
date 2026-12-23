@@ -28,6 +28,7 @@ import { pullDatasheet, pullPart, searchParts } from './domain/pull.js'
 import { recordPartParam } from './domain/partfacts.js'
 import { recordPartDcBias } from './domain/dcbias.js'
 import { pullLibgeo } from './domain/libgeo-pull.js'
+import { openInEda } from './domain/edaopen.js'
 import {
   MAX_QUESTIONS_PER_ROUND, MAX_STALLED_ROUNDS,
   askingView, clearAskBlock, decisionCounts, unconfirmedDecisions, registerAsk,
@@ -1268,6 +1269,13 @@ export function apply(ctx, config = {}) {
                 return send(res, { ok: false, code: 'PANEL_ONLY', error: '出图检查只能由用户在方案面板发起。' }, 403)
               }
               return send(res, await s4Check({ workspace }, { actor: panelActor() }))
+            }
+            if (req.method === 'POST' && route === '/s4/open-eda') {
+              if (!panelTokenOk(req.headers['x-mg-panel']) || !isBrowserPanel(req)) {
+                return send(res, { ok: false, code: 'PANEL_ONLY', error: '打开工程只能由用户在方案面板发起。' }, 403)
+              }
+              const ws = workspaceOf({ workspace })
+              return send(res, await openInEda(ws))
             }
             if (req.method === 'GET' && route === '/s5/state') return send(res, await s5StateView({ workspace }))
             if (req.method === 'GET' && route === '/s5/gerber.zip') {

@@ -20,6 +20,7 @@ const REQUIRED = [
   '/marginguard/patch',
   '/marginguard/s4/build',
   '/marginguard/s4/check',
+  '/marginguard/s4/open-eda',
 ]
 
 const OPEN = [
@@ -51,8 +52,8 @@ test('needsPanelToken: 子路径也要命中（s4/build/xxx 同样是要令牌�
   assert.equal(needsPanelToken('/marginguard/lock?force=1'), true)
 })
 
-test('PANEL_ACTIONS: 清单与路由表一致（7 个动作，漏一个即失败）', () => {
-  assert.equal(PANEL_ACTIONS.length, 7)
+test('PANEL_ACTIONS: 清单与路由表一致（8 个动作，漏一个即失败）', () => {
+  assert.equal(PANEL_ACTIONS.length, 8)
   for (const action of PANEL_ACTIONS) {
     assert.equal(needsPanelToken(`/marginguard/${action}`), true, action)
   }
