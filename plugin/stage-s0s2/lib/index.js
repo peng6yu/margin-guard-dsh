@@ -1004,7 +1004,9 @@ export function apply(ctx, config = {}) {
     tool('mg_project_preview', '导出工程原理图预览 PNG（面板预览失败或想要新图时手动重跑）。只读。', WS, [], s4Preview),
     tool(
       'mg_route_board',
-      'S5 布线：把锁定方案的网络标签落到原理图、导入 PCB、按确定性两层路由布线，再用 DRC 独立复验，最后出制版文件。'
+      'S5 布线：把锁定方案的网络标签落到原理图、导入 PCB、按确定性多层路由布线（层数取 spec.pcb.board.layers），再用 DRC 独立复验，最后出制版文件。'
+      + 'spec.pcb.planes=[{net, layer}] 可指定内层平面网（layer 是铜层序号，1 起：L2=2、L4=4）：这些网不走逐边走线，焊盘中心打 via-in-pad 并在该层铺铜，'
+      + '适合引脚很多的电源/地网（GND、3V3_SYS 等）。'
       + '有未布通的连接或 DRC 不通过都返回 ok:false，原因写在 board/route/s5-report.json。',
       WS,
       [],
