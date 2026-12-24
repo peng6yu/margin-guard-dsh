@@ -7,13 +7,13 @@
 // PCB 拿不到连接关系就没法布线。标签是"连接关系"的唯一可导入载体，所以 S5 第一步
 // 就是把 spec.nets 落成标签再 importChanges。这一步幂等：已有同名标签的引脚会跳过。
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
 import * as bridge from '../../stage-s4/lib/bridge.js'
 import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
 import { normalizePcbPrimitiveDisplay } from '../../stage-s4/lib/project.js'
-import { planRoutes, outlineBox, fitOutline, routingBox, DEFAULT_CLEARANCE_MIL } from './router.js'
+import { planRoutes, outlineBox, fitOutline, routingBox, padRect, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL } from './router.js'
 
 export const REPORT_FILE = 's5-report.json'
 export const ROUTES_FILE = 'routes.json'
@@ -112,24 +112,123 @@ export function padsForPlan(pcbPads, spec) {
   })
 }
 
+/** 点到轴对齐矩形的最小距离（在矩形内为 0）。 */
+function _rectDist(px, py, r) {
+  const dx = px < r.minX ? r.minX - px : px > r.maxX ? px - r.maxX : 0
+  const dy = py < r.minY ? r.minY - py : py > r.maxY ? py - r.maxY : 0
+  return Math.hypot(dx, dy)
+}
+
 /**
- * 平面网的 via-in-pad 列表（T2 2026-12-24）：平面网（spec.pcb.planes）不逐边走线，
- * 每个 SMD 焊盘中心打一个通孔 via 直通平面层；通孔焊盘本身贯通所有层，跳过。
+ * 平面网的 via 列表（T2 2026-12-24）：平面网（spec.pcb.planes）不逐边走线，
+ * 每个 SMD 焊盘打一个通孔 via 直通平面层；通孔焊盘本身贯通所有层，跳过。
+ *
+ * 先试焊盘中心（via-in-pad）。0.5mm LQFP（U7）上 24/12 via 会把 via 铜压进邻脚焊盘
+ * （实测 U7 10 脚 −2.9~−4.3mil），所以中心不合法就沿焊盘外法向找合法 site，
+ * 带一条 6mil 短线（fanoutFrom）连回焊盘——短线由 router 当障碍、由 applyRoutes 落盘。
  */
-export function planeViasFor(pads, planes) {
+export function planeViasFor(pads, planes, opts = {}) {
+  const clearance = Number.isFinite(Number(opts.clearanceMil)) ? Number(opts.clearanceMil) : DEFAULT_CLEARANCE_MIL
+  const viaHole = Number.isFinite(Number(opts.viaHoleMil)) ? Number(opts.viaHoleMil) : VIA_HOLE_MIL
+  const viaDia = Number.isFinite(Number(opts.viaDiameterMil)) ? Number(opts.viaDiameterMil) : VIA_DIAMETER_MIL
+  const viaR = viaDia / 2
+  const fanoutWidth = Number.isFinite(Number(opts.fanoutWidthMil)) ? Number(opts.fanoutWidthMil) : 6
+  const fanoutLayer = Number.isFinite(Number(opts.fanoutLayer)) ? Number(opts.fanoutLayer) : 1
+  const box = opts.box ?? null
   const byNet = new Map((Array.isArray(planes) ? planes : []).map((p) => [String(p.net), p]))
+  const all = (Array.isArray(pads) ? pads : []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+  const rects = all.map((p) => ({ net: String(p.net ?? ''), holeDia: Number(p.holeDia ?? 0), x: Number(p.x), y: Number(p.y), r: padRect(p), desig: String(p.desig ?? '') }))
+  // 组件焊盘重心：外法向 = 焊盘中心 − 重心（EP 在重心上时退回 8 向搜索）。
+  const cent = new Map()
+  for (const q of rects) {
+    const c = cent.get(q.desig) || { x: 0, y: 0, n: 0 }
+    c.x += q.x; c.y += q.y; c.n += 1
+    cent.set(q.desig, c)
+  }
   const out = []
+  const placed = []
   const seen = new Set()
-  for (const p of pads ?? []) {
-    if (!byNet.has(String(p.net))) continue
+
+  const siteLegal = (net, x, y, avoidRect = null) => {
+    if (box && (x < box.minX + viaR || x > box.maxX - viaR || y < box.minY + viaR || y > box.maxY - viaR)) return false
+    for (const q of rects) {
+      const d = _rectDist(x, y, q.r)
+      if (q.net !== net) {
+        if (d < viaR + clearance) return false
+      }
+      if (q.holeDia > 0 && Math.hypot(x - q.x, y - q.y) < q.holeDia / 2 + viaHole / 2 + HOLE_SPACE_MIL) return false
+    }
+    // 焊盘外扇出：via 不压进本焊盘铜（via-in-pad 只在中心合法时才用）
+    if (avoidRect && _rectDist(x, y, avoidRect) < viaR) return false
+    for (const v of placed) {
+      const d = Math.hypot(v.x - x, v.y - y)
+      if (v.net === net ? d < viaDia : d < viaDia + clearance) return false
+    }
+    return true
+  }
+  const segLegal = (net, x1, y1, x2, y2) => {
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    const n = Math.max(1, Math.ceil(len / 1.5))
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const x = x1 + (x2 - x1) * t
+      const y = y1 + (y2 - y1) * t
+      for (const q of rects) {
+        if (q.net === net) continue
+        if (_rectDist(x, y, q.r) < fanoutWidth / 2 + clearance) return false
+        if (q.holeDia > 0 && Math.hypot(x - q.x, y - q.y) < q.holeDia / 2 + fanoutWidth / 2 + clearance) return false
+      }
+      for (const v of placed) {
+        if (v.net === net) continue
+        if (Math.hypot(x - v.x, y - v.y) < viaR + fanoutWidth / 2 + clearance) return false
+      }
+    }
+    return true
+  }
+
+  for (const p of all) {
+    const net = String(p.net ?? '')
+    if (!byNet.has(net)) continue
     if (p.layer === 'both' || Number(p.holeDia) > 0) continue
     const x = Number(p.x)
     const y = Number(p.y)
-    if (!Number.isFinite(x) || !Number.isFinite(y)) continue
-    const key = `${p.net}@${Math.round(x)},${Math.round(y)}`
+    const key = `${net}@${Math.round(x)},${Math.round(y)}`
     if (seen.has(key)) continue
     seen.add(key)
-    out.push({ net: String(p.net), x, y, holeMil: 12, diameterMil: 24 })
+    if (siteLegal(net, x, y)) {
+      placed.push({ net, x, y })
+      out.push({ net, x, y, holeMil: viaHole, diameterMil: viaDia })
+      continue
+    }
+    const c = cent.get(String(p.desig ?? '')) || { x, y, n: 1 }
+    const vx = x - c.x / c.n
+    const vy = y - c.y / c.n
+    const vlen = Math.hypot(vx, vy)
+    const dirs = []
+    if (vlen > 1e-6) dirs.push([vx / vlen, vy / vlen])
+    for (const a of [90, 270, 0, 180, 45, 135, 225, 315]) dirs.push([Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)])
+    let site = null
+    outer:
+    for (const [dx, dy] of dirs) {
+      for (let d = viaR + 2; d <= 90; d += 2.5) {
+        for (const lat of [0, 5, -5, 10, -10, 15, -15, 20, -20, 25, -25]) {
+          const sx = x + dx * d - dy * lat
+          const sy = y + dy * d + dx * lat
+          if (!siteLegal(net, sx, sy, padRect(p))) continue
+          if (!segLegal(net, x, y, sx, sy)) continue
+          site = { x: sx, y: sy }
+          break outer
+        }
+      }
+    }
+    if (!site) {
+      // 找不到合法 site：保留中心 via 并标 fanoutFailed（不静默丢焊盘；DRC 会如实报）。
+      placed.push({ net, x, y })
+      out.push({ net, x, y, holeMil: viaHole, diameterMil: viaDia, fanoutFailed: true })
+      continue
+    }
+    placed.push({ net, x: site.x, y: site.y })
+    out.push({ net, x: site.x, y: site.y, holeMil: viaHole, diameterMil: viaDia, fanoutFrom: { x, y, layer: fanoutLayer, widthMil: fanoutWidth } })
   }
   return out
 }
@@ -141,29 +240,99 @@ export function pourRectFor(outline, pads) {
 }
 
 /**
- * LCEDA Pro 0.3.101 的 Safe Spacing 表值实测按 ×3.937 生效（0.1524mm 表值 → DRC 报 0.6mm；
- * 0.05mm → 0.19685mm）。要让 DRC 实际按 spec 的 min_spacing_mil 执行，表值乘 1/3.937。
- * 只缩放数值，不改表结构；返回缩放后的表值供报告。
+ * 平面层的编辑器层号（2026-12-24 T2 实测）：spec.pcb.planes[].layer 是板层序号
+ * （1=顶层、2=内层1 …），编辑器 ELayerCode 内层从 15 起，正是 copperLayersFor 给的表。
  */
-export const DRC_SAFE_SPACING_FACTOR = 3.937
-export function drcRuleScaleCode(clearanceMil) {
+export function planeEditorLayers(spec, planes) {
+  const layers = copperLayersFor(spec)
+  const out = []
+  for (const p of Array.isArray(planes) ? planes : []) {
+    if (!p || !p.net || !Number.isFinite(Number(p.layer))) continue
+    const idx = Number(p.layer) - 1
+    if (idx < 0 || idx >= layers.length) continue
+    out.push({ net: String(p.net), layer: Number(p.layer), layerId: layers[idx] })
+  }
+  return out
+}
+
+/**
+ * 内电层（PLANE）的网络名不在扩展 API 里（modifyLayer 只认 name/type/color/transparency），
+ * 编辑器自动生成的 LAYER_FILL 记录 netName 一律是默认 GND。关工程后直接改 epcb2 里那一条
+ * LAYER_FILL 行（每条记录一行，`"id":"[\"LAYER_FILL\",17]"`），再重开 + rebuildAllCopperRegions。
+ */
+export function patchPlaneLayerFillNets(projectDir, planeLayers) {
+  const result = { patched: [], files: [] }
+  const pcbDir = join(projectDir, 'pcb')
+  if (!existsSync(pcbDir)) return result
+  for (const name of readdirSync(pcbDir)) {
+    if (!name.toLowerCase().endsWith('.epcb2')) continue
+    const file = join(pcbDir, name)
+    const lines = readFileSync(file, 'utf8').split('\n')
+    let changed = false
+    for (const pl of planeLayers || []) {
+      const marker = '"id":"[\\"LAYER_FILL\\",' + pl.layerId + ']"'
+      for (let i = 0; i < lines.length; i++) {
+        if (!lines[i].includes(marker)) continue
+        const next = lines[i].replace(/"netName":"[^"]*"/, '"netName":"' + String(pl.net) + '"')
+        if (next !== lines[i]) {
+          lines[i] = next
+          changed = true
+          result.patched.push({ layerId: pl.layerId, net: String(pl.net), file: name })
+        }
+      }
+    }
+    if (changed) {
+      writeFileSync(file, lines.join('\n'))
+      result.files.push(name)
+    }
+  }
+  return result
+}
+
+/** 改完 LAYER_FILL 的网络名后重开工程重建内电层铜（不重建会暂报 Safe Spacing 225）。 */
+export async function rebuildPlaneCopper(projectFile) {
+  const code = `
+${PRELUDE}
+await __openPcb()
+const out = { failures: [] }
+try {
+  const r = await eda.pcb_PrimitivePour.rebuildAllCopperRegions()
+  out.rebuilt = Array.isArray(r) ? r.length : r
+} catch (e) { out.failures.push({ kind: 'rebuild-plane', error: String((e && e.message) || e).slice(0, 160) }) }
+out.saved = await eda.pcb_Document.save()
+return out
+`
+  return bridge.withProject(projectFile, (sessionId) => invoke(sessionId, code, { timeoutMs: 300_000 }))
+}
+
+/**
+ * DRC 实际执行的是 Safe Spacing 表的**内存值**（单位 mm）；报告里显示的 clearance/minDistance
+ * 是实际 mm × 3.937。要让 DRC 按 spec 的 min_spacing_mil 执行，表内每格直接赋目标 mm 值
+ * （6 mil → 0.1524 mm）。用绝对赋值而不是乘法缩放：重复调用、重开工程后再调都不漂移。
+ */
+export const MIL_TO_MM = 0.0254
+export function drcRuleSetCode(clearanceMil) {
   const mil = Number(clearanceMil)
   if (!Number.isFinite(mil) || mil <= 0) return ''
+  const mm = Math.round(mil * MIL_TO_MM * 1e6) / 1e6
   return `
-// 2026-12-24：把 DRC 的 Safe Spacing 表对齐到 spec 的 min_spacing_mil（表值 ×3.937 = 实际生效 mm）。
+// 2026-12-24：把 DRC 的 Safe Spacing 表绝对赋值为 spec 的 min_spacing_mil（内存值单位 mm）。
 try {
   const cur = await eda.pcb_Drc.getCurrentRuleConfiguration()
   const cfg = cur && cur.config
   const tables = cfg && cfg.Spacing && cfg.Spacing['Safe Spacing'] && cfg.Spacing['Safe Spacing'].safeClearance && cfg.Spacing['Safe Spacing'].safeClearance.tables
   if (tables) {
-    const k = 1 / ${DRC_SAFE_SPACING_FACTOR}
+    const mm = ${mm}
     for (const tk of Object.keys(tables)) {
       const t = tables[tk]
       if (!t || !Array.isArray(t.content)) continue
-      t.content = t.content.map((row) => (Array.isArray(row) ? row.map((v) => (typeof v === 'number' ? v * k : v)) : row))
+      for (const row of t.content) {
+        if (!Array.isArray(row)) continue
+        for (let i = 0; i < row.length; i++) { if (typeof row[i] === 'number') row[i] = mm }
+      }
     }
     await eda.pcb_Drc.overwriteCurrentRuleConfiguration(cfg)
-    out.drcRule = { min_spacing_mil: ${mil}, factor: ${DRC_SAFE_SPACING_FACTOR} }
+    out.drcRule = { min_spacing_mil: ${mil}, safe_spacing_mm: ${mm} }
   }
 } catch (e) { out.failures.push({ kind: 'drc-rule', error: String((e && e.message) || e).slice(0, 160) }) }
 `
@@ -273,7 +442,10 @@ for (const c of await eda.pcb_PrimitiveComponent.getAll()) {
     // 通孔焊盘在 EPCB_LayerId.MULTI(12)，或带非空 hole（[type, diameter, ...]）。
     const layer = Number(p.getState_Layer ? p.getState_Layer() : 1)
     const hole = p.getState_Hole ? p.getState_Hole() : null
-    const holeDia = Array.isArray(hole) ? Number(hole[1] ?? 0) : 0
+    // 2026-12-24 T2：POLYGON 焊盘（U5 X2SON 的 1–4 脚）getState_Hole() 会报 ["ROUND", 5.1972]（=短边×0.6），
+    // 但封装源是 layer 1 / hole:null 的 SMD 焊盘；把 layer≠12 的 POLYGON 焊盘当通孔会漏打平面 via。
+    const polygonal = Array.isArray(shape) && String(shape[0]) === 'POLYGON'
+    const holeDia = Array.isArray(hole) && !(polygonal && layer !== 12) ? Number(hole[1] ?? 0) : 0
     const tht = layer === 12 || holeDia > 0
     const size = padSizeFromShape(shape)
     let w = size.w
@@ -354,33 +526,32 @@ for (const v of ${JSON.stringify(vias)}) {
   try { await eda.pcb_PrimitiveVia.create(v.net, v.x, v.y, Number.isFinite(v.holeMil) ? v.holeMil : 12, Number.isFinite(v.diameterMil) ? v.diameterMil : 24); out.vias++ }
   catch (e) { out.failures.push({ kind: 'via', net: v.net, error: String((e && e.message) || e).slice(0, 160) }) }
 }
-// 2026-12-24 T2：平面铺铜（幂等：先删旧覆铜，再按 plan.planes 铺，最后重建铜区）。
-const planPlanes = ${JSON.stringify(Array.isArray(plan.planes) ? plan.planes : [])}
-const pourRect = ${JSON.stringify(plan.pourRect || null)}
-if (planPlanes.length && pourRect) {
+// 2026-12-24 T2 实测：内层铺铜（POUR）对内层平面网不可靠（rebuild 只出碎块、DRC 连通不降），
+// 可用的路线是内电层（PLANE）：先删掉旧覆铜边框（不删 modifyLayer 返回 false），再把每个平面层
+// 转成 PLANE。内电层网络名要等关工程后改 epcb2 的 LAYER_FILL（见 patchPlaneLayerFillNets）。
+const planPlaneLayers = ${JSON.stringify(Array.isArray(plan.planeLayers) ? plan.planeLayers : [])}
+if (planPlaneLayers.length) {
   for (let round = 0; round < 4; round++) {
     const olds = (await eda.pcb_PrimitivePour.getAll()) || []
     if (!olds.length) break
-    for (const p of olds) {
-      const id = idOf(p)
-      if (id) { try { await eda.pcb_PrimitivePour.delete({ primitiveIds: [id] }) } catch (e) { out.failures.push({ kind: 'clear-pour', error: String((e && e.message) || e).slice(0, 120) }) } }
+    const ids = olds.map((p) => idOf(p)).filter(Boolean)
+    if (!ids.length) break
+    try { await eda.pcb_PrimitivePour.delete(ids) }
+    catch (e) {
+      try { await eda.pcb_PrimitivePour.delete({ primitiveIds: ids }) }
+      catch (e2) { out.failures.push({ kind: 'clear-pour', error: String((e2 && e2.message) || e2).slice(0, 120) }); break }
     }
     await __sleep(200)
   }
-  out.pours = 0
-  for (const pl of planPlanes) {
+  out.planeLayers = []
+  for (const pl of planPlaneLayers) {
     try {
-      const poly = eda.pcb_MathPolygon.createPolygon(['R', pourRect.x, pourRect.y, pourRect.w, pourRect.h, 0, 0])
-      await eda.pcb_PrimitivePour.create(pl.net, pl.layer, poly, 'solid', false, 'MG_plane_' + pl.net, 0, 10, false)
-      out.pours++
-    } catch (e) { out.failures.push({ kind: 'pour', net: pl.net, error: String((e && e.message) || e).slice(0, 160) }) }
+      const ok = await eda.pcb_Layer.modifyLayer(Number(pl.layerId), { type: 'PLANE', name: String(pl.net) })
+      out.planeLayers.push({ net: pl.net, layerId: pl.layerId, ok: Boolean(ok) })
+    } catch (e) { out.failures.push({ kind: 'plane-layer', net: pl.net, error: String((e && e.message) || e).slice(0, 160) }) }
   }
-  try {
-    const poured = await eda.pcb_PrimitivePour.rebuildAllCopperRegions()
-    out.poured = Array.isArray(poured) ? poured.length : null
-  } catch (e) { out.failures.push({ kind: 'rebuild-pour', error: String((e && e.message) || e).slice(0, 160) }) }
 }
-${drcRuleScaleCode(plan.clearanceMil)}
+${drcRuleSetCode(plan.clearanceMil)}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   types: [...new Set((drc.violations || []).map(x => x.errorType))].slice(0, 12),
@@ -399,7 +570,7 @@ export async function drcAfterSave(eprj3File, { clearanceMil } = {}) {
 ${PRELUDE}
 await __openPcb()
 const out = {}
-${drcRuleScaleCode(clearanceMil)}
+${drcRuleSetCode(clearanceMil)}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   violations: (drc.violations || []).map(${drcBrief.toString()}).slice(0, 60),
@@ -513,7 +684,8 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     const planes = Array.isArray(rules.planes)
       ? rules.planes.filter((p) => p && p.net && Number.isFinite(Number(p.layer))).map((p) => ({ net: String(p.net), layer: Number(p.layer) }))
       : []
-    const planeVias = planeViasFor(pads, planes)
+    const planeLayers = planeEditorLayers(spec, planes)
+    const planeVias = planeViasFor(pads, planes, { clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL, box: outlineBox(outline, pads) })
     const plan = planRoutes({
       pads,
       outline,
@@ -529,12 +701,25 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     })
     plan.pourRect = pourRectFor(outline, pads)
     plan.clearanceMil = Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL
+    plan.planeLayers = planeLayers
     steps.push({ step: 'plan', stats: plan.stats, box })
 
     const applied = await applyRoutes(sessionId, plan)
     steps.push({ step: 'apply', ...applied })
     return { plan, applied, box, lineCount: applied.lines, viaCount: applied.vias }
   })
+
+  // 平面层（2026-12-24 T2）：内电层网络名不在扩展 API 里（modifyLayer 只认 name/type/color/transparency），
+  // 关工程后改 epcb2 的 LAYER_FILL netName，再重开工程 rebuildAllCopperRegions 重建内电层铜。
+  if (result.plan.planeLayers && result.plan.planeLayers.length) {
+    const planeFix = patchPlaneLayerFillNets(dirname(projectFile), result.plan.planeLayers)
+    try {
+      planeFix.rebuild = await rebuildPlaneCopper(projectFile)
+    } catch (error) {
+      planeFix.rebuild = { error: String(error?.message || error) }
+    }
+    steps.push({ step: 'plane', ...planeFix })
+  }
 
   // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上（见 project.js）。
   try { normalizePcbPrimitiveDisplay(dirname(projectFile)) } catch {}
