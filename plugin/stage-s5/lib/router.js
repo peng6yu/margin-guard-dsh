@@ -38,8 +38,11 @@ export const DEFAULT_TIME_BUDGET_MS = 180_000
 // 但有 4L 成功路线用 1.7–3.5s（guard 300k 数据），1.5s 会把它们截断（routed 84 vs 91–95）；
 // 4s（4 层联合）/2s（单层）能保住绝大多数成功路线，同时把"找不着还在穷尽"的边在上限处切断
 // （失败语义不变：返回 null，由后面的候选/兜底接管）。
-export const ASTAR_DEADLINE_MULTI_MS = 4000
-export const ASTAR_DEADLINE_SINGLE_MS = 2000
+// 2026-12-24 T2 板 1（run15）实测：23/24 条 blocked(conflicts) 是 4s/2s 墙钟截断（全局预算只用了
+// 348s/1800s），离线把单次上限放到 20s/10s 后 103/133（+5 修好、−1 新丢），故默认放宽到
+// 20s/10s，并在 solveEdge 里按剩余全局预算截断（见 budgetDeadline）。
+export const ASTAR_DEADLINE_MULTI_MS = 20000
+export const ASTAR_DEADLINE_SINGLE_MS = 10000
 
 const POWER_NET = /^\+?(?:gnd|agnd|pgnd|vcc|vdd|vbus|vin|vout|pwr|v\d|\d+v)/i
 
@@ -387,14 +390,17 @@ class Grid {
       }
     }
     // 2026-12-22：线端是半圆线帽，±half 正交采样漏掉端头斜向弧（焊盘角从缝里漏过，
-    // 真板 DRC Safe Spacing 4 项之 2 即此因）。两端各采正前与 ±45° 三点。
+    // 真板 DRC Safe Spacing 4 项之 2 即此因）。两端沿端头半圆弧采样。
+    // 2026-12-24 T2：固定采 ±45° 三点对宽线太粗——69.5mil 宽的 5V_IN 线帽弧上
+    // 53°~64° 的焊盘 halo 窗口整个落在 45° 与 90° 样本之间（弧长 27mil），真板
+    // DRC 报 Track|SMD Pad 5.01mil < 6mil。改为按弧长步进 ≤ cell/2 自适应采点。
     // legacy 路径保持旧行为（capArcs=false），新旧对比基线不变。
     if (half > 0 && this.capArcs) {
       const a = Math.atan2(y2 - y1, x2 - x1)
+      const capSteps = this._capArcSteps(half)
       for (const [ex, ey, base] of [[x1, y1, a + Math.PI], [x2, y2, a]]) {
-        // 端头正前与 ±45° 三点（±90° 已由端点处的正交采样覆盖）；与 isFree 的 8 向探测一致。
-        for (const k of [-1, 0, 1]) {
-          const th = base + (k * Math.PI) / 4
+        for (let k = -capSteps; k <= capSteps; k++) {
+          const th = base + (k * Math.PI) / (2 * capSteps)
           const sx = ex + Math.cos(th) * half
           const sy = ey + Math.sin(th) * half
           if (!this.inside(sx, sy)) return Number.POSITIVE_INFINITY
@@ -407,6 +413,12 @@ class Grid {
       }
     }
     return hits
+  }
+
+  /** 线帽半圆弧（±90°）的采样步数：弧长步进 ≤ cell/2，宽线自动加密。 */
+  _capArcSteps(half) {
+    const arc = (Math.PI / 2) * half
+    return Math.max(1, Math.ceil(arc / Math.max(1, this.cell / 2)))
   }
 
   /** P4 性能：只判有没有冲突、碰到第一个就返回（不做去重与计数，不建 Set）。 */
@@ -432,11 +444,13 @@ class Grid {
       }
     }
     // 2026-12-22：与 segmentConflicts 镜像——线帽半圆弧也查（legacy 关闭）。
+    // 2026-12-24 T2：同样按弧长 ≤ cell/2 自适应采点（固定 ±45° 会漏掉宽线帽的窄窗口）。
     if (half > 0 && this.capArcs) {
       const a = Math.atan2(y2 - y1, x2 - x1)
+      const capSteps = this._capArcSteps(half)
       for (const [ex, ey, base] of [[x1, y1, a + Math.PI], [x2, y2, a]]) {
-        for (const k of [-1, 0, 1]) {
-          const th = base + (k * Math.PI) / 4
+        for (let k = -capSteps; k <= capSteps; k++) {
+          const th = base + (k * Math.PI) / (2 * capSteps)
           const sx = ex + Math.cos(th) * half
           const sy = ey + Math.sin(th) * half
           if (!this.inside(sx, sy)) return false
@@ -1045,6 +1059,8 @@ export function planRoutes(input = {}) {
     : DEFAULT_TIME_BUDGET_MS
   const startedAt = Date.now()
   const budgetOver = () => Date.now() - startedAt > timeBudgetMs
+  /** 单次 A* 的墙钟上限：取单次上限与剩余全局预算的较小者。 */
+  const budgetDeadline = (ms) => Math.min(Date.now() + ms, startedAt + timeBudgetMs)
 
   const list = (pads ?? []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
   // 2026-12-24 T2：平面网（GND / 电源平面）不走逐边布线——S5 给每个焊盘打 via-in-pad、
@@ -1305,12 +1321,12 @@ export function planRoutes(input = {}) {
     // 1) diag A*：两层联合优先（换层代价 viaCost 让「顶层绕很远」输给「底层直走+2 孔」），
     //    再单层（顶层、底层），保证单层可达时也不额外打孔。每次 A* 带墙钟 deadline。
     {
-      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: Date.now() + dlMulti, stats: astarStats })
+      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats })
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar45' }
     }
     for (const layer of [top, bottom]) {
       if (layer === bottom && top === bottom) continue
-      const path = astarPath(a, b, net, grids, [layer], cell, width, { ...astarOpts, diag: true, simplify: true, deadline: Date.now() + dlSingle, stats: astarStats })
+      const path = astarPath(a, b, net, grids, [layer], cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlSingle), stats: astarStats })
       if (path && path.segments.length) {
         const segs = path.segments.map((s) => ({ ...s, layer: s.layer ?? layer }))
         let vias = []
@@ -1350,7 +1366,7 @@ export function planRoutes(input = {}) {
       }
     }
     {
-      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: false, simplify: true, deadline: Date.now() + dlMulti, stats: astarStats })
+      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: false, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats })
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar' }
     }
     return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape', timedOut: astarStats.timedOut === true }
@@ -1380,7 +1396,9 @@ export function planRoutes(input = {}) {
     const ew = edgeWidth(edge, width, net)
     activeNets.add(net)
     let res = solveEdge(net, edge, ew)
-    const allowRipup = depth <= ripupDepth && ripupBudget > 0 && res.reason !== 'blocked-terminal' && res.timedOut !== true
+    // 2026-12-24 T2：超时（timedOut）的边同样进入 rip-up——否则 ripupRounds/ripupDepth/maxRipups
+    // 对 23/24 条超时边完全无效（run15 的 7 次 ripup 全花在唯一非超时的 SPI2_MISO 上）。
+    const allowRipup = depth <= ripupDepth && ripupBudget > 0 && res.reason !== 'blocked-terminal'
     let rounds = 0
     const rippedLog = []
     while (!res.segs && allowRipup && rounds < ripupRounds && !budgetOver()) {
@@ -1516,7 +1534,6 @@ export function planRoutes(input = {}) {
       const width = netWidths.get(net) ?? trackWidthFor(net, rules)
       const still = []
       for (const u of list0) {
-        if (u.timedOut === true) { still.push(u); continue }
         if (budgetOver()) { still.push({ ...u, reason: 'time-budget' }); continue }
         const i = Number.isInteger(u.edgeIdx) ? u.edgeIdx : -1
         const edge = i >= 0 ? edges[i] : null

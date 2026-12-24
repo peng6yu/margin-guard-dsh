@@ -13,7 +13,7 @@ import { dirname, join, relative } from 'node:path'
 import * as bridge from '../../stage-s4/lib/bridge.js'
 import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
 import { normalizePcbPrimitiveDisplay } from '../../stage-s4/lib/project.js'
-import { planRoutes, outlineBox, fitOutline, routingBox, padRect, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL } from './router.js'
+import { planRoutes, outlineBox, fitOutline, routingBox, padRect, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL, POWER_TRACK_MIL } from './router.js'
 
 export const REPORT_FILE = 's5-report.json'
 export const ROUTES_FILE = 'routes.json'
@@ -126,6 +126,12 @@ function _rectDist(px, py, r) {
  * 先试焊盘中心（via-in-pad）。0.5mm LQFP（U7）上 24/12 via 会把 via 铜压进邻脚焊盘
  * （实测 U7 10 脚 −2.9~−4.3mil），所以中心不合法就沿焊盘外法向找合法 site，
  * 带一条 6mil 短线（fanoutFrom）连回焊盘——短线由 router 当障碍、由 applyRoutes 落盘。
+ *
+ * 逃逸留空（T2 2026-12-24）：via 还必须给"别的网信号走线"留出逃逸通道——
+ * 其它网的信号焊盘（非空 net、且不是平面网）到 via 中心必须 ≥ viaR + 逃逸线宽 + 2×clearance
+ * （默认逃逸线宽 POWER_TRACK_MIL=15，6mil 间距 → 12+15+12 = 39mil 焊盘边到 via 中心）。
+ * 否则小封装里平面焊盘的中心 via 会把相邻信号焊盘的唯一出口堵死（run15 的 10 条 blocked-terminal：
+ * U3.4/U3.6 5V_IN、U5.1 1V2_CORE、U5.3/U5.4 1V8_DIG）。中心候选与扇出候选都必须满足。
  */
 export function planeViasFor(pads, planes, opts = {}) {
   const clearance = Number.isFinite(Number(opts.clearanceMil)) ? Number(opts.clearanceMil) : DEFAULT_CLEARANCE_MIL
@@ -133,6 +139,7 @@ export function planeViasFor(pads, planes, opts = {}) {
   const viaDia = Number.isFinite(Number(opts.viaDiameterMil)) ? Number(opts.viaDiameterMil) : VIA_DIAMETER_MIL
   const viaR = viaDia / 2
   const fanoutWidth = Number.isFinite(Number(opts.fanoutWidthMil)) ? Number(opts.fanoutWidthMil) : 6
+  const escapeWidth = Number.isFinite(Number(opts.escapeWidthMil)) ? Number(opts.escapeWidthMil) : POWER_TRACK_MIL
   const fanoutLayer = Number.isFinite(Number(opts.fanoutLayer)) ? Number(opts.fanoutLayer) : 1
   const box = opts.box ?? null
   const byNet = new Map((Array.isArray(planes) ? planes : []).map((p) => [String(p.net), p]))
@@ -155,6 +162,8 @@ export function planeViasFor(pads, planes, opts = {}) {
       const d = _rectDist(x, y, q.r)
       if (q.net !== net) {
         if (d < viaR + clearance) return false
+        // 逃逸留空：别的网的信号焊盘旁边，必须还能挤下一条逃逸线（via 边到焊盘边 ≥ 线宽 + 2×间距）
+        if (q.net && !byNet.has(q.net) && d - viaR < escapeWidth + 2 * clearance) return false
       }
       if (q.holeDia > 0 && Math.hypot(x - q.x, y - q.y) < q.holeDia / 2 + viaHole / 2 + HOLE_SPACE_MIL) return false
     }
@@ -247,10 +256,19 @@ export function planeEditorLayers(spec, planes) {
   const layers = copperLayersFor(spec)
   const out = []
   for (const p of Array.isArray(planes) ? planes : []) {
-    if (!p || !p.net || !Number.isFinite(Number(p.layer))) continue
-    const idx = Number(p.layer) - 1
-    if (idx < 0 || idx >= layers.length) continue
-    out.push({ net: String(p.net), layer: Number(p.layer), layerId: layers[idx] })
+    if (!p || !p.net) continue
+    // s5.js 的 effectiveRouteRules 已经把 layer 换算成编辑器层 id（如 15/17）并另带 ordinal；
+    // 这里优先用 ordinal，其次把 layer 当板层序号，最后兼容直接给编辑器 id 的调用方。
+    let ordinal = Number.isFinite(Number(p.ordinal)) ? Number(p.ordinal) : Number(p.layer)
+    let layerId = layers[ordinal - 1]
+    if (!Number.isFinite(layerId)) {
+      const idx = layers.indexOf(Number(p.layer))
+      if (idx < 0) continue
+      ordinal = idx + 1
+      layerId = Number(p.layer)
+    }
+    if (!Number.isFinite(ordinal) || !Number.isFinite(layerId)) continue
+    out.push({ net: String(p.net), layer: ordinal, layerId })
   }
   return out
 }
@@ -273,7 +291,7 @@ export function patchPlaneLayerFillNets(projectDir, planeLayers) {
       const marker = '"id":"[\\"LAYER_FILL\\",' + pl.layerId + ']"'
       for (let i = 0; i < lines.length; i++) {
         if (!lines[i].includes(marker)) continue
-        const next = lines[i].replace(/"netName":"[^"]*"/, '"netName":"' + String(pl.net) + '"')
+      const next = lines[i].replace(/"netName":"[^"]*"/g, () => '"netName":"' + String(pl.net) + '"')
         if (next !== lines[i]) {
           lines[i] = next
           changed = true
@@ -682,7 +700,11 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     const outline = fitted.outline
     const box = { ...routingBox(outline, pads), mirrored: fitted.mirrored }
     const planes = Array.isArray(rules.planes)
-      ? rules.planes.filter((p) => p && p.net && Number.isFinite(Number(p.layer))).map((p) => ({ net: String(p.net), layer: Number(p.layer) }))
+      ? rules.planes.filter((p) => p && p.net && Number.isFinite(Number(p.layer))).map((p) => ({
+          net: String(p.net),
+          layer: Number(p.layer),
+          ...(p.ordinal !== undefined && Number.isFinite(Number(p.ordinal)) ? { ordinal: Number(p.ordinal) } : {}),
+        }))
       : []
     const planeLayers = planeEditorLayers(spec, planes)
     const planeVias = planeViasFor(pads, planes, { clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL, box: outlineBox(outline, pads) })
@@ -712,7 +734,17 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
   // 平面层（2026-12-24 T2）：内电层网络名不在扩展 API 里（modifyLayer 只认 name/type/color/transparency），
   // 关工程后改 epcb2 的 LAYER_FILL netName，再重开工程 rebuildAllCopperRegions 重建内电层铜。
   if (result.plan.planeLayers && result.plan.planeLayers.length) {
+    // 2026-12-24 T2 探针：modifyLayer(PLANE) 保存后 LAYER_FILL 还没定型（可能 fill:[]，也可能是默认
+    // GND 的旧填充），先重建一次让填充记录出现，再改 netName，再重建一次按新网名铺铜。
+    // 顺序必须是 rebuild → patch → rebuild；先改后建时 3V3_SYS 那层 fill 为空、改不到网名。
+    let planePre = null
+    try {
+      planePre = await rebuildPlaneCopper(projectFile)
+    } catch (error) {
+      planePre = { error: String(error?.message || error) }
+    }
     const planeFix = patchPlaneLayerFillNets(dirname(projectFile), result.plan.planeLayers)
+    planeFix.preRebuild = planePre
     try {
       planeFix.rebuild = await rebuildPlaneCopper(projectFile)
     } catch (error) {

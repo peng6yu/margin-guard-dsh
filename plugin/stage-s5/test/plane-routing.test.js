@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os'
 import path from 'node:path'
 
-import { planRoutes } from '../lib/router.js'
+import { planRoutes, padRect } from '../lib/router.js'
 import { planeViasFor, pourRectFor, drcRuleSetCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets } from '../lib/pipeline.js'
 
 const pad = (net, x, y, extra = {}) => ({ net, x, y, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin: '1', ...extra })
@@ -67,6 +67,37 @@ test('planeViasFor: 跳过通孔焊盘与 both 层焊盘，去重，忽略非平
   assert.equal(out.length, 1)
   assert.equal(out[0].x, 0)
   assert.equal(out[0].net, 'GND')
+})
+
+test('planeViasFor: 信号焊盘旁的 via 必须让出逃逸通道（中心不合法 → 扇出），且只对非平面网信号焊盘生效', () => {
+  const gnd = pad('GND', 0, 0, { desig: 'C1', pin: '1' })
+  // 信号焊盘在正上方 42mil（焊盘边到 GND 中心 32mil）：中心 via 会把逃逸通道堵死
+  const sig = pad('SIG', 0, 42, { desig: 'U9', pin: '1' })
+  const out = planeViasFor([gnd, sig], [{ net: 'GND', layer: 15 }], { clearanceMil: 6 })
+  assert.equal(out.length, 1)
+  const v = out[0]
+  assert.ok(v.fanoutFrom, '中心 via 紧贴其它网信号焊盘时应扇出到别处，而不是压在通道上')
+  // 逃逸留空：via 中心到信号焊盘边 ≥ viaR 12 + 线宽 15 + 2×间距 6 = 39（via 铜边到焊盘边 ≥ 27）
+  const r = padRect(sig)
+  const dx = v.x < r.minX ? r.minX - v.x : v.x > r.maxX ? v.x - r.maxX : 0
+  const dy = v.y < r.minY ? r.minY - v.y : v.y > r.maxY ? v.y - r.maxY : 0
+  const d = Math.hypot(dx, dy)
+  assert.ok(d >= 12 + 15 + 2 * 6 - 1e-6, `via 中心到信号焊盘边应 ≥ 39mil，实际 ${d.toFixed(2)}`)
+  // 对照 1：信号焊盘挪远后，中心 via-in-pad 仍可用（不无谓扇出）
+  const far = pad('SIG', 0, 200, { desig: 'U9', pin: '1' })
+  const out2 = planeViasFor([gnd, far], [{ net: 'GND', layer: 15 }], { clearanceMil: 6 })
+  assert.equal(out2.length, 1)
+  assert.equal(out2[0].x, 0)
+  assert.equal(out2[0].y, 0)
+  assert.ok(!out2[0].fanoutFrom, '远处信号焊盘不应触发逃逸约束')
+  // 对照 2：同一位置若是另一个平面网（3V3_SYS）的焊盘，不算"别的网信号焊盘"，中心 via-in-pad 保留
+  const plane2 = pad('3V3_SYS', 0, 42, { desig: 'U9', pin: '1' })
+  const out3 = planeViasFor([gnd, plane2], [{ net: 'GND', layer: 15 }, { net: '3V3_SYS', layer: 16 }], { clearanceMil: 6 })
+  assert.equal(out3.length, 2)
+  const g = out3.find((x) => x.net === 'GND')
+  assert.equal(g.x, 0)
+  assert.equal(g.y, 0)
+  assert.ok(!g.fanoutFrom, '平面网之间的焊盘不按逃逸约束处理')
 })
 
 test('pourRectFor: 返回板框包围盒', () => {
