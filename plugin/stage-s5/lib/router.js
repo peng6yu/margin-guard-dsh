@@ -352,7 +352,9 @@ class Grid {
         q.push([nx, ny])
       }
     }
-    if (!found) return null
+    if (!found) {
+    return null
+  }
     if (this._debug) this._debug.found = q.length
     const chain = []
     let cur = [bx, by]
@@ -676,6 +678,11 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // P4：允许 45° 八角步进（cost √2），并禁止穿角（两个相邻正交点都必须空）；
   // 缺省 false 以保持旧算法（rules.legacy）逐字节可比。
   const diag = opts.diag === true
+  // T2 2026-12-24：终端逃逸（via-in-pad）。起/终点格在顶层被邻脚 halo 占住（如 0.65mm 间距的
+  // TSSOP 脚，26.6mil 线过不去）时，若该格能打过孔且至少一层其它层该格可走，允许把起/终点格
+  // 视为"可走"，由 A* 的第一步/最后一步换层过孔出去。缺省关闭，只影响两端格。
+  const terminalVia = opts.terminalVia === true
+  const isTerminalCell = (cx, cy) => (cx === ax && cy === ay) || (cx === bx && cy === by)
   const [ax, ay] = gTop.cellOf(a.x, a.y)
   const [bx, by] = gTop.cellOf(b.x, b.y)
   if (!gTop.inside(a.x, a.y) || !gTop.inside(b.x, b.y)) return null
@@ -700,7 +707,17 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const g = gAt(li)
     const x = cellX(g, cx)
     const y = cellY(g, cy)
-    const ok = spotFreeAt(g, x, y, net, widthAt(layers[li]) / 2, diag)
+    let ok = spotFreeAt(g, x, y, net, widthAt(layers[li]) / 2, diag)
+    if (!ok && terminalVia && li === 0 && layers.length > 1 && isTerminalCell(cx, cy)) {
+      // 终端格被占：能打过孔且某其它层该格可走 → 放行（换层由 A* 的 via 步完成）
+      const fn = opts.terminalViaOk
+      if (typeof fn === 'function' && fn(x, y)) {
+        for (let lj = 1; lj < layers.length; lj++) {
+          const gj = gAt(lj)
+          if (spotFreeAt(gj, cellX(gj, cx), cellY(gj, cy), net, widthAt(layers[lj]) / 2, diag)) { ok = true; break }
+        }
+      }
+    }
     freeCache[ci] = ok ? 1 : 2
     return ok
   }
@@ -738,6 +755,23 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     }
     viaCache[ci] = ok ? 1 : 2
     return ok
+  }
+  const terminalBlocked = (vx, vy) => {
+    const g0 = gAt(0)
+    return !spotFreeAt(g0, cellX(g0, vx), cellY(g0, vy), net, widthAt(layers[0]) / 2, diag)
+  }
+  // 终端逃逸格：顶层格被邻脚 halo 占住、只能靠焊盘中心打孔换层出去的格。
+  // 这种格在 layer0 上只允许「换层」（起点的 via 出去 / 终点的 via 进来），不许在 layer0 上直接走线——
+  // 否则 A* 会在 layer0 上绕一圈（栅格上邻格是空的），可实际从焊盘中心到邻格心那一步要穿过邻脚 halo。
+  const escapedTerminal = (li, cx, cy) => li === 0 && terminalVia && layers.length > 1 && isTerminalCell(cx, cy) && terminalBlocked(cx, cy)
+  const viaAllowed = (li, vx, vy) => {
+    // 终端逃逸只在终端格确实被占（0.65mm 间距邻脚 halo）时才放开 via-in-pad；
+    // 终端格本来就空时照旧走 viaOk（过孔不落焊盘铜），不改变普通布线的行为。
+    if (terminalVia && isTerminalCell(vx, vy) && typeof opts.terminalViaOk === 'function' && terminalBlocked(vx, vy)) {
+      const g = gAt(li)
+      return opts.terminalViaOk(cellX(g, vx), cellY(g, vy))
+    }
+    return viaOk(li, vx, vy)
   }
   const startIdx = idx(0, ax, ay)
   // 吞吐保护（预检）：start 只在 layer0 建立、goal 只在 layer0 判定，且一次 A* 内网格不变——
@@ -805,6 +839,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     if (d0 === Infinity) continue
     const relax = (nextIdx, nextLi, nx, ny, cost) => {
       if (!isFree(nextLi, nx, ny)) return
+      if (nextLi === 0 && escapedTerminal(0, nx, ny) && !(curLi !== 0 && cx === nx && cy === ny)) return
       const nd = d0 + cost
       if (nd < dist[nextIdx]) {
         dist[nextIdx] = nd
@@ -812,10 +847,11 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
         push(nd + h(nextIdx), nextIdx)
       }
     }
-    for (const [dx, dy] of ORTHO_STEPS) {
+    const frozenTop = escapedTerminal(curLi, cx, cy)
+    if (!frozenTop) for (const [dx, dy] of ORTHO_STEPS) {
       relax(idx(curLi, cx + dx, cy + dy), curLi, cx + dx, cy + dy, 1)
     }
-    if (diag) {
+    if (diag && !frozenTop) {
       for (const [dx, dy] of DIAG_STEPS) {
         const nx = cx + dx
         const ny = cy + dy
@@ -827,7 +863,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     }
     for (let li = 0; li < layers.length; li++) {
       if (li === curLi) continue
-      if (viaOk(curLi, cx, cy) && viaOk(li, cx, cy)) {
+      if (viaAllowed(curLi, cx, cy) && viaAllowed(li, cx, cy)) {
         relax(idx(li, cx, cy), li, cx, cy, viaCost)
         // 若 isFree 对换层终点不通过则放弃这条路（isFree 里已含中心/边采样）
       }
@@ -854,12 +890,24 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const last = pts[pts.length - 1]
     const prev = pts[pts.length - 2]
     if (prev.li !== last.li) {
-      // 换层点正好落在终点格：保留换层点（过孔位置），再补一段到焊盘中心，
-      // 否则最后一段被吃掉、过孔和焊盘中心不连通。
-      pts.push({ li: last.li, x: b.x, y: b.y })
+      if (terminalVia) {
+        // T2 终端逃逸：换层过孔打在焊盘中心上——换层点（前一层末点）与终点格都对齐到 b，
+        // via 落在 b、焊盘上不留受邻脚 halo 限制的小台阶（起点侧同理对齐到 a）。
+        prev.x = b.x; prev.y = b.y
+        last.x = b.x; last.y = b.y
+      } else {
+        // 换层点正好落在终点格：保留换层点（过孔位置），再补一段到焊盘中心，
+        // 否则最后一段被吃掉、过孔和焊盘中心不连通。
+        pts.push({ li: last.li, x: b.x, y: b.y })
+      }
     } else {
       last.x = b.x
       last.y = b.y
+    }
+    if (terminalVia && pts.length > 1 && pts[0].li !== pts[1].li) {
+      // 起点侧换层：第一段内层走线从焊盘中心（过孔位置）起，而不是从格心起
+      pts[1].x = a.x
+      pts[1].y = a.y
     }
   }
   // P4：斜向模式下，端点接进格心那一步可能是任意角度（焊盘坐标不在格心），
@@ -940,7 +988,8 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   if (!segments.length) return null
   for (const seg of segments) {
     const g = grids.get(seg.layer)
-    if (g.segmentConflicts(seg, net, widthAt(seg.layer)) > 0) return null
+    const cc = g.segmentConflicts(seg, net, widthAt(seg.layer))
+    if (cc > 0) return null
   }
   const finalSegments = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt) : segments
   return { segments: finalSegments, vias }
@@ -1111,7 +1160,7 @@ export function planRoutes(input = {}) {
     ? rules.planeVias.filter((v) => v && planeNets.has(String(v.net)) && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)))
     : []
   const box = routingBox(outline, list)
-  const grids = new Map(layers.map((l) => [l, new Grid(box, cell, clearance * 2, clearance)]))
+  const grids = new Map(layers.map((l) => { return [l, new Grid(box, cell, clearance * 2, clearance)] }))
   const byNet = new Map()
   const padBlocks = [] // P5：过孔避让用（焊盘铜矩形 + 通孔孔径）
   for (const p of list) {
@@ -1129,7 +1178,7 @@ export function planRoutes(input = {}) {
       maxY: r.maxY + clearance,
     }
     const padLayer = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
-    padBlocks.push({ cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: Number(p.holeDia ?? 0), slot: slotSpine(p) })
+    padBlocks.push({ net, cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: Number(p.holeDia ?? 0), slot: slotSpine(p) })
     for (const [l, g] of grids) {
       if (padLayer === 'both' || padLayer === l) g.markPad(p, clearance, obstacleNet)
     }
@@ -1142,7 +1191,7 @@ export function planRoutes(input = {}) {
     const cy = Number(v.y)
     const obstacleNet = String(v.net)
     for (const g of grids.values()) g.markPad({ x: cx, y: cy, w: dia, h: dia, rot: 0 }, clearance, obstacleNet)
-    padBlocks.push({ cx, cy, minX: cx - dia / 2, maxX: cx + dia / 2, minY: cy - dia / 2, maxY: cy + dia / 2, holeDia: hole })
+    padBlocks.push({ net: obstacleNet, cx, cy, minX: cx - dia / 2, maxX: cx + dia / 2, minY: cy - dia / 2, maxY: cy + dia / 2, holeDia: hole })
     // 2026-12-24 T2：焊盘外扇出（0.5mm LQFP 的 via-in-pad 会压邻脚）——焊盘到 via 的 6mil 短线
     // 对其它网是障碍，也挡过孔；output 段在下面随 plane via 一起落盘。
     const f = v.fanoutFrom
@@ -1157,7 +1206,7 @@ export function planRoutes(input = {}) {
       const line = { x: (fx + cx) / 2, y: (fy + cy) / 2, w: len, h: w, rot: ang }
       g.markPad(line, clearance, obstacleNet)
       const r = padRect(line)
-      padBlocks.push({ cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: 0 })
+      padBlocks.push({ net: obstacleNet, cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: 0 })
     }
   }
 
@@ -1270,6 +1319,22 @@ export function planRoutes(input = {}) {
     return viaPadCells.has(cy * 100000 + cx)
   }
   const viaOkAt = (x, y) => !viaBlocked(x, y) && !placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)
+  // T2 2026-12-24：按网判的过孔检查——同网焊盘上的 via-in-pad 允许（平面 via 一直这么做），
+  // 其它网焊盘 / 孔距 / 已放 via 照旧挡。只给终端逃逸（via-in-pad 换层）用。
+  const viaOkAtNet = (x, y, net) => {
+    if (placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)) return false
+    for (const pb of padBlocks) {
+      if (pb.net === net) continue
+      const dx = x < pb.minX ? pb.minX - x : x > pb.maxX ? x - pb.maxX : 0
+      const dy = y < pb.minY ? pb.minY - y : y > pb.maxY ? y - pb.maxY : 0
+      if (Math.hypot(dx, dy) < viaRadius + clearance) return false
+      if (pb.holeDia > 0) {
+        const hd = pb.slot ? pointSegDist(x, y, pb.slot.x1, pb.slot.y1, pb.slot.x2, pb.slot.y2) : Math.hypot(x - pb.cx, y - pb.cy)
+        if (hd < pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL) return false
+      }
+    }
+    return true
+  }
   const placedVias = [] // {x,y,net}
   const seenVias = new Set()
   const netRoutes = new Map() // net -> [{segs, vias, kind}]
@@ -1290,7 +1355,7 @@ export function planRoutes(input = {}) {
   const addVia = (net, v) => {
     const key = `${net}@${Math.round(v.x)},${Math.round(v.y)}`
     if (seenVias.has(key)) return
-    if (!viaOkAt(v.x, v.y)) return
+    if (!viaOkAt(v.x, v.y) && !viaOkAtNet(v.x, v.y, net)) return
     seenVias.add(key)
     placedVias.push({ x: v.x, y: v.y, net })
     for (const g of grids.values()) g.markPoint(v.x, v.y, viaCells, net)
@@ -1331,7 +1396,8 @@ export function planRoutes(input = {}) {
     const wAt = (layer) => edgeWidthForLayer(edge, width, net, layer)
     const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
     const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}) }
+    const terminalVia = rules.terminalVia !== false
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}) }
     const astarStats = { timedOut: false }
     // 单次 A* 的墙钟上限可被 rules 覆盖（测试/调参用）：缺省用模块常量。
     const dlMulti = Number(rules.astarDeadlineMultiMs) > 0 ? Number(rules.astarDeadlineMultiMs) : ASTAR_DEADLINE_MULTI_MS
@@ -1361,7 +1427,22 @@ export function planRoutes(input = {}) {
         const [cx, cy] = g.cellOf(p.x, p.y)
         const x = (cx + g.ox) * g.cell + g.cell / 2
         const y = (cy + g.oy) * g.cell + g.cell / 2
-        if (!spotFreeAt(g, x, y, net, wAt(layer) / 2, false)) return false
+        if (!spotFreeAt(g, x, y, net, wAt(layer) / 2, false)) {
+          // 终端逃逸：顶层终端格被邻脚 halo 占住时，若焊盘处能打过孔且某其它层该格可走 → 放行
+          if (!terminalVia || layer !== top) return false
+          if (!viaOkAtNet(p.x, p.y, net)) return false
+          let inner = false
+          for (const l of layers) {
+            if (l === top) continue
+            const gl = grids.get(l)
+            const [icx, icy] = gl.cellOf(p.x, p.y)
+            const ix = (icx + gl.ox) * gl.cell + gl.cell / 2
+            const iy = (icy + gl.oy) * gl.cell + gl.cell / 2
+            if (spotFreeAt(gl, ix, iy, net, wAt(l) / 2, false)) { inner = true; break }
+          }
+          if (!inner) return false
+          return true
+        }
         if (needsVia(p, layer) && !viaOkAt(p.x, p.y)) return false
         return true
       }

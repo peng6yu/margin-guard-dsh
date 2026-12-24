@@ -173,15 +173,37 @@ test('槽孔（SLOT）孔距：planeViasFor 不能把 via 放在槽孔脊柱边 
   }
 })
 
-test('T2 线宽按层：外层 26.6mil 可出 0.5mm 间距焊盘，内层档 69.5mil 会 blocked-terminal', () => {
+test('T2 线宽按层：外层 26.6mil 可出 0.5mm 间距焊盘；只有内层档时走终端过孔逃逸（关掉 terminalVia 才 blocked-terminal）', () => {
   const mk = (net, x, y, pin) => ({ net, x, y, w: 20, h: 23.9, rot: 0, layer: 1, desig: 'U1', pin })
   const pads = [mk('5V_IN', 0, 0, '1'), mk('5V_IN', 300, 0, '2'), mk('N1', 0, 51.2, '3'), mk('N2', 300, 51.2, '4')]
   const base = { layers: [1, 16, 18, 2], clearanceMil: 6, cellMil: 2.5, netMinWidths: { '5V_IN': 69.5 } }
+  // 关掉终端逃逸：只有内层档 69.5mil，外层出不了 0.5mm 间距焊盘 → blocked-terminal
+  const r0 = planRoutes({ pads, outline: OUTLINE, rules: { ...base, terminalVia: false } })
+  assert.equal(r0.stats.unroutedEdges, 1, '只有内层档且不开逃逸时 69.5mil 出不了 0.5mm 间距焊盘')
+  // 默认开终端逃逸：via-in-pad 换内层 69.5mil 出线
   const r1 = planRoutes({ pads, outline: OUTLINE, rules: base })
-  assert.equal(r1.stats.unroutedEdges, 1, '只有内层档时 69.5mil 出不了 0.5mm 间距焊盘')
+  assert.equal(r1.stats.unroutedEdges, 0, '终端逃逸：via-in-pad 到内层用 69.5mil')
+  const segs1 = r1.segments.filter((s) => s.net === '5V_IN')
+  assert.ok(segs1.length >= 1 && segs1.every((s) => s.layer !== 1 && s.widthMil >= 69.5), '逃逸段应走内层且宽 ≥69.5')
   const r2 = planRoutes({ pads, outline: OUTLINE, rules: { ...base, netMinWidthsExternal: { '5V_IN': 26.6 } } })
   assert.equal(r2.stats.unroutedEdges, 0, '外层档 26.6mil 应能出线')
   const segs = r2.segments.filter((s) => s.net === '5V_IN')
   assert.ok(segs.length >= 1)
   assert.ok(segs.every((s) => s.widthMil >= 26.6), '外层段线宽不得低于外层档')
+})
+
+test('T2 终端过孔逃逸：0.65mm 间距焊盘（U3.4/U3.6 实测几何）外层 26.6mil 出不去时 via-in-pad 换内层', () => {
+  // U3.4 实测：pad 14.3×23.9（rot -90 → 23.9×14.3）、中心 (1338.5,512.4)，邻脚 U3.5 GND 中心 538（同列 25.6mil 间距）
+  const u = (net, pin, y, x = 1338.5) => ({ net, x, y, w: 14.3, h: 23.9, rot: -90, layer: 1, desig: 'U3', pin })
+  const pads = [u('5V_IN', '4', 512.4), u('5V_IN', '6', 563.6), u('GND', '5', 538)]
+  const rules = { layers: [1, 16, 18, 2], clearanceMil: 6, cellMil: 2.5, netMinWidths: { '5V_IN': 69.5 }, netMinWidthsExternal: { '5V_IN': 26.6 }, timeBudgetMs: 60000 }
+  const r = planRoutes({ pads, outline: { points: [[1200, 400], [1200, 700], [1500, 700], [1500, 400]] }, rules })
+  assert.equal(r.stats.unroutedEdges, 0, '终端逃逸后应布通')
+  const segs = r.segments.filter((s) => s.net === '5V_IN')
+  assert.ok(segs.every((s) => s.layer !== 1 && s.widthMil >= 69.5), '走线应在内层且满足内层档 69.5mil')
+  const vias = r.vias.filter((v) => v.net === '5V_IN')
+  assert.ok(vias.some((v) => Math.abs(v.x - 1338.5) < 1 && Math.abs(v.y - 512.4) < 1), '过孔应打在 U3.4 焊盘中心（via-in-pad）')
+  // 关掉 terminalVia 应回到 blocked-terminal
+  const r0 = planRoutes({ pads, outline: { points: [[1200, 400], [1200, 700], [1500, 700], [1500, 400]] }, rules: { ...rules, terminalVia: false } })
+  assert.equal(r0.stats.unroutedEdges, 1, '关掉终端逃逸时 26.6mil 出不了 25.6mil 间距的焊盘')
 })
