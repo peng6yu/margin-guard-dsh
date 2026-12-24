@@ -106,6 +106,10 @@ export function padsForPlan(pcbPads, spec) {
       // P5：EPCB_LayerId.MULTI=12 是通孔焊盘（getState_PadType 是数字枚举，不能拿来判通孔）。
       layer: p.layer === 2 ? 2 : p.layer === 12 || p.tht ? 'both' : 1,
       holeDia: Number(p.holeDia ?? 0),
+      // 2026-12-25：槽孔字段要带下去，否则 slotSpine(p) 恒为 null，planeViasFor 的槽孔孔距检查在真实管线里不生效。
+      holeType: String(p.holeType ?? ''),
+      slotLen: Number(p.slotLen ?? 0),
+      holeRot: Number(p.holeRot ?? 0),
       desig: String(p.desig ?? ''),
       pin: String(p.pin ?? ''),
     }

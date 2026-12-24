@@ -207,3 +207,13 @@ test('T2 终端过孔逃逸：0.65mm 间距焊盘（U3.4/U3.6 实测几何）外
   const r0 = planRoutes({ pads, outline: { points: [[1200, 400], [1200, 700], [1500, 700], [1500, 400]] }, rules: { ...rules, terminalVia: false } })
   assert.equal(r0.stats.unroutedEdges, 1, '关掉终端逃逸时 26.6mil 出不了 25.6mil 间距的焊盘')
 })
+
+test('槽孔字段经 padsForPlan 带入：holeType/slotLen/holeRot 不能丢（否则真实管线里 slotSpine 恒为 null）', async () => {
+  const { padsForPlan } = await import('../lib/pipeline.js')
+  const { slotSpine } = await import('../lib/router.js')
+  const p = padsForPlan([{ desig: 'J1', pin: '13', net: 'GND', x: 173.7, y: 341.9, w: 74.8, h: 74.8, rot: 0, layer: 12, tht: true, holeDia: 23.622, holeType: 'SLOT', slotLen: 51.181, holeRot: 90 }], {})
+  assert.equal(p[0].holeType, 'SLOT')
+  assert.equal(p[0].slotLen, 51.181)
+  assert.equal(p[0].holeRot, 90)
+  assert.ok(slotSpine(p[0]), 'padsForPlan 输出必须能算出槽孔脊柱')
+})
