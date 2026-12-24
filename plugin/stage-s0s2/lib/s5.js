@@ -9,7 +9,7 @@ import { appendEvent, readState } from './domain/store.js'
 import { withActor, normalizeActor } from './domain/attribution.js'
 import { lockedSpecOf, projectDirFor, BUILD_FILE } from './s4.js'
 import { runS5, exportFabrication, REPORT_FILE, ROUTES_FILE, GERBER_DIR, copperLayersFor } from '../../stage-s5/lib/pipeline.js'
-import { netMinTraceWidthsMil } from '../../stage-s6/lib/gates/g5.js'
+import { netMinTraceWidthsMil, netMinTraceWidthsExternalMil } from '../../stage-s6/lib/gates/g5.js'
 
 function readJson(file) {
   try {
@@ -66,6 +66,11 @@ export function effectiveRouteRules(spec, rules = {}) {
   if (out.netMinWidths === undefined) {
     const mins = netMinTraceWidthsMil(spec)
     if (Object.keys(mins).length) out.netMinWidths = mins
+  }
+  // 外层档（顶层/底层）：G5.ipc 对外层线段按外层 k 判；布线器在 1/2 层用这张表。
+  if (out.netMinWidthsExternal === undefined) {
+    const minsExt = netMinTraceWidthsExternalMil(spec)
+    if (Object.keys(minsExt).length) out.netMinWidthsExternal = minsExt
   }
   // 平面网（T2 2026-12-24）：spec.pcb.planes = [{ net, layer }]，layer 是铜层序号（1 起，L2 = 2）。
   // 解析成编辑器层 id（copperLayersFor(spec)[layer-1]），布线层收窄到非平面层；

@@ -13,7 +13,7 @@ import { dirname, join, relative } from 'node:path'
 import * as bridge from '../../stage-s4/lib/bridge.js'
 import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
 import { normalizePcbPrimitiveDisplay } from '../../stage-s4/lib/project.js'
-import { planRoutes, outlineBox, fitOutline, routingBox, padRect, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL, POWER_TRACK_MIL } from './router.js'
+import { planRoutes, outlineBox, fitOutline, routingBox, padRect, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL, POWER_TRACK_MIL, slotSpine, pointSegDist } from './router.js'
 
 export const REPORT_FILE = 's5-report.json'
 export const ROUTES_FILE = 'routes.json'
@@ -144,7 +144,12 @@ export function planeViasFor(pads, planes, opts = {}) {
   const box = opts.box ?? null
   const byNet = new Map((Array.isArray(planes) ? planes : []).map((p) => [String(p.net), p]))
   const all = (Array.isArray(pads) ? pads : []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
-  const rects = all.map((p) => ({ net: String(p.net ?? ''), holeDia: Number(p.holeDia ?? 0), x: Number(p.x), y: Number(p.y), r: padRect(p), desig: String(p.desig ?? '') }))
+  const rects = all.map((p) => ({ net: String(p.net ?? ''), holeDia: Number(p.holeDia ?? 0), x: Number(p.x), y: Number(p.y), r: padRect(p), desig: String(p.desig ?? ''), slot: slotSpine(p) }))
+  // 孔边到点的距离：槽孔按脊柱线段算（不是圆孔半径），圆孔按中心距算。
+  const holeDistTo = (q, x, y) => {
+    const c = q.slot ? pointSegDist(x, y, q.slot.x1, q.slot.y1, q.slot.x2, q.slot.y2) - q.holeDia / 2 : Math.hypot(x - q.x, y - q.y) - q.holeDia / 2
+    return c
+  }
   // 组件焊盘重心：外法向 = 焊盘中心 − 重心（EP 在重心上时退回 8 向搜索）。
   const cent = new Map()
   for (const q of rects) {
@@ -165,7 +170,7 @@ export function planeViasFor(pads, planes, opts = {}) {
         // 逃逸留空：别的网的信号焊盘旁边，必须还能挤下一条逃逸线（via 边到焊盘边 ≥ 线宽 + 2×间距）
         if (q.net && !byNet.has(q.net) && d - viaR < escapeWidth + 2 * clearance) return false
       }
-      if (q.holeDia > 0 && Math.hypot(x - q.x, y - q.y) < q.holeDia / 2 + viaHole / 2 + HOLE_SPACE_MIL) return false
+      if (q.holeDia > 0 && holeDistTo(q, x, y) < viaHole / 2 + HOLE_SPACE_MIL) return false
     }
     // 焊盘外扇出：via 不压进本焊盘铜（via-in-pad 只在中心合法时才用）
     if (avoidRect && _rectDist(x, y, avoidRect) < viaR) return false
@@ -185,7 +190,7 @@ export function planeViasFor(pads, planes, opts = {}) {
       for (const q of rects) {
         if (q.net === net) continue
         if (_rectDist(x, y, q.r) < fanoutWidth / 2 + clearance) return false
-        if (q.holeDia > 0 && Math.hypot(x - q.x, y - q.y) < q.holeDia / 2 + fanoutWidth / 2 + clearance) return false
+        if (q.holeDia > 0 && holeDistTo(q, x, y) < fanoutWidth / 2 + clearance) return false
       }
       for (const v of placed) {
         if (v.net === net) continue
@@ -464,6 +469,11 @@ for (const c of await eda.pcb_PrimitiveComponent.getAll()) {
     // 但封装源是 layer 1 / hole:null 的 SMD 焊盘；把 layer≠12 的 POLYGON 焊盘当通孔会漏打平面 via。
     const polygonal = Array.isArray(shape) && String(shape[0]) === 'POLYGON'
     const holeDia = Array.isArray(hole) && !(polygonal && layer !== 12) ? Number(hole[1] ?? 0) : 0
+    // 2026-12-24 T2：槽孔（J1 屏蔽脚）["SLOT", 直径 23.622, 长 51.181] + getState_HoleRotation()=90，
+    // 孔距不能按圆孔算（真板 DRC：Other Spacing Hole↔Hole 0.655 < 1.181 显示值）。
+    const holeType = Array.isArray(hole) ? String(hole[0] ?? '') : ''
+    const slotLen = holeType === 'SLOT' ? Number(hole[2] ?? 0) : 0
+    const holeRot = holeType === 'SLOT' && p.getState_HoleRotation ? Number(p.getState_HoleRotation()) || 0 : 0
     const tht = layer === 12 || holeDia > 0
     const size = padSizeFromShape(shape)
     let w = size.w
@@ -481,6 +491,9 @@ for (const c of await eda.pcb_PrimitiveComponent.getAll()) {
       layer,
       tht,
       holeDia,
+      holeType,
+      slotLen,
+      holeRot,
       net: String(p.getState_Net ? p.getState_Net() || '' : ''),
     })
   }

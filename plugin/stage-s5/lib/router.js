@@ -86,6 +86,35 @@ export function padRect(pad) {
 }
 
 /**
+ * 槽孔（SLOT）的脊柱线段（世界坐标，mil）。孔边到点的距离 = 点到脊柱的距离 − 半径（holeDia/2）。
+ * 2026-12-24 T2：J1 屏蔽槽孔 ["SLOT",23.622,51.181] holeRotation=90（竖直长轴），
+ * 以前只按 holeDia 圆孔算孔距，GND 平面 via 落在 (194.498,368.3636) 距槽孔边 6.5mil < 0.3mm。
+ */
+export function slotSpine(pad) {
+  if (!pad || String(pad.holeType || '').toUpperCase() !== 'SLOT') return null
+  const dia = Number(pad.holeDia ?? 0)
+  const len = Number(pad.slotLen ?? 0)
+  if (!(dia > 0) || !(len > dia)) return null
+  const half = (len - dia) / 2
+  const ang = (Number(pad.holeRot ?? 0) * Math.PI) / 180
+  const dx = Math.cos(ang) * half
+  const dy = Math.sin(ang) * half
+  const x = Number(pad.x)
+  const y = Number(pad.y)
+  return { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, r: dia / 2 }
+}
+
+/** 点到线段的距离（mil）。 */
+export function pointSegDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1
+  const dy = y2 - y1
+  const l2 = dx * dx + dy * dy
+  let t = l2 > 0 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0
+  t = Math.max(0, Math.min(1, t))
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+}
+
+/**
  * PCB 的 Y 轴与原理图/规格书相反（实测：器件摆在 y=+216，焊盘报 -216.9）。
  * 板框和焊盘不在同一象限时，把板框沿 X 轴镜像一次；镜像后才包住焊盘的才算对。
  */
@@ -567,13 +596,14 @@ function simplifyLayerRun(pts, layer, grid, net, widthMil) {
 
 /** 按「同层且首尾相接」切成折线，逐条做视线压缩，再展开成线段。 */
 function simplifyPathSegments(segments, net, grids, widthMil) {
+  const widthOf = typeof widthMil === 'function' ? widthMil : () => widthMil
   const out = []
   let pts = null
   let layer = null
   const flush = () => {
     if (!pts) return
     const g = grids.get(layer)
-    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthMil) : pts
+    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthOf(layer)) : pts
     for (let i = 1; i < simp.length; i++) {
       const a = simp[i - 1]
       const b = simp[i]
@@ -628,7 +658,15 @@ function spotFreeAt(g, x, y, net, half, diag) {
 export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   const top = layers[0]
   const gTop = grids.get(top)
-  const half = Math.max(0, Number(widthMil) || 0) / 2
+  // T2 2026-12-24：线宽可以按层给（外层档 / 内层档），缺省仍是单值 widthMil。
+  const widthAt = (layer) => {
+    const f = opts.widthForLayer
+    if (typeof f === 'function') {
+      const v = Number(f(layer))
+      if (Number.isFinite(v) && v >= 0) return v
+    }
+    return Math.max(0, Number(widthMil) || 0)
+  }
   const viaCost = Number(opts.viaCost) > 0 ? Number(opts.viaCost) : 60
   // 墙钟上限（绝对时间戳 ms）：每 ~4096 次展开查一次，超时按"不可达"返回 null。
   const deadline = Number(opts.deadline) > 0 ? Number(opts.deadline) : 0
@@ -662,7 +700,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const g = gAt(li)
     const x = cellX(g, cx)
     const y = cellY(g, cy)
-    const ok = spotFreeAt(g, x, y, net, half, diag)
+    const ok = spotFreeAt(g, x, y, net, widthAt(layers[li]) / 2, diag)
     freeCache[ci] = ok ? 1 : 2
     return ok
   }
@@ -829,8 +867,8 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 中间步进本来就是 45°/轴向，不做改动。
   let pathPts = pts
   if (diag) {
-    const segFree = (g, p0, p1) =>
-      g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthMil) === 0
+    const segFree = (g, p0, p1, li) =>
+      g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthAt(layers[li])) === 0
     const fixed = [pts[0]]
     for (let i = 1; i < pts.length; i++) {
       const prev = fixed[fixed.length - 1]
@@ -856,7 +894,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
           ]
       let chosen = null
       for (const cand of candidates) {
-        if (segFree(g, prev, cand[0]) && segFree(g, cand[0], cand[1])) { chosen = cand; break }
+        if (segFree(g, prev, cand[0], prev.li) && segFree(g, cand[0], cand[1], prev.li)) { chosen = cand; break }
       }
       if (!chosen) return null
       fixed.push({ li: prev.li, x: chosen[0].x, y: chosen[0].y })
@@ -902,9 +940,9 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   if (!segments.length) return null
   for (const seg of segments) {
     const g = grids.get(seg.layer)
-    if (g.segmentConflicts(seg, net, widthMil) > 0) return null
+    if (g.segmentConflicts(seg, net, widthAt(seg.layer)) > 0) return null
   }
-  const finalSegments = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthMil) : segments
+  const finalSegments = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt) : segments
   return { segments: finalSegments, vias }
 }
 
@@ -1091,7 +1129,7 @@ export function planRoutes(input = {}) {
       maxY: r.maxY + clearance,
     }
     const padLayer = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
-    padBlocks.push({ cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: Number(p.holeDia ?? 0) })
+    padBlocks.push({ cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: Number(p.holeDia ?? 0), slot: slotSpine(p) })
     for (const [l, g] of grids) {
       if (padLayer === 'both' || padLayer === l) g.markPad(p, clearance, obstacleNet)
     }
@@ -1151,13 +1189,22 @@ export function planRoutes(input = {}) {
   const MIN_TRACK_MIL = 5
   // T1 板 2 v5：3V3_D（0.3A）在 U6 焊盘出口被缩到 5mil，G5.ipc 要求 ≥5.846mil → fail。
   // rules.netMinWidths 给出每个网按载流算出的最小线宽，出口缩线不得低于它（高于 5mil 的硬底线）。
-  const netMinWidth = (net) => {
-    const table = rules.netMinWidths && typeof rules.netMinWidths === 'object' ? rules.netMinWidths : null
-    const v = table ? Number(table[String(net ?? '')]) : NaN
-    return Number.isFinite(v) && v > 0 ? v : 0
+  // T2 2026-12-24：线宽下限按层 —— 外层（1/2）用 IPC 外层档（k=0.048），内层用内层保守档。
+  // G5.ipc 本来就是按层判的（external = layer 1/2）；布线器以前用单一内层档，5V_IN 1.8A
+  // 要求 69.5mil，出不了 0.5mm 间距的 LQFP 焊盘（blocked-terminal 8 条），而外层 26.6mil 可以。
+  const netMinWidth = (net, layer) => {
+    const pick = (table) => {
+      const v = table && typeof table === 'object' ? Number(table[String(net ?? '')]) : NaN
+      return Number.isFinite(v) && v > 0 ? v : 0
+    }
+    if (layer === 1 || layer === 2) {
+      const ext = pick(rules.netMinWidthsExternal)
+      if (ext > 0) return ext
+    }
+    return pick(rules.netMinWidths)
   }
-  const edgeWidth = (edge, netWidth, net) => {
-    const floor = Math.max(MIN_TRACK_MIL, netMinWidth(net))
+  const edgeWidthForLayer = (edge, netWidth, net, layer) => {
+    const floor = Math.max(MIN_TRACK_MIL, netMinWidth(net, layer))
     // 基准线宽低于 IPC 载流下限时，整条线抬到下限（板 3 v3：5V 电源基准 15mil，
     // IPC 要求 15.207mil → 15.5mil；出口缩线只能在下限之上收窄）。
     let w = Math.max(netWidth, floor)
@@ -1168,6 +1215,8 @@ export function planRoutes(input = {}) {
     }
     return w
   }
+  // 缺省（未给层）按顶层外层档。
+  const edgeWidth = (edge, netWidth, net) => edgeWidthForLayer(edge, netWidth, net, 1)
 
   const mstLen = (n) => mstEdges(byNet.get(n)).reduce((acc, e) => acc + e.lengthMil, 0)
   const baseNames = [...byNet.keys()].filter((n) => !planeNets.has(n))
@@ -1197,7 +1246,8 @@ export function planRoutes(input = {}) {
   const g0 = grids.get(layers[0])
   const viaPadCells = new Set()
   for (const pb of padBlocks) {
-    const reach = Math.max(viaRadius + clearance, pb.holeDia > 0 ? pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL : 0) + cell
+    const slotHalf = pb.slot ? (pb.slot.r + Math.hypot(pb.slot.x2 - pb.slot.x1, pb.slot.y2 - pb.slot.y1)) : 0
+    const reach = Math.max(viaRadius + clearance, pb.holeDia > 0 ? pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL + slotHalf : 0) + cell
     const [x0, y0] = g0.cellOf(pb.minX - reach, pb.minY - reach)
     const [x1, y1] = g0.cellOf(pb.maxX + reach, pb.maxY + reach)
     for (let cy = y0; cy <= y1; cy++) {
@@ -1207,7 +1257,10 @@ export function planRoutes(input = {}) {
         const dx = px < pb.minX ? pb.minX - px : px > pb.maxX ? px - pb.maxX : 0
         const dy = py < pb.minY ? pb.minY - py : py > pb.maxY ? py - pb.maxY : 0
         let blocked = Math.hypot(dx, dy) < viaRadius + clearance
-        if (!blocked && pb.holeDia > 0 && Math.hypot(px - pb.cx, py - pb.cy) < pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL) blocked = true
+        if (!blocked && pb.holeDia > 0) {
+          const hd = pb.slot ? pointSegDist(px, py, pb.slot.x1, pb.slot.y1, pb.slot.x2, pb.slot.y2) : Math.hypot(px - pb.cx, py - pb.cy)
+          if (hd < pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL) blocked = true
+        }
         if (blocked) viaPadCells.add(cy * 100000 + cx)
       }
     }
@@ -1275,6 +1328,7 @@ export function planRoutes(input = {}) {
 
   /** 单条边的候选求解（不落盘）：返回 {segs,vias,kind} 或 {reason}。 */
   const solveEdge = (net, edge, width) => {
+    const wAt = (layer) => edgeWidthForLayer(edge, width, net, layer)
     const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
     const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
     const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}) }
@@ -1293,7 +1347,7 @@ export function planRoutes(input = {}) {
       const direct = { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
       // 只在顶层直达：底层直达要打两个孔，让 A* 的 viaCost 与旧算法「同层能绕就不过孔」
       // 的偏好去决定（否则会为了少走几步从底层直穿，破坏旧测试的同层绕行语义）。
-      if (grids.get(top).segmentConflicts(direct, net, width) === 0) {
+      if (grids.get(top).segmentConflicts(direct, net, wAt(top)) === 0) {
         return { segs: [{ layer: top, ...direct }], vias: [], kind: 'direct' }
       }
     }
@@ -1303,12 +1357,11 @@ export function planRoutes(input = {}) {
     // 而且占用来自焊盘/过孔禁放/平面 halo 等固定对象、rip-up 撤不出来。
     // 直接返回 blocked-terminal：不再跑 A* 候选，也不再触发撤网重布（避免无谓 churn）。
     {
-      const halfW = Math.max(0, Number(width) || 0) / 2
       const termOk = (g, p, layer) => {
         const [cx, cy] = g.cellOf(p.x, p.y)
         const x = (cx + g.ox) * g.cell + g.cell / 2
         const y = (cy + g.oy) * g.cell + g.cell / 2
-        if (!spotFreeAt(g, x, y, net, halfW, false)) return false
+        if (!spotFreeAt(g, x, y, net, wAt(layer) / 2, false)) return false
         if (needsVia(p, layer) && !viaOkAt(p.x, p.y)) return false
         return true
       }
@@ -1321,12 +1374,12 @@ export function planRoutes(input = {}) {
     // 1) diag A*：两层联合优先（换层代价 viaCost 让「顶层绕很远」输给「底层直走+2 孔」），
     //    再单层（顶层、底层），保证单层可达时也不额外打孔。每次 A* 带墙钟 deadline。
     {
-      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats })
+      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar45' }
     }
     for (const layer of [top, bottom]) {
       if (layer === bottom && top === bottom) continue
-      const path = astarPath(a, b, net, grids, [layer], cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlSingle), stats: astarStats })
+      const path = astarPath(a, b, net, grids, [layer], cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlSingle), stats: astarStats, widthForLayer: wAt })
       if (path && path.segments.length) {
         const segs = path.segments.map((s) => ({ ...s, layer: s.layer ?? layer }))
         let vias = []
@@ -1347,7 +1400,7 @@ export function planRoutes(input = {}) {
         let score = 0
         let outOfBoard = false
         for (const s of cand.shape) {
-          const c = grid.segmentConflicts(s, net, width)
+          const c = grid.segmentConflicts(s, net, wAt(layer))
           if (!Number.isFinite(c)) { outOfBoard = true; break }
           score += c
         }
@@ -1366,7 +1419,7 @@ export function planRoutes(input = {}) {
       }
     }
     {
-      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: false, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats })
+      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: false, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar' }
     }
     return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape', timedOut: astarStats.timedOut === true }
@@ -1380,8 +1433,8 @@ export function planRoutes(input = {}) {
     const shapes = [{ shape: [{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }] }, ...candidateShapes(a, b, { clearance }).slice(0, 6)]
     for (const cand of shapes) {
       for (const s of cand.shape) {
-        for (const g of grids.values()) {
-          for (const n of g.segmentNets(s, net, width)) {
+        for (const [layerId, g] of grids) {
+          for (const n of g.segmentNets(s, net, edgeWidthForLayer(edge, width, net, layerId))) {
             if (n === net || n === '__NC__') continue
             if ((netRoutes.get(n) || []).length) found.add(n)
           }
@@ -1394,6 +1447,7 @@ export function planRoutes(input = {}) {
   const routeEdgeWithRipup = (net, edge, width, edgeIdx, depth = 0) => {
     if (budgetOver()) return { reason: 'time-budget' }
     const ew = edgeWidth(edge, width, net)
+    const ewAt = (layer) => edgeWidthForLayer(edge, width, net, layer)
     activeNets.add(net)
     let res = solveEdge(net, edge, ew)
     // 2026-12-24 T2：超时（timedOut）的边同样进入 rip-up——否则 ripupRounds/ripupDepth/maxRipups
@@ -1416,7 +1470,7 @@ export function planRoutes(input = {}) {
       // 先重试当前边
       res = solveEdge(net, edge, ew)
       if (res.segs) {
-        for (const s of res.segs) if (s.widthMil === undefined) s.widthMil = ew
+        for (const s of res.segs) if (s.widthMil === undefined) s.widthMil = ewAt(s.layer)
         commitRoute(net, { segs: res.segs, vias: res.vias, kind: res.kind })
         res.committed = true
         // 再重布被撤掉的网络（不再触发嵌套 rip-up，避免循环）
@@ -1479,7 +1533,7 @@ export function planRoutes(input = {}) {
       const blockers = res.reason === 'blocked-terminal' ? [] : findBlockers(net, edge, ew).filter((n) => n !== net)
       rules.onFail({ net, from: edge.from, to: edge.to, reason: res.reason, blockers })
     }
-    if (res.segs) for (const s of res.segs) if (s.widthMil === undefined) s.widthMil = ew
+    if (res.segs) for (const s of res.segs) if (s.widthMil === undefined) s.widthMil = ewAt(s.layer)
     activeNets.delete(net)
     return res
   }

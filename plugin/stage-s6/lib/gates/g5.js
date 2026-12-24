@@ -188,6 +188,21 @@ export function netMinTraceWidthsMil(spec) {
   }
   return out
 }
+/**
+ * 外层档最小线宽（IPC-2221B 外层 k=0.048）：G5.ipc 对顶层/底层线段按外层 k 判，
+ * 布线器在 1/2 层用这张表，内层仍用 netMinTraceWidthsMil（保守档）。
+ */
+export function netMinTraceWidthsExternalMil(spec) {
+  const out = {}
+  const th = thermalConfig(spec, {})
+  for (const [net, hint] of powerNetsOf(spec)) {
+    const cur = currentForNet(net, spec, hint.rail)
+    if (!cur || !(cur.a > 0)) continue
+    const w = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, true)
+    if (Number.isFinite(w) && w > 0) out[net] = Math.ceil(w * 2) / 2
+  }
+  return out
+}
 function boardLayers(spec) {
   const pcb = isObj(spec.pcb) ? spec.pcb : null
   if (pcb && isObj(pcb.board) && isNum(pcb.board.layers)) return pcb.board.layers

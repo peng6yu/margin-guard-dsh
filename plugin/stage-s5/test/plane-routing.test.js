@@ -154,3 +154,34 @@ test('patchPlaneLayerFillNets: 只改对应 LAYER_FILL 行的 netName，别的�
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('槽孔（SLOT）孔距：planeViasFor 不能把 via 放在槽孔脊柱边 < 6+12mil 处（J1 屏蔽槽孔实测）', async () => {
+  const { slotSpine, pointSegDist } = await import('../lib/router.js')
+  // J1 p13 实测：hole ["SLOT",23.622,51.181] holeRotation=90（竖直长轴）
+  const sp = slotSpine({ x: 173.7, y: 341.9, holeType: 'SLOT', holeDia: 23.622, slotLen: 51.181, holeRot: 90 })
+  assert.ok(sp)
+  assert.ok(Math.abs(sp.y1 - (341.9 - (51.181 - 23.622) / 2)) < 1e-6)
+  assert.ok(Math.abs(sp.y2 - (341.9 + (51.181 - 23.622) / 2)) < 1e-6)
+  // 圆孔模型会判合法（中心距 33.66 > 11.811+6+12），槽孔模型孔边只有 6.52mil → 不合法
+  const slotPad = { net: 'GND', x: 173.7, y: 341.9, w: 74.8, h: 74.8, rot: 0, layer: 1, holeDia: 23.622, holeType: 'SLOT', slotLen: 51.181, holeRot: 90, desig: 'J1', pin: '13' }
+  const gndPad = { net: 'GND', x: 218, y: 363.5, w: 21.7, h: 43.3, rot: 0, layer: 1, desig: 'J1', pin: 'A1B12' }
+  const vias = planeViasFor([slotPad, gndPad], [{ net: 'GND', layer: 15 }], { clearanceMil: 6 })
+  assert.ok(vias.length >= 1)
+  for (const v of vias) {
+    const d = pointSegDist(v.x, v.y, sp.x1, sp.y1, sp.x2, sp.y2) - 23.622 / 2
+    assert.ok(d >= 6 + 12 - 1e-6, `via (${v.x},${v.y}) 距槽孔边 ${d.toFixed(2)}mil < 18mil`)
+  }
+})
+
+test('T2 线宽按层：外层 26.6mil 可出 0.5mm 间距焊盘，内层档 69.5mil 会 blocked-terminal', () => {
+  const mk = (net, x, y, pin) => ({ net, x, y, w: 20, h: 23.9, rot: 0, layer: 1, desig: 'U1', pin })
+  const pads = [mk('5V_IN', 0, 0, '1'), mk('5V_IN', 300, 0, '2'), mk('N1', 0, 51.2, '3'), mk('N2', 300, 51.2, '4')]
+  const base = { layers: [1, 16, 18, 2], clearanceMil: 6, cellMil: 2.5, netMinWidths: { '5V_IN': 69.5 } }
+  const r1 = planRoutes({ pads, outline: OUTLINE, rules: base })
+  assert.equal(r1.stats.unroutedEdges, 1, '只有内层档时 69.5mil 出不了 0.5mm 间距焊盘')
+  const r2 = planRoutes({ pads, outline: OUTLINE, rules: { ...base, netMinWidthsExternal: { '5V_IN': 26.6 } } })
+  assert.equal(r2.stats.unroutedEdges, 0, '外层档 26.6mil 应能出线')
+  const segs = r2.segments.filter((s) => s.net === '5V_IN')
+  assert.ok(segs.length >= 1)
+  assert.ok(segs.every((s) => s.widthMil >= 26.6), '外层段线宽不得低于外层档')
+})
