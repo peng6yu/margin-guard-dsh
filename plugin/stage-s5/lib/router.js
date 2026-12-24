@@ -302,8 +302,10 @@ class Grid {
 
   /** 某点是否被别的网络占用。 */
   conflictAt(x, y, net) {
-    const [cx, cy] = this.cellOf(x, y)
-    const m = this.cells.get(this.key(cx, cy))
+    // 2026-12-25 性能：A* 每格要探 5–13 个点，cellOf 返回数组会制造大量短命对象；这里直接算整数键。
+    const cx = Math.floor(x / this.cell) - this.ox
+    const cy = Math.floor(y / this.cell) - this.oy
+    const m = this.cells.get(cx * 100003 + cy)
     if (!m) return false
     for (const n of m.keys()) if (n !== net) return true
     return false
@@ -1393,7 +1395,14 @@ export function planRoutes(input = {}) {
 
   /** 单条边的候选求解（不落盘）：返回 {segs,vias,kind} 或 {reason}。 */
   const solveEdge = (net, edge, width) => {
-    const wAt = (layer) => edgeWidthForLayer(edge, width, net, layer)
+    // 2026-12-25 性能：wAt 会被 astarPath 的 isFree/spotFreeAt 每格每探针调用，escapeCap 是 O(焊盘数)，
+    // 不缓存时整轮布线 2/3 的时间花在重复算同一层的线宽上（profile: padRect 20.5s/30s）。
+    const wCache = new Map()
+    const wAt = (layer) => {
+      let v = wCache.get(layer)
+      if (v === undefined) { v = edgeWidthForLayer(edge, width, net, layer); wCache.set(layer, v) }
+      return v
+    }
     const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
     const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
     const terminalVia = rules.terminalVia !== false
