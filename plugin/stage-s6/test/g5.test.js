@@ -187,3 +187,29 @@ test('G5 non-rail power net (power pin net without rail entry) uses net current 
   assert.equal(it2.verdict, 'pass', it2.detail)
   assert.equal(it2.measured.current_source, 'nets[AUX_PWR].current_max_a')
 })
+
+test('G5 IPC plane: spec.pcb.planes 指定的功率网走内层平面载流（无 segments 也能判定）', async () => {
+  const mk = (s) => { s.pcb = { board: { width: 4000, height: 3000, unit: 'mil', layers: 4, thickness_mm: 1.6 }, planes: [{ net: '3V3', layer: 2 }] } }
+  const mr = (r) => {
+    r.segments = r.segments.filter((x) => x.net !== '3V3')
+    r.planes = [{ net: '3V3', layer: 15, ordinal: 2 }]
+    r.vias.push({ net: '3V3', x: 100, y: 200, holeMil: 12, diameterMil: 24, plane: true })
+  }
+  const rep = await run(mk, { routes: mr })
+  const it = findItem(rep, 'G5.ipc.3V3')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.plane, true)
+  assert.equal(it.measured.plane_width_mil, 3000)
+  assert.equal(it.measured.external, false)
+  assert.equal(it.measured.plane_vias, 1)
+
+  // 平面无 via → undetermined
+  const rep2 = await run(mk, { routes: (r) => { mr(r); r.vias = r.vias.filter((v) => !v.plane) } })
+  assert.equal(findItem(rep2, 'G5.ipc.3V3').verdict, 'undetermined')
+
+  // 平面有效宽度不足 → fail
+  const rep3 = await run((s) => { mk(s); s.pcb.board = { width: 0.5, height: 0.4, unit: 'mil', layers: 4 } }, { routes: mr })
+  const it3 = findItem(rep3, 'G5.ipc.3V3')
+  assert.equal(it3.verdict, 'fail', it3.detail)
+  assert.match(it3.detail, /平面有效宽度/)
+})

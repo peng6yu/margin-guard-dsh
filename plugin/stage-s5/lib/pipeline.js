@@ -112,6 +112,63 @@ export function padsForPlan(pcbPads, spec) {
   })
 }
 
+/**
+ * 平面网的 via-in-pad 列表（T2 2026-12-24）：平面网（spec.pcb.planes）不逐边走线，
+ * 每个 SMD 焊盘中心打一个通孔 via 直通平面层；通孔焊盘本身贯通所有层，跳过。
+ */
+export function planeViasFor(pads, planes) {
+  const byNet = new Map((Array.isArray(planes) ? planes : []).map((p) => [String(p.net), p]))
+  const out = []
+  const seen = new Set()
+  for (const p of pads ?? []) {
+    if (!byNet.has(String(p.net))) continue
+    if (p.layer === 'both' || Number(p.holeDia) > 0) continue
+    const x = Number(p.x)
+    const y = Number(p.y)
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+    const key = `${p.net}@${Math.round(x)},${Math.round(y)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push({ net: String(p.net), x, y, holeMil: 12, diameterMil: 24 })
+  }
+  return out
+}
+
+/** 铺铜矩形：板框包围盒（板框不可用时用焊盘包围盒外扩 200mil）。 */
+export function pourRectFor(outline, pads) {
+  const b = outlineBox(outline, pads)
+  return { x: b.minX, y: b.minY, w: b.maxX - b.minX, h: b.maxY - b.minY }
+}
+
+/**
+ * LCEDA Pro 0.3.101 的 Safe Spacing 表值实测按 ×3.937 生效（0.1524mm 表值 → DRC 报 0.6mm；
+ * 0.05mm → 0.19685mm）。要让 DRC 实际按 spec 的 min_spacing_mil 执行，表值乘 1/3.937。
+ * 只缩放数值，不改表结构；返回缩放后的表值供报告。
+ */
+export const DRC_SAFE_SPACING_FACTOR = 3.937
+export function drcRuleScaleCode(clearanceMil) {
+  const mil = Number(clearanceMil)
+  if (!Number.isFinite(mil) || mil <= 0) return ''
+  return `
+// 2026-12-24：把 DRC 的 Safe Spacing 表对齐到 spec 的 min_spacing_mil（表值 ×3.937 = 实际生效 mm）。
+try {
+  const cur = await eda.pcb_Drc.getCurrentRuleConfiguration()
+  const cfg = cur && cur.config
+  const tables = cfg && cfg.Spacing && cfg.Spacing['Safe Spacing'] && cfg.Spacing['Safe Spacing'].safeClearance && cfg.Spacing['Safe Spacing'].safeClearance.tables
+  if (tables) {
+    const k = 1 / ${DRC_SAFE_SPACING_FACTOR}
+    for (const tk of Object.keys(tables)) {
+      const t = tables[tk]
+      if (!t || !Array.isArray(t.content)) continue
+      t.content = t.content.map((row) => (Array.isArray(row) ? row.map((v) => (typeof v === 'number' ? v * k : v)) : row))
+    }
+    await eda.pcb_Drc.overwriteCurrentRuleConfiguration(cfg)
+    out.drcRule = { min_spacing_mil: ${mil}, factor: ${DRC_SAFE_SPACING_FACTOR} }
+  }
+} catch (e) { out.failures.push({ kind: 'drc-rule', error: String((e && e.message) || e).slice(0, 160) }) }
+`
+}
+
 /** 从板框折线里取点（mil）。polygon 形如 [x,y,'L',x,y,...]，命令串要跳过。 */
 export function outlineFromPolyline(polyline) {
   const pts = []
@@ -297,6 +354,33 @@ for (const v of ${JSON.stringify(vias)}) {
   try { await eda.pcb_PrimitiveVia.create(v.net, v.x, v.y, Number.isFinite(v.holeMil) ? v.holeMil : 12, Number.isFinite(v.diameterMil) ? v.diameterMil : 24); out.vias++ }
   catch (e) { out.failures.push({ kind: 'via', net: v.net, error: String((e && e.message) || e).slice(0, 160) }) }
 }
+// 2026-12-24 T2：平面铺铜（幂等：先删旧覆铜，再按 plan.planes 铺，最后重建铜区）。
+const planPlanes = ${JSON.stringify(Array.isArray(plan.planes) ? plan.planes : [])}
+const pourRect = ${JSON.stringify(plan.pourRect || null)}
+if (planPlanes.length && pourRect) {
+  for (let round = 0; round < 4; round++) {
+    const olds = (await eda.pcb_PrimitivePour.getAll()) || []
+    if (!olds.length) break
+    for (const p of olds) {
+      const id = idOf(p)
+      if (id) { try { await eda.pcb_PrimitivePour.delete({ primitiveIds: [id] }) } catch (e) { out.failures.push({ kind: 'clear-pour', error: String((e && e.message) || e).slice(0, 120) }) } }
+    }
+    await __sleep(200)
+  }
+  out.pours = 0
+  for (const pl of planPlanes) {
+    try {
+      const poly = eda.pcb_MathPolygon.createPolygon(['R', pourRect.x, pourRect.y, pourRect.w, pourRect.h, 0, 0])
+      await eda.pcb_PrimitivePour.create(pl.net, pl.layer, poly, 'solid', false, 'MG_plane_' + pl.net, 0, 10, false)
+      out.pours++
+    } catch (e) { out.failures.push({ kind: 'pour', net: pl.net, error: String((e && e.message) || e).slice(0, 160) }) }
+  }
+  try {
+    const poured = await eda.pcb_PrimitivePour.rebuildAllCopperRegions()
+    out.poured = Array.isArray(poured) ? poured.length : null
+  } catch (e) { out.failures.push({ kind: 'rebuild-pour', error: String((e && e.message) || e).slice(0, 160) }) }
+}
+${drcRuleScaleCode(plan.clearanceMil)}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   types: [...new Set((drc.violations || []).map(x => x.errorType))].slice(0, 12),
@@ -309,12 +393,13 @@ return out
 }
 
 /** 第 4 步：DRC 独立复验（重新读文件后再跑一次，不复用内存结果）。 */
-export async function drcAfterSave(eprj3File) {
+export async function drcAfterSave(eprj3File, { clearanceMil } = {}) {
   return bridge.withProject(eprj3File, async (sessionId) => {
     const code = `
 ${PRELUDE}
 await __openPcb()
 const out = {}
+${drcRuleScaleCode(clearanceMil)}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   violations: (drc.violations || []).map(${drcBrief.toString()}).slice(0, 60),
@@ -425,6 +510,10 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     const fitted = fitOutline(outlineFromPolyline(geo.polylines), pads)
     const outline = fitted.outline
     const box = { ...routingBox(outline, pads), mirrored: fitted.mirrored }
+    const planes = Array.isArray(rules.planes)
+      ? rules.planes.filter((p) => p && p.net && Number.isFinite(Number(p.layer))).map((p) => ({ net: String(p.net), layer: Number(p.layer) }))
+      : []
+    const planeVias = planeViasFor(pads, planes)
     const plan = planRoutes({
       pads,
       outline,
@@ -434,8 +523,12 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
         // trackMil 不设默认值：设了就会把 GND/电源的加宽也压成同一个宽度。
         ...(Number(rules.trackMil) > 0 ? { trackMil: Number(rules.trackMil) } : {}),
         ...rules,
+        planes,
+        planeVias,
       },
     })
+    plan.pourRect = pourRectFor(outline, pads)
+    plan.clearanceMil = Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL
     steps.push({ step: 'plan', stats: plan.stats, box })
 
     const applied = await applyRoutes(sessionId, plan)
@@ -446,7 +539,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
   // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上（见 project.js）。
   try { normalizePcbPrimitiveDisplay(dirname(projectFile)) } catch {}
 
-  const after = await drcAfterSave(projectFile).catch((error) => ({ error: String(error?.message || error) }))
+  const after = await drcAfterSave(projectFile, { clearanceMil: result.plan.clearanceMil }).catch((error) => ({ error: String(error?.message || error) }))
 
   let fab = null
   if (doExport) {
@@ -467,7 +560,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     fabrication: fab,
     ok: Boolean(after?.drc && after.drc.state === 'passed' && after.drc.failedItems === 0 && result.plan.unrouted.length === 0),
   }
-  writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias }, null, 2))
+  writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias, planes: result.plan.planes || [] }, null, 2))
   writeFileSync(join(outDir, REPORT_FILE), JSON.stringify(report, null, 2))
   return { ok: report.ok, report, dir: outDir, routesFile: join(outDir, ROUTES_FILE) }
 }

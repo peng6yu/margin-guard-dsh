@@ -1020,6 +1020,15 @@ export function planRoutes(input = {}) {
   const budgetOver = () => Date.now() - startedAt > timeBudgetMs
 
   const list = (pads ?? []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+  // 2026-12-24 T2：平面网（GND / 电源平面）不走逐边布线——S5 给每个焊盘打 via-in-pad、
+  // 在内层铺铜；这里只把平面 via 当全层障碍，并跳过这些网的边。
+  const planeList = Array.isArray(rules.planes)
+    ? rules.planes.filter((p) => p && p.net && Number.isFinite(Number(p.layer))).map((p) => ({ net: String(p.net), layer: Number(p.layer) }))
+    : []
+  const planeNets = new Set(planeList.map((p) => p.net))
+  const planeViaList = Array.isArray(rules.planeVias)
+    ? rules.planeVias.filter((v) => v && planeNets.has(String(v.net)) && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)))
+    : []
   const box = routingBox(outline, list)
   const grids = new Map(layers.map((l) => [l, new Grid(box, cell, clearance * 2, clearance)]))
   const byNet = new Map()
@@ -1043,6 +1052,16 @@ export function planRoutes(input = {}) {
     for (const [l, g] of grids) {
       if (padLayer === 'both' || padLayer === l) g.markPad(p, clearance, obstacleNet)
     }
+  }
+  // 平面 via：通孔，跨全部层；对其它网是全层障碍，也占孔距（viaPadCells 用 padBlocks）。
+  for (const v of planeViaList) {
+    const dia = Number(v.diameterMil) || VIA_DIAMETER_MIL
+    const hole = Number(v.holeMil) || VIA_HOLE_MIL
+    const cx = Number(v.x)
+    const cy = Number(v.y)
+    const obstacleNet = String(v.net)
+    for (const g of grids.values()) g.markPad({ x: cx, y: cy, w: dia, h: dia, rot: 0 }, clearance, obstacleNet)
+    padBlocks.push({ cx, cy, minX: cx - dia / 2, maxX: cx + dia / 2, minY: cy - dia / 2, maxY: cy + dia / 2, holeDia: hole })
   }
 
   // P5：细间距引脚（TSSOP-20 间距 25.6mil / SOT-23-5 间距 19.7mil）的 15mil 电源线在 cell 量化后
@@ -1092,7 +1111,7 @@ export function planRoutes(input = {}) {
   }
 
   const mstLen = (n) => mstEdges(byNet.get(n)).reduce((acc, e) => acc + e.lengthMil, 0)
-  const baseNames = [...byNet.keys()]
+  const baseNames = [...byNet.keys()].filter((n) => !planeNets.has(n))
   const order = rules.order || 'length'
   let netNames
   if (order === 'length') netNames = baseNames.sort((a, b) => mstLen(a) - mstLen(b) || a.localeCompare(b))
@@ -1473,6 +1492,17 @@ export function planRoutes(input = {}) {
     netStats.push({ net, pads: padCount, edges: edges.length, routed: netRouted.get(net) || 0, widthMil: width })
   }
   const unrouted = netNames.flatMap((n) => netUnrouted.get(n) || [])
+  // 平面 via（via-in-pad）也要落盘：S5 的 applyRoutes 把它们和布线的 via 一起创建。
+  for (const v of planeViaList) {
+    vias.push({
+      net: String(v.net),
+      x: Number(v.x),
+      y: Number(v.y),
+      holeMil: Number(v.holeMil) || VIA_HOLE_MIL,
+      diameterMil: Number(v.diameterMil) || VIA_DIAMETER_MIL,
+      plane: true,
+    })
+  }
   const totalEdges = netStats.reduce((n, s) => n + s.edges, 0)
   const routedEdges = netStats.reduce((n, s) => n + s.routed, 0)
   const totalLengthMil = Math.round(segments.reduce((acc, s) => acc + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0) * 1000) / 1000
@@ -1480,10 +1510,13 @@ export function planRoutes(input = {}) {
   return {
     segments,
     vias,
+    planes: planeList,
     unrouted,
     box,
     stats: {
       nets: netStats.length,
+      planeNets: planeList.map((p) => p.net),
+      planeVias: planeViaList.length,
       multiPadNets: netStats.filter((s) => s.edges > 0).length,
       edges: totalEdges,
       routedEdges,

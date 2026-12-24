@@ -8,7 +8,7 @@ import { join, relative } from 'node:path'
 import { appendEvent, readState } from './domain/store.js'
 import { withActor, normalizeActor } from './domain/attribution.js'
 import { lockedSpecOf, projectDirFor, BUILD_FILE } from './s4.js'
-import { runS5, exportFabrication, REPORT_FILE, ROUTES_FILE, GERBER_DIR } from '../../stage-s5/lib/pipeline.js'
+import { runS5, exportFabrication, REPORT_FILE, ROUTES_FILE, GERBER_DIR, copperLayersFor } from '../../stage-s5/lib/pipeline.js'
 import { netMinTraceWidthsMil } from '../../stage-s6/lib/gates/g5.js'
 
 function readJson(file) {
@@ -66,6 +66,26 @@ export function effectiveRouteRules(spec, rules = {}) {
   if (out.netMinWidths === undefined) {
     const mins = netMinTraceWidthsMil(spec)
     if (Object.keys(mins).length) out.netMinWidths = mins
+  }
+  // 平面网（T2 2026-12-24）：spec.pcb.planes = [{ net, layer }]，layer 是铜层序号（1 起，L2 = 2）。
+  // 解析成编辑器层 id（copperLayersFor(spec)[layer-1]），布线层收窄到非平面层；
+  // S5 对平面网跳过逐边走线，改打 via-in-pad 并在该层铺铜。
+  if (out.planes === undefined && Array.isArray(spec?.pcb?.planes) && spec.pcb.planes.length) {
+    const ids = copperLayersFor(spec)
+    const planes = []
+    for (const p of spec.pcb.planes) {
+      const ordinal = Number(p?.layer)
+      if (!p?.net || !Number.isInteger(ordinal) || ordinal < 1 || ordinal > ids.length) continue
+      planes.push({ net: String(p.net), layer: ids[ordinal - 1], ordinal })
+    }
+    if (planes.length) {
+      out.planes = planes
+      if (out.layers === undefined) {
+        const planeIds = new Set(planes.map((p) => p.layer))
+        const signalLayers = ids.filter((id) => !planeIds.has(id))
+        if (signalLayers.length >= 2) out.layers = signalLayers
+      }
+    }
   }
   return out
 }

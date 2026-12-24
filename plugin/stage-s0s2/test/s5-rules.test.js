@@ -42,3 +42,23 @@ test('effectiveRouteRules：布线策略 order / ripup_rounds / ripup_depth / ma
   assert.deepEqual(effectiveRouteRules({ pcb: { rules: { order: 'nope', ripup_rounds: 'x', ripup_depth: -1 } } }, {}), {})
   assert.deepEqual(effectiveRouteRules(spec, { order: 'length' }).order, 'length')
 })
+
+test('effectiveRouteRules：spec.pcb.planes 映射成层 id，布线层收窄为非平面层（T2 6 层）', () => {
+  const spec = {
+    pcb: {
+      board: { layers: 6 },
+      planes: [{ net: 'GND', layer: 2 }, { net: '3V3_SYS', layer: 4 }],
+      rules: { min_spacing_mil: 6 },
+    },
+  }
+  const out = effectiveRouteRules(spec, {})
+  assert.equal(out.clearanceMil, 6)
+  assert.deepEqual(out.planes, [
+    { net: 'GND', layer: 15, ordinal: 2 },
+    { net: '3V3_SYS', layer: 17, ordinal: 4 },
+  ])
+  assert.deepEqual(out.layers, [1, 16, 18, 2])
+  // 非法平面定义忽略；4 层时 L2 = 15、L4 = 2
+  assert.deepEqual(effectiveRouteRules({ pcb: { board: { layers: 4 }, planes: [{ net: 'GND', layer: 2 }, { net: 'X', layer: 9 }, { net: '' }] } }, {}).planes,
+    [{ net: 'GND', layer: 15, ordinal: 2 }])
+})

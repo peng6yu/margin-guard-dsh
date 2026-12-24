@@ -495,6 +495,47 @@ export function runG5(ctx) {
       ipcItems += 1
       continue
     }
+    // 平面网（T2 2026-12-24）：spec.pcb.planes 指定了内层平面 → 不走逐段线宽，按平面载流核。
+    // 平面有效宽度取板框短边（电流沿整板铜皮流动），按内层 k 算 IPC-2221 所需宽度。
+    const planeDef = (Array.isArray(spec?.pcb?.planes) ? spec.pcb.planes : []).find((p) => p && String(p.net) === net)
+    if (planeDef) {
+      const planPlanes = Array.isArray(routes.planes) ? routes.planes : []
+      const planeRec = planPlanes.find((p) => p && String(p.net) === net)
+      const board = spec?.pcb?.board || {}
+      const bw = Number(board.width)
+      const bh = Number(board.height)
+      if (!planeRec || !Number.isFinite(bw) || !Number.isFinite(bh) || bw <= 0 || bh <= 0) {
+        items.push(item(itemId, checkText, 'undetermined',
+          net + ' 为平面网，但 routes.json 无 planes 记录或 spec.pcb.board 缺板框尺寸，无法核对平面载流',
+          [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured: { current_a: cur.a, plane: planeDef } }))
+        ipcItems += 1
+        continue
+      }
+      const planeWidth = Math.min(bw, bh)
+      const req = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, false)
+      const planeVias = (Array.isArray(routes.vias) ? routes.vias : []).filter((v) => v && String(v.net) === net && v.plane).length
+      const measured = {
+        current_a: cur.a, current_source: cur.source, dT_c: th.dT, dT_source: th.dTSource,
+        copper_oz: th.copperOz, thickness_mil: round(th.thicknessMil, 4),
+        required_mil: round(req, 3), plane_width_mil: planeWidth, plane_layer: planeRec.layer ?? planeDef.layer,
+        plane_vias: planeVias, external: false, k: IPC_K_INTERNAL, plane: true,
+      }
+      if (planeVias < 1) {
+        items.push(item(itemId, checkText, 'undetermined',
+          net + ' 为平面网，但 routes.json 无该网的平面 via（via-in-pad），无法确认已接入平面',
+          [{ file: ctx.files.routes }], { target: net, measured }))
+      } else if (planeWidth < req - 1e-6) {
+        items.push(item(itemId, checkText, 'fail',
+          net + ' 平面网：电流 ' + cur.a + 'A，要求平面有效宽度 ≥ ' + round(req, 3) + 'mil，板框短边仅 ' + planeWidth + 'mil',
+          [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
+      } else {
+        items.push(item(itemId, checkText, 'pass',
+          net + ' 平面网（层 ' + measured.plane_layer + '）：电流 ' + cur.a + 'A，要求有效宽度 ≥ ' + round(req, 3) + 'mil，板框短边 ' + planeWidth + 'mil，via-in-pad ' + planeVias + ' 个',
+          [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
+      }
+      ipcItems += 1
+      continue
+    }
     if (!segList.length) {
       items.push(item(itemId, checkText, 'undetermined',
         net + ' 为功率网，但没有布线段（routes.json 无该网 segments），无法核对线宽',
