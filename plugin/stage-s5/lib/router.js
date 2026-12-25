@@ -1190,8 +1190,11 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     let ok = spotFreeAt(g, x, y, net, widthAt(layers[li], x, y) / 2, diag)
     if (!ok && terminalVia && li === 0 && layers.length > 1 && isTerminalCell(cx, cy)) {
       // 终端格被占：能打过孔且某其它层该格可走 → 放行（换层由 A* 的 via 步完成）
+      // 换层过孔落在焊盘中心（见 viaAllowed / pts 对齐），这里按焊盘坐标精确判，不按格心。
       const fn = opts.terminalViaOk
-      if (typeof fn === 'function' && fn(x, y)) {
+      const tx = cx === ax && cy === ay ? a.x : b.x
+      const ty = cx === ax && cy === ay ? a.y : b.y
+      if (typeof fn === 'function' && fn(tx, ty)) {
         for (let lj = 1; lj < layers.length; lj++) {
           const gj = gAt(lj)
           const jx = cellX(gj, cx)
@@ -1288,6 +1291,21 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 终端 via-in-pad 的过孔规格（按起/终点格记录，见 viaAllowed）。
   const terminalViaSizes = new Map()
   const viaAllowed = (li, vx, vy) => {
+    // T2 2026-12-26：终端格的换层过孔落在焊盘中心（pts 对齐到 a/b），必须按焊盘坐标精确判净空。
+    // 旧逻辑先走 viaOk（按格心探针，格心离焊盘中心可达 1.5mil）：U2.1（WSON 0.65mm 间距）焊盘中心的
+    // 标准过孔离邻脚 NC 焊盘只有 5.75mil（需 6），栅格判成合法 → v6 run35 DRC 唯一违规（Via↔SMD Pad）。
+    // 终端格一律走 terminalViaOk（viaOkAtNet 精确判：焊盘矩形/孔距/已放 via/走线/走廊/吸附护栏）。
+    if (terminalVia && layers.length > 1 && isTerminalCell(vx, vy)) {
+      if (typeof opts.terminalViaOk !== 'function') return false
+      // 只有「终端格被邻脚 halo 占住」或「细间距焊盘（fineViaCells）」才允许在焊盘中心打孔换层；
+      // 终端格本来就空、又不是细间距焊盘时照旧走 viaOk（过孔不落焊盘铜）。
+      if (!terminalBlocked(vx, vy) && !(typeof opts.fineViaOk === 'function' && opts.fineViaOk(vx, vy))) return false
+      const isStart = vx === ax && vy === ay
+      const size = opts.terminalViaOk(isStart ? a.x : b.x, isStart ? a.y : b.y)
+      if (!size) return false
+      terminalViaSizes.set(`${vx},${vy}`, size)
+      return true
+    }
     if (viaOk(li, vx, vy)) return true
     // 同网过孔吸附护栏：格心贴着同网已布走线（ownBand 命中且几何确认 0.5<d≤间距）时不在该格打孔，
     // 否则写板后编辑器会把那条走线吸到孔心（probe33）。只在 ownBand 内才做几何判定（O(1) 快路径）。
@@ -1296,17 +1314,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       const om = g.own && g.own.get(net)
       if (om && om.has(vy * g.nx + vx) && g.viaNearTrace(cellX(g, vx), cellY(g, vy), net)) return false
     }
-    // 终端逃逸（via-in-pad）：只对起/终点格放开，两种情形——
-    //   1) 终端格被邻脚 halo 占住（0.65mm 间距 WSON 脚）：靠焊盘中心打孔换层出去；
-    //   2) 细间距焊盘（标准过孔放不下、小过孔放得下，planRoutes 的 fineViaCells）：0.5mm 间距
-    //      LQFP 引脚在顶层被别的网堵住时，允许在焊盘上打小过孔下内层。
-    // 终端格本来就空、又不是细间距焊盘时照旧走 viaOk（过孔不落焊盘铜），普通布线行为不变。
-    if (terminalVia && layers.length > 1 && isTerminalCell(vx, vy) && typeof opts.terminalViaOk === 'function') {
-      if (!terminalBlocked(vx, vy) && !(typeof opts.fineViaOk === 'function' && opts.fineViaOk(vx, vy))) return false
-      const g = gAt(li)
-      const size = opts.terminalViaOk(cellX(g, vx), cellY(g, vy))
-      if (size) { terminalViaSizes.set(`${vx},${vy}`, size); return true }
-    }
+    // 非终端格不走 via-in-pad：过孔落在格心，格心压焊盘铜被 viaBlocked 拦掉（精确到格心）。
     return false
   }
   const startIdx = idx(0, ax, ay)

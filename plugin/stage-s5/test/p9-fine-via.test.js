@@ -104,3 +104,32 @@ test('planRoutes：0.5mm 细间距排 3 个相邻网，顶层被墙封住只能 
     }
   }
 })
+
+test('planRoutes：终端 via-in-pad 按焊盘中心判净空——邻脚 NC 焊盘距焊盘中心 25.6mil 时不得落 24mil 标准孔（板1 run35 DRC 唯一违规）', () => {
+  const outline = { points: [[0, 0], [0, 300], [500, 300], [500, 0]] }
+  // U2.1（WSON 0.65mm 间距）：SIG 焊盘 (152.4,100) 与 NC 焊盘 (178,100) 边间隙 9.9mil；
+  // 焊盘所在格心是 (151.25,101.25)，离 NC 焊盘 18.9mil（旧逻辑按格心判 → 放行 24mil 标准孔）；
+  // 真实过孔落焊盘中心 (152.4,100) → 边间隙 25.6-7.85-12=5.75 < 6；小过孔 10mil → 25.6-7.85-5=12.75 ≥ 6。
+  const pads = [
+    { net: 'SIG', x: 152.4, y: 100, w: 15.7, h: 17.7, rot: 0, layer: 1, desig: 'U2', pin: '1' },
+    { net: '', x: 178, y: 100, w: 15.7, h: 17.7, rot: 0, layer: 1, desig: 'U2', pin: '2' },
+    { net: 'SIG', x: 152.4, y: 230, w: 10, h: 10, rot: 0, layer: 1, desig: 'C1', pin: '1' },
+  ]
+  // 顶层上下两堵横跨整板的异网墙（x 0..500），逼 SIG 只能从焊盘中心打孔下内层
+  for (let i = 0; i < 26; i++) {
+    pads.push({ net: 'WT' + i, x: 10 + i * 20, y: 50, w: 20, h: 20, rot: 0, layer: 1 })
+    pads.push({ net: 'WB' + i, x: 10 + i * 20, y: 150, w: 20, h: 20, rot: 0, layer: 1 })
+  }
+  const res = planRoutes({ pads, outline, rules: { layers: [1, 2], clearanceMil: 6, cellMil: 2.5, timeBudgetMs: 60000 } })
+  assert.equal(res.unrouted.length, 0, `应布通：${JSON.stringify(res.unrouted)}`)
+  const nc = { minX: 178 - 7.85, maxX: 178 + 7.85, minY: 100 - 8.85, maxY: 100 + 8.85 }
+  for (const v of res.vias || []) {
+    if (v.net !== 'SIG') continue
+    const r = (v.diameterMil ?? 24) / 2
+    // 过孔铜边到 NC 焊盘矩形的最短距离
+    const dx = Math.max(nc.minX - v.x, 0, v.x - nc.maxX)
+    const dy = Math.max(nc.minY - v.y, 0, v.y - nc.maxY)
+    const gap = Math.hypot(dx, dy) - r
+    assert.ok(gap >= 6 - 1e-6, `过孔 (${v.x},${v.y}) dia${v.diameterMil ?? 24} 距 NC 焊盘只有 ${gap.toFixed(3)}mil < 6`)
+  }
+})
