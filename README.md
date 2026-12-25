@@ -149,7 +149,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 | L12 | 5–8 分钟真实录屏 | 已达成 | `docs/evidence/video/margin-guard-demo-20261221.mp4`：5:47（347s，含 20s 片头 + 20s 片尾）、1280×720 / 25fps / h264、15.0 MB、中文字幕烧录无配音；全部为真实终端/真实页面（README→bootstrap/check→干净 clone npm test 581→gates ui-check2→eval→C1/C2/C3+selfprove→MG Web UI→限制卡），402 限制在片中如实说明 |
 | L13 | 统一话题标签 | 部分 | README 并列官方赛事页版与公众号版两版并说明，最终以报名页为准（lead 确认） |
 | L14 | 真接大模型 | 已达成 | 真实对话实测 |
-| L15 | 编辑器/CLI 版本门槛校验 | 部分 | 实测编辑器 4.1.123（`plugin/stage-s4/lib/format.js:30`，≥4.1.118）；`waitForPersistReady`/`waitForAllDocsConsistent` 未接入（grep 无命中）；S4 直写 .eprj3 zip |
+| L15 | 编辑器/CLI 版本门槛校验 | 已达成 | 实测编辑器 4.1.123（`plugin/stage-s4/lib/format.js:30`，≥4.1.118）；`waitForAllDocsConsistent`/`waitForPersistReady` 已接入 `plugin/stage-s4/lib/bridge.js`（453/678-722，`withProject` finally 关闭前等持久化）；单测 3/3 + 真实 CLI `bridge.check.mjs` 4/4 通过（2026-12-25） |
 | L16 | 数值不由大模型产生、带出处、无出处报无法判定 | 已达成 | 阶段插件与 S6 引擎零 LLM/零网络；26 份器件 json 均带 `source`；缺数据→undetermined；每闸输出 measured+evidence |
 | L17 | 「明确不做」清单写进 README | 已达成 | 见「能力限制」 |
 

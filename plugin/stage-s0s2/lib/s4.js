@@ -297,11 +297,28 @@ export async function buildS4(workspace, { actor } = {}) {
       } catch (e) {
         pcbLayers = { error: String((e && e.message) || e).slice(0, 200) }
       }
-      return { ...(r || {}), pcb_layers: pcbLayers ?? null }
+      // S4 产出原理图网表（编辑器生成的连接关系快照）：供跨厂商横评做网表一致率比对与人工核对。
+      // 失败不影响出图本身，只把错误记进 s4-build.json。
+      let netlist = null
+      try {
+        const nl = await bridge.getNetlist(sessionId, { netlistType: 'JLCEDA', fileName: 'netlist' })
+        const text = typeof nl?.content === 'string' ? nl.content : String(nl?.content ?? '')
+        if (text.trim()) {
+          const file = join(dir, 'netlist_JLCEDA.json')
+          writeFileSync(file, text, 'utf8')
+          netlist = { file: relative(workspace, file), bytes: Buffer.byteLength(text, 'utf8'), sha256: crypto.createHash('sha256').update(text, 'utf8').digest('hex'), netlistType: nl.netlistType || 'JLCEDA' }
+        } else {
+          netlist = { error: 'empty-netlist' }
+        }
+      } catch (e) {
+        netlist = { error: String((e && e.message) || e).slice(0, 200) }
+      }
+      return { ...(r || {}), pcb_layers: pcbLayers ?? null, netlist }
     })
-    const { pcb_layers, ...nets } = labeled || {}
+    const { pcb_layers, netlist, ...nets } = labeled || {}
     meta.nets = nets
     meta.pcb_layers = pcb_layers ?? null
+    meta.netlist = netlist ?? null
     // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上，A2 才能过。
     try { meta.pcb_primitive_display_fixed = normalizePcbPrimitiveDisplay(dirname(built.projectFile)) } catch (e) { meta.pcb_primitive_display_fixed = null }
   } catch (error) {
