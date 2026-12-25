@@ -21,8 +21,8 @@ const isNum = value => typeof value === 'number' && Number.isFinite(value)
 export function absMaxOf(record) {
   const found = []
   if (!record || typeof record !== 'object') return found
-  const push = (source, amount, unit, label, pin = null) => {
-    if (isNum(amount)) found.push({ amount, unit: unit ?? '', label, source, pin })
+  const push = (source, amount, unit, label, pin = null, kind = 'abs_max') => {
+    if (isNum(amount)) found.push({ amount, unit: unit ?? '', label, source, pin, kind })
   }
 
   // 形如 pins.VIN.vin_abs_max = { value: 15, unit: 'V', source: {...} }
@@ -49,7 +49,7 @@ export function absMaxOf(record) {
     for (const [key, entry] of Object.entries(record.parameters ?? {})) {
       if (!/^(voltage_rating|rating_voltage|rated_voltage)$/i.test(key)) continue
       const value = entry?.value ?? entry?.max ?? entry
-      push(entry?.source ?? null, value, entry?.unit, key.replace(/_/g, ' '))
+      push(entry?.source ?? null, value, entry?.unit, key.replace(/_/g, ' '), null, 'rating')
     }
   }
   return found
@@ -205,6 +205,19 @@ export function electricalSafetyCheck(spec, library) {
       undetermined.push(desig)
       escalate('undetermined')
       continue
+    }
+
+    // 只有「额定值」（voltage_rating：连接器触点额定、电容额定电压）而没有真正的
+    // abs_max 时，额定值是名义值不是绝对最大（例：Type-C 触点额定 DC 5V，而 USB
+    // VBUS 上限就是 5.25V）。方案里若已写显式豁免（理由+证据，报告单列），按豁免
+    // 跳过；真正的 abs_max 不能被豁免。没有豁免时仍按保守口径当上限比。
+    if (limits.every(limit => limit.kind === 'rating')) {
+      const exemption = exemptionOf(part)
+      if (exemption) {
+        exempted.push({ desig, reason: exemption.reason, evidence: exemption.evidence })
+        details.push(`${desig}: 仅有额定值（${limits.map(limit => limit.label).join('/')}），按显式豁免跳过（${exemption.reason}）`)
+        continue
+      }
     }
 
     const working = workingVoltageOf(part, spec)

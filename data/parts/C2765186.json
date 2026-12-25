@@ -78,13 +78,13 @@
       }
     },
     "voltage_rating": {
-      "value": "5V",
-      "unit": null,
+      "value": 5,
+      "unit": "V",
       "source": {
-        "doc": "立创EDA官方库 C2765186（TYPE-C 16PIN 2MD(073)）",
-        "page": null,
-        "table": "Voltage Rating",
-        "excerpt": "5V"
+        "file": "data/datasheets/C2765186.pdf",
+        "page": 3,
+        "table": "RATING（额定值）",
+        "quote": "RATING（额定值）         DC 5V    3A"
       }
     },
     "connect_disconnect_life": {
@@ -145,6 +145,16 @@
         "page": null,
         "table": "Operating Temperature",
         "excerpt": "-25℃~+85℃"
+      }
+    },
+    "current_rating": {
+      "value": 3,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C2765186.pdf",
+        "page": 3,
+        "table": "RATING（额定值）",
+        "quote": "RATING（额定值）         DC 5V    3A"
       }
     }
   },

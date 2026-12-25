@@ -242,6 +242,28 @@
         "table": "5 Pin Configuration and Functions — EN",
         "quote": "Pull below 1.2 V to disable. Float to enable."
       }
+    },
+    "vout_accuracy_over_temp_pct": {
+      "value": 1,
+      "unit": "%",
+      "condition": "TJ = –40°C to +150°C",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "Voltage reference 0.792 0.8 0.808 V"
+      }
+    },
+    "vout_initial_accuracy_pct": {
+      "value": 1,
+      "unit": "%",
+      "condition": "TJ = 25°C",
+      "source": {
+        "file": "data/datasheets/C524806.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "Voltage reference 0.792 0.8 0.808 V"
+      }
     }
   },
   "pins": {

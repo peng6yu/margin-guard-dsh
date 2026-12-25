@@ -79,13 +79,13 @@
       }
     },
     "current_rating": {
-      "value": "3A",
-      "unit": null,
+      "value": 3,
+      "unit": "A",
       "source": {
-        "doc": "立创EDA官方库 C37208（2.54-1x6P直针）",
-        "page": null,
-        "table": "Current Rating",
-        "excerpt": "3A"
+        "file": "data/datasheets/C37208.pdf",
+        "page": 1,
+        "table": "技术要求 电气性能",
+        "quote": "1-1.额定电流: 3A AC DC."
       }
     },
     "voltage_rating_max": {
@@ -176,6 +176,16 @@
         "page": null,
         "table": "Supplementary Features",
         "excerpt": "-"
+      }
+    },
+    "voltage_rating": {
+      "value": 550,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C37208.pdf",
+        "page": 1,
+        "table": "技术要求 电气性能",
+        "quote": "1-4.耐 压: 550V AC/Minute"
       }
     }
   },
