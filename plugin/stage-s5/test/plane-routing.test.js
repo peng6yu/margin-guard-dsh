@@ -10,7 +10,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { planRoutes, padRect, escapeLanes } from '../lib/router.js'
-import { planeViasFor, pourRectFor, drcRuleSetCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets, loadFabCapability, viaSizeRuleLimits } from '../lib/pipeline.js'
+import { planeViasFor, pourRectFor, drcRuleSetCode, applyRoutesCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets, loadFabCapability, viaSizeRuleLimits } from '../lib/pipeline.js'
 
 const pad = (net, x, y, extra = {}) => ({ net, x, y, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin: '1', ...extra })
 const OUTLINE = { points: [[-100, -100], [-100, 500], [500, 500], [500, -100]] }
@@ -130,6 +130,16 @@ test('drcRuleSetCode: Via Size 规则下限按板厂能力落（0.25/0.15mm）�
   assert.match(plain, /const holeMin = null/)
   assert.doesNotMatch(plain, /viaOuterdiameterMin = 0/)
   assert.deepEqual(viaSizeRuleLimits(null), { diaMm: null, holeMm: null })
+})
+
+test('applyRoutesCode: 生成的写板代码自带 Via Size 下限，且不引用未定义的 viaLimits（run27 ReferenceError 回归）', () => {
+  const lim = { diaMm: 0.25, holeMm: 0.15 }
+  const plan = { segments: [], vias: [], clearanceMil: 6, planeLayers: [] }
+  const code = applyRoutesCode(plan, lim)
+  assert.match(code, /const diaMin = 0\.25/)
+  assert.match(code, /const holeMin = 0\.15/)
+  assert.ok(!/\bviaLimits\b/.test(code), '生成代码里不应出现自由变量 viaLimits')
+  assert.doesNotThrow(() => new Function(`return (async () => { ${code} })`), '生成的代码应能通过语法解析')
 })
 
 test('copperLayersFor: 6 层返回 [1,15,16,17,18,2]', () => {

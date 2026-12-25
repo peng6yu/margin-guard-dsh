@@ -582,8 +582,8 @@ return { pads, polylines }
   return invoke(sessionId, code, { timeoutMs: 300_000 })
 }
 
-/** 第 3 步：把规划好的线段/过孔写进画布。 */
-export async function applyRoutes(sessionId, plan) {
+/** 第 3 步：生成把规划好的线段/过孔写进画布的代码（纯函数，便于单测覆盖代码生成）。 */
+export function applyRoutesCode(plan, viaLimits = {}) {
   const segments = plan.segments
   const vias = plan.vias
   const code = `
@@ -658,6 +658,12 @@ out.saved = await eda.pcb_Document.save()
 out.ratlines = (await eda.pcb_Document.getRatlines({}) || {}).total
 return out
 `
+  return code
+}
+
+/** 第 3 步：把规划好的线段/过孔写进画布。 */
+export async function applyRoutes(sessionId, plan, viaLimits = {}) {
+  const code = applyRoutesCode(plan, viaLimits)
   return invoke(sessionId, code, { timeoutMs: 900_000 })
 }
 
@@ -808,7 +814,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     plan.planeLayers = planeLayers
     steps.push({ step: 'plan', stats: plan.stats, box })
 
-    const applied = await applyRoutes(sessionId, plan)
+    const applied = await applyRoutes(sessionId, plan, viaLimits)
     steps.push({ step: 'apply', ...applied })
     return { plan, applied, box, lineCount: applied.lines, viaCount: applied.vias }
   })
