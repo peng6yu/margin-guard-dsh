@@ -162,9 +162,11 @@ test('P4(c): 后布网络被先布网络挡死时 rip-up 挡路网络、重布�
 test('P4: 过孔统一 VIA_HOLE_MIL/VIA_DIAMETER_MIL，输出带规格且坐标同网去重', () => {
   assert.equal(VIA_HOLE_MIL, 12)
   assert.equal(VIA_DIAMETER_MIL, 24)
-  // 顶层横贯整板高的墙，只能下底层：应产生 2 个过孔，带 12/24 规格
+  // 顶层横贯整板高的墙，只能下底层：应产生 2 个过孔，带 12/24 规格。
+  // 2026-12-25：细间距焊盘会在所有层保留 via-in-pad 位置（见 router.test.js 同名墙用例），
+  // 这里用间隙 20mil（顶层线过不去、标准过孔放得下）的非细间距墙。
   const wall = []
-  for (let y = -400, i = 0; y <= 400; y += 20, i++) wall.push(pad(`WALL_${i}`, 150, y, { w: 30, h: 15, layer: 1 }))
+  for (let y = -400, i = 0; y <= 400; y += 50, i++) wall.push(pad(`WALL_${i}`, 150, y, { w: 30, h: 30, layer: 1 }))
   const r = planRoutes({
     pads: [pad('SIG', 0, 0), ...wall, pad('SIG', 300, 0)],
     outline: { points: [[-100, -300], [-100, 400], [400, 400], [400, -300]] },

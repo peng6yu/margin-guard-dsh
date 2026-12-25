@@ -113,9 +113,12 @@ test('planRoutes: 直线被挡但有绕行空间时，同层绕过去（不过�
 })
 
 test('planRoutes: 顶层绕不开、底层空着时换层并打过孔', () => {
-  // 墙横贯整个板高，只剩底层可走
+  // 墙横贯整个板高，只剩底层可走。
+  // 2026-12-25：细间距焊盘的 via-in-pad 位置在所有层都保留（半径 = 小过孔半径 + 净空），
+  // 否则先布的网会在内层从焊盘下穿过、后布的细脚拿不到 via-in-pad。这里用「顶层焊盘间隙 20mil
+  //（10mil 线过不去）但标准过孔放得下（20 ≥ 12+6）」的间距，墙本身不算细间距排。
   const wall = []
-  for (let y = -400, i = 0; y <= 400; y += 20, i++) wall.push(pad(`WALL_${i}`, 150, y, { w: 30, h: 15, layer: 1 }))
+  for (let y = -400, i = 0; y <= 400; y += 50, i++) wall.push(pad(`WALL_${i}`, 150, y, { w: 30, h: 30, layer: 1 }))
   const pads = [pad('SIG', 0, 0), ...wall, pad('SIG', 300, 0)]
   const r = planRoutes({
     pads,

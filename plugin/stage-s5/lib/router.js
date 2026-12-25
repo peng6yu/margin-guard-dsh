@@ -320,6 +320,25 @@ class Grid {
 
   markPoint(x, y, radiusCells, net) { this._addPoint(x, y, radiusCells, net, 1) }
   clearPoint(x, y, radiusCells, net) { this._addPoint(x, y, radiusCells, net, -1) }
+  /**
+   * 以 (x,y) 为圆心、radiusMil 为半径的圆盘（格心到圆心距离 ≤ radius）标成 net 的保留区。
+   * 细间距焊盘 via-in-pad 保留必须用圆盘：方格边长/对角会把相邻 0.5mm 引脚自己的过孔采样点也盖掉
+   * （T2 2026-12-25 实测：12.5mil 方格让 12 条边 blocked-terminal，改成 11mil 圆盘才不互相压）。
+   */
+  markDisc(x, y, radiusMil, net, delta = 1) {
+    const rad = Number(radiusMil)
+    if (!(rad > 0)) return
+    const [cx0, cy0] = this.cellOf(x - rad, y - rad)
+    const [cx1, cy1] = this.cellOf(x + rad, y + rad)
+    for (let cx = cx0; cx <= cx1; cx++) {
+      for (let cy = cy0; cy <= cy1; cy++) {
+        const px = (cx + this.ox + 0.5) * this.cell
+        const py = (cy + this.oy + 0.5) * this.cell
+        if (Math.hypot(px - x, py - y) <= rad) this._addCell(this.key(cx, cy), net, delta)
+      }
+    }
+  }
+  clearDisc(x, y, radiusMil, net) { this.markDisc(x, y, radiusMil, net, -1) }
 
   /** 某点是否被别的网络占用。 */
   conflictAt(x, y, net) {
@@ -336,6 +355,23 @@ class Grid {
     return false
   }
 
+  /** 调试：某点被谁占用（cells 网名 / reserve 网名），无冲突返回空串。 */
+  blockerAt(x, y, net) {
+    const cx = Math.floor(x / this.cell) - this.ox
+    const cy = Math.floor(y / this.cell) - this.oy
+    const k = cx * 100003 + cy
+    const m = this.cells.get(k)
+    if (m) {
+      const o = []
+      for (const [n, c] of m) if (n !== net) o.push(`${n}x${c}`)
+      if (o.length) return 'c:' + o.join(',')
+    }
+    if (this.reserve) {
+      const rn = this.reserve.get(k)
+      if (rn !== undefined && rn !== net) return 'r:' + rn
+    }
+    return ''
+  }
   /** 过孔落点是否压到别的网的细间距引脚出线走廊（viaReserve 已按 via 铜环 + 间距膨胀）。 */
   viaReserveConflict(x, y, net) {
     if (!this.viaReserve) return false
@@ -657,7 +693,7 @@ class Grid {
     if (!m) this.segs.set(net, (m = new Map()))
     const e = m.get(k)
     if (e) e.count += 1
-    else m.set(k, { seg: { x1, y1, x2, y2 }, count: 1 })
+    else m.set(k, { seg: { x1, y1, x2, y2, widthMil: Number(seg.widthMil) || DEFAULT_TRACK_MIL }, count: 1 })
   }
 
   /** 放孔登记：viaPts（几何）+ viaBand（A* 软代价，半径 = 间距 + 半格；过孔所在格除外）。 */
@@ -710,7 +746,10 @@ class Grid {
     const len = Math.hypot(dx, dy)
     if (!(len > 0)) return false
     const proj = ((x - seg.x1) * dx + (y - seg.y1) * dy) / len
-    if (proj <= 0.5 || proj >= len - 0.5) return false
+    // 2026-12-25：端点容差由 0.5 放宽到半格（1.75mil）——A* 过孔落在格心，焊盘中心与格心最多差 1.3mil，
+    // 同网走线在焊盘中心收头时孔心投影会落在段内 1.3mil 处被误判成「中段」（KEY1 SW1.2 拿不到 via-in-pad）。
+    const endTol = Math.max(0.5, this.cell / 2 + 0.5)
+    if (proj <= endTol || proj >= len - endTol) return false
     const d = pointSegDist(x, y, seg.x1, seg.y1, seg.x2, seg.y2)
     return d > 0.5 && d <= clr
   }
@@ -1950,7 +1989,13 @@ export function planRoutes(input = {}) {
   // T2 2026-12-24：按网判的过孔检查——同网焊盘上的 via-in-pad 允许（平面 via 一直这么做），
   // 其它网焊盘 / 孔距 / 已放 via 照旧挡。只给终端逃逸（via-in-pad 换层）用。
   const viaOkAtNet = (x, y, net, size = viaSizeStd) => {
-    if (placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaMinDist(size, viaSizeOf(p)))) return false
+    // 同网同点（同一焊盘上多条边共用 via-in-pad）不算冲突：物理上是同一个孔，addVia 按 net@x,y 去重。
+    // 同网但不同点仍按 viaMinDist 算（两个孔距太近会触发 Hole-Hole 间距）。
+    if (placedVias.some((p) => {
+      const d = Math.hypot(p.x - x, p.y - y)
+      if (p.net === net && d < 0.75) return false
+      return d < viaMinDist(size, viaSizeOf(p))
+    })) return false
     if (laneBlocked(x, y, net)) return false
     // 同网过孔吸附护栏（见 Grid.viaNearTrace）：孔贴着同网已布走线 → 拒放。
     for (const g of grids.values()) if (g.viaNearTrace(x, y, net)) return false
@@ -1964,14 +2009,20 @@ export function planRoutes(input = {}) {
         if (hd < pb.holeDia / 2 + size.hole / 2 + viaHoleSpace) return false
       }
     }
-    // 小过孔（via-in-pad）还要确认各层栅格上没压到别的网的走线/焊盘（内层走线不在 viaPadCells 里）。
+    // 小过孔（via-in-pad）还要确认各层没压到别的网的走线/焊盘（内层走线不在 viaPadCells 里）。
+    // 2026-12-25：走线改用精确点到线段距离判——栅格走廊按格心膨胀比真实铜环宽 3~4mil，
+    // 会把距孔心 16.8mil 的合法邻脚走线（需 ≥ 5+6+5=16）误判成冲突（run25 剩 4 条 blocked 即此因）。
+    // 格心仍查 conflictAt（盖住别的网过孔/平面/走廊预留等非走线障碍）。
     if (size.dia < VIA_DIAMETER_MIL) {
-      const r = size.dia / 2
+      const reach = size.dia / 2 + clearance
       for (const g of grids.values()) {
         if (g.conflictAt(x, y, net)) return false
-        for (let i = 0; i < 8; i += 1) {
-          const t = (Math.PI * i) / 4
-          if (g.conflictAt(x + r * Math.cos(t), y + r * Math.sin(t), net)) return false
+        for (const [n, m] of g.segs) {
+          if (n === net) continue
+          for (const e of m.values()) {
+            const s = e.seg
+            if (pointSegDist(x, y, s.x1, s.y1, s.x2, s.y2) < reach + (s.widthMil || DEFAULT_TRACK_MIL) / 2) return false
+          }
         }
       }
     }
@@ -1992,6 +2043,19 @@ export function planRoutes(input = {}) {
       fineViaCells.add(fcy * 100003 + fcx)
     }
   }
+  // T2 2026-12-25：细间距焊盘的 via-in-pad 位置在所有层上按「该网保留区」占住（半径 = 小过孔半径 + 净空）。
+  // 否则先布的网会在内层从焊盘下穿过、或把过孔打在引脚排旁，后布的引脚就拿不到 via-in-pad（blocked-terminal）。
+  // 只对「标准过孔放不下、小过孔放得下」的焊盘做（fineViaCells），普通焊盘不受影响。
+  if (fineViaCells.size && rules.fineViaReserve !== false) {
+    const reserveMil = FINE_VIA_DIAMETER_MIL / 2 + clearance
+    for (const p of list) {
+      const pn = String(p.net ?? '')
+      if (!pn) continue
+      const [fcx, fcy] = g0.cellOf(p.x, p.y)
+      if (!fineViaCells.has(fcy * 100003 + fcx)) continue
+      for (const g of grids.values()) g.markDisc(p.x, p.y, reserveMil, pn)
+    }
+  }
   const seenVias = new Set()
   const netRoutes = new Map() // net -> [{segs, vias, kind}]
   const netEdges = new Map() // net -> edges
@@ -2004,6 +2068,11 @@ export function planRoutes(input = {}) {
   // 否则「主边撤 4 个网 → 重布时撞墙」的失败会永久留在 netUnrouted 里，比如 3V3@U3.4）。
   const ripupDepth = Number.isFinite(Number(rules.ripupDepth)) ? Math.max(0, Math.min(3, Number(rules.ripupDepth))) : 1
   let ripupBudget = Number(rules.maxRipups) > 0 ? Number(rules.maxRipups) : 300
+  // 每轮撤几个挡路网（默认 4；细间距排/长边被 20+ 个网包住时 4 个让不出走廊，可调大）
+  let ripupNets = Number(rules.ripupNets) > 0 ? Math.max(1, Math.min(24, Math.round(Number(rules.ripupNets)))) : 6
+  // 失败边两端的邻近网也纳入 rip-up 候选（mil；0=关，默认 40）。细间距排扇出拥堵时直线走廊看不到引脚附近的挡路网：
+  // 0.5mm 排的每脚出线走廊只有 1 格宽，邻脚扇出直线一旦横穿就永远出不来（板1 run25 前 132/133 的最后一脚）。
+  const ripupNearMil = Number(rules.ripupNearMil) > 0 ? Math.min(200, Number(rules.ripupNearMil)) : (rules.ripupNearMil === 0 ? 0 : 40)
   // P5：正在路由的网（含嵌套重布的网）不允许被撤——否则外层循环会把它已经重布过的边再提交一遍，
   // netRouted 计数翻倍（routedEdges 75 > edges 74），也避免递归撤来撤去死循环。
   const activeNets = new Set()
@@ -2015,8 +2084,11 @@ export function planRoutes(input = {}) {
     if (!viaOkAt(v.x, v.y, net) && !viaOkAtNet(v.x, v.y, net, size)) return
     seenVias.add(key)
     placedVias.push({ x: v.x, y: v.y, net, dia: size.dia, hole: size.hole })
-    const rc = viaCellsOf(size)
-    for (const g of grids.values()) { g.markPoint(v.x, v.y, rc, net); g.markVia(v.x, v.y, net) }
+    // 2026-12-25：过孔占用按圆盘（半径 = 铜环半 + 净空）标，不用方格。方格对角比铜环多出 7mil，
+    // 0.5mm 引脚排里邻脚自己的小过孔（19.7mil 间距）会把本脚 via-in-pad 的 8 点采样误判成冲突
+    // （实测 3 条边因此 blocked-terminal）。圆盘与真实铜环同半径。
+    const rc = size.dia / 2 + clearance
+    for (const g of grids.values()) { g.markDisc(v.x, v.y, rc, net); g.markVia(v.x, v.y, net) }
   }
 
   const commitRoute = (net, entry) => {
@@ -2034,7 +2106,7 @@ export function planRoutes(input = {}) {
     if (idx < 0) return null
     const [v] = placedVias.splice(idx, 1)
     seenVias.delete(`${v.net}@${Math.round(v.x)},${Math.round(v.y)}`)
-    for (const g of grids.values()) { g.clearPoint(v.x, v.y, viaCellsOf(viaSizeOf(v)), v.net); g.clearVia(v.x, v.y, v.net) }
+    for (const g of grids.values()) { g.clearDisc(v.x, v.y, viaSizeOf(v).dia / 2 + clearance, v.net); g.clearVia(v.x, v.y, v.net) }
     return v
   }
 
@@ -2290,6 +2362,30 @@ export function planRoutes(input = {}) {
     return [...found].sort((x, y) => netNames.indexOf(x) - netNames.indexOf(y))
   }
 
+  /** 终端邻近占用者：失败边两端 ripupNearMil 内已有走线的网。
+   *  细间距排/扇出拥堵时真正挡路的是引脚附近那些网，直线走廊采样（findBlockers）看不到它们。 */
+  const netsNearTerminals = (net, edge, rMil) => {
+    const found = new Set()
+    const r = Math.max(0, Number(rMil) || 0)
+    if (!r) return []
+    for (const p of [edge.from, edge.to]) {
+      for (const g of grids.values()) {
+        const [x0, y0] = g.cellOf(p.x - r, p.y - r)
+        const [x1, y1] = g.cellOf(p.x + r, p.y + r)
+        for (let cx = Math.max(0, x0); cx <= Math.min(g.nx - 1, x1); cx++) {
+          for (let cy = Math.max(0, y0); cy <= Math.min(g.ny - 1, y1); cy++) {
+            const m = g.cells.get(cx * 100003 + cy)
+            if (!m) continue
+            for (const n of m.keys()) {
+              if (n === net || n === '__NC__') continue
+              if ((netRoutes.get(n) || []).length) found.add(n)
+            }
+          }
+        }
+      }
+    }
+    return [...found].sort((x, y) => netNames.indexOf(x) - netNames.indexOf(y))
+  }
   const routeEdgeWithRipup = (net, edge, width, edgeIdx, depth = 0) => {
     if (budgetOver()) return { reason: 'time-budget' }
     const ew = edgeWidth(edge, width, net)
@@ -2302,14 +2398,15 @@ export function planRoutes(input = {}) {
     let rounds = 0
     const rippedLog = []
     while (!res.segs && allowRipup && rounds < ripupRounds && !budgetOver()) {
-      const blockers = findBlockers(net, edge, ew).filter((n) => n !== net && !activeNets.has(n))
+      const near = ripupNearMil > 0 ? netsNearTerminals(net, edge, ripupNearMil) : []
+      const corridor = findBlockers(net, edge, ew)
+      // 终端邻近的网优先撤：失败边两端的引脚附近才是真正卡死出线口的地方（0.5mm 排的走廊只有 1 格宽）。
+      const order = (arr) => arr.slice().sort((a, b) => ((netEdges.get(a) || []).length - (netEdges.get(b) || []).length) || (netNames.indexOf(a) - netNames.indexOf(b)))
+      const nearSet = new Set(near.filter((n) => n !== net && !activeNets.has(n)))
+      const blockers = order([...new Set([...near, ...corridor])].filter((n) => n !== net && !activeNets.has(n)))
       if (!blockers.length) break
-      // P5：一次只撤 2 个挡路网时，SDA 这类被 5 个网络包住的细间距引脚永远让不出来。
-      // 按「边数少的先撤」排序后最多撤 4 个——小网络重布代价低，也更容易绕回去。
-      const chosen = blockers
-        .slice()
-        .sort((a, b) => ((netEdges.get(a) || []).length - (netEdges.get(b) || []).length) || (netNames.indexOf(a) - netNames.indexOf(b)))
-        .slice(0, Math.min(4, blockers.length))
+      // 先取终端邻近的，再按边数少的补（小网络重布代价低，更容易绕回去）。
+      const chosen = [...blockers.filter((n) => nearSet.has(n)), ...blockers.filter((n) => !nearSet.has(n))].slice(0, Math.min(ripupNets, blockers.length))
       for (const n of chosen) rippedLog.push(n)
       for (const n of chosen) ripUpNet(n)
       ripupBudget--
@@ -2426,7 +2523,11 @@ export function planRoutes(input = {}) {
   // P5：收尾修复轮——主循环/重布后仍剩的未布边，在最终占用状态下再试一次（允许再次 rip-up）。
   // 次数由 rules.repairPasses 控制（默认 2）；预算耗尽后自动停。
   const repairPasses = Number.isFinite(Number(rules.repairPasses)) ? Math.max(0, Math.min(4, Number(rules.repairPasses))) : 2
+  // 收尾修复轮可以一次撤更多挡路网（rules.repairRipupNets）——主循环里撤太多会连锁崩，
+  // 到收尾时只剩个别边，大范围让路 + 重布更容易收敛。
+  const repairRipupNets = Number(rules.repairRipupNets) > 0 ? Math.max(1, Math.min(24, Math.round(Number(rules.repairRipupNets)))) : 0
   for (let pass = 0; pass < repairPasses; pass++) {
+    if (repairRipupNets) ripupNets = repairRipupNets
     if (budgetOver()) break
     let progress = false
     for (const net of netNames) {
