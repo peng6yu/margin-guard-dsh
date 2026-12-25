@@ -262,3 +262,25 @@ test('T2 宽线圆周采样：69.5mil 线帽在 22.5° 缝里擦到 24mil via �
   // 对照：帽心挪远（圆帽到 via 间距 > 6）应放行
   assert.equal(spotFreeAt(g, 210, 145.75, '5V_IN', half, true), true)
 })
+
+test('T2 加权 A*（hWeight 1.5）与 dense-first 网序：细间距排仍全部布通，新选项不破坏布通契约', () => {
+  const cell = 2.5
+  const outline = { points: [[0, 0], [0, 300], [400, 300], [400, 0]] }
+  const pads = []
+  for (let i = 0; i < 8; i++) {
+    const x = 100 + i * 19.7
+    pads.push(pad('T' + i, x, 100, { w: 12, h: 40, desig: 'U1', pin: 'T' + i }))
+    pads.push(pad('B' + i, x, 160, { w: 12, h: 40, desig: 'U1', pin: 'B' + i }))
+    pads.push(pad('T' + i, x, 12, { w: 10, h: 10, desig: 'R' + i, pin: '1' }))
+    pads.push(pad('B' + i, x, 248, { w: 10, h: 10, desig: 'Q' + i, pin: '1' }))
+  }
+  for (const rules of [
+    { layers: [1], clearanceMil: 6, cellMil: cell, timeBudgetMs: 60000, order: 'dense-first', astarWeight: 1.5 },
+    { layers: [1], clearanceMil: 6, cellMil: cell, timeBudgetMs: 60000, astarWeight: 1 },
+    { layers: [1], clearanceMil: 6, cellMil: cell, timeBudgetMs: 60000, escapeChannelReserve: true },
+  ]) {
+    const res = planRoutes({ pads, outline, rules })
+    assert.equal(res.unrouted.length, 0, `应全部布通：${JSON.stringify(res.unrouted)}`)
+    assert.equal(res.stats.routedEdges, 16)
+  }
+})
