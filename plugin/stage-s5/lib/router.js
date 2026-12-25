@@ -196,6 +196,65 @@ export function viaSegConflict(x, y, net, reach, segIndex) {
   return false
 }
 
+// 走线↔过孔精确净空（T2 2026-12-25 晚）：过孔在栅格上是 markPoint 方格（±(viaR+clearance) 的 L∞ 方块），
+// 走线侧 spotFreeAt 只按中心线 ±half 的 4/8 方向采样，宽线端帽圆弧的铜边点可能落在 via 方块角内
+// 却不在采样方向上（板1 v5 run30：3V3_ADC_RAW 过孔 (1258.75,773.75) 先放、5V_IN w27 后布，
+// 45° 段端帽到孔心 31.325mil，需 12+13.5+6=31.5 → 实测 DRC 5.825mil）。所以走线侧也要做一次
+// 精确「走线铜边到异网过孔铜环」检查：A* 格检查 + 路径复核 + 直达/候选形状都要过。
+const VIA_PLACE_BUCKET = 64
+
+/** 已放过孔按 64mil 桶索引：Map<bucketKey, placedVia[]>；placedVia = {x,y,net,dia?,hole?}。 */
+export function buildViaPlaceIndex(placedVias) {
+  const idx = new Map()
+  for (const p of placedVias || []) {
+    const k = Math.floor(p.x / VIA_PLACE_BUCKET) * 100003 + Math.floor(p.y / VIA_PLACE_BUCKET)
+    let arr = idx.get(k)
+    if (!arr) { arr = []; idx.set(k, arr) }
+    arr.push(p)
+  }
+  return idx
+}
+
+/** 走线中心点 (x,y)、半宽 half 到异网已放过孔铜环的边间隙是否不足 clearance。 */
+export function viaTrackPointConflict(x, y, net, half, placedVias, clearance, viaPlaceIndex = null) {
+  const clr = Number(clearance) >= 0 ? Number(clearance) : 0
+  const hit = (p) => {
+    if (p.net === net) return false
+    const pDia = Number(p.dia) > 0 ? Number(p.dia) : VIA_DIAMETER_MIL
+    const need = pDia / 2 + half + clr
+    const dx = p.x - x
+    const dy = p.y - y
+    return dx * dx + dy * dy < need * need
+  }
+  if (!viaPlaceIndex) return (placedVias || []).some(hit)
+  // 桶查询半径：标准孔径 + 余量 16mil 覆盖更大孔，避免漏桶。
+  const reach = VIA_DIAMETER_MIL / 2 + 16 + half + clr
+  const bx0 = Math.floor((x - reach) / VIA_PLACE_BUCKET)
+  const bx1 = Math.floor((x + reach) / VIA_PLACE_BUCKET)
+  const by0 = Math.floor((y - reach) / VIA_PLACE_BUCKET)
+  const by1 = Math.floor((y + reach) / VIA_PLACE_BUCKET)
+  for (let bx = bx0; bx <= bx1; bx++) {
+    for (let by = by0; by <= by1; by++) {
+      const arr = viaPlaceIndex.get(bx * 100003 + by)
+      if (!arr) continue
+      for (let i = 0; i < arr.length; i += 1) if (hit(arr[i])) return true
+    }
+  }
+  return false
+}
+
+/** 走线线段到异网已放过孔的精确净空：孔心到段中心线 < 孔半径 + 半线宽 + clearance → 冲突。 */
+export function viaTrackSegConflict(seg, net, placedVias, clearance, defaultWidth = DEFAULT_TRACK_MIL) {
+  const clr = Number(clearance) >= 0 ? Number(clearance) : 0
+  const half = (Number(seg.widthMil) > 0 ? Number(seg.widthMil) : defaultWidth) / 2
+  for (const p of placedVias || []) {
+    if (p.net === net) continue
+    const pDia = Number(p.dia) > 0 ? Number(p.dia) : VIA_DIAMETER_MIL
+    if (pointSegDist(p.x, p.y, seg.x1, seg.y1, seg.x2, seg.y2) < pDia / 2 + half + clr) return true
+  }
+  return false
+}
+
 /**
  * PCB 的 Y 轴与原理图/规格书相反（实测：器件摆在 y=+216，焊盘报 -216.9）。
  * 板框和焊盘不在同一象限时，把板框沿 X 轴镜像一次；镜像后才包住焊盘的才算对。
@@ -1141,11 +1200,16 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
         }
       }
     }
+    if (ok) {
+      const halfW = widthAt(layers[li], x, y) / 2
+      if (viaTrackPointConflict(x, y, net, halfW, placedVias, neckClear, viaPlaceIndex)) ok = false
+    }
     freeCache[ci] = ok ? 1 : 2
     return ok
   }
   // 过孔：直径 12mil + 间距 24mil 的圆，两层都要空。
   const placedVias = Array.isArray(opts.placedVias) ? opts.placedVias : []
+  const viaPlaceIndex = buildViaPlaceIndex(placedVias)
   const viaSpace = Number(opts.viaSpace) > 0 ? Number(opts.viaSpace) : 0
   const viaSpace2 = viaSpace * viaSpace
   const viaRadius = Number(opts.viaRadius) > 0 ? Number(opts.viaRadius) : 6
@@ -1535,6 +1599,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       const seg = segs[i]
       const g = grids.get(seg.layer)
       if (g.segmentConflicts(seg, net, seg.widthMil, true) > 0) return false
+      if (viaTrackSegConflict(seg, net, placedVias, neckClear)) return false
       if (seg.neck === true) continue
       const half = seg.widthMil / 2
       if (!(half > 0)) continue
@@ -2306,7 +2371,8 @@ export function planRoutes(input = {}) {
       const direct = { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
       // 只在顶层直达：底层直达要打两个孔，让 A* 的 viaCost 与旧算法「同层能绕就不过孔」
       // 的偏好去决定（否则会为了少走几步从底层直穿，破坏旧测试的同层绕行语义）。
-      if (!neck.length && grids.get(top).segmentConflicts(direct, net, wAt(top)) === 0) {
+      if (!neck.length && grids.get(top).segmentConflicts(direct, net, wAt(top)) === 0 &&
+        !viaTrackSegConflict(direct, net, placedVias, clearance, wAt(top))) {
         // 同网近平行护栏（见 Grid._ownBand）：命中就放弃直达、交给 A* 绕开，
         // 否则写板后可能被编辑器同网合并改几何（板1 5V_IN 的 Safe Spacing）。
         const ownHit = sameNetPenalty > 1 && grids.get(top).ownBandHit(direct, net)
@@ -2395,6 +2461,7 @@ export function planRoutes(input = {}) {
         for (const s of cand.shape) {
           const c = grid.segmentConflicts(s, net, wAt(layer))
           if (!Number.isFinite(c)) { outOfBoard = true; break }
+          if (viaTrackSegConflict(s, net, placedVias, clearance, wAt(layer))) { outOfBoard = true; break }
           score += c
         }
         if (outOfBoard) continue

@@ -48,3 +48,46 @@ test('buildViaSegIndex：线段跨多个桶、按半线宽外扩入桶，查询�
   assert.equal(viaSegConflict(250, 200 + 22.9, 'X', 12 + 6, idx), true)
   assert.equal(viaSegConflict(250, 200 + 23.1, 'X', 12 + 6, idx), false)
 })
+
+// 走线↔过孔（T2 2026-12-25 晚）：板1 v5 run30 的违例是「先放过孔、后布 27mil 宽线」——
+// 过孔在栅格上是 L∞ 方块（±20mil），走线侧 spotFreeAt 的 4/8 方向采样漏掉端帽圆弧上的铜边点。
+// 走线侧也要有精确的铜边↔孔环检查：viaTrackPointConflict（A* 格检查）与 viaTrackSegConflict（段复核）。
+import { buildViaPlaceIndex, viaTrackPointConflict, viaTrackSegConflict } from '../lib/router.js'
+
+test('viaTrackPointConflict：走线铜边到异网过孔铜环 < clearance 拦下，同网/够远放行（索引与直扫一致）', () => {
+  const via = { x: 100, y: 100, net: '3V3_ADC_RAW', dia: 24, hole: 12 }
+  const placed = [via, { x: 300, y: 100, net: 'GND', dia: 24, hole: 12 }]
+  const idx = buildViaPlaceIndex(placed)
+  // 27mil 宽线（half 13.5）中心距孔心 31.325 → 边间隙 5.825 < 6
+  for (const half of [5, 13.5]) {
+    const need = 12 + half + 6
+    assert.equal(viaTrackPointConflict(100 + need - 0.175, 100, '5V_IN', half, placed, 6, idx), true)
+    assert.equal(viaTrackPointConflict(100 + need + 0.175, 100, '5V_IN', half, placed, 6, idx), false)
+    assert.equal(viaTrackPointConflict(100 + need - 0.175, 100, '5V_IN', half, placed, 6, null), true, '直扫口径必须一致')
+    assert.equal(viaTrackPointConflict(100 + need - 0.175, 100, '3V3_ADC_RAW', half, placed, 6, idx), false, '同网不拦')
+  }
+  // 对角方向同样生效；小过孔（dia 10）按自身孔径算
+  const small = [{ x: 200, y: 200, net: 'N', dia: 10, hole: 6 }]
+  const sidx = buildViaPlaceIndex(small)
+  const d = (5 + 5 + 6 - 0.2) / Math.SQRT2
+  assert.equal(viaTrackPointConflict(200 + d, 200 + d, 'X', 5, small, 6, sidx), true)
+  assert.equal(viaTrackPointConflict(200 + d + 0.5, 200 + d + 0.5, 'X', 5, small, 6, sidx), false)
+  // 跨 64mil 桶边界也能命中（孔在 (100,100)，点在 100+need 处）
+  const far = [{ x: 127.9, y: 100, net: 'N', dia: 24, hole: 12 }]
+  assert.equal(viaTrackPointConflict(127.9 - 12 - 5 - 6 + 0.1, 100, 'X', 5, far, 6, buildViaPlaceIndex(far)), true)
+})
+
+test('viaTrackSegConflict：段到孔心距离 < 孔半径+半线宽+clearance 判冲突，端点附近与同网放行', () => {
+  const placed = [{ x: 100, y: 100, net: '3V3_ADC_RAW', dia: 24, hole: 12 }]
+  const seg = (x1, y1, x2, y2, widthMil = 27) => ({ x1, y1, x2, y2, widthMil })
+  // 水平段 y=100-31.325，孔心正上方 → 31.325 - 12 - 13.5 = 5.825 < 6
+  assert.equal(viaTrackSegConflict(seg(20, 100 - 31.325, 380, 100 - 31.325), '5V_IN', placed, 6), true)
+  assert.equal(viaTrackSegConflict(seg(20, 100 - 31.5, 380, 100 - 31.5), '5V_IN', placed, 6), false)
+  // 段端点贴近孔心：点到线段距离按端点算（端帽圆弧即此半径）
+  assert.equal(viaTrackSegConflict(seg(100 + 30, 100, 100 + 300, 100), '5V_IN', placed, 6, 27), true)
+  assert.equal(viaTrackSegConflict(seg(100 + 31.5, 100, 100 + 300, 100), '5V_IN', placed, 6, 27), false)
+  // 同网不拦；缺省线宽按 defaultWidth 算（细线 10 → 需 12+5+6=23）
+  assert.equal(viaTrackSegConflict(seg(20, 100 - 22.9, 380, 100 - 22.9, 10), 'X', placed, 6), true)
+  assert.equal(viaTrackSegConflict(seg(20, 100 - 23.1, 380, 100 - 23.1, 10), 'X', placed, 6), false)
+  assert.equal(viaTrackSegConflict(seg(20, 100, 380, 100, 27), '3V3_ADC_RAW', placed, 6), false)
+})
