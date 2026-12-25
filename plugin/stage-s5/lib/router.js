@@ -27,6 +27,12 @@ export const POWER_TRACK_MIL = 15
 export const VIA_HOLE_MIL = 12
 export const VIA_DIAMETER_MIL = 24
 export const HOLE_SPACE_MIL = 12 // 孔边到孔边最小间距（真板 DRC hole2Hole 0.3mm ≈ 11.81mil）
+// T2 2026-12-25：细间距焊盘的小过孔（via-in-pad）。0.5mm 间距 LQFP（焊盘 11.8mil、间距 19.7mil）
+// 上 24/12 过孔的铜环到邻盘只有 19.7−5.9−12=1.8mil 净空（要 6mil），放不下；10/6 过孔铜环到邻盘
+// 8.8mil、相邻孔边距 13.7mil（≥12mil），满足 DRC 与制板能力（min via 0.25mm / min drill 0.15mm）。
+// 只由几何推导（标准过孔放不下、小过孔放得下），不认具体器件；rules.fineVia=false 可关。
+export const FINE_VIA_DIAMETER_MIL = 10
+export const FINE_VIA_HOLE_MIL = 6
 // 2026-12-22 T1：布线总时限（毫秒）。细间距器件（X2SON/WSON-6）加入后 rip-up 递归可能长时间
 // 不返回（实测 v4 板 1 的 mg_route_board 超过 30 分钟仍在算）；加墙钟预算，超时后未布的边
 // 如实记 unrouted（reason: 'time-budget'），由报告呈现，不让工具调用无限挂住。
@@ -215,6 +221,16 @@ class Grid {
     //   viaReserve —— 格 → 走廊所属网（别的网过孔不得落在该格；过孔铜环 + 间距已膨胀进来）。
     this.reserve = null
     this.viaReserve = null
+    // 同网近平行护栏（T2 2026-12-25，见 _ownBand）：网 → (格 idx → 计数)。
+    this.own = new Map()
+    // 同网过孔吸附护栏（T2 2026-12-25，见 markVia / viaNear）：编辑器把「中线距同网过孔圆心
+    // ≤ 间距」的同网走线吸到过孔圆心并拆点（probe33 实测 d≤6 吸附、d≥8 不动）。
+    //   viaBand —— 网 → (格 idx → 计数)：过孔周围 clearance+半格的格（A* 软代价）；
+    //   viaPts  —— 网 → (坐标 key → {x,y,count})：过孔圆心（折线压缩/直达时做几何判定）；
+    //   segs    —— 网 → (段 key → {seg,count})：已布走线（放孔时判「孔是否贴着同网走线」）。
+    this.viaBand = new Map()
+    this.viaPts = new Map()
+    this.segs = new Map()
   }
 
   key(cx, cy) {
@@ -604,6 +620,8 @@ class Grid {
       const y = seg.y1 + (seg.y2 - seg.y1) * t
       this.markRect({ minX: x - pad, maxX: x + pad, minY: y - pad, maxY: y + pad }, net)
     }
+    this._ownBand(seg, net, 1)
+    this._trackSeg(seg, net, 1)
   }
 
   /** 与 markSegment 完全镜像：rip-up 时撤掉一条走线的占用（P4）。 */
@@ -619,6 +637,155 @@ class Grid {
       const y = seg.y1 + (seg.y2 - seg.y1) * t
       this.clearRect({ minX: x - pad, maxX: x + pad, minY: y - pad, maxY: y + pad }, net)
     }
+    this._ownBand(seg, net, -1)
+    this._trackSeg(seg, net, -1)
+  }
+
+  /** 记录/撤销一条走线（给 viaNearTrace 做几何判定）。 */
+  _trackSeg(seg, net, delta) {
+    const x1 = Number(seg.x1), y1 = Number(seg.y1), x2 = Number(seg.x2), y2 = Number(seg.y2)
+    if (![x1, y1, x2, y2].every(Number.isFinite)) return
+    const k = `${Math.round(x1 * 100)},${Math.round(y1 * 100)},${Math.round(x2 * 100)},${Math.round(y2 * 100)}`
+    let m = this.segs.get(net)
+    if (delta < 0) {
+      const e = m && m.get(k)
+      if (!e) return
+      e.count -= 1
+      if (e.count <= 0) m.delete(k)
+      return
+    }
+    if (!m) this.segs.set(net, (m = new Map()))
+    const e = m.get(k)
+    if (e) e.count += 1
+    else m.set(k, { seg: { x1, y1, x2, y2 }, count: 1 })
+  }
+
+  /** 放孔登记：viaPts（几何）+ viaBand（A* 软代价，半径 = 间距 + 半格；过孔所在格除外）。 */
+  markVia(x, y, net) { this._via(x, y, net, 1) }
+  clearVia(x, y, net) { this._via(x, y, net, -1) }
+  _via(x, y, net, delta) {
+    const k = `${Math.round(x * 100)},${Math.round(y * 100)}`
+    let pts = this.viaPts.get(net)
+    if (delta < 0) {
+      const p = pts && pts.get(k)
+      if (p) { p.count -= 1; if (p.count <= 0) pts.delete(k) }
+    } else {
+      if (!pts) this.viaPts.set(net, (pts = new Map()))
+      const p = pts.get(k)
+      if (p) p.count += 1
+      else pts.set(k, { x, y, count: 1 })
+    }
+    const r = this.clearance + this.cell / 2
+    if (!(r > 0)) return
+    const [vcx, vcy] = this.cellOf(x, y)
+    const [cx0, cy0] = this.cellOf(x - r, y - r)
+    const [cx1, cy1] = this.cellOf(x + r, y + r)
+    let m = this.viaBand.get(net)
+    for (let cx = cx0; cx <= cx1; cx++) {
+      for (let cy = cy0; cy <= cy1; cy++) {
+        if (cx === vcx && cy === vcy) continue
+        const px = (cx + this.ox) * this.cell + this.cell / 2
+        const py = (cy + this.oy) * this.cell + this.cell / 2
+        if (Math.hypot(px - x, py - y) > r) continue
+        const bk = cy * this.nx + cx
+        if (delta < 0) {
+          if (!m) continue
+          const next = (m.get(bk) || 0) - 1
+          if (next <= 0) m.delete(bk)
+          else m.set(bk, next)
+        } else {
+          if (!m) this.viaBand.set(net, (m = new Map()))
+          m.set(bk, (m.get(bk) || 0) + 1)
+        }
+      }
+    }
+  }
+
+  /** 点 (x,y) 是否贴着线段中段（垂直投影落在段内、沿段离两端点 > 0.5mil）且距离在 (0.5, 间距]。
+   *  probe34 实测：编辑器只在过孔落在走线中段时把走线吸到孔心；过孔贴着线段端点不触发，端点邻近属良性。 */
+  _midNear(x, y, seg) {
+    const clr = this.clearance
+    if (!(clr > 0)) return false
+    const dx = seg.x2 - seg.x1, dy = seg.y2 - seg.y1
+    const len = Math.hypot(dx, dy)
+    if (!(len > 0)) return false
+    const proj = ((x - seg.x1) * dx + (y - seg.y1) * dy) / len
+    if (proj <= 0.5 || proj >= len - 0.5) return false
+    const d = pointSegDist(x, y, seg.x1, seg.y1, seg.x2, seg.y2)
+    return d > 0.5 && d <= clr
+  }
+
+  /** 走线是否贴着同网过孔中段（中线距孔心 ≤ 间距、孔不在线段端点/中心线上）→ 编辑器会把走线吸到孔心。 */
+  viaNear(seg, net) {
+    const m = this.viaPts.get(net)
+    if (!m || m.size === 0) return false
+    for (const v of m.values()) if (this._midNear(v.x, v.y, seg)) return true
+    return false
+  }
+
+  /** 点 (x,y) 放同网过孔是否贴着该网已布走线中段（0.5 < 距离 ≤ 间距）→ 编辑器会把走线吸到孔心。
+   *  端点邻近（probe34）不拦；已连到孔心（d≤0.5）的线本身不算，但同网另一条穿过孔边中段的线仍拦。 */
+  viaNearTrace(x, y, net) {
+    const m = this.segs.get(net)
+    if (!m || m.size === 0) return false
+    for (const e of m.values()) if (this._midNear(x, y, e.seg)) return true
+    return false
+  }
+
+  /** 同网近平行护栏（T2 2026-12-25）。
+   *  编辑器对同网走线有一条合并规则：两条同网平行线中线距 ≤ 间距（6mil）就合并成一条，
+   *  合并后两条的 y 被吸到同一条上（实测 probe30/32：d≤6 合并、d≥8 保留）。plan 里几何干净
+   *  也可能在写板后被这条规则改掉（板1 5V_IN 27mil 长线 y=483.75 被吸到 486.25，离 U3 pad3
+   *  只剩 5.494mil → DRC Safe Spacing）。这里把「距该网已布走线中线 ≤ clearance、且不与它共线
+   *  （距中线 > 1mil）」的格记下来，A* 对这些格加软代价：新走线别贴着旧线平行（垂直穿越只付
+   *  1–2 格代价，仍然允许）。纯几何，不认器件/网络。 */
+  _ownBand(seg, net, delta) {
+    const clr = this.clearance
+    if (!(clr > 0)) return
+    const x1 = Number(seg.x1), y1 = Number(seg.y1), x2 = Number(seg.x2), y2 = Number(seg.y2)
+    if (![x1, y1, x2, y2].every(Number.isFinite)) return
+    const dx = x2 - x1, dy = y2 - y1
+    const len2 = dx * dx + dy * dy
+    const [cx0, cy0] = this.cellOf(Math.min(x1, x2) - clr, Math.min(y1, y2) - clr)
+    const [cx1, cy1] = this.cellOf(Math.max(x1, x2) + clr, Math.max(y1, y2) + clr)
+    let m = this.own.get(net)
+    for (let cx = cx0; cx <= cx1; cx++) {
+      for (let cy = cy0; cy <= cy1; cy++) {
+        const px = (cx + this.ox) * this.cell + this.cell / 2
+        const py = (cy + this.oy) * this.cell + this.cell / 2
+        let t = len2 > 0 ? ((px - x1) * dx + (py - y1) * dy) / len2 : 0
+        t = t < 0 ? 0 : t > 1 ? 1 : t
+        const ex = px - (x1 + dx * t), ey = py - (y1 + dy * t)
+        const d2 = ex * ex + ey * ey
+        if (d2 <= 1 || d2 > clr * clr) continue
+        const k = cy * this.nx + cx
+        if (delta < 0) {
+          if (!m) continue
+          const next = (m.get(k) || 0) + delta
+          if (next <= 0) m.delete(k)
+          else m.set(k, next)
+        } else {
+          if (!m) this.own.set(net, (m = new Map()))
+          m.set(k, (m.get(k) || 0) + 1)
+        }
+      }
+    }
+  }
+
+  /** 直线直达是否贴到同网已布走线的近平行护栏（命中就放弃直达，交给 A* 绕开）。 */
+  ownBandHit(seg, net) {
+    const m = this.own.get(net)
+    if (!m || m.size === 0) return false
+    const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1)
+    const n = Math.max(1, Math.ceil(len / Math.max(1, this.cell / 2)))
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const x = seg.x1 + (seg.x2 - seg.x1) * t
+      const y = seg.y1 + (seg.y2 - seg.y1) * t
+      const [cx, cy] = this.cellOf(x, y)
+      if (m.has(cy * this.nx + cx)) return true
+    }
+    return false
   }
 }
 
@@ -631,7 +798,8 @@ function simplifyLayerRun(pts, layer, grid, net, widthMil) {
   // widthMil 可以是常数，也可以是 (layer, x, y) → 线宽（T2 颈部：焊盘附近按净间隙收窄）。
   const widthOf = typeof widthMil === 'function' ? widthMil : () => widthMil
   const free = (x1, y1, x2, y2) =>
-    grid.segmentFree({ x1, y1, x2, y2 }, net, widthOf(layer, (x1 + x2) / 2, (y1 + y2) / 2))
+    grid.segmentFree({ x1, y1, x2, y2 }, net, widthOf(layer, (x1 + x2) / 2, (y1 + y2) / 2)) &&
+    !grid.viaNear({ x1, y1, x2, y2 }, net)
   // 八方向约束：直连只接受水平/垂直/45°；非八方向拆成「45°+HV」或「HV+45°」两段，
   // 两段都无碰撞才收（PCB 走线只能是八方向）。
   const connect = (a, b) => {
@@ -799,6 +967,12 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // T2 2026-12-25：扇出走廊代价（见 escapeZoneMask）——走廊格里的步进代价 × zonePenalty。
   const zoneMask = opts.zoneMask instanceof Uint8Array ? opts.zoneMask : null
   const zonePenalty = Number(opts.zonePenalty) > 1 ? Number(opts.zonePenalty) : 1
+  // 同网近平行护栏（见 Grid._ownBand）：同网已布走线旁边 1–6mil 的格加软代价，避免编辑器合并改几何。
+  const ownPenalty = Number(opts.ownPenalty) > 1 ? Number(opts.ownPenalty) : 1
+  const ownBands = ownPenalty > 1 ? layers.map((li) => { const g = grids.get(li); return g && g.own ? g.own.get(net) || null : null }) : null
+  // 同网过孔吸附护栏（见 Grid.markVia / viaNear）：过孔周围 clearance+半格的格加软代价。
+  const viaPenalty = Number(opts.viaPenalty) > 1 ? Number(opts.viaPenalty) : 1
+  const viaBands = viaPenalty > 1 ? layers.map((li) => { const g = grids.get(li); return g && g.viaBand ? g.viaBand.get(net) || null : null }) : null
   // 加权 A*（T2 2026-12-25）：hWeight>1 时 f=g+w·h，搜索更贪心、展开数大幅下降（最坏路径长度 ≤ w×最优）。
   // 默认 1 = 保持原行为；由 rules.astarWeight 传入。
   const hWeight = Number(opts.hWeight) > 1 ? Number(opts.hWeight) : 1
@@ -861,6 +1035,15 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   const viaSpace2 = viaSpace * viaSpace
   const viaRadius = Number(opts.viaRadius) > 0 ? Number(opts.viaRadius) : 6
   const allGrids = Array.from(grids.values())
+  // T2 2026-12-25：标准过孔（24/12）与细间距小过孔（10/6）混放时的中心距。
+  // 标准-标准沿用 viaSpace（旧口径不变）；涉及小过孔时按 铜环半和+间距 / 孔半和+孔距 取大。
+  const holeSpace = Number(opts.holeSpace) > 0 ? Number(opts.holeSpace) : 12
+  const placedViaNeed = (p) => {
+    const pDia = Number(p.dia) > 0 ? Number(p.dia) : VIA_DIAMETER_MIL
+    if (pDia === VIA_DIAMETER_MIL) return viaSpace
+    const pHole = Number(p.hole) > 0 ? Number(p.hole) : VIA_HOLE_MIL
+    return Math.max((VIA_DIAMETER_MIL + pDia) / 2 + (Number(opts.clearance) >= 0 ? Number(opts.clearance) : 0), (VIA_HOLE_MIL + pHole) / 2 + holeSpace)
+  }
   // 探针偏移只与半径有关，提到 viaOk 外面，避免每次调用都新建 17 个数组（2026-12-25 性能）。
   const viaProbes = [[0, 0]]
   for (let i = 0; i < 16; i += 1) {
@@ -880,11 +1063,12 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     if (viaSpace > 0) {
       for (let i = 0; i < placedVias.length; i += 1) {
         const p = placedVias[i]
+        const need = placedViaNeed(p)
         const ddx = p.x - x
-        if (ddx > viaSpace || ddx < -viaSpace) continue
+        if (ddx > need || ddx < -need) continue
         const ddy = p.y - y
-        if (ddy > viaSpace || ddy < -viaSpace) continue
-        if (ddx * ddx + ddy * ddy < viaSpace2) { ok = false; break }
+        if (ddy > need || ddy < -need) continue
+        if (ddx * ddx + ddy * ddy < need * need) { ok = false; break }
       }
     }
     // 2026-12-18 P5：过孔铜环不能压在 SMD 焊盘上、不能压通孔盘/孔（真板 DRC 实测 SMD Pad vs Via / Hole vs Hole 违规）。
@@ -917,14 +1101,29 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 这种格在 layer0 上只允许「换层」（起点的 via 出去 / 终点的 via 进来），不许在 layer0 上直接走线——
   // 否则 A* 会在 layer0 上绕一圈（栅格上邻格是空的），可实际从焊盘中心到邻格心那一步要穿过邻脚 halo。
   const escapedTerminal = (li, cx, cy) => li === 0 && terminalVia && layers.length > 1 && isTerminalCell(cx, cy) && terminalBlocked(cx, cy)
+  // 终端 via-in-pad 的过孔规格（按起/终点格记录，见 viaAllowed）。
+  const terminalViaSizes = new Map()
   const viaAllowed = (li, vx, vy) => {
-    // 终端逃逸只在终端格确实被占（0.65mm 间距邻脚 halo）时才放开 via-in-pad；
-    // 终端格本来就空时照旧走 viaOk（过孔不落焊盘铜），不改变普通布线的行为。
-    if (terminalVia && isTerminalCell(vx, vy) && typeof opts.terminalViaOk === 'function' && terminalBlocked(vx, vy)) {
+    if (viaOk(li, vx, vy)) return true
+    // 同网过孔吸附护栏：格心贴着同网已布走线（ownBand 命中且几何确认 0.5<d≤间距）时不在该格打孔，
+    // 否则写板后编辑器会把那条走线吸到孔心（probe33）。只在 ownBand 内才做几何判定（O(1) 快路径）。
+    {
       const g = gAt(li)
-      return opts.terminalViaOk(cellX(g, vx), cellY(g, vy))
+      const om = g.own && g.own.get(net)
+      if (om && om.has(vy * g.nx + vx) && g.viaNearTrace(cellX(g, vx), cellY(g, vy), net)) return false
     }
-    return viaOk(li, vx, vy)
+    // 终端逃逸（via-in-pad）：只对起/终点格放开，两种情形——
+    //   1) 终端格被邻脚 halo 占住（0.65mm 间距 WSON 脚）：靠焊盘中心打孔换层出去；
+    //   2) 细间距焊盘（标准过孔放不下、小过孔放得下，planRoutes 的 fineViaCells）：0.5mm 间距
+    //      LQFP 引脚在顶层被别的网堵住时，允许在焊盘上打小过孔下内层。
+    // 终端格本来就空、又不是细间距焊盘时照旧走 viaOk（过孔不落焊盘铜），普通布线行为不变。
+    if (terminalVia && layers.length > 1 && isTerminalCell(vx, vy) && typeof opts.terminalViaOk === 'function') {
+      if (!terminalBlocked(vx, vy) && !(typeof opts.fineViaOk === 'function' && opts.fineViaOk(vx, vy))) return false
+      const g = gAt(li)
+      const size = opts.terminalViaOk(cellX(g, vx), cellY(g, vy))
+      if (size) { terminalViaSizes.set(`${vx},${vy}`, size); return true }
+    }
+    return false
   }
   const startIdx = idx(0, ax, ay)
   // 吞吐保护（预检）：start 只在 layer0 建立、goal 只在 layer0 判定，且一次 A* 内网格不变——
@@ -993,7 +1192,8 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const relax = (nextIdx, nextLi, nx, ny, cost) => {
       if (!isFree(nextLi, nx, ny)) return
       if (nextLi === 0 && escapedTerminal(0, nx, ny) && !(curLi !== 0 && cx === nx && cy === ny)) return
-      const nd = d0 + cost * (zoneMask && zoneMask[nextIdx - nextLi * K] ? zonePenalty : 1)
+      const ci = nextIdx - nextLi * K
+      const nd = d0 + cost * (zoneMask && zoneMask[ci] ? zonePenalty : 1) * (ownBands && ownBands[nextLi] && ownBands[nextLi].has(ci) ? ownPenalty : 1) * (viaBands && viaBands[nextLi] && viaBands[nextLi].has(ci) ? viaPenalty : 1)
       if (nd < dist[nextIdx]) {
         dist[nextIdx] = nd
         parent[nextIdx] = cur
@@ -1131,7 +1331,10 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       // 换层：run 到上一个点结束，via 在该点
       flush()
       const v = run[run.length - 1]
-      vias.push({ x: v.x, y: v.y })
+      let vsz = null
+      if (v.x === a.x && v.y === a.y) vsz = terminalViaSizes.get(`${ax},${ay}`) || null
+      else if (v.x === b.x && v.y === b.y) vsz = terminalViaSizes.get(`${bx},${by}`) || null
+      vias.push({ x: v.x, y: v.y, ...(vsz && Number(vsz.dia) > 0 ? { dia: Number(vsz.dia), hole: Number(vsz.hole) || FINE_VIA_HOLE_MIL } : {}) })
       run = [pathPts[i]]
     } else {
       run.push(pathPts[i])
@@ -1697,6 +1900,16 @@ export function planRoutes(input = {}) {
     (Number(rules.viaHoleMil) || VIA_HOLE_MIL) + HOLE_SPACE_MIL,
   )
   const viaCells = Math.ceil((VIA_DIAMETER_MIL / 2 + clearance) / cell)
+  // T2 2026-12-25：过孔规格对象与两孔中心距（标准 24/12 与细间距小过孔 10/6 混放）。
+  const viaHoleSpace = Math.max(Number(rules.viaHoleSpaceMil) || 0, HOLE_SPACE_MIL)
+  const viaSizeStd = { dia: VIA_DIAMETER_MIL, hole: VIA_HOLE_MIL }
+  const viaSizeFine = { dia: FINE_VIA_DIAMETER_MIL, hole: FINE_VIA_HOLE_MIL }
+  const viaSizeOf = (v) => ({ dia: Number(v?.dia) > 0 ? Number(v.dia) : VIA_DIAMETER_MIL, hole: Number(v?.hole) > 0 ? Number(v.hole) : VIA_HOLE_MIL })
+  const viaMinDist = (a, b) => {
+    if (a.dia === VIA_DIAMETER_MIL && b.dia === VIA_DIAMETER_MIL) return viaSpace
+    return Math.max(a.dia / 2 + b.dia / 2 + clearance, a.hole / 2 + b.hole / 2 + viaHoleSpace)
+  }
+  const viaCellsOf = (size) => Math.ceil((size.dia / 2 + clearance) / cell)
   const ripupRounds = Number.isFinite(Number(rules.ripupRounds)) ? Math.max(0, Math.min(2, Number(rules.ripupRounds))) : 1
   // P5：过孔是通孔，不能落在任何焊盘铜上（真板 DRC：SMD Pad vs Via / Hole vs Hole）。
   // 焊盘铜 + 间距 >= 过孔半径 + clearance 即挡；通孔盘还要留 hole2Hole 的孔边间距。
@@ -1732,24 +1945,53 @@ export function planRoutes(input = {}) {
   // 细间距引脚出线走廊：过孔落点压到别的网的走廊 → 禁放（不给 net 时任何网的走廊都挡）。
   const laneBlocked = (x, y, net) => g0.viaReserveConflict(x, y, net === undefined ? '__lane__' : net)
   const viaOkAt = (x, y, net) => !viaBlocked(x, y) && !laneBlocked(x, y, net) && !placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)
+  // 同上，但按候选过孔规格（标准 / 细间距小过孔）算中心距。
+  const viaOkAtSize = (x, y, net, size) => !viaBlocked(x, y) && !laneBlocked(x, y, net) && !placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaMinDist(size, viaSizeOf(p)))
   // T2 2026-12-24：按网判的过孔检查——同网焊盘上的 via-in-pad 允许（平面 via 一直这么做），
   // 其它网焊盘 / 孔距 / 已放 via 照旧挡。只给终端逃逸（via-in-pad 换层）用。
-  const viaOkAtNet = (x, y, net) => {
-    if (placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)) return false
+  const viaOkAtNet = (x, y, net, size = viaSizeStd) => {
+    if (placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaMinDist(size, viaSizeOf(p)))) return false
     if (laneBlocked(x, y, net)) return false
+    // 同网过孔吸附护栏（见 Grid.viaNearTrace）：孔贴着同网已布走线 → 拒放。
+    for (const g of grids.values()) if (g.viaNearTrace(x, y, net)) return false
     for (const pb of padBlocks) {
       if (pb.net === net) continue
       const dx = x < pb.minX ? pb.minX - x : x > pb.maxX ? x - pb.maxX : 0
       const dy = y < pb.minY ? pb.minY - y : y > pb.maxY ? y - pb.maxY : 0
-      if (Math.hypot(dx, dy) < viaRadius + clearance) return false
+      if (Math.hypot(dx, dy) < size.dia / 2 + clearance) return false
       if (pb.holeDia > 0) {
         const hd = pb.slot ? pointSegDist(x, y, pb.slot.x1, pb.slot.y1, pb.slot.x2, pb.slot.y2) : Math.hypot(x - pb.cx, y - pb.cy)
-        if (hd < pb.holeDia / 2 + VIA_HOLE_MIL / 2 + HOLE_SPACE_MIL) return false
+        if (hd < pb.holeDia / 2 + size.hole / 2 + viaHoleSpace) return false
+      }
+    }
+    // 小过孔（via-in-pad）还要确认各层栅格上没压到别的网的走线/焊盘（内层走线不在 viaPadCells 里）。
+    if (size.dia < VIA_DIAMETER_MIL) {
+      const r = size.dia / 2
+      for (const g of grids.values()) {
+        if (g.conflictAt(x, y, net)) return false
+        for (let i = 0; i < 8; i += 1) {
+          const t = (Math.PI * i) / 4
+          if (g.conflictAt(x + r * Math.cos(t), y + r * Math.sin(t), net)) return false
+        }
       }
     }
     return true
   }
   const placedVias = [] // {x,y,net}
+  // T2 2026-12-25：细间距焊盘 via-in-pad 资格。判据只看几何：标准过孔（24/12）在焊盘中心放不下
+  // （邻盘铜环不够 6mil 净空）、小过孔（10/6）放得下 → 该焊盘所在栅格允许「终端小过孔逃逸」。
+  // 0.5mm 间距 LQFP 实测：邻盘间隙 13.8mil，标准过孔要 18mil（放不下），小过孔要 11mil（放得下）。
+  const fineViaCells = new Set()
+  if (rules.fineVia !== false) {
+    for (const p of list) {
+      const pn = String(p.net ?? '')
+      if (!pn) continue
+      if (viaOkAtNet(p.x, p.y, pn, viaSizeStd)) continue
+      if (!viaOkAtNet(p.x, p.y, pn, viaSizeFine)) continue
+      const [fcx, fcy] = g0.cellOf(p.x, p.y)
+      fineViaCells.add(fcy * 100003 + fcx)
+    }
+  }
   const seenVias = new Set()
   const netRoutes = new Map() // net -> [{segs, vias, kind}]
   const netEdges = new Map() // net -> edges
@@ -1769,10 +2011,12 @@ export function planRoutes(input = {}) {
   const addVia = (net, v) => {
     const key = `${net}@${Math.round(v.x)},${Math.round(v.y)}`
     if (seenVias.has(key)) return
-    if (!viaOkAt(v.x, v.y, net) && !viaOkAtNet(v.x, v.y, net)) return
+    const size = viaSizeOf(v)
+    if (!viaOkAt(v.x, v.y, net) && !viaOkAtNet(v.x, v.y, net, size)) return
     seenVias.add(key)
-    placedVias.push({ x: v.x, y: v.y, net })
-    for (const g of grids.values()) g.markPoint(v.x, v.y, viaCells, net)
+    placedVias.push({ x: v.x, y: v.y, net, dia: size.dia, hole: size.hole })
+    const rc = viaCellsOf(size)
+    for (const g of grids.values()) { g.markPoint(v.x, v.y, rc, net); g.markVia(v.x, v.y, net) }
   }
 
   const commitRoute = (net, entry) => {
@@ -1790,7 +2034,7 @@ export function planRoutes(input = {}) {
     if (idx < 0) return null
     const [v] = placedVias.splice(idx, 1)
     seenVias.delete(`${v.net}@${Math.round(v.x)},${Math.round(v.y)}`)
-    for (const g of grids.values()) g.clearPoint(v.x, v.y, viaCells, v.net)
+    for (const g of grids.values()) { g.clearPoint(v.x, v.y, viaCellsOf(viaSizeOf(v)), v.net); g.clearVia(v.x, v.y, v.net) }
     return v
   }
 
@@ -1887,7 +2131,16 @@ export function planRoutes(input = {}) {
     // T2 2026-12-25：加权 A* 默认 1.5（h 放大，找路更快、略偏不最优）。300s 全板探针：
     // 73/133 vs 加权前 ~50/133（run22 全程 125/133/2389s ≈ 6.3s/边）。rules.astarWeight=1 关掉。
     const astarWeight = rules.astarWeight === 0 || rules.astarWeight === false ? 1 : (Number(rules.astarWeight) > 0 ? Number(rules.astarWeight) : 1.5)
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
+    // T2 2026-12-25：终端逃逸的过孔规格——标准过孔放得下就用标准（0.65mm WSON 脚），放不下而焊盘是
+    // 细间距（fineViaCells）就用 10/6 小过孔（0.5mm LQFP 引脚 via-in-pad）。返回规格对象供 A* 记到 via 上。
+    const terminalViaOk = (x, y) => (viaOkAtNet(x, y, net, viaSizeStd) ? viaSizeStd : viaOkAtNet(x, y, net, viaSizeFine) ? viaSizeFine : null)
+    // 同网近平行护栏软代价（见 Grid._ownBand）：rules.sameNetPenalty 默认 3，0/false 关掉。
+    const sameNetPenalty = rules.sameNetPenalty === 0 || rules.sameNetPenalty === false ? 0 : (Number(rules.sameNetPenalty) > 0 ? Number(rules.sameNetPenalty) : 3)
+    // 同网过孔吸附护栏软代价（见 Grid.markVia / viaNear）：默认 30，0/false 关掉。
+    const sameNetViaPenalty = rules.sameNetViaPenalty === 0 || rules.sameNetViaPenalty === false ? 0 : (Number(rules.sameNetViaPenalty) > 0 ? Number(rules.sameNetViaPenalty) : 30)
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, holeSpace: viaHoleSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk, fineViaOk: (cx, cy) => fineViaCells.has(cy * 100003 + cx), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
+    if (sameNetPenalty > 1) astarOpts.ownPenalty = sameNetPenalty
+    if (sameNetViaPenalty > 1) astarOpts.viaPenalty = sameNetViaPenalty
     const astarStats = { timedOut: false }
     // 单次 A* 的墙钟上限可被 rules 覆盖（测试/调参用）：缺省用模块常量。
     const dlMulti = Number(rules.astarDeadlineMultiMs) > 0 ? Number(rules.astarDeadlineMultiMs) : ASTAR_DEADLINE_MULTI_MS
@@ -1904,7 +2157,11 @@ export function planRoutes(input = {}) {
       // 只在顶层直达：底层直达要打两个孔，让 A* 的 viaCost 与旧算法「同层能绕就不过孔」
       // 的偏好去决定（否则会为了少走几步从底层直穿，破坏旧测试的同层绕行语义）。
       if (!neck.length && grids.get(top).segmentConflicts(direct, net, wAt(top)) === 0) {
-        return { segs: [{ layer: top, ...direct }], vias: [], kind: 'direct' }
+        // 同网近平行护栏（见 Grid._ownBand）：命中就放弃直达、交给 A* 绕开，
+        // 否则写板后可能被编辑器同网合并改几何（板1 5V_IN 的 Safe Spacing）。
+        const ownHit = sameNetPenalty > 1 && grids.get(top).ownBandHit(direct, net)
+        const viaHit = grids.get(top).viaNear(direct, net)
+        if (!ownHit && !viaHit) return { segs: [{ layer: top, ...direct }], vias: [], kind: 'direct' }
       }
     }
     // 吞吐保护（终端死边短路）：A* 候选只有「单层 top」「单层 bottom」「多层联合（layer0=top）」
@@ -1920,7 +2177,7 @@ export function planRoutes(input = {}) {
         if (!spotFreeAt(g, x, y, net, neckWidthAt(layer, x, y) / 2, false)) {
           // 终端逃逸：顶层终端格被邻脚 halo 占住时，若焊盘处能打过孔且某其它层该格可走 → 放行
           if (!terminalVia || layer !== top) return false
-          if (!viaOkAtNet(p.x, p.y, net)) return false
+          if (!viaOkAtNet(p.x, p.y, net, viaSizeStd) && !viaOkAtNet(p.x, p.y, net, viaSizeFine)) return false
           let inner = false
           for (const l of layers) {
             if (l === top) continue
@@ -1933,7 +2190,7 @@ export function planRoutes(input = {}) {
           if (!inner) return false
           return true
         }
-        if (needsVia(p, layer) && !viaOkAt(p.x, p.y, net)) return false
+        if (needsVia(p, layer) && !viaOkAt(p.x, p.y, net) && !viaOkAtNet(p.x, p.y, net, viaSizeFine)) return false
         return true
       }
       const gTop0 = grids.get(top)
@@ -2218,7 +2475,7 @@ export function planRoutes(input = {}) {
         const key = `${net}@${Math.round(v.x)},${Math.round(v.y)}`
         if (seenViaOut.has(key)) continue
         seenViaOut.add(key)
-        vias.push({ net, x: v.x, y: v.y, holeMil: VIA_HOLE_MIL, diameterMil: VIA_DIAMETER_MIL })
+        vias.push({ net, x: v.x, y: v.y, holeMil: Number(v.hole) > 0 ? Number(v.hole) : VIA_HOLE_MIL, diameterMil: Number(v.dia) > 0 ? Number(v.dia) : VIA_DIAMETER_MIL })
       }
     }
     rawSegments += raw.length
