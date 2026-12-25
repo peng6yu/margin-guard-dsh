@@ -1,67 +1,97 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-23T13:54:37.379Z",
+  "checked_at": "2026-12-25T16:07:30.866Z",
   "checked_by": "model",
   "questions": {
     "boundary": {
-      "answer": "边界：25°C 非凝露台架；5V 输入 ≤5.5V（D1 SMBJ6.5A standoff 6.5V）；3V3_SYS 负载 1.12A；USB 仅 FS（≤1m）；不适用隔离总线/USB HS/EMC 认证场景。",
-      "basis": "constraints.environment；acceptance G1/G2；exclusions"
+      "answer": "边界：25°C 非凝露台架；5V 输入 ≤5.5V（D1 SMBJ6.5A standoff 6.5V）；3V3_SYS 负载 1.12A；VBUS_RAW 1.8A；非平面网 MST 边数目标 151（≥150）；布线 3600s 预算，neckdown 仅颈区 ≤60mil；USB 仅 FS（≤1m）；不适用隔离总线/USB HS/EMC 认证。",
+      "basis": "constraints.environment；acceptance G1/G2/G4；exclusions；CR-006"
     },
     "failure_mode": {
-      "answer": "失效路径：①1V0_PLL 从 3V3_SYS 直降，TLV75710 dropout 1.2V，P=0.36W，θJA 231 → Tj≈108°C（余量 17°C）；②3V3_ADC 与 3V3_SYS 双源同压可能差 ~100mV，需保 VDDA−VDD ≤300mV；③USB FS 无阻抗控制，长走线可能枚举失败；④D1 改 6.5V 后钳位升到 11.2V，浪涌时后级需耐压 ≥12V；⑤v2 按真实封装重排后部分器件间距仅 ≥60mil，高密区布通率风险仍在。",
-      "basis": "data/parts/C2865385.json；STM32 DS5792 p44 注 2；C113978 datasheet；v2 placements 实检（0 重叠、max x=4489/max y=2723）"
+      "answer": "失效路径：①1V0_PLL 由 3V3_SYS 直降 Tj≈107°C（余量 18°C）；②3V3_ADC 与 3V3_SYS 双源同压差 ~100mV；③USB FS 无阻抗控制；④5V_IN/VBUS_RAW 焊盘颈部降宽（5V_IN 11 段 min19.5/max32.7；VBUS_RAW 9 段 min22/max43.65）；⑤新增 12 颗电容在 5V_IN/VBUS_RAW 上新增走线与过孔，可能与密集区原走线冲突导致 DRC 或未布通（需 v6 重布实测）；⑥edges 刚好 151，距 150 仅 1 边；若后续删减任何非平面网焊盘会跌破 D9。",
+      "basis": "S5 v5 实测（139/139、DRC 0）；D9 口径 plan.stats.edges；CR-006 变更"
     },
     "tradeoffs": {
-      "answer": "取舍：非隔离 485/CAN；按键软件消抖；L2 单地+L4 电源平面；1V2/1V0 轨只接测试点；D1 换 6.5V standoff 换 5V 不导通（代价：钳位抬高）；v2 摆件按真实焊盘外沿重排（代价：器件间距收紧到 ≥60mil，依赖布线叠层与扇出）。",
-      "basis": "architecture 与 exclusions；CR-001 变更内容"
+      "answer": "取舍：非隔离 485/CAN；按键软件消抖；L2 单地+L4 电源平面；GND/3V3_SYS 平面化；5V_IN/VBUS_RAW 颈部降宽换可布通；新增 12 颗去耦/储能电容（4×C15850 + 8×C14663）换 12 条非平面 MST 边（139→151），代价是 BOM ≈+0.79 CNY（≈100.38 CNY，G4≤500 仍 pass）与密区多 12 处焊盘/过孔；D1 6.5V standoff 与 LS1 豁免维持不变。",
+      "basis": "architecture；CR-004/CR-005/CR-006"
     },
     "unverified_assumptions": {
-      "answer": "未验证：①TPS54360B RT/CLK 悬空是否等价默认频率（已标 nc，若手册要求外接 RT 需 CR）；②COMP 网络未做环路补偿（T2 排除 SPICE）；③按键软件消抖的 EMI 误码率；④USB-C 源 ≥5V/1.5A；⑤0.5mm LQFP-64 在 6/6 mil 规则下可扇出并布通 74 网。",
-      "basis": "T2 exclusions；未做 EMC/热实测；S4/S5 尚未运行"
+      "answer": "未验证：①v6 重布后 151 边能否在 3600s 内全通且 DRC 0（新增 12 个焊盘可能在 5V_IN/VBUS_RAW 密集输入区增加拥塞）；②G2.B 有效容值/去耦计数重算后仍 pass；③G3 3V3_SYS 精度仍 3%（未受新增电容影响）；④新增电容摆位距对应引脚 70–690mil 的局部去耦效果（SI/PI 不在范围）；⑤ RT/CLK 悬空默认频率；⑥按键软件消抖。",
+      "basis": "T2 exclusions；v6 尚未重跑 S4/S5/S6"
     }
   },
   "risks": [
     {
       "id": "R1",
-      "risk": "1V0_PLL 由 3V3_SYS 直降，Tj≈108°C，余量 17°C",
-      "impact": "高温/超载时过热保护",
-      "mitigation": "S6 G2.D 复算；必要时改 1V8_DIG 供电（需 CR）"
+      "risk": "1V0_PLL 由 3V3_SYS 直降，Tj≈107°C，余量 18°C",
+      "impact": "高温/超载过热保护",
+      "mitigation": "S6 G2.D 复算"
     },
     {
       "id": "R2",
-      "risk": "3V3_ADC 与 3V3_SYS 双源同压，差分可能 ~100mV",
+      "risk": "3V3_ADC 与 3V3_SYS 双源差 ~100mV",
       "impact": "ADC 精度/IO 电平",
-      "mitigation": "G2/G3 复算；FB2+100nF 保证 VDDA−VDD ≤300mV"
+      "mitigation": "G2/G3 复算；FB2+100nF；C37–C39+C49/C50 去耦"
     },
     {
       "id": "R3",
-      "risk": "USB FS 不做阻抗控制/等长",
+      "risk": "USB FS 无阻抗控制",
       "impact": "枚举稳定性",
-      "mitigation": "D4 紧贴 J1，DP/DM 短且并行"
+      "mitigation": "D4 紧贴 J1、短并行走线"
     },
     {
       "id": "R4",
-      "risk": "6 按键软件消抖，无硬件 RC",
-      "impact": "强 EMI 下误触发",
+      "risk": "按键无硬件 RC",
+      "impact": "强 EMI 误触发",
       "mitigation": "固件多次采样"
     },
     {
       "id": "R5",
-      "risk": "117 位号/200+ 布线边，1800s 预算内可能布不通",
-      "impact": "S5 重排/降规模",
-      "mitigation": "先跑 S5 看 plan.stats，必要时按 CR 调 placements"
+      "risk": "新增 12 颗电容后重布可能增拥塞（5V_IN/VBUS_RAW 输入区）或局部 DRC 回归",
+      "impact": "S5 可能未全通或 DRC 非 0，需再调摆位/重跑",
+      "mitigation": "v6 重布后看 plan.stats 与 after.drc；必要时 CR 调 placements"
     },
     {
       "id": "R6",
-      "risk": "D1 改 6.5V standoff 后钳位电压升到 11.2V",
-      "impact": "浪涌时后级耐压需 ≥12V（U1 65V/C1 25V/C2 50V/U3 20V 均满足）",
-      "mitigation": "已核对后级 abs max；后续若加 5V 敏感器件需重评"
+      "risk": "D1 改 6.5V standoff 后钳位升到 11.2V",
+      "impact": "后级需耐压 ≥12V",
+      "mitigation": "已核对 U1/65V、C1/25V、C2/50V、U3/20V"
     },
     {
       "id": "R7",
-      "risk": "v2 摆件按真实焊盘外沿重排，件间距最小仅 ≥60mil",
-      "impact": "高密区（MCU/开关/端子附近）布通率与串扰风险上升",
-      "mitigation": "S5 用 6 层信号层 + L2/L4 平面分担；先跑一次看 routedEdges，若不足按 CR 调间距"
+      "risk": "GND/3V3_SYS 走平面，依赖 via 连接",
+      "impact": "平面开槽时载流变差",
+      "mitigation": "S6 G5.ipc 平面有效宽度复核（v5 pass）"
+    },
+    {
+      "id": "R8",
+      "risk": "5V_IN/VBUS_RAW 颈部段载流下降",
+      "impact": "颈区局部温升/压降上升；越界则 G5 fail",
+      "mitigation": "S6 G5 按 measured.neck_* 复核（v5 pass）；v6 重测"
+    },
+    {
+      "id": "R9",
+      "risk": "D1/LS1 使用 electrical_exempt 豁免 60% 降额",
+      "impact": "若审查不认可豁免理由仍可能判 fail",
+      "mitigation": "豁免已附 datasheet 页码+原文（C113978 p2、C96127 p2）"
+    },
+    {
+      "id": "R10",
+      "risk": "C37–C39、C49（3V3_ADC 去耦）距 U7 中心约 320–800mil",
+      "impact": "局部去耦效果弱（SI/PI 不在范围）",
+      "mitigation": "G2.B 计数已满足；如需要可后续 CR 调近"
+    },
+    {
+      "id": "R11",
+      "risk": "edges 估算 139+12=151 仅高出 D9 阀值 1 条",
+      "impact": "若任意非平面焊盘被删/合并会跌破 150",
+      "mitigation": "v6 重跑 S5 后核对 plan.stats.edges=151；后续不再删减非平面焊盘"
+    },
+    {
+      "id": "R12",
+      "risk": "BOM 成本因新增 12 颗电容 ≈+0.79 CNY（≈100.38 CNY）",
+      "impact": "S7 selfprove 仍可能将 cost 记为 regressed（G4 仍 pass≤500）",
+      "mitigation": "如实记录；用户已接受 CR-005 成本口径，v6 变更后如实报告"
     }
   ]
 }

@@ -3,7 +3,7 @@
   "title": "三块中大型板（6 层、≥100 位号、细间距、≥150 布线边）",
   "updated": "2026-12-23",
   "source": "docs/设计/中大型板清单与规范基线.md",
-  "achieved": 0,
+  "achieved": 1,
   "total": 3,
   "produced_by": "MG session via mg_* tools only (K14) — precondition for all boards, not a criterion number; lead provides tools/specs/data only",
   "evidence_required": [
@@ -16,7 +16,10 @@
   "criteria": {
     "D1": {
       "layers": 6,
-      "reference_planes": ["GND", "PWR"],
+      "reference_planes": [
+        "GND",
+        "PWR"
+      ],
       "min_inner_signal_layers": 2
     },
     "D2": {
@@ -35,7 +38,7 @@
       "pin_rule": "via 是库内器件时读 data/parts/<id>.json 的 pins 判定是否含 EN 引脚；库外待入库器件按 D7.parts[].injection.en_miswire 判定（applicable→en，N/A→power）"
     },
     "D5": {
-      "min_current_path_a": 1.0,
+      "min_current_path_a": 1,
       "derating_factor": 0.6,
       "selection_rule": "稳压器额定输出电流 >= 该轨负载电流 / 0.6（负载 <= 60% 额定）；库外器件在 D7.parts[].min_rating_a 写最低额定",
       "thermal_note": "线性稳压器耗散 P=(Vin−Vout)×Iout；G2 规则 D 按 Tj = Ta + P·θJA <= 125°C 核算（Ta 取 constraints.thermal.ambient_c，默认 25°C；不是热仿真）"
@@ -47,7 +50,11 @@
       "min_library_out_parts": 10,
       "must_be_in_library_with_source": true,
       "fault_injection_scope": "board",
-      "fault_injection_classes": ["abs_max", "decoupling_missing", "en_miswire"],
+      "fault_injection_classes": [
+        "abs_max",
+        "decoupling_missing",
+        "en_miswire"
+      ],
       "board_min_each_class": 1,
       "per_device_rule": "applicable | N/A（无对应引脚或回路记 N/A，不要求该器件产生该注入 fail）；整板三类各至少一例被 G2 判 fail"
     },
@@ -58,7 +65,10 @@
       "gerber_files": 3
     },
     "D9": {
-      "min_board_mm": [100, 70],
+      "min_board_mm": [
+        100,
+        70
+      ],
       "min_nets": 60,
       "min_route_edges": 150
     }
@@ -67,17 +77,666 @@
     {
       "id": "MCU-HMI-6L",
       "name": "中大型 MCU 控制与人机接口板",
-      "status": "pending",
+      "status": "done",
       "workspace": "t2_mcu_hmi_6l",
-      "board_mm": [120, 80],
-      "theme": "LQFP-48/64/100 0.5mm 主控 + SPI TFT 接口排座、按键、LED、蜂鸣器、SPI Flash、EEPROM、USB FS Type-C、RS-485、CAN"
+      "board_mm": [
+        120,
+        80
+      ],
+      "theme": "LQFP-48/64/100 0.5mm 主控 + SPI TFT 接口排座、按键、LED、蜂鸣器、SPI Flash、EEPROM、USB FS Type-C、RS-485、CAN",
+      "D1": {
+        "layers": 6,
+        "stackup": [
+          "L1_signal",
+          "L2_GND",
+          "L3_signal",
+          "L4_PWR",
+          "L5_signal",
+          "L6_signal"
+        ],
+        "reference_planes": [
+          "GND",
+          "PWR"
+        ],
+        "inner_signal_layers": 2
+      },
+      "D2": {
+        "min_parts": 135,
+        "fine_pitch_mm": 0.5,
+        "fine_pitch_pins": 64,
+        "fine_pitch_part": "U7 STM32F103RCT6 LQFP-64(10x10)",
+        "fine_pitch_lcsc": "C8323"
+      },
+      "D3": {
+        "rails": [
+          "5V_IN",
+          "3V3_SYS",
+          "2V5_REF",
+          "3V3_ADC",
+          "1V8_DIG",
+          "1V2_CORE",
+          "1V0_PLL"
+        ],
+        "cascaded_rails": 6,
+        "power_tree": [
+          [
+            "3V3_SYS",
+            "5V_IN"
+          ],
+          [
+            "2V5_REF",
+            "3V3_SYS"
+          ],
+          [
+            "3V3_ADC",
+            "5V_IN"
+          ],
+          [
+            "1V8_DIG",
+            "3V3_SYS"
+          ],
+          [
+            "1V2_CORE",
+            "1V8_DIG"
+          ],
+          [
+            "1V0_PLL",
+            "3V3_SYS"
+          ]
+        ]
+      },
+      "D4": {
+        "edges": [
+          {
+            "down": "3V3_SYS",
+            "up": "5V_IN",
+            "via": "C524806",
+            "type": "en"
+          },
+          {
+            "down": "2V5_REF",
+            "up": "3V3_SYS",
+            "via": "C544744",
+            "type": "en"
+          },
+          {
+            "down": "3V3_ADC",
+            "up": "5V_IN",
+            "via": "C2876256",
+            "type": "en"
+          },
+          {
+            "down": "1V8_DIG",
+            "up": "3V3_SYS",
+            "via": "C2877863",
+            "type": "en"
+          },
+          {
+            "down": "1V2_CORE",
+            "up": "1V8_DIG",
+            "via": "C880336",
+            "type": "en"
+          },
+          {
+            "down": "1V0_PLL",
+            "up": "3V3_SYS",
+            "via": "C2865385",
+            "type": "en"
+          }
+        ],
+        "en_chain_depth": 4,
+        "longest_chain": [
+          "5V_IN",
+          "3V3_SYS",
+          "1V8_DIG",
+          "1V2_CORE"
+        ]
+      },
+      "D5": {
+        "max_path": {
+          "rail": "3V3_SYS",
+          "a": 1.12
+        },
+        "paths": [
+          {
+            "rail": "3V3_SYS",
+            "a": 1.12,
+            "regulator": "C524806",
+            "vin": 5.25,
+            "vout": 3.3
+          },
+          {
+            "rail": "2V5_REF",
+            "a": 0.25,
+            "regulator": "C544744",
+            "vin": 3.4,
+            "vout": 2.5
+          },
+          {
+            "rail": "3V3_ADC",
+            "a": 0.2,
+            "regulator": "C2876256",
+            "vin": 5.25,
+            "vout": 3.3
+          },
+          {
+            "rail": "1V8_DIG",
+            "a": 0.2,
+            "regulator": "C2877863",
+            "vin": 3.4,
+            "vout": 1.8
+          },
+          {
+            "rail": "1V2_CORE",
+            "a": 0.15,
+            "regulator": "C880336",
+            "vin": 1.82,
+            "vout": 1.2
+          },
+          {
+            "rail": "1V0_PLL",
+            "a": 0.15,
+            "regulator": "C2865385",
+            "vin": 3.4,
+            "vout": 1
+          }
+        ]
+      },
+      "D6": {
+        "pages": 4
+      },
+      "D7": {
+        "parts": [
+          {
+            "desig": "F1",
+            "name": "0468002.NRHF",
+            "lcsc": "C187611",
+            "kind": "1206 保险丝 2A/63V",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "L1",
+            "name": "SRN6045-100M",
+            "lcsc": "C476261",
+            "kind": "10µH 3.5A 电感",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "R5",
+            "name": "0603WAF3241T5E",
+            "lcsc": "C22994",
+            "kind": "3.24k FB 下臂",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "FB2",
+            "name": "BLM18EG601SN1D",
+            "lcsc": "C20345",
+            "kind": "600Ω 磁珠",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D3",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP1",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "5V_IN 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP2",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "3V3_SYS 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP3",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "2V5_REF 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP4",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "3V3_ADC 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP5",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "1V8_DIG 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U7",
+            "name": "STM32F103RCT6",
+            "lcsc": "C8323",
+            "kind": "STM32F103RCT6 LQFP-64 0.5mm",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "Y1",
+            "name": "X50328MSB2GI",
+            "lcsc": "C115962",
+            "kind": "8MHz SMD5032 晶振",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C23",
+            "name": "CC0603JRNPO9BN200",
+            "lcsc": "C105621",
+            "kind": "20pF 晶振负载",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C24",
+            "name": "CC0603JRNPO9BN200",
+            "lcsc": "C105621",
+            "kind": "20pF 晶振负载",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U8",
+            "name": "AT24C02",
+            "lcsc": "C688857",
+            "kind": "AT24C02 SOP-8",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U9",
+            "name": "W25Q64JVSSIQ",
+            "lcsc": "C179171",
+            "kind": "W25Q64 SOIC-8",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D4",
+            "name": "USBLC6-2SC6",
+            "lcsc": "C7519",
+            "kind": "USBLC6-2SC6",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J3",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "5.08mm 3P 端子",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J4",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "5.08mm 3P 端子",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J5",
+            "name": "MTP125-1114S1",
+            "lcsc": "C5142340",
+            "kind": "2.54mm 1x14 TFT",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "Q1",
+            "name": "AO3400",
+            "lcsc": "C181090",
+            "kind": "AO3400 背光开关",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "LS1",
+            "name": "MLT-9650",
+            "lcsc": "C96127",
+            "kind": "5V 有源蜂鸣器",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "Q2",
+            "name": "AO3400",
+            "lcsc": "C181090",
+            "kind": "AO3400 蜂鸣器驱动",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "SW1",
+            "name": "KH-6X6X5H-SMT-FS-D",
+            "lcsc": "C18186509",
+            "kind": "6x6 轻触 KEY1",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "SW2",
+            "name": "KH-6X6X5H-SMT-FS-D",
+            "lcsc": "C18186509",
+            "kind": "6x6 轻触 KEY2",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "SW3",
+            "name": "KH-6X6X5H-SMT-FS-D",
+            "lcsc": "C18186509",
+            "kind": "6x6 轻触 KEY3",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "SW4",
+            "name": "KH-6X6X5H-SMT-FS-D",
+            "lcsc": "C18186509",
+            "kind": "6x6 轻触 KEY4",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "SW5",
+            "name": "KH-6X6X5H-SMT-FS-D",
+            "lcsc": "C18186509",
+            "kind": "6x6 轻触 KEY5",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "SW6",
+            "name": "KH-6X6X5H-SMT-FS-D",
+            "lcsc": "C18186509",
+            "kind": "6x6 轻触 KEY6",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D8",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 LED1",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D9",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 LED2",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D10",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 LED3",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D11",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 LED4",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D12",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 LED5",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D13",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 LED6",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          }
+        ],
+        "library_out_lcsc": [
+          "C105621",
+          "C115962",
+          "C179171",
+          "C181090",
+          "C18186509",
+          "C187611",
+          "C20345",
+          "C22994",
+          "C238122",
+          "C476261",
+          "C5142340",
+          "C688857",
+          "C72334",
+          "C7519",
+          "C8323",
+          "C96127",
+          "C965812"
+        ],
+        "injection_scope": "board",
+        "injection_report": "eval/results/t2-injection-mcu-hmi-6l.json",
+        "injection_cases": [
+          {
+            "id": "abs-max-u8-vcc-5v",
+            "class": "abs_max",
+            "target": "U8 (AT24C02)",
+            "desc": "U8.VCC 改接 5V_IN（工作 5.25V > 6.5V×0.6=3.9V）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "U8",
+                "pin": "VCC",
+                "toNet": "5V_IN"
+              }
+            ],
+            "expect_rule": "A",
+            "expect_item": "G2.A.U8"
+          },
+          {
+            "id": "decouple-u6-out-1v0-pll",
+            "class": "decoupling_missing",
+            "target": "U6 (1V0_PLL LDO)",
+            "desc": "1V0_PLL 轨去耦 C21/C22 改接 GND（U6.OUT 对 GND 去耦 0 颗 < 1）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "C21",
+                "pin": "1",
+                "toNet": "GND"
+              },
+              {
+                "op": "movePin",
+                "desig": "C22",
+                "pin": "1",
+                "toNet": "GND"
+              }
+            ],
+            "expect_rule": "B",
+            "expect_item": "G2.B.U6.OUT"
+          },
+          {
+            "id": "en-u2-own-output",
+            "class": "en_miswire",
+            "target": "U2 (2V5_REF LDO)",
+            "desc": "U2.EN 由 3V3_SYS 改接本轨输出 2V5_REF（order 2 ≥ 1）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "U2",
+                "pin": "EN",
+                "toNet": "2V5_REF"
+              }
+            ],
+            "expect_rule": "C",
+            "expect_item": "G2.C.en.2V5_REF"
+          }
+        ]
+      },
+      "D8": {
+        "required": true,
+        "stages": "S0-S9",
+        "gates_ok": true,
+        "drc_zero": true,
+        "gerber_files": 3
+      },
+      "D9": {
+        "board_mm": [
+          120,
+          80
+        ],
+        "nets": 74,
+        "route_edges": 151
+      },
+      "evidence_doc": "docs/evidence/2026-12-25-t2-mcu-hmi-6l.md"
     },
     {
       "id": "DAQ-MIX-6L",
       "name": "中大型多通道混合信号采集板",
       "status": "pending",
       "workspace": "t2_daq_mix_6l",
-      "board_mm": [120, 80],
+      "board_mm": [
+        120,
+        80
+      ],
       "theme": "≥4 通道模拟前端（运放 + RC 滤波）→ ADC（≥16 位）→ MCU（LQFP-48 0.5mm）→ RS-485/CAN/USB FS/SPI"
     },
     {
@@ -85,7 +744,10 @@
       "name": "中大型 24 V 多轨电源分配板",
       "status": "pending",
       "workspace": "t2_pwr_dist_6l",
-      "board_mm": [100, 70],
+      "board_mm": [
+        100,
+        70
+      ],
       "theme": "24V 输入保护 → ≥2 级 buck + ≥4 颗 LDO → ≥6 轨；≥1.0A 路径；LQFP-48 MCU 做时序/监控与 RS-485/CAN"
     }
   ]

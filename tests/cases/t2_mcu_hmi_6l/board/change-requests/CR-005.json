@@ -1,0 +1,127 @@
+{
+  "id": "CR-005",
+  "at": "2026-12-25T13:45:35.606Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v4",
+    "hash": "sha256:18c1e538569f96b0"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "S5/S4 已通过（S5 133/133 布通、DRC 0；S4 A1–A10 10/10；S7 improved 8/regressed 0），S6 剩 G1 fail / G2 fail / G3 undetermined / G5 undetermined，需要一笔 CR 把数据侧遗留项改完：G1.sheet（22 条跨页网 scope 非 global）、G1.block.PI1/KP1/LB1（3 个块规则引脚键与 spec 引脚键/网表不一致）、G2.A.D1/LS1（60% 降额不适用，需豁免）、G2.A 25 处 + G2.B.cap 5 处 undetermined（非轨网缺 net_voltages）、G2.B.U1.VIN/U3.OUT/U7.VDDA（去耦电容数/有效容值不足，需新增 C37–C42）、G3.3V3_SYS（U1 buck 缺 accuracy_model）、G5.ipc.VBUS_RAW（缺负载电流）。"
+  },
+  "scope": [
+    "nets",
+    "parts",
+    "sheets",
+    "blocks.definitions",
+    "blocks.instances",
+    "pcb.placements",
+    "power_tree.net_voltages",
+    "power_tree.net_currents",
+    "power_tree.rails.3V3_SYS"
+  ],
+  "changes": [
+    {
+      "path": "nets[].scope",
+      "action": "modify",
+      "summary": "22 条跨页网络 scope \"local\" → \"global\"：FLASH_CS、SPI1_SCK、SPI1_MOSI、TFT_BL、CAN_TX、CAN_RX、RS485_TX、RS485_RX、RS485_DE、BUZZ_CTRL、KEY1、KEY2、KEY3、KEY4、KEY5、KEY6、LED1、LED2、LED3、LED4、LED5、LED6",
+      "why": "G1.sheet fail：这 22 条网的成员分布在 2 个页（io+mcu 或 hmi+mcu），但 scope 仍是 local；改为 global 后跨页引用合法"
+    },
+    {
+      "path": "blocks.definitions.PWRIND.typical_application.requirements",
+      "action": "modify",
+      "summary": "PI.R2 endpoint {part:\"D3\", pin:\"A\"} → pin:\"2\"",
+      "why": "G1.block.PI1 fail：spec.parts.D3 的引脚键已改为 \"1\"/\"2\"（1=K,2=A），D3.2 在 PWR_LED 网；修正规则端点后 PI.R2 通过"
+    },
+    {
+      "path": "blocks.definitions.KEYPAD.typical_application.requirements",
+      "action": "modify",
+      "summary": "KP.R2 endpoint {part:\"SW1\", pin:\"2\"} → pin:\"3\"",
+      "why": "G1.block.KP1 fail：SW1 的 1/2 脚在 KEY1（同极），3/4 脚在 GND（另一极）；规则改为 SW1.3 接地"
+    },
+    {
+      "path": "blocks.definitions.LEDBAR.typical_application.requirements",
+      "action": "modify",
+      "summary": "LB.R1 {D8,\"K\"}→\"1\"（K）、LB.R2 {D8,\"A\"}→\"2\"（A）",
+      "why": "G1.block.LB1 fail：D8 引脚键已改为 \"1\"/\"2\"（1=K→GND、2=A→LED_A1）；修正规则端点后 2 条全通过"
+    },
+    {
+      "path": "power_tree.net_voltages",
+      "action": "modify",
+      "summary": "新增 36 条网络的工作电压（其余已有 9 条不变；均为 model_derived）：CC1/CC2=5.25V；BUCK_SW=5.75V；BUCK_BOOT=10.75V；BUCK_COMP/BUCK_COMP2=1.0V；BUCK_EN=1.3V；OSC_IN/OSC_OUT/NRST/BOOT0=3.4V；CANH/CANL/CAN_RS=3.4V；RS485_A/RS485_B/RS485_DE=3.4V；SPI1_SCK/SPI1_MOSI/TFT_SCK/TFT_MOSI=3.4V；TFT_BL=3.4V；BUZZ_CTRL/BUZZ_GATE=3.4V；LED1..LED6=3.4V；LED_A1..LED_A6=3.4V",
+      "why": "G2.A 有 25 处 undetermined（R37/R38 在 CC1/CC2，D2 在 BUCK_SW，C3 在 BUCK_SW/BUCK_BOOT，R1/C4 在 BUCK_COMP/COMP2，R3 在 BUCK_EN，C23/C24 在 OSC_IN/OUT，C25 在 NRST，R8 在 BOOT0，R12/J3 在 CANH/CANL，R13 在 CAN_RS，R14/D5/D7/J4 在 RS485_A/B，R15 在 RS485_DE，R16/R17 在 SPI1_*/TFT_*，R18 在 TFT_BL，R20 在 BUZZ_CTRL/GATE，R29..R34 在 LED1..6/LED_A1..6）；G2.B.cap 有 5 处 undetermined（C3/C4/C23/C24/C25）。补齐后所有器件工作电压可算出并与额定比较（例：D5/D7 6.5V×0.6=3.9V ≥ 3.4V pass；C3 50V×0.6=30V ≥ 10.75V pass）"
+    },
+    {
+      "path": "parts",
+      "action": "modify",
+      "summary": "① D1 加 electrical_exempt（reason/evidence）；② LS1 加 electrical_exempt；③ 新增 6 颗去耦电容 C37–C42",
+      "why": "G2.A.D1 fail：SMBJ6.5A 在 5V_IN 5.25V 下占 6.5V×0.6=3.9V 的 80.77%；TVS 为保护器件，stand-off 必须高于轨压 vmax（6.5V>5.25V），60% 降额会要求 ≥8.75V 并抬高钳位，故按 datasheet 给豁免（VRWM 6.5V、VC 11.2V，data/datasheets/C113978.pdf p2）。G2.A.LS1 fail：MLT-9650 额定 5V，在 3V2_SYS 3.4V 下占 5V×0.6=3.0V 的 68%；datasheet p2 给 Operating Voltage 3–7V、Rated Voltage 5V，属电压范围器件非绝对最大额定，豁免并附原文。新增电容用于 G2.B.U1.VIN/U3.OUT/U7.VDDA（明细见 changes 第 8 项）"
+    },
+    {
+      "path": "nets",
+      "action": "modify",
+      "summary": "给新增去耦电容加成员：5V_IN +{C41.1, C42.1}；GND +{C37.2, C38.2, C39.2, C40.2, C41.2, C42.2}；3V3_ADC +{C37.1, C38.1, C39.1}；3V3_ADC_RAW +{C40.1}",
+      "why": "新增电容必须接入对应电源网与地网，才能被 G2.B 去耦/有效容值统计到并被 S4 网表覆盖"
+    },
+    {
+      "path": "parts[]",
+      "action": "add",
+      "summary": "新增 6 颗：C37/C38/C39/C40 = 100nF 50V 0603（LCSC C14663，同 C13 的 params/pins 完整带 datasheet 出处；C37-39 网 3V3_ADC/GND，sheet mcu→MCU 块；C40 网 3V3_ADC_RAW/GND，sheet power→LDOADC 块）；C41/C42 = 10µF 25V 0805（LCSC C15850，同 C1 的 params/pins；网 5V_IN/GND，sheet power→BUCK 块）",
+      "why": "G2.B.U1.VIN fail：5V_IN 有效容值 5.669µF < 10µF（C1 10µF @5.25V DC-Bias −50.3% → 4.97µF + C2/C11 100nF）；加 C41+C42 两颗 10µF（各约 4.76µF @5.25V）→ 总有效约 15.2µF ≥ 10µF。G2.B.U3.OUT fail：3V3_ADC_RAW 上 1 颗 < 2；加 C40 → 2 颗（C12+C40）。G2.B.U7.VDDA fail：3V3_ADC 上 1 颗 < 4；加 C37+C38+C39 → 4 颗（C13+C37+C38+C39）"
+    },
+    {
+      "path": "blocks.definitions / blocks.instances",
+      "action": "modify",
+      "summary": "MCU.parts +C37/C38/C39、MC1.slots +同；LDOADC.parts +C40、LAD1.slots +同；BUCK.parts +C41/C42、BK1.slots +同",
+      "why": "保持 13a 槽位覆盖与 13b 位号绑定一致（新增件必须有块归属与槽位）"
+    },
+    {
+      "path": "sheets",
+      "action": "modify",
+      "summary": "sheets[mcu].instances += [C37,C38,C39]；sheets[power].instances += [C40,C41,C42]",
+      "why": "A4/页绑定与多页原理图归属（MCU 去耦在 mcu 页、U3/U1 去耦在 power 页）"
+    },
+    {
+      "path": "pcb.placements",
+      "action": "add",
+      "summary": "新增 6 条摆件：C37(2760,950)、C38(2780,1030)、C39(2780,1110)、C40(1600,150)、C41(1630,240)、C42(1610,340)，rotation 0；以真实焊盘外沿+10mil 校验与现有 117 件无重叠、无出界",
+      "why": "S4 需要 123 件均有摆位；坐标按 data/libgeo 真实焊盘 bbox 在空位选取，避免 PLACEMENT_OVERLAP"
+    },
+    {
+      "path": "power_tree.rails.3V3_SYS.accuracy_model",
+      "action": "add",
+      "summary": "新增 divider 精度模型：{divider:{r_top:{tolerance_pct:1}, r_bottom:{tolerance_pct:1}, vref_pct:{value:1, source:{type:datasheet, file:data/datasheets/C524806.pdf, page:1, quote:\"0.8 V 1% Internal Voltage Reference\"}}}}",
+      "why": "G3.3V3_SYS undetermined：U1 TPS54360B 是 buck，缺基准/线性/负载/温漂参数；按 T1 同型号的 divider 模型（R4 10k/R5 3.24k 均 1%，Vref 0.8V ±1% datasheet p1）→ 最坏 3%、RSS 1.73% ≤ 5% pass"
+    },
+    {
+      "path": "power_tree.net_currents",
+      "action": "add",
+      "summary": "新增 {\"VBUS_RAW\": 1.8}",
+      "why": "G5.ipc.VBUS_RAW undetermined：VBUS_RAW 为功率网但缺负载电流数据（同 5V_IN 1.8A）；补后可算载流线宽（1.8A 1oz ΔT10 → 需 ≥26.6mil，v5 重布时会按该电流出线）"
+    }
+  ],
+  "invalidated": [
+    "S4 mg_build_project / mg_check_project（零件数 117→123、网变）",
+    "S5 mg_route_board / DRC（VBUS_RAW 按 1.8A 重布；新增 6 颗电容要布线）",
+    "S6 mg_gates（G1/G2/G3/G5 应转 pass；ec/新网压要复算）",
+    "S7 mg_selfprove（需重跑对比）"
+  ],
+  "preserved": [
+    "7 轨电源树拓扑与电压/负载、上电顺序/EN/压差不变",
+    "117 个已有位号的型号/参数/引脚不变",
+    "74 条网络名称与既有成员不变（仅加 C37–C42 的成员）",
+    "pcb.planes（GND→L2、3V3_SYS→L4）不变",
+    "pcb.rules（time_budget_ms=3600000、neckdown、6mil 间距/线宽、cell=2.5）不变",
+    "6 层 stackup、120×80mm 板框、19 个块定义/实例（仅加 6 颗电容槽位）不变",
+    "4 页原理图划分不变（仅增 6 颗电容到 power/mcu 页）"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-25T13:47:45.534Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

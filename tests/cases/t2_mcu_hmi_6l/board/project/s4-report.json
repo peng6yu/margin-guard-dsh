@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-23T14:27:01.677Z",
-  "spec_version": "v2",
-  "ok": false,
+  "checked_at": "2026-12-25T16:39:36.737Z",
+  "spec_version": "v6",
+  "ok": true,
   "checks": [
     {
       "id": "A1",
@@ -105,10 +105,10 @@
     {
       "id": "A3",
       "verdict": "pass",
-      "detail": "工程已用真编辑器打开（session d14c3ec8-f532-46e4-943d-2178d025d29a，headless）",
+      "detail": "工程已用真编辑器打开（session b524a622-caa8-4bc8-abc5-40745ad81d1b，headless）",
       "data": {
         "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/Board.eprj3",
-        "sessionId": "d14c3ec8-f532-46e4-943d-2178d025d29a",
+        "sessionId": "b524a622-caa8-4bc8-abc5-40745ad81d1b",
         "headless": true,
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/Board.eprj3"
       }
@@ -116,7 +116,7 @@
     {
       "id": "A4",
       "verdict": "pass",
-      "detail": "117 个位号全部放置、器件名一致，且工程内没有多余位号（4 个图页）",
+      "detail": "135 个位号全部放置、器件名一致，且工程内没有多余位号（4 个图页）",
       "data": {
         "specDesignators": [
           "J1",
@@ -235,7 +235,25 @@
           "R31",
           "R32",
           "R33",
-          "R34"
+          "R34",
+          "C37",
+          "C38",
+          "C39",
+          "C40",
+          "C41",
+          "C42",
+          "C43",
+          "C44",
+          "C45",
+          "C46",
+          "C47",
+          "C48",
+          "C49",
+          "C50",
+          "C51",
+          "C52",
+          "C53",
+          "C54"
         ],
         "pageCount": 4,
         "found": [
@@ -355,7 +373,25 @@
           "R31",
           "R32",
           "R33",
-          "R34"
+          "R34",
+          "C37",
+          "C38",
+          "C39",
+          "C40",
+          "C41",
+          "C42",
+          "C43",
+          "C44",
+          "C45",
+          "C46",
+          "C47",
+          "C48",
+          "C49",
+          "C50",
+          "C51",
+          "C52",
+          "C53",
+          "C54"
         ],
         "enumerated": true,
         "extra": []
@@ -364,71 +400,71 @@
     {
       "id": "A5",
       "verdict": "pass",
-      "detail": "网表与 spec.nets 一致：74 个网络 / 358 个引脚键，格式 jlc-json",
+      "detail": "网表与 spec.nets 一致：74 个网络 / 394 个引脚键，格式 jlc-json",
       "data": {
         "expectedNets": 74,
-        "expectedPins": 358,
-        "bytes": 248810,
+        "expectedPins": 394,
+        "bytes": 277395,
         "netlistType": "JLCEDA",
         "format": "jlc-json",
         "actualNets": 74,
-        "actualDesignators": 117
+        "actualDesignators": 135
       }
     },
     {
       "id": "A6",
       "verdict": "pass",
-      "detail": "BOM 与 spec.parts 一致：117 个位号，器件名一致",
+      "detail": "BOM 与 spec.parts 一致：135 个位号，器件名一致",
       "data": {
-        "specParts": 117,
+        "specParts": 135,
         "encoding": "utf8",
         "delimiter": "tab",
-        "rows": 117
+        "rows": 135
       }
     },
     {
       "id": "A7",
       "verdict": "pass",
-      "detail": "多图页预览已解包并验过 4 张 PNG：第一页 646304 字节",
+      "detail": "多图页预览已解包并验过 4 张 PNG：第一页 616373 字节",
       "data": {
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/preview/schematic.png",
         "writtenPath": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/preview/schematic.png",
-        "bytes": 1950268,
+        "bytes": 2054970,
         "pages": [
           {
             "index": 1,
-            "name": "SCH_Schematic1_1-hmi_2026-12-23.png",
-            "bytes": 646304,
+            "name": "SCH_Schematic1_1-hmi_2026-12-26.png",
+            "bytes": 616373,
             "file": "schematic.png"
           },
           {
             "index": 2,
-            "name": "SCH_Schematic1_2-io_2026-12-23.png",
-            "bytes": 262955,
+            "name": "SCH_Schematic1_2-io_2026-12-26.png",
+            "bytes": 240040,
             "file": "preview-2.png"
           },
           {
             "index": 3,
-            "name": "SCH_Schematic1_3-mcu_2026-12-23.png",
-            "bytes": 732437,
+            "name": "SCH_Schematic1_3-mcu_2026-12-26.png",
+            "bytes": 791352,
             "file": "preview-3.png"
           },
           {
             "index": 4,
-            "name": "SCH_Schematic1_4-power_2026-12-23.png",
-            "bytes": 307964,
+            "name": "SCH_Schematic1_4-power_2026-12-26.png",
+            "bytes": 406597,
             "file": "preview-4.png"
           }
         ],
-        "zipBytes": 1950268
+        "zipBytes": 2054970
       }
     },
     {
       "id": "A8",
       "verdict": "pass",
-      "detail": "三方脚号一致：117 个位号、387 个符号脚、389 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "detail": "三方脚号一致：135 个位号、423 个符号脚、425 个焊盘；符号脚号全部可见，无机械脚以外的错配",
       "data": {
-        "specParts": 117,
+        "specParts": 135,
         "files": [
           "sch/Schematic1/hmi.esch2",
           "sch/Schematic1/io.esch2",
@@ -436,12 +472,12 @@
           "sch/Schematic1/power.esch2"
         ],
         "counts": {
-          "symbols": 117,
-          "footprints": 117,
+          "symbols": 135,
+          "footprints": 135,
           "pages": 4
         },
-        "pinsChecked": 387,
-        "padsChecked": 389,
+        "pinsChecked": 423,
+        "padsChecked": 425,
         "missing": [],
         "symbolFootprintMismatch": [],
         "specMismatch": [],
@@ -452,10 +488,10 @@
     {
       "id": "A9",
       "verdict": "pass",
-      "detail": "几何质量通过：117 个符号无 40×40 占位；117 个封装无 60×30 占位且多脚封装非单行；原理图 117 个元件重叠 0、压线 0",
+      "detail": "几何质量通过：135 个符号无 40×40 占位；135 个封装无 60×30 占位且多脚封装非单行；原理图 135 个元件重叠 0、压线 0",
       "data": {
-        "symbols": 117,
-        "footprints": 117,
+        "symbols": 135,
+        "footprints": 135,
         "placeholderSymbols": [],
         "placeholderFootprints": [],
         "singleRowFootprints": [],
@@ -469,7 +505,7 @@
           }
         ],
         "schematic": {
-          "placed": 117,
+          "placed": 135,
           "overlaps": 0,
           "crossings": 0,
           "overlapPairs": [],
@@ -479,93 +515,47 @@
     },
     {
       "id": "A10",
-      "verdict": "fail",
-      "detail": "可读性门禁未过：页「P1 电源与保护（Type-C 输入 / buck / 7 轨 LDO / 测试点）」有 32 处网络标签压字/压元件：GND×U1.Designator、3V3_SYS×C8.Designator、GND×C8.Name、GND×C8.Value、2V5_REF×C9.Designator、GND×C9.Name；页「P2 主控（STM32F103RCT6 / 晶振 / 复位 / 去耦 / SWD）」有 12 处网络标签压字/压元件：SPI1_SCK×U7.Name、SPI1_SCK×U7.Value、SPI1_MOSI×U7.Name、SPI1_MOSI×U7.Value、KEY5×U7.Name、KEY5×U7.Value；页「P3 外设与总线（EEPROM / SPI Flash / USB FS / CAN / RS-485 / TFT 排座）」有 9 处网络标签压字/压元件：CANH×J3.Value、CANL×J3.Value、GND×J3.Value、RS485_A×J4.Value、RS485_B×J4.Value、GND×J4.Value；页「P4 人机接口（6 按键 / 6 LED / 有源蜂鸣器）」有 3 处网络标签压字/压元件：GND×Q2.Name、GND×Q2.Value、BUZZ_N×Q2.Designator",
+      "verdict": "pass",
+      "detail": "功能分区可读性通过：4 页、135 个元件全部落在 20 个分区框内，标题/网络标签齐全且无重叠压字",
       "data": {
         "pages": [
           {
             "name": "power",
             "title": "P1 电源与保护（Type-C 输入 / buck / 7 轨 LDO / 测试点）",
-            "components": 48,
+            "components": 62,
             "frames": 9,
             "texts": 10,
-            "netLabels": 120,
+            "netLabels": 148,
             "expectedNets": 21,
             "inside": 1,
             "outside": [],
             "textOverlaps": 0,
             "textHits": [],
-            "attrTexts": 144,
+            "attrTexts": 186,
             "textOnBody": [],
             "textPairOn": [],
             "labelPairOn": [],
-            "labelOnBody": [
-              "GND×U1.Designator",
-              "3V3_SYS×C8.Designator",
-              "GND×C8.Name",
-              "GND×C8.Value",
-              "2V5_REF×C9.Designator",
-              "GND×C9.Name",
-              "GND×C9.Value",
-              "GND×U3.Designator",
-              "5V_IN×C11.Designator",
-              "GND×C11.Name",
-              "GND×C11.Value",
-              "3V3_ADC_RAW×C12.Designator",
-              "GND×C12.Name",
-              "GND×C12.Value",
-              "3V3_SYS×C14.Designator",
-              "GND×C14.Name",
-              "GND×C14.Value",
-              "1V8_DIG×C15.Designator",
-              "GND×C15.Name",
-              "GND×C15.Value",
-              "1V8_DIG×C17.Designator",
-              "GND×C17.Name",
-              "GND×C17.Value",
-              "1V2_CORE×C18.Designator",
-              "GND×C18.Name",
-              "GND×C18.Value",
-              "3V3_SYS×C20.Designator",
-              "GND×C20.Name",
-              "GND×C20.Value",
-              "1V0_PLL×C21.Designator",
-              "GND×C21.Name",
-              "GND×C21.Value"
-            ],
-            "wireMil": 3600
+            "labelOnBody": [],
+            "wireMil": 4440
           },
           {
             "name": "mcu",
             "title": "P2 主控（STM32F103RCT6 / 晶振 / 复位 / 去耦 / SWD）",
-            "components": 13,
+            "components": 17,
             "frames": 2,
             "texts": 3,
-            "netLabels": 75,
+            "netLabels": 83,
             "expectedNets": 41,
             "inside": 1,
             "outside": [],
             "textOverlaps": 0,
             "textHits": [],
-            "attrTexts": 39,
+            "attrTexts": 51,
             "textOnBody": [],
             "textPairOn": [],
             "labelPairOn": [],
-            "labelOnBody": [
-              "SPI1_SCK×U7.Name",
-              "SPI1_SCK×U7.Value",
-              "SPI1_MOSI×U7.Name",
-              "SPI1_MOSI×U7.Value",
-              "KEY5×U7.Name",
-              "KEY5×U7.Value",
-              "KEY6×U7.Name",
-              "KEY6×U7.Value",
-              "TFT_BL×U7.Name",
-              "TFT_BL×U7.Value",
-              "BUZZ_CTRL×U7.Name",
-              "BUZZ_CTRL×U7.Value"
-            ],
-            "wireMil": 2250
+            "labelOnBody": [],
+            "wireMil": 2490
           },
           {
             "name": "io",
@@ -583,17 +573,7 @@
             "textOnBody": [],
             "textPairOn": [],
             "labelPairOn": [],
-            "labelOnBody": [
-              "CANH×J3.Value",
-              "CANL×J3.Value",
-              "GND×J3.Value",
-              "RS485_A×J4.Value",
-              "RS485_B×J4.Value",
-              "GND×J4.Value",
-              "GND×Q1.Name",
-              "GND×Q1.Value",
-              "TFT_LED_K×Q1.Designator"
-            ],
+            "labelOnBody": [],
             "wireMil": 2760
           },
           {
@@ -612,25 +592,21 @@
             "textOnBody": [],
             "textPairOn": [],
             "labelPairOn": [],
-            "labelOnBody": [
-              "GND×Q2.Name",
-              "GND×Q2.Value",
-              "BUZZ_N×Q2.Designator"
-            ],
+            "labelOnBody": [],
             "wireMil": 2130
           }
         ],
         "totals": {
           "frames": 20,
-          "components": 117,
+          "components": 135,
           "pages": 4
         }
       }
     }
   ],
   "summary": {
-    "pass": 9,
-    "fail": 1,
+    "pass": 10,
+    "fail": 0,
     "skipped": 0,
     "undetermined": 0
   }

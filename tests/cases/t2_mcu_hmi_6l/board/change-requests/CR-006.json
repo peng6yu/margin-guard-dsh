@@ -1,0 +1,74 @@
+{
+  "id": "CR-006",
+  "at": "2026-12-25T16:01:54.902Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v5",
+    "hash": "sha256:70dccc3d32fca10d"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "验收发现 T2 判据 D9 不达标：每块板要求「布线边 ≥150」（口径 = S5 报告 plan.stats.edges，非平面网的 MST 边数），v5 的 plan.stats.edges = 139（72 个多焊盘网；GND/3V3_SYS 为平面网，贡献 0 边），差 11 条。需在非平面电源轨上增加 12 颗真实去耦/储能电容（每颗跨 轨↔GND，轨网 +1 焊盘 = +1 条边），把 edges 从 139 提到 151（≥150，目标 151–153），同时保持 G1–G6 全 pass、BOM ≤500 CNY、位号 ≥100、库外件 ≥10、板框/页数/网数/电源树不变。"
+  },
+  "scope": [
+    "parts",
+    "nets",
+    "blocks.definitions",
+    "blocks.instances",
+    "sheets",
+    "pcb.placements"
+  ],
+  "changes": [
+    {
+      "action": "add",
+      "path": "parts[]",
+      "summary": "新增 12 颗去耦/储能电容（均用库内件 C15850 / C14663，params/pins 与现 C1/C13 一致）：C43 10µF/25V 0805（5V_IN，BUCK）；C44 10µF/25V 0805（5V_IN，LDOADC）；C45 100nF/50V 0603（5V_IN，BUCK）；C46 100nF/50V 0603（5V_IN，BUCK）；C47 100nF 0603（1V8_DIG，LDO18）；C48 100nF 0603（1V8_DIG，LDO12）；C49 100nF 0603（3V3_ADC，MCU，sheet mcu）；C50 100nF 0603（3V3_ADC，LDOADC）；C51 10µF/25V 0805（VBUS_RAW，INPUT）；C52 100nF 0603（VBUS_RAW，INPUT）；C53 100nF 0603（2V5_REF，LDO25）；C54 100nF 0603（1V2_CORE，LDO12）",
+      "why": "D9 硬指标 plan.stats.edges ≥150；v5 为 139（72 个多焊盘网，GND/3V3_SYS 为平面网贡献 0 边）。非平面电源轨每加 1 个焊盘即多 1 条 MST 边：5V_IN +4、VBUS_RAW +2、1V8_DIG +2、3V3_ADC +2、2V5_REF +1、1V2_CORE +1 = +12 → 139+12=151（≥150，在 151–153 目标内）；GND 侧焊盘属平面网不增边。均为真实去耦/储能电容（非空焊盘）"
+    },
+    {
+      "action": "modify",
+      "path": "nets",
+      "summary": "加成员：5V_IN +{C43.1,C44.1,C45.1,C46.1}；VBUS_RAW +{C51.1,C52.1}；1V8_DIG +{C47.1,C48.1}；3V3_ADC +{C49.1,C50.1}；2V5_REF +{C53.1}；1V2_CORE +{C54.1}；GND +{C43.2..C54.2 共 12 脚}；网络名/现有成员不变（仍 72 网）",
+      "why": "电容必须接入对应非平面电源轨与 GND 平面；同时使 plan.stats.edges 从 139 增至 151"
+    },
+    {
+      "action": "modify",
+      "path": "blocks.definitions / blocks.instances",
+      "summary": "块归属与槽位：INPUT.parts+{C51,C52}/IN1.slots+同；BUCK.parts+{C43,C45,C46}/BK1.slots+同；LDOADC.parts+{C44,C50}/LAD1.slots+同；LDO18.parts+{C47}/L181.slots+同；LDO12.parts+{C48,C54}/L121.slots+同；LDO25.parts+{C53}/L251.slots+同；MCU.parts+{C49}/MC1.slots+同",
+      "why": "保持 13a 槽位覆盖 / 13b 位号绑定一致，并让 G2.B 去耦计数按块阈值仍可核算（只增不减）"
+    },
+    {
+      "action": "modify",
+      "path": "sheets",
+      "summary": "sheets[power].instances += [C43,C44,C45,C46,C47,C48,C50,C51,C52,C53,C54]（11 颗，power 51→62）；sheets[mcu].instances += [C49]（mcu 16→17）",
+      "why": "A4/多页归属：除 C49 靠近 U7 VDDA 放 mcu 页外，其余电源区电容均归 power 页（与 C37–C42 的页划分一致）"
+    },
+    {
+      "action": "add",
+      "path": "pcb.placements",
+      "summary": "新增 12 条摆件（rotation 0）：C43(1695,440) C44(1635,625) C45(1730,135) C46(1335,760) C47(1380,1280) C48(1550,1285) C49(2045,1500) C50(730,1220) C51(820,480) C52(910,665) C53(1335,635) C54(1645,1175)",
+      "why": "各电容就近对应轨/引脚：C43/C45/C46 近 U1/C2/C41/C42，C44 近 U3，C47 近 C15/C16（1V8_DIG），C48/C54 近 U5，C49 近 U7 VDDA，C50 近 C13（3V3_ADC），C51/C52 近 F1/J1 输入，C53 近 U2；已按真实焊盘 bbox+10mil、件间留≥60mil 校验：与现有 123 件 0 重叠、无出界（max x=2045+43+40=2128，max y=1500+18+40=1558，均在 4724×3150 内）"
+    }
+  ],
+  "invalidated": [
+    "S4 mg_build_project / mg_check_project（123→135 件，370→382 个网络标签）",
+    "S5 mg_route_board / DRC（非平面轨新增 12 个焊盘：edges 139→151；需重布并复核 DRC 0）",
+    "S6 mg_gates（G5.unrouted/edges、G2.B 去耦、G4 BOM 需按 v6 重算；预期 G1–G6 仍 pass）",
+    "S7 mg_selfprove（beforeDir 保持 .selfprove-before 不变，重跑对比）"
+  ],
+  "preserved": [
+    "v5 锁定内容全部保留（不修改已锁 v5）",
+    "现有 123 件型号/参数/引脚不变；新增 12 颗均为库内件（C15850/C14663），D2 位号 123→135 ≥100、D7 库外件 ≥10 不变",
+    "电源树 7 轨拓扑/电压/负载 iout_max/上电顺序不变（D3 轨数 7≥6、级联 6、D4 链深 4、D5 最大载流 1.8A 不变）",
+    "74 条网名与现有成员不变；4 页原理图、19 个块定义/实例（仅加电容）、6 层 stackup、120×80mm 板框、pcb.planes（GND→L2、3V3_SYS→L4）、pcb.rules（3600s/neckdown/6mil/cell 2.5）不变",
+    "预期：G2.A 新容工作压≤5.25V、额定 25/50V（≤60%）；G2.B 去耦颗数/有效容值只增不减；G4 BOM ≈99.59→≈100.38 CNY（+≈0.79，含 4×C15850@0.1349 + 8×C14663@0.0311）≤500；C14663 用量 23→31 ≤ stock 40"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-25T16:03:49.227Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

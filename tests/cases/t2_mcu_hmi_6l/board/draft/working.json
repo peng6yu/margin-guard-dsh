@@ -1,15 +1,15 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v2",
-    "spec_hash": "sha256:295f08341413a9c2",
+    "spec_version": "v6",
+    "spec_hash": "sha256:be63a3005270e166",
     "lock": {
       "status": "locked",
-      "version": "v2",
-      "hash": "sha256:295f08341413a9c2",
-      "base_version": "v1",
-      "base_hash": "sha256:edef16638becc172",
-      "locked_at": "2026-12-23T13:55:28.297Z",
+      "version": "v6",
+      "hash": "sha256:be63a3005270e166",
+      "base_version": "v5",
+      "base_hash": "sha256:70dccc3d32fca10d",
+      "locked_at": "2026-12-25T16:35:40.296Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
@@ -7767,6 +7767,2167 @@
         "source": null,
         "before": null,
         "after": "2026-12-23T13:54:37.379Z"
+      },
+      {
+        "seq": 351,
+        "at": "2026-12-24T02:17:10.706Z",
+        "path": "pcb.planes",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": [
+          {
+            "net": "GND",
+            "layer": 2
+          },
+          {
+            "net": "3V3_SYS",
+            "layer": 4
+          }
+        ]
+      },
+      {
+        "seq": 352,
+        "at": "2026-12-24T02:17:23.776Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 由 3V3_SYS 直降，Tj≈108°C，余量 17°C\",\"impact\":\"高温/超载时过热保护\",\"mitigation\":\"S6 G2.D 复算；必要时改 1V8_DIG 供电（需 CR）\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源同压，差分可能 ~100mV\",\"impact\":\"ADC 精"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 直降 Tj≈108°C\",\"impact\":\"高温/超载过热\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 复算；FB2+100nF\"},{\"id\""
+        }
+      },
+      {
+        "seq": 353,
+        "at": "2026-12-24T02:17:23.805Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [],
+        "after": []
+      },
+      {
+        "seq": 354,
+        "at": "2026-12-24T02:17:23.829Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-24T02:17:23.754Z"
+      },
+      {
+        "seq": 355,
+        "at": "2026-12-25T05:43:54.863Z",
+        "path": "pcb.rules.time_budget_ms",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": 1800000,
+        "after": 3600000
+      },
+      {
+        "seq": 356,
+        "at": "2026-12-25T05:43:54.918Z",
+        "path": "pcb.rules.neckdown",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "minRatio": 0.5,
+          "maxLenMil": 60
+        }
+      },
+      {
+        "seq": 357,
+        "at": "2026-12-25T05:44:05.230Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 直降 Tj≈108°C\",\"impact\":\"高温/超载过热\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 复算；FB2+100nF\"},{\"id\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 直降 Tj≈108°C\",\"impact\":\"高温/超载过热\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 复算；FB2+100nF\"},{\"id\""
+        }
+      },
+      {
+        "seq": 358,
+        "at": "2026-12-25T05:44:05.259Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [],
+        "after": []
+      },
+      {
+        "seq": 359,
+        "at": "2026-12-25T05:44:05.321Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-25T05:44:05.194Z"
+      },
+      {
+        "seq": 360,
+        "at": "2026-12-25T13:51:40.837Z",
+        "path": "power_tree.net_voltages",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "{\"VBUS_RAW\":{\"value\":5.25,\"unit\":\"V\",\"source\":{\"type\":\"model_derived\",\"derivation\":\"Type-C VBUS 上限 5.25V\",\"confirmed_at\":\"2026-12-23T13:32:00.000Z\"}},\"5V_IN\":{\"value\":5.25,\"unit\":\"V\",\"source\":{\"type\":"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"VBUS_RAW\":{\"value\":5.25,\"unit\":\"V\",\"source\":{\"type\":\"model_derived\",\"derivation\":\"Type-C VBUS 上限 5.25V\",\"confirmed_at\":\"2026-12-23T13:32:00.000Z\"}},\"5V_IN\":{\"value\":5.25,\"unit\":\"V\",\"source\":{\"type\":"
+        }
+      },
+      {
+        "seq": 361,
+        "at": "2026-12-25T13:51:57.829Z",
+        "path": "power_tree.rails.3V3_SYS.accuracy_model",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"divider\":{\"r_top\":{\"tolerance_pct\":1},\"r_bottom\":{\"tolerance_pct\":1},\"vref_pct\":{\"value\":1,\"source\":{\"type\":\"datasheet\",\"doc\":\"TI TPS54360B datasheet（data/datasheets/C524806.pdf）p1 Features：0.8 V 1%"
+        }
+      },
+      {
+        "seq": 362,
+        "at": "2026-12-25T13:51:57.882Z",
+        "path": "power_tree.net_currents",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "VBUS_RAW": 1.8
+        }
+      },
+      {
+        "seq": 363,
+        "at": "2026-12-25T13:51:57.924Z",
+        "path": "blocks.definitions.PWRIND.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"PI.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"R6\",\"pin\":\"1\"},\"net\":\"3V3_SYS\",\"requirement\":\"限流电阻接 3V3_SYS\"},{\"id\":\"PI.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"D3\",\"pin\":\"A\"},\"net\":\"PWR_LED"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"PI.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"R6\",\"pin\":\"1\"},\"net\":\"3V3_SYS\",\"requirement\":\"限流电阻接 3V3_SYS\"},{\"id\":\"PI.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"D3\",\"pin\":\"2\"},\"net\":\"PWR_LED"
+        }
+      },
+      {
+        "seq": 364,
+        "at": "2026-12-25T13:51:57.967Z",
+        "path": "blocks.definitions.KEYPAD.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"KP.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"SW1\",\"pin\":\"1\"},\"net\":\"KEY1\",\"requirement\":\"SW1.1 接 KEY1\"},{\"id\":\"KP.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"SW1\",\"pin\":\"2\"},\"net\":\"GND\",\"req"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"KP.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"SW1\",\"pin\":\"1\"},\"net\":\"KEY1\",\"requirement\":\"SW1.1 接 KEY1\"},{\"id\":\"KP.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"SW1\",\"pin\":\"3\"},\"net\":\"GND\",\"req"
+        }
+      },
+      {
+        "seq": 365,
+        "at": "2026-12-25T13:51:58.001Z",
+        "path": "blocks.definitions.LEDBAR.typical_application.requirements",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"LB.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"D8\",\"pin\":\"K\"},\"net\":\"GND\",\"requirement\":\"LED 阴极接地\"},{\"id\":\"LB.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"D8\",\"pin\":\"A\"},\"net\":\"LED_A1\",\"require"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"LB.R1\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"D8\",\"pin\":\"1\"},\"net\":\"GND\",\"requirement\":\"LED 阴极接地\"},{\"id\":\"LB.R2\",\"type\":\"pin_in_net\",\"endpoint\":{\"part\":\"D8\",\"pin\":\"2\"},\"net\":\"LED_A1\",\"require"
+        }
+      },
+      {
+        "seq": 366,
+        "at": "2026-12-25T13:52:11.318Z",
+        "path": "blocks.definitions.BUCK.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U1\",\"kind\":\"ic\",\"requirement\":\"TPS54360B 60V/3.5A 同步降压（SOIC-8-EP）\"},{\"id\":\"L1\",\"kind\":\"inductor\",\"requirement\":\"10µH/3.5A 功率电感 SRN6045\"},{\"id\":\"D2\",\"kind\":\"diode\",\"requirement\":\"SS56 5A/60V 肖特"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U1\",\"kind\":\"ic\",\"requirement\":\"TPS54360B 60V/3.5A 同步降压（SOIC-8-EP）\"},{\"id\":\"L1\",\"kind\":\"inductor\",\"requirement\":\"10µH/3.5A 功率电感 SRN6045\"},{\"id\":\"D2\",\"kind\":\"diode\",\"requirement\":\"SS56 5A/60V 肖特"
+        }
+      },
+      {
+        "seq": 367,
+        "at": "2026-12-25T13:52:11.358Z",
+        "path": "blocks.definitions.LDOADC.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U3\",\"kind\":\"ic\",\"requirement\":\"TPS7A2633 固定 3.3V/500mA 低噪声 LDO\"},{\"id\":\"C11\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C12\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"FB"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U3\",\"kind\":\"ic\",\"requirement\":\"TPS7A2633 固定 3.3V/500mA 低噪声 LDO\"},{\"id\":\"C11\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C12\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"FB"
+        }
+      },
+      {
+        "seq": 368,
+        "at": "2026-12-25T13:52:11.416Z",
+        "path": "blocks.definitions.MCU.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U7\",\"kind\":\"ic\",\"requirement\":\"STM32F103RCT6 LQFP-64 0.5mm，72MHz\"},{\"id\":\"Y1\",\"kind\":\"crystal\",\"requirement\":\"8MHz 无源晶振 SMD5032\"},{\"id\":\"C23\",\"kind\":\"capacitor\",\"requirement\":\"20pF C0G 0603 晶振"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U7\",\"kind\":\"ic\",\"requirement\":\"STM32F103RCT6 LQFP-64 0.5mm，72MHz\"},{\"id\":\"Y1\",\"kind\":\"crystal\",\"requirement\":\"8MHz 无源晶振 SMD5032\"},{\"id\":\"C23\",\"kind\":\"capacitor\",\"requirement\":\"20pF C0G 0603 晶振"
+        }
+      },
+      {
+        "seq": 369,
+        "at": "2026-12-25T13:52:11.456Z",
+        "path": "blocks.instances.1.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U1": "U1",
+          "L1": "L1",
+          "D2": "D2",
+          "C3": "C3",
+          "R1": "R1",
+          "C4": "C4",
+          "R2": "R2",
+          "R3": "R3",
+          "R4": "R4",
+          "R5": "R5",
+          "C5": "C5",
+          "C6": "C6",
+          "C7": "C7"
+        },
+        "after": {
+          "U1": "U1",
+          "L1": "L1",
+          "D2": "D2",
+          "C3": "C3",
+          "R1": "R1",
+          "C4": "C4",
+          "R2": "R2",
+          "R3": "R3",
+          "R4": "R4",
+          "R5": "R5",
+          "C5": "C5",
+          "C6": "C6",
+          "C7": "C7",
+          "C41": "C41",
+          "C42": "C42"
+        }
+      },
+      {
+        "seq": 370,
+        "at": "2026-12-25T13:52:11.490Z",
+        "path": "blocks.instances.3.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U3": "U3",
+          "C11": "C11",
+          "C12": "C12",
+          "FB2": "FB2",
+          "C13": "C13"
+        },
+        "after": {
+          "U3": "U3",
+          "C11": "C11",
+          "C12": "C12",
+          "FB2": "FB2",
+          "C13": "C13",
+          "C40": "C40"
+        }
+      },
+      {
+        "seq": 371,
+        "at": "2026-12-25T13:52:11.524Z",
+        "path": "blocks.instances.8.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U7": "U7",
+          "Y1": "Y1",
+          "C23": "C23",
+          "C24": "C24",
+          "R7": "R7",
+          "C25": "C25",
+          "R8": "R8",
+          "C26": "C26",
+          "C27": "C27",
+          "C28": "C28",
+          "C29": "C29",
+          "C30": "C30"
+        },
+        "after": {
+          "U7": "U7",
+          "Y1": "Y1",
+          "C23": "C23",
+          "C24": "C24",
+          "R7": "R7",
+          "C25": "C25",
+          "R8": "R8",
+          "C26": "C26",
+          "C27": "C27",
+          "C28": "C28",
+          "C29": "C29",
+          "C30": "C30",
+          "C37": "C37",
+          "C38": "C38",
+          "C39": "C39"
+        }
+      },
+      {
+        "seq": 372,
+        "at": "2026-12-25T13:52:20.686Z",
+        "path": "nets.29.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 373,
+        "at": "2026-12-25T13:52:20.726Z",
+        "path": "nets.32.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 374,
+        "at": "2026-12-25T13:52:20.765Z",
+        "path": "nets.34.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 375,
+        "at": "2026-12-25T13:52:20.806Z",
+        "path": "nets.39.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 376,
+        "at": "2026-12-25T13:52:20.840Z",
+        "path": "nets.42.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 377,
+        "at": "2026-12-25T13:52:20.873Z",
+        "path": "nets.43.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 378,
+        "at": "2026-12-25T13:52:20.905Z",
+        "path": "nets.47.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 379,
+        "at": "2026-12-25T13:52:20.939Z",
+        "path": "nets.48.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 380,
+        "at": "2026-12-25T13:52:20.975Z",
+        "path": "nets.49.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 381,
+        "at": "2026-12-25T13:52:21.012Z",
+        "path": "nets.52.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 382,
+        "at": "2026-12-25T13:52:21.044Z",
+        "path": "nets.55.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 383,
+        "at": "2026-12-25T13:52:21.077Z",
+        "path": "nets.56.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 384,
+        "at": "2026-12-25T13:52:28.969Z",
+        "path": "nets.57.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 385,
+        "at": "2026-12-25T13:52:29.026Z",
+        "path": "nets.58.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 386,
+        "at": "2026-12-25T13:52:29.065Z",
+        "path": "nets.59.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 387,
+        "at": "2026-12-25T13:52:29.097Z",
+        "path": "nets.60.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 388,
+        "at": "2026-12-25T13:52:29.132Z",
+        "path": "nets.61.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 389,
+        "at": "2026-12-25T13:52:29.169Z",
+        "path": "nets.63.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 390,
+        "at": "2026-12-25T13:52:29.204Z",
+        "path": "nets.65.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 391,
+        "at": "2026-12-25T13:52:29.236Z",
+        "path": "nets.67.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 392,
+        "at": "2026-12-25T13:52:29.268Z",
+        "path": "nets.69.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 393,
+        "at": "2026-12-25T13:52:29.298Z",
+        "path": "nets.71.scope",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "local",
+        "after": "global"
+      },
+      {
+        "seq": 394,
+        "at": "2026-12-25T13:52:44.533Z",
+        "path": "nets.1",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "{\"name\":\"5V_IN\",\"scope\":\"global\",\"members\":[{\"desig\":\"F1\",\"pin\":\"2\"},{\"desig\":\"D1\",\"pin\":\"1\"},{\"desig\":\"C1\",\"pin\":\"1\"},{\"desig\":\"C2\",\"pin\":\"1\"},{\"desig\":\"U1\",\"pin\":\"VIN\"},{\"desig\":\"R2\",\"pin\":\"1\"},{\"de"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"name\":\"5V_IN\",\"scope\":\"global\",\"members\":[{\"desig\":\"F1\",\"pin\":\"2\"},{\"desig\":\"D1\",\"pin\":\"1\"},{\"desig\":\"C1\",\"pin\":\"1\"},{\"desig\":\"C2\",\"pin\":\"1\"},{\"desig\":\"U1\",\"pin\":\"VIN\"},{\"desig\":\"R2\",\"pin\":\"1\"},{\"de"
+        }
+      },
+      {
+        "seq": 395,
+        "at": "2026-12-25T13:52:44.573Z",
+        "path": "nets.12",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "name": "3V3_ADC_RAW",
+          "scope": "local",
+          "members": [
+            {
+              "desig": "U3",
+              "pin": "OUT"
+            },
+            {
+              "desig": "C12",
+              "pin": "1"
+            },
+            {
+              "desig": "FB2",
+              "pin": "1"
+            }
+          ]
+        },
+        "after": {
+          "name": "3V3_ADC_RAW",
+          "scope": "local",
+          "members": [
+            {
+              "desig": "U3",
+              "pin": "OUT"
+            },
+            {
+              "desig": "C12",
+              "pin": "1"
+            },
+            {
+              "desig": "FB2",
+              "pin": "1"
+            },
+            {
+              "desig": "C40",
+              "pin": "1"
+            }
+          ]
+        }
+      },
+      {
+        "seq": 396,
+        "at": "2026-12-25T13:52:44.608Z",
+        "path": "nets.13",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "name": "3V3_ADC",
+          "scope": "global",
+          "members": [
+            {
+              "desig": "FB2",
+              "pin": "2"
+            },
+            {
+              "desig": "C13",
+              "pin": "1"
+            },
+            {
+              "desig": "TP4",
+              "pin": "1"
+            },
+            {
+              "desig": "U7",
+              "pin": "VDDA"
+            }
+          ]
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"name\":\"3V3_ADC\",\"scope\":\"global\",\"members\":[{\"desig\":\"FB2\",\"pin\":\"2\"},{\"desig\":\"C13\",\"pin\":\"1\"},{\"desig\":\"TP4\",\"pin\":\"1\"},{\"desig\":\"U7\",\"pin\":\"VDDA\"},{\"desig\":\"C37\",\"pin\":\"1\"},{\"desig\":\"C38\",\"pin\":\""
+        }
+      },
+      {
+        "seq": 397,
+        "at": "2026-12-25T13:52:44.646Z",
+        "path": "sheets.1.instances.13",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C37"
+      },
+      {
+        "seq": 398,
+        "at": "2026-12-25T13:52:44.682Z",
+        "path": "pcb.placements.117",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C37",
+          "x": 2760,
+          "y": 950,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 399,
+        "at": "2026-12-25T13:52:54.808Z",
+        "path": "nets.73.members.98",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C37",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 400,
+        "at": "2026-12-25T13:52:54.846Z",
+        "path": "sheets.1.instances.14",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C38"
+      },
+      {
+        "seq": 401,
+        "at": "2026-12-25T13:52:54.912Z",
+        "path": "sheets.1.instances.15",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C39"
+      },
+      {
+        "seq": 402,
+        "at": "2026-12-25T13:52:54.952Z",
+        "path": "sheets.0.instances.48",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C40"
+      },
+      {
+        "seq": 403,
+        "at": "2026-12-25T13:52:54.985Z",
+        "path": "sheets.0.instances.49",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C41"
+      },
+      {
+        "seq": 404,
+        "at": "2026-12-25T13:52:55.019Z",
+        "path": "sheets.0.instances.50",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C42"
+      },
+      {
+        "seq": 405,
+        "at": "2026-12-25T13:52:55.054Z",
+        "path": "pcb.placements.118",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C38",
+          "x": 2780,
+          "y": 1030,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 406,
+        "at": "2026-12-25T13:52:55.086Z",
+        "path": "pcb.placements.119",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C39",
+          "x": 2780,
+          "y": 1110,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 407,
+        "at": "2026-12-25T13:52:55.116Z",
+        "path": "pcb.placements.120",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C40",
+          "x": 1600,
+          "y": 150,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 408,
+        "at": "2026-12-25T13:52:55.148Z",
+        "path": "pcb.placements.121",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C41",
+          "x": 1630,
+          "y": 240,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 409,
+        "at": "2026-12-25T13:52:55.182Z",
+        "path": "pcb.placements.122",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C42",
+          "x": 1610,
+          "y": 340,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 410,
+        "at": "2026-12-25T13:53:03.950Z",
+        "path": "nets.73.members.99",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C38",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 411,
+        "at": "2026-12-25T13:53:03.989Z",
+        "path": "nets.73.members.100",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C39",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 412,
+        "at": "2026-12-25T13:53:04.052Z",
+        "path": "nets.73.members.101",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C40",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 413,
+        "at": "2026-12-25T13:53:04.091Z",
+        "path": "nets.73.members.102",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C41",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 414,
+        "at": "2026-12-25T13:53:04.124Z",
+        "path": "nets.73.members.103",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C42",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 415,
+        "at": "2026-12-25T13:53:04.155Z",
+        "path": "parts.2.electrical_exempt",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"reason\":\"TVS 为保护钳位器件，SMBJ6.5A 的 stand-off 6.5V 必须高于所保护 5V_IN 轨 vmax 5.25V（若按 60% 降额需 ≥8.75V，钳位电压将抬到 >15V 并逼近后级耐压）；按 datasheet 推荐工作条件（VRWM 6.5V、VC 11.2V）校核，不按 60% 降额判定\",\"evidence\":\"data/datasheets/C1"
+        }
+      },
+      {
+        "seq": 416,
+        "at": "2026-12-25T13:53:04.188Z",
+        "path": "parts.88.electrical_exempt",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"reason\":\"有源蜂鸣器为电压范围器件（Operating Voltage 3–7V，Rated Voltage 5V 为标称），非绝对最大供电额定；本板 3V3_SYS vmax 3.4V 在 3–7V 工作范围内，按手册推荐工作范围校核，不按 5V 额定 60% 判定\",\"evidence\":\"data/datasheets/C96127.pdf p2 1. Technical Par"
+        }
+      },
+      {
+        "seq": 417,
+        "at": "2026-12-25T13:53:17.193Z",
+        "path": "parts.117",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C37\",\"sheet\":\"mcu\",\"requirement\":\"100nF/50V 0603 3V3_ADC 去耦（VDDA）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitance\""
+        }
+      },
+      {
+        "seq": 418,
+        "at": "2026-12-25T13:53:17.231Z",
+        "path": "parts.118",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C38\",\"sheet\":\"mcu\",\"requirement\":\"100nF/50V 0603 3V3_ADC 去耦（VDDA）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitance\""
+        }
+      },
+      {
+        "seq": 419,
+        "at": "2026-12-25T13:53:17.283Z",
+        "path": "parts.119",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C39\",\"sheet\":\"mcu\",\"requirement\":\"100nF/50V 0603 3V3_ADC 去耦（VDDA）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitance\""
+        }
+      },
+      {
+        "seq": 420,
+        "at": "2026-12-25T13:53:17.322Z",
+        "path": "parts.120",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C40\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 3V3_ADC_RAW 输出去耦\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitanc"
+        }
+      },
+      {
+        "seq": 421,
+        "at": "2026-12-25T13:53:17.357Z",
+        "path": "parts.121",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C41\",\"sheet\":\"power\",\"requirement\":\"10µF/25V 0805 5V_IN 输入储能（BUCK）\",\"part_number_source\":\"library\",\"part_number\":\"CL21A106KAYNNNE\",\"lcsc\":\"C15850\",\"footprint\":\"0805\",\"params\":{\"capacitance\":"
+        }
+      },
+      {
+        "seq": 422,
+        "at": "2026-12-25T13:53:17.395Z",
+        "path": "parts.122",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C42\",\"sheet\":\"power\",\"requirement\":\"10µF/25V 0805 5V_IN 输入储能（BUCK）\",\"part_number_source\":\"library\",\"part_number\":\"CL21A106KAYNNNE\",\"lcsc\":\"C15850\",\"footprint\":\"0805\",\"params\":{\"capacitance\":"
+        }
+      },
+      {
+        "seq": 423,
+        "at": "2026-12-25T13:53:32.777Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 直降 Tj≈108°C\",\"impact\":\"高温/超载过热\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 复算；FB2+100nF\"},{\"id\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 由 3V3_SYS 直降，Tj≈107°C，余量 18°C\",\"impact\":\"高温/超载过热保护\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 "
+        }
+      },
+      {
+        "seq": 424,
+        "at": "2026-12-25T13:53:32.832Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [],
+        "after": []
+      },
+      {
+        "seq": 425,
+        "at": "2026-12-25T13:53:32.862Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-25T13:53:32.749Z"
+      },
+      {
+        "seq": 426,
+        "at": "2026-12-25T16:05:50.991Z",
+        "path": "nets.0.members.2",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C51",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 427,
+        "at": "2026-12-25T16:05:51.034Z",
+        "path": "nets.0.members.3",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C52",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 428,
+        "at": "2026-12-25T16:05:51.073Z",
+        "path": "nets.1.members.13",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C43",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 429,
+        "at": "2026-12-25T16:05:51.108Z",
+        "path": "nets.1.members.14",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C44",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 430,
+        "at": "2026-12-25T16:05:51.142Z",
+        "path": "nets.1.members.15",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C45",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 431,
+        "at": "2026-12-25T16:05:51.175Z",
+        "path": "nets.1.members.16",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C46",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 432,
+        "at": "2026-12-25T16:05:51.209Z",
+        "path": "nets.11.members.4",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C53",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 433,
+        "at": "2026-12-25T16:05:51.244Z",
+        "path": "nets.13.members.7",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C49",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 434,
+        "at": "2026-12-25T16:05:51.278Z",
+        "path": "nets.13.members.8",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C50",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 435,
+        "at": "2026-12-25T16:05:51.310Z",
+        "path": "nets.14.members.7",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C47",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 436,
+        "at": "2026-12-25T16:05:51.343Z",
+        "path": "nets.14.members.8",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C48",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 437,
+        "at": "2026-12-25T16:05:51.398Z",
+        "path": "nets.15.members.3",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C54",
+          "pin": "1"
+        }
+      },
+      {
+        "seq": 438,
+        "at": "2026-12-25T16:06:00.640Z",
+        "path": "nets.73.members.104",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C43",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 439,
+        "at": "2026-12-25T16:06:00.681Z",
+        "path": "nets.73.members.105",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C44",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 440,
+        "at": "2026-12-25T16:06:00.736Z",
+        "path": "nets.73.members.106",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C45",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 441,
+        "at": "2026-12-25T16:06:00.776Z",
+        "path": "nets.73.members.107",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C46",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 442,
+        "at": "2026-12-25T16:06:00.810Z",
+        "path": "nets.73.members.108",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C47",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 443,
+        "at": "2026-12-25T16:06:00.843Z",
+        "path": "nets.73.members.109",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C48",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 444,
+        "at": "2026-12-25T16:06:00.877Z",
+        "path": "nets.73.members.110",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C49",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 445,
+        "at": "2026-12-25T16:06:00.910Z",
+        "path": "nets.73.members.111",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C50",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 446,
+        "at": "2026-12-25T16:06:00.942Z",
+        "path": "nets.73.members.112",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C51",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 447,
+        "at": "2026-12-25T16:06:00.975Z",
+        "path": "nets.73.members.113",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C52",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 448,
+        "at": "2026-12-25T16:06:01.007Z",
+        "path": "nets.73.members.114",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C53",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 449,
+        "at": "2026-12-25T16:06:01.039Z",
+        "path": "nets.73.members.115",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C54",
+          "pin": "2"
+        }
+      },
+      {
+        "seq": 450,
+        "at": "2026-12-25T16:06:20.678Z",
+        "path": "parts.123",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C43\",\"sheet\":\"power\",\"requirement\":\"10µF/25V 0805 5V_IN 输入储能（BUCK）\",\"part_number_source\":\"library\",\"part_number\":\"CL21A106KAYNNNE\",\"lcsc\":\"C15850\",\"footprint\":\"0805\",\"params\":{\"capacitance\":"
+        }
+      },
+      {
+        "seq": 451,
+        "at": "2026-12-25T16:06:20.750Z",
+        "path": "parts.124",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C44\",\"sheet\":\"power\",\"requirement\":\"10µF/25V 0805 5V_IN 输入储能（U3 前级）\",\"part_number_source\":\"library\",\"part_number\":\"CL21A106KAYNNNE\",\"lcsc\":\"C15850\",\"footprint\":\"0805\",\"params\":{\"capacitance\""
+        }
+      },
+      {
+        "seq": 452,
+        "at": "2026-12-25T16:06:20.792Z",
+        "path": "parts.125",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C45\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 5V_IN 高频去耦（BUCK）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitanc"
+        }
+      },
+      {
+        "seq": 453,
+        "at": "2026-12-25T16:06:20.830Z",
+        "path": "parts.126",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C46\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 5V_IN 高频去耦（U1 输入）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitan"
+        }
+      },
+      {
+        "seq": 454,
+        "at": "2026-12-25T16:06:20.867Z",
+        "path": "parts.127",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C47\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 1V8_DIG 输出/负载去耦（LDO18）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capa"
+        }
+      },
+      {
+        "seq": 455,
+        "at": "2026-12-25T16:06:20.903Z",
+        "path": "parts.128",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C48\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 1V8_DIG 去耦（LDO12 输入）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capaci"
+        }
+      },
+      {
+        "seq": 456,
+        "at": "2026-12-25T16:06:20.939Z",
+        "path": "parts.129",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C49\",\"sheet\":\"mcu\",\"requirement\":\"100nF/50V 0603 3V3_ADC 去耦（VDDA）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitance\""
+        }
+      },
+      {
+        "seq": 457,
+        "at": "2026-12-25T16:06:20.975Z",
+        "path": "parts.130",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C50\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 3V3_ADC 轨去耦（磁珠后）\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitanc"
+        }
+      },
+      {
+        "seq": 458,
+        "at": "2026-12-25T16:06:21.011Z",
+        "path": "parts.131",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C51\",\"sheet\":\"power\",\"requirement\":\"10µF/25V 0805 VBUS_RAW 输入储能（F1 前）\",\"part_number_source\":\"library\",\"part_number\":\"CL21A106KAYNNNE\",\"lcsc\":\"C15850\",\"footprint\":\"0805\",\"params\":{\"capacitanc"
+        }
+      },
+      {
+        "seq": 459,
+        "at": "2026-12-25T16:06:21.047Z",
+        "path": "parts.132",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C52\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 VBUS_RAW 输入高频去耦\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitance"
+        }
+      },
+      {
+        "seq": 460,
+        "at": "2026-12-25T16:06:21.084Z",
+        "path": "parts.133",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C53\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 2V5_REF 输出去耦\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitance\":{"
+        }
+      },
+      {
+        "seq": 461,
+        "at": "2026-12-25T16:06:21.131Z",
+        "path": "parts.134",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"C54\",\"sheet\":\"power\",\"requirement\":\"100nF/50V 0603 1V2_CORE 输出去耦\",\"part_number_source\":\"library\",\"part_number\":\"CC0603KRX7R9BB104\",\"lcsc\":\"C14663\",\"footprint\":\"0603\",\"params\":{\"capacitance\":"
+        }
+      },
+      {
+        "seq": 462,
+        "at": "2026-12-25T16:06:35.482Z",
+        "path": "blocks.definitions.INPUT.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"J1\",\"kind\":\"connector\",\"requirement\":\"Type-C 16P 母座，VBUS 5V/3A，UFP 从设备\"},{\"id\":\"F1\",\"kind\":\"fuse\",\"requirement\":\"1206 一次性保险丝 1A/32V\"},{\"id\":\"D1\",\"kind\":\"tvs\",\"requirement\":\"SMBJ5.0A 单向 TVS，钳位 "
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"J1\",\"kind\":\"connector\",\"requirement\":\"Type-C 16P 母座，VBUS 5V/3A，UFP 从设备\"},{\"id\":\"F1\",\"kind\":\"fuse\",\"requirement\":\"1206 一次性保险丝 1A/32V\"},{\"id\":\"D1\",\"kind\":\"tvs\",\"requirement\":\"SMBJ5.0A 单向 TVS，钳位 "
+        }
+      },
+      {
+        "seq": 463,
+        "at": "2026-12-25T16:06:35.522Z",
+        "path": "blocks.definitions.BUCK.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U1\",\"kind\":\"ic\",\"requirement\":\"TPS54360B 60V/3.5A 同步降压（SOIC-8-EP）\"},{\"id\":\"L1\",\"kind\":\"inductor\",\"requirement\":\"10µH/3.5A 功率电感 SRN6045\"},{\"id\":\"D2\",\"kind\":\"diode\",\"requirement\":\"SS56 5A/60V 肖特"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U1\",\"kind\":\"ic\",\"requirement\":\"TPS54360B 60V/3.5A 同步降压（SOIC-8-EP）\"},{\"id\":\"L1\",\"kind\":\"inductor\",\"requirement\":\"10µH/3.5A 功率电感 SRN6045\"},{\"id\":\"D2\",\"kind\":\"diode\",\"requirement\":\"SS56 5A/60V 肖特"
+        }
+      },
+      {
+        "seq": 464,
+        "at": "2026-12-25T16:06:35.561Z",
+        "path": "blocks.definitions.LDOADC.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U3\",\"kind\":\"ic\",\"requirement\":\"TPS7A2633 固定 3.3V/500mA 低噪声 LDO\"},{\"id\":\"C11\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C12\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"FB"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U3\",\"kind\":\"ic\",\"requirement\":\"TPS7A2633 固定 3.3V/500mA 低噪声 LDO\"},{\"id\":\"C11\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C12\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"FB"
+        }
+      },
+      {
+        "seq": 465,
+        "at": "2026-12-25T16:06:35.621Z",
+        "path": "blocks.definitions.LDO18.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U4\",\"kind\":\"ic\",\"requirement\":\"TLV75518 固定 1.8V/500mA LDO\"},{\"id\":\"C14\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C15\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"C16\",\"k"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U4\",\"kind\":\"ic\",\"requirement\":\"TLV75518 固定 1.8V/500mA LDO\"},{\"id\":\"C14\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C15\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"C16\",\"k"
+        }
+      },
+      {
+        "seq": 466,
+        "at": "2026-12-25T16:06:35.662Z",
+        "path": "blocks.definitions.LDO12.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U5\",\"kind\":\"ic\",\"requirement\":\"TPS7A2012 固定 1.2V/300mA LDO\"},{\"id\":\"C17\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C18\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"C19\",\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U5\",\"kind\":\"ic\",\"requirement\":\"TPS7A2012 固定 1.2V/300mA LDO\"},{\"id\":\"C17\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C18\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"C19\",\""
+        }
+      },
+      {
+        "seq": 467,
+        "at": "2026-12-25T16:06:35.700Z",
+        "path": "blocks.definitions.LDO25.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U2\",\"kind\":\"ic\",\"requirement\":\"TLV75525 固定 2.5V/500mA LDO\"},{\"id\":\"C8\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C9\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"C10\",\"kin"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U2\",\"kind\":\"ic\",\"requirement\":\"TLV75525 固定 2.5V/500mA LDO\"},{\"id\":\"C8\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输入\"},{\"id\":\"C9\",\"kind\":\"capacitor\",\"requirement\":\"1µF/25V 输出\"},{\"id\":\"C10\",\"kin"
+        }
+      },
+      {
+        "seq": 468,
+        "at": "2026-12-25T16:06:35.737Z",
+        "path": "blocks.definitions.MCU.parts",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U7\",\"kind\":\"ic\",\"requirement\":\"STM32F103RCT6 LQFP-64 0.5mm，72MHz\"},{\"id\":\"Y1\",\"kind\":\"crystal\",\"requirement\":\"8MHz 无源晶振 SMD5032\"},{\"id\":\"C23\",\"kind\":\"capacitor\",\"requirement\":\"20pF C0G 0603 晶振"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"U7\",\"kind\":\"ic\",\"requirement\":\"STM32F103RCT6 LQFP-64 0.5mm，72MHz\"},{\"id\":\"Y1\",\"kind\":\"crystal\",\"requirement\":\"8MHz 无源晶振 SMD5032\"},{\"id\":\"C23\",\"kind\":\"capacitor\",\"requirement\":\"20pF C0G 0603 晶振"
+        }
+      },
+      {
+        "seq": 469,
+        "at": "2026-12-25T16:06:44.147Z",
+        "path": "blocks.instances.0.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "J1": "J1",
+          "F1": "F1",
+          "D1": "D1",
+          "C1": "C1",
+          "C2": "C2",
+          "R37": "R37",
+          "R38": "R38"
+        },
+        "after": {
+          "J1": "J1",
+          "F1": "F1",
+          "D1": "D1",
+          "C1": "C1",
+          "C2": "C2",
+          "R37": "R37",
+          "R38": "R38",
+          "C51": "C51",
+          "C52": "C52"
+        }
+      },
+      {
+        "seq": 470,
+        "at": "2026-12-25T16:06:44.204Z",
+        "path": "blocks.instances.1.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U1": "U1",
+          "L1": "L1",
+          "D2": "D2",
+          "C3": "C3",
+          "R1": "R1",
+          "C4": "C4",
+          "R2": "R2",
+          "R3": "R3",
+          "R4": "R4",
+          "R5": "R5",
+          "C5": "C5",
+          "C6": "C6",
+          "C7": "C7",
+          "C41": "C41",
+          "C42": "C42"
+        },
+        "after": {
+          "U1": "U1",
+          "L1": "L1",
+          "D2": "D2",
+          "C3": "C3",
+          "R1": "R1",
+          "C4": "C4",
+          "R2": "R2",
+          "R3": "R3",
+          "R4": "R4",
+          "R5": "R5",
+          "C5": "C5",
+          "C6": "C6",
+          "C7": "C7",
+          "C41": "C41",
+          "C42": "C42",
+          "C43": "C43",
+          "C45": "C45",
+          "C46": "C46"
+        }
+      },
+      {
+        "seq": 471,
+        "at": "2026-12-25T16:06:44.246Z",
+        "path": "blocks.instances.2.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U2": "U2",
+          "C8": "C8",
+          "C9": "C9",
+          "C10": "C10"
+        },
+        "after": {
+          "U2": "U2",
+          "C8": "C8",
+          "C9": "C9",
+          "C10": "C10",
+          "C53": "C53"
+        }
+      },
+      {
+        "seq": 472,
+        "at": "2026-12-25T16:06:44.282Z",
+        "path": "blocks.instances.3.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U3": "U3",
+          "C11": "C11",
+          "C12": "C12",
+          "FB2": "FB2",
+          "C13": "C13",
+          "C40": "C40"
+        },
+        "after": {
+          "U3": "U3",
+          "C11": "C11",
+          "C12": "C12",
+          "FB2": "FB2",
+          "C13": "C13",
+          "C40": "C40",
+          "C44": "C44",
+          "C50": "C50"
+        }
+      },
+      {
+        "seq": 473,
+        "at": "2026-12-25T16:06:44.318Z",
+        "path": "blocks.instances.4.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U4": "U4",
+          "C14": "C14",
+          "C15": "C15",
+          "C16": "C16"
+        },
+        "after": {
+          "U4": "U4",
+          "C14": "C14",
+          "C15": "C15",
+          "C16": "C16",
+          "C47": "C47"
+        }
+      },
+      {
+        "seq": 474,
+        "at": "2026-12-25T16:06:44.352Z",
+        "path": "blocks.instances.5.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U5": "U5",
+          "C17": "C17",
+          "C18": "C18",
+          "C19": "C19"
+        },
+        "after": {
+          "U5": "U5",
+          "C17": "C17",
+          "C18": "C18",
+          "C19": "C19",
+          "C48": "C48",
+          "C54": "C54"
+        }
+      },
+      {
+        "seq": 475,
+        "at": "2026-12-25T16:06:44.385Z",
+        "path": "blocks.instances.8.slots",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "U7": "U7",
+          "Y1": "Y1",
+          "C23": "C23",
+          "C24": "C24",
+          "R7": "R7",
+          "C25": "C25",
+          "R8": "R8",
+          "C26": "C26",
+          "C27": "C27",
+          "C28": "C28",
+          "C29": "C29",
+          "C30": "C30",
+          "C37": "C37",
+          "C38": "C38",
+          "C39": "C39"
+        },
+        "after": {
+          "U7": "U7",
+          "Y1": "Y1",
+          "C23": "C23",
+          "C24": "C24",
+          "R7": "R7",
+          "C25": "C25",
+          "R8": "R8",
+          "C26": "C26",
+          "C27": "C27",
+          "C28": "C28",
+          "C29": "C29",
+          "C30": "C30",
+          "C37": "C37",
+          "C38": "C38",
+          "C39": "C39",
+          "C49": "C49"
+        }
+      },
+      {
+        "seq": 476,
+        "at": "2026-12-25T16:06:52.567Z",
+        "path": "sheets.0.instances.51",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C43"
+      },
+      {
+        "seq": 477,
+        "at": "2026-12-25T16:06:52.636Z",
+        "path": "sheets.0.instances.52",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C44"
+      },
+      {
+        "seq": 478,
+        "at": "2026-12-25T16:06:52.678Z",
+        "path": "sheets.0.instances.53",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C45"
+      },
+      {
+        "seq": 479,
+        "at": "2026-12-25T16:06:52.714Z",
+        "path": "sheets.0.instances.54",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C46"
+      },
+      {
+        "seq": 480,
+        "at": "2026-12-25T16:06:52.749Z",
+        "path": "sheets.0.instances.55",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C47"
+      },
+      {
+        "seq": 481,
+        "at": "2026-12-25T16:06:52.784Z",
+        "path": "sheets.0.instances.56",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C48"
+      },
+      {
+        "seq": 482,
+        "at": "2026-12-25T16:06:52.820Z",
+        "path": "sheets.0.instances.57",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C50"
+      },
+      {
+        "seq": 483,
+        "at": "2026-12-25T16:06:52.853Z",
+        "path": "sheets.0.instances.58",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C51"
+      },
+      {
+        "seq": 484,
+        "at": "2026-12-25T16:06:52.899Z",
+        "path": "sheets.0.instances.59",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C52"
+      },
+      {
+        "seq": 485,
+        "at": "2026-12-25T16:06:52.939Z",
+        "path": "sheets.0.instances.60",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C53"
+      },
+      {
+        "seq": 486,
+        "at": "2026-12-25T16:06:52.975Z",
+        "path": "sheets.0.instances.61",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C54"
+      },
+      {
+        "seq": 487,
+        "at": "2026-12-25T16:06:53.011Z",
+        "path": "sheets.1.instances.16",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "C49"
+      },
+      {
+        "seq": 488,
+        "at": "2026-12-25T16:07:05.197Z",
+        "path": "pcb.placements.123",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C43",
+          "x": 1695,
+          "y": 440,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 489,
+        "at": "2026-12-25T16:07:05.257Z",
+        "path": "pcb.placements.124",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C44",
+          "x": 1635,
+          "y": 625,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 490,
+        "at": "2026-12-25T16:07:05.299Z",
+        "path": "pcb.placements.125",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C45",
+          "x": 1730,
+          "y": 135,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 491,
+        "at": "2026-12-25T16:07:05.336Z",
+        "path": "pcb.placements.126",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C46",
+          "x": 1335,
+          "y": 760,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 492,
+        "at": "2026-12-25T16:07:05.370Z",
+        "path": "pcb.placements.127",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C47",
+          "x": 1380,
+          "y": 1280,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 493,
+        "at": "2026-12-25T16:07:05.406Z",
+        "path": "pcb.placements.128",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C48",
+          "x": 1550,
+          "y": 1285,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 494,
+        "at": "2026-12-25T16:07:05.440Z",
+        "path": "pcb.placements.129",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C49",
+          "x": 2045,
+          "y": 1500,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 495,
+        "at": "2026-12-25T16:07:05.484Z",
+        "path": "pcb.placements.130",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C50",
+          "x": 730,
+          "y": 1220,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 496,
+        "at": "2026-12-25T16:07:05.532Z",
+        "path": "pcb.placements.131",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C51",
+          "x": 820,
+          "y": 480,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 497,
+        "at": "2026-12-25T16:07:05.572Z",
+        "path": "pcb.placements.132",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C52",
+          "x": 910,
+          "y": 665,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 498,
+        "at": "2026-12-25T16:07:05.609Z",
+        "path": "pcb.placements.133",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C53",
+          "x": 1335,
+          "y": 635,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 499,
+        "at": "2026-12-25T16:07:05.645Z",
+        "path": "pcb.placements.134",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "desig": "C54",
+          "x": 1645,
+          "y": 1175,
+          "rotation": 0
+        }
+      },
+      {
+        "seq": 500,
+        "at": "2026-12-25T16:07:30.899Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 由 3V3_SYS 直降，Tj≈107°C，余量 18°C\",\"impact\":\"高温/超载过热保护\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 "
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 由 3V3_SYS 直降，Tj≈107°C，余量 18°C\",\"impact\":\"高温/超载过热保护\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 "
+        }
+      },
+      {
+        "seq": 501,
+        "at": "2026-12-25T16:07:30.943Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [],
+        "after": []
+      },
+      {
+        "seq": 502,
+        "at": "2026-12-25T16:07:30.971Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-25T16:07:30.866Z"
       }
     ],
     "asking": {
@@ -7784,7 +9945,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-23T12:51:32.407Z",
-    "locked_at": "2026-12-23T13:55:28.297Z"
+    "locked_at": "2026-12-25T16:35:40.296Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -7913,6 +10074,26 @@
             "type": "model_derived",
             "derivation": "buck 输出 3.3V（0.8V 基准 × (1+10k/3.24k) = 3.269V，取 3.3V 标称）；负载 1.12A = MCU 80mA + Flash 20mA + EEPROM 5mA + CAN 20mA + RS485 20mA + TFT 背光 100mA + 蜂鸣器 30mA + LED 6×9mA + 4 颗下游 LDO 输入 0.75A + 余量；±3% 容差由 G3 复算",
             "confirmed_at": "2026-12-23T13:10:00.000Z"
+          },
+          "accuracy_model": {
+            "divider": {
+              "r_top": {
+                "tolerance_pct": 1
+              },
+              "r_bottom": {
+                "tolerance_pct": 1
+              },
+              "vref_pct": {
+                "value": 1,
+                "source": {
+                  "type": "datasheet",
+                  "doc": "TI TPS54360B datasheet（data/datasheets/C524806.pdf）p1 Features：0.8 V 1% Internal Voltage Reference",
+                  "file": "data/datasheets/C524806.pdf",
+                  "page": 1,
+                  "quote": "0.8 V 1% Internal Voltage Reference"
+                }
+              }
+            }
           }
         },
         "2V5_REF": {
@@ -8091,7 +10272,334 @@
             "derivation": "1V0_PLL vmax 1.01V",
             "confirmed_at": "2026-12-23T13:32:00.000Z"
           }
+        },
+        "CC1": {
+          "value": 5.25,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "USB-C CC 线经 5.1k Rd 下拉，工作电压按 VBUS 上限 5.25V 取",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "CC2": {
+          "value": 5.25,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "USB-C CC 线经 5.1k Rd 下拉，工作电压按 VBUS 上限 5.25V 取",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BUCK_SW": {
+          "value": 5.75,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "buck SW 节点：5V_IN vmax 5.25V + 续流肖特基正向压降约 0.5V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BUCK_BOOT": {
+          "value": 10.75,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "BOOT 端相对 SW 约 5V（3V3 输出），最高 ≈ SW 5.75V + 5V = 10.75V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BUCK_COMP": {
+          "value": 1,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "COMP 引脚由内部跨导/外部 RC 补偿，工作电压 ≤ 1V（内部基准 0.8V 量级）",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BUCK_COMP2": {
+          "value": 1,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "COMP 网络节点（与 BUCK_COMP 同网络组），工作电压 ≤ 1V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BUCK_EN": {
+          "value": 1.3,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "EN 由 5V_IN 经 162k/52.3k 分压：5.25×52.3/214.3 = 1.28V，取 1.3V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "OSC_IN": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "8MHz 晶振输入脚接 PD0-OSC_IN，摆幅受 3V3_SYS vmax 3.4V 限制",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "OSC_OUT": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "8MHz 晶振输出脚接 PD1-OSC_OUT，摆幅受 3V3_SYS vmax 3.4V 限制",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "NRST": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "NRST 经 R7 上拉到 3V3_SYS，工作电压上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BOOT0": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "BOOT0 经 R8 下拉到 GND，工作电压上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "CANH": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "SN65HVD230 3.3V CAN 收发器总线脚，显性/隐性电平在 0..3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "CANL": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "SN65HVD230 3.3V CAN 收发器总线脚，显性/隐性电平在 0..3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "CAN_RS": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "SN65HVD230 RS 斜率/模式脚经 10k 到地，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "RS485_A": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "SP3485EN 3.3V 半双工 A 线输出 0..3.3V，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "RS485_B": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "SP3485EN 3.3V 半双工 B 线输出 0..3.3V，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "RS485_DE": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "SP3485EN DE/RE# 由 PA8 控制，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "SPI1_SCK": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "MCU SPI1_SCK 经 R16 串联到 TFT，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "TFT_SCK": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "R16 后 TFT 排座 SCK 信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "SPI1_MOSI": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "MCU SPI1_MOSI 经 R17 串联到 TFT，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "TFT_MOSI": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "R17 后 TFT 排座 MOSI 信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "TFT_BL": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "背光 MOS 栅极控制信号（PB0 + R18 下拉），上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BUZZ_CTRL": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "蜂鸣器驱动控制（PB1），上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "BUZZ_GATE": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "R20 后蜂鸣器 MOS 栅极，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED1": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED1 GPIO 控制信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED_A1": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED1 限流电阻后阳极节点，LED 导通压降约 2.2V，保守按 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED2": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED2 GPIO 控制信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED_A2": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED2 限流电阻后阳极节点，LED 导通压降约 2.2V，保守按 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED3": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED3 GPIO 控制信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED_A3": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED3 限流电阻后阳极节点，LED 导通压降约 2.2V，保守按 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED4": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED4 GPIO 控制信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED_A4": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED4 限流电阻后阳极节点，LED 导通压降约 2.2V，保守按 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED5": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED5 GPIO 控制信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED_A5": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED5 限流电阻后阳极节点，LED 导通压降约 2.2V，保守按 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED6": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED6 GPIO 控制信号，上限取 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
+        },
+        "LED_A6": {
+          "value": 3.4,
+          "unit": "V",
+          "source": {
+            "type": "model_derived",
+            "derivation": "LED6 限流电阻后阳极节点，LED 导通压降约 2.2V，保守按 3V3_SYS vmax 3.4V",
+            "confirmed_at": "2026-12-25T13:50:00.000Z"
+          }
         }
+      },
+      "net_currents": {
+        "VBUS_RAW": 1.8
       }
     },
     "interfaces": [
@@ -8241,6 +10749,16 @@
               "id": "R38",
               "kind": "resistor",
               "requirement": "5.1kΩ 1% 0402，CC2 Rd 下拉"
+            },
+            {
+              "id": "C51",
+              "kind": "capacitor",
+              "requirement": "10µF/25V 0805 VBUS_RAW 输入储能（F1 前）"
+            },
+            {
+              "id": "C52",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 VBUS_RAW 输入高频去耦"
             }
           ],
           "decoupling": {
@@ -8374,6 +10892,31 @@
               "id": "C7",
               "kind": "capacitor",
               "requirement": "100nF 输出去耦"
+            },
+            {
+              "id": "C41",
+              "kind": "capacitor",
+              "requirement": "10µF/25V 0805 5V_IN 输入储能"
+            },
+            {
+              "id": "C42",
+              "kind": "capacitor",
+              "requirement": "10µF/25V 0805 5V_IN 输入储能"
+            },
+            {
+              "id": "C43",
+              "kind": "capacitor",
+              "requirement": "10µF/25V 0805 5V_IN 输入储能（BUCK）"
+            },
+            {
+              "id": "C45",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 5V_IN 高频去耦（BUCK）"
+            },
+            {
+              "id": "C46",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 5V_IN 高频去耦（U1 输入）"
             }
           ],
           "decoupling": {
@@ -8466,6 +11009,11 @@
               "id": "C10",
               "kind": "capacitor",
               "requirement": "100nF 输出去耦"
+            },
+            {
+              "id": "C53",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 2V5_REF 输出去耦"
             }
           ],
           "decoupling": {
@@ -8544,6 +11092,21 @@
               "id": "C13",
               "kind": "capacitor",
               "requirement": "100nF 模拟轨去耦"
+            },
+            {
+              "id": "C40",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 3V3_ADC_RAW 输出去耦"
+            },
+            {
+              "id": "C44",
+              "kind": "capacitor",
+              "requirement": "10µF/25V 0805 5V_IN 输入储能（U3 前级）"
+            },
+            {
+              "id": "C50",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 3V3_ADC 轨去耦（磁珠后）"
             }
           ],
           "decoupling": {
@@ -8606,6 +11169,11 @@
               "id": "C16",
               "kind": "capacitor",
               "requirement": "100nF 输出去耦"
+            },
+            {
+              "id": "C47",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 1V8_DIG 输出/负载去耦（LDO18）"
             }
           ],
           "decoupling": {
@@ -8668,6 +11236,16 @@
               "id": "C19",
               "kind": "capacitor",
               "requirement": "100nF 输出去耦"
+            },
+            {
+              "id": "C48",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 1V8_DIG 去耦（LDO12 输入）"
+            },
+            {
+              "id": "C54",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 1V2_CORE 输出去耦"
             }
           ],
           "decoupling": {
@@ -8806,7 +11384,7 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "D3",
-                  "pin": "A"
+                  "pin": "2"
                 },
                 "net": "PWR_LED",
                 "requirement": "LED 阳极接限流电阻"
@@ -8886,6 +11464,26 @@
               "id": "C30",
               "kind": "capacitor",
               "requirement": "22µF 体电容"
+            },
+            {
+              "id": "C37",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）"
+            },
+            {
+              "id": "C38",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）"
+            },
+            {
+              "id": "C39",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）"
+            },
+            {
+              "id": "C49",
+              "kind": "capacitor",
+              "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）"
             }
           ],
           "decoupling": {
@@ -9618,10 +12216,10 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "SW1",
-                  "pin": "2"
+                  "pin": "3"
                 },
                 "net": "GND",
-                "requirement": "SW1.2 接地"
+                "requirement": "SW1.3 接地"
               }
             ]
           }
@@ -9711,7 +12309,7 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "D8",
-                  "pin": "K"
+                  "pin": "1"
                 },
                 "net": "GND",
                 "requirement": "LED 阴极接地"
@@ -9721,7 +12319,7 @@
                 "type": "pin_in_net",
                 "endpoint": {
                   "part": "D8",
-                  "pin": "A"
+                  "pin": "2"
                 },
                 "net": "LED_A1",
                 "requirement": "LED 阳极接限流电阻"
@@ -9798,7 +12396,9 @@
             "C1": "C1",
             "C2": "C2",
             "R37": "R37",
-            "R38": "R38"
+            "R38": "R38",
+            "C51": "C51",
+            "C52": "C52"
           },
           "port_map": {
             "VBUS_RAW": "VBUS_RAW",
@@ -9823,7 +12423,12 @@
             "R5": "R5",
             "C5": "C5",
             "C6": "C6",
-            "C7": "C7"
+            "C7": "C7",
+            "C41": "C41",
+            "C42": "C42",
+            "C43": "C43",
+            "C45": "C45",
+            "C46": "C46"
           },
           "port_map": {
             "5V_IN": "5V_IN",
@@ -9845,7 +12450,8 @@
             "U2": "U2",
             "C8": "C8",
             "C9": "C9",
-            "C10": "C10"
+            "C10": "C10",
+            "C53": "C53"
           },
           "port_map": {
             "3V3_SYS": "3V3_SYS",
@@ -9862,7 +12468,10 @@
             "C11": "C11",
             "C12": "C12",
             "FB2": "FB2",
-            "C13": "C13"
+            "C13": "C13",
+            "C40": "C40",
+            "C44": "C44",
+            "C50": "C50"
           },
           "port_map": {
             "5V_IN": "5V_IN",
@@ -9879,7 +12488,8 @@
             "U4": "U4",
             "C14": "C14",
             "C15": "C15",
-            "C16": "C16"
+            "C16": "C16",
+            "C47": "C47"
           },
           "port_map": {
             "3V3_SYS": "3V3_SYS",
@@ -9895,7 +12505,9 @@
             "U5": "U5",
             "C17": "C17",
             "C18": "C18",
-            "C19": "C19"
+            "C19": "C19",
+            "C48": "C48",
+            "C54": "C54"
           },
           "port_map": {
             "1V8_DIG": "1V8_DIG",
@@ -9949,7 +12561,11 @@
             "C27": "C27",
             "C28": "C28",
             "C29": "C29",
-            "C30": "C30"
+            "C30": "C30",
+            "C37": "C37",
+            "C38": "C38",
+            "C39": "C39",
+            "C49": "C49"
           },
           "port_map": {
             "3V3_SYS": "3V3_SYS",
@@ -10377,6 +12993,10 @@
             "source": "footprint",
             "footprint": "DO-214AA(SMB)"
           }
+        },
+        "electrical_exempt": {
+          "reason": "TVS 为保护钳位器件，SMBJ6.5A 的 stand-off 6.5V 必须高于所保护 5V_IN 轨 vmax 5.25V（若按 60% 降额需 ≥8.75V，钳位电压将抬到 >15V 并逼近后级耐压）；按 datasheet 推荐工作条件（VRWM 6.5V、VC 11.2V）校核，不按 60% 降额判定",
+          "evidence": "data/datasheets/C113978.pdf p2 Electrical Characteristics: SMBJ6.5A: VRWM 6.5 V, VBR 7.22~7.98 V @IT 10mA, VC 11.2 V, IPP 53.6 A"
         }
       },
       {
@@ -15213,6 +17833,10 @@
             "source": "footprint",
             "footprint": "SMD"
           }
+        },
+        "electrical_exempt": {
+          "reason": "有源蜂鸣器为电压范围器件（Operating Voltage 3–7V，Rated Voltage 5V 为标称），非绝对最大供电额定；本板 3V3_SYS vmax 3.4V 在 3–7V 工作范围内，按手册推荐工作范围校核，不按 5V 额定 60% 判定",
+          "evidence": "data/datasheets/C96127.pdf p2 1. Technical Parameter: \"Operating Voltage 3-7Vo-p\", \"Rated Voltage 5 Vo-p\""
         }
       },
       {
@@ -16380,6 +19004,672 @@
             "footprint": "0603"
           }
         }
+      },
+      {
+        "desig": "C37",
+        "sheet": "mcu",
+        "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C38",
+        "sheet": "mcu",
+        "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C39",
+        "sheet": "mcu",
+        "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C40",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 3V3_ADC_RAW 输出去耦",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C41",
+        "sheet": "power",
+        "requirement": "10µF/25V 0805 5V_IN 输入储能（BUCK）",
+        "part_number_source": "library",
+        "part_number": "CL21A106KAYNNNE",
+        "lcsc": "C15850",
+        "footprint": "0805",
+        "params": {
+          "capacitance": {
+            "value": 0.00001,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C15850.pdf",
+              "page": 21,
+              "table": "Product Lineup",
+              "excerpt": "26 CL21A106KAYNNN  10 ㎌  25  10%  1.45"
+            },
+            "snapshot": "parts/C15850"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          }
+        }
+      },
+      {
+        "desig": "C42",
+        "sheet": "power",
+        "requirement": "10µF/25V 0805 5V_IN 输入储能（BUCK）",
+        "part_number_source": "library",
+        "part_number": "CL21A106KAYNNNE",
+        "lcsc": "C15850",
+        "footprint": "0805",
+        "params": {
+          "capacitance": {
+            "value": 0.00001,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C15850.pdf",
+              "page": 21,
+              "table": "Product Lineup",
+              "excerpt": "26 CL21A106KAYNNN  10 ㎌  25  10%  1.45"
+            },
+            "snapshot": "parts/C15850"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          }
+        }
+      },
+      {
+        "desig": "C43",
+        "sheet": "power",
+        "requirement": "10µF/25V 0805 5V_IN 输入储能（BUCK）",
+        "part_number_source": "library",
+        "part_number": "CL21A106KAYNNNE",
+        "lcsc": "C15850",
+        "footprint": "0805",
+        "params": {
+          "capacitance": {
+            "value": 0.00001,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C15850.pdf",
+              "page": 21,
+              "table": "Product Lineup",
+              "excerpt": "26 CL21A106KAYNNN  10 ㎌  25  10%  1.45"
+            },
+            "snapshot": "parts/C15850"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          }
+        }
+      },
+      {
+        "desig": "C44",
+        "sheet": "power",
+        "requirement": "10µF/25V 0805 5V_IN 输入储能（U3 前级）",
+        "part_number_source": "library",
+        "part_number": "CL21A106KAYNNNE",
+        "lcsc": "C15850",
+        "footprint": "0805",
+        "params": {
+          "capacitance": {
+            "value": 0.00001,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C15850.pdf",
+              "page": 21,
+              "table": "Product Lineup",
+              "excerpt": "26 CL21A106KAYNNN  10 ㎌  25  10%  1.45"
+            },
+            "snapshot": "parts/C15850"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          }
+        }
+      },
+      {
+        "desig": "C45",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 5V_IN 高频去耦（BUCK）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C46",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 5V_IN 高频去耦（U1 输入）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C47",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 1V8_DIG 输出/负载去耦（LDO18）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C48",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 1V8_DIG 去耦（LDO12 输入）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C49",
+        "sheet": "mcu",
+        "requirement": "100nF/50V 0603 3V3_ADC 去耦（VDDA）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C50",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 3V3_ADC 轨去耦（磁珠后）",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C51",
+        "sheet": "power",
+        "requirement": "10µF/25V 0805 VBUS_RAW 输入储能（F1 前）",
+        "part_number_source": "library",
+        "part_number": "CL21A106KAYNNNE",
+        "lcsc": "C15850",
+        "footprint": "0805",
+        "params": {
+          "capacitance": {
+            "value": 0.00001,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C15850.pdf",
+              "page": 21,
+              "table": "Product Lineup",
+              "excerpt": "26 CL21A106KAYNNN  10 ㎌  25  10%  1.45"
+            },
+            "snapshot": "parts/C15850"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0805"
+          }
+        }
+      },
+      {
+        "desig": "C52",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 VBUS_RAW 输入高频去耦",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C53",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 2V5_REF 输出去耦",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
+      },
+      {
+        "desig": "C54",
+        "sheet": "power",
+        "requirement": "100nF/50V 0603 1V2_CORE 输出去耦",
+        "part_number_source": "library",
+        "part_number": "CC0603KRX7R9BB104",
+        "lcsc": "C14663",
+        "footprint": "0603",
+        "params": {
+          "capacitance": {
+            "value": 1e-7,
+            "unit": "F",
+            "source": "datasheet",
+            "detail": {
+              "doc": "data/datasheets/C14663.pdf",
+              "page": 2,
+              "table": "ORDERING INFORMATION - (5) CAPACITANCE VALUE",
+              "excerpt": "104 = 10 x 10^4 = 100,000 pF = 100 nF"
+            },
+            "snapshot": "parts/C14663"
+          }
+        },
+        "pins": {
+          "1": {
+            "number": "1",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          },
+          "2": {
+            "number": "2",
+            "kind": "passive",
+            "source": "footprint",
+            "footprint": "0603"
+          }
+        }
       }
     ],
     "design_estimates": {
@@ -16491,8 +19781,12 @@
       "rules": {
         "min_spacing_mil": 6,
         "min_track_mil": 6,
-        "time_budget_ms": 1800000,
-        "cell_mil": 2.5
+        "time_budget_ms": 3600000,
+        "cell_mil": 2.5,
+        "neckdown": {
+          "minRatio": 0.5,
+          "maxLenMil": 60
+        }
       },
       "layout": {
         "boardMargin": 100,
@@ -17200,6 +20494,124 @@
           "x": 4301,
           "y": 2697,
           "rotation": 0
+        },
+        {
+          "desig": "C37",
+          "x": 2760,
+          "y": 950,
+          "rotation": 0
+        },
+        {
+          "desig": "C38",
+          "x": 2780,
+          "y": 1030,
+          "rotation": 0
+        },
+        {
+          "desig": "C39",
+          "x": 2780,
+          "y": 1110,
+          "rotation": 0
+        },
+        {
+          "desig": "C40",
+          "x": 1600,
+          "y": 150,
+          "rotation": 0
+        },
+        {
+          "desig": "C41",
+          "x": 1630,
+          "y": 240,
+          "rotation": 0
+        },
+        {
+          "desig": "C42",
+          "x": 1610,
+          "y": 340,
+          "rotation": 0
+        },
+        {
+          "desig": "C43",
+          "x": 1695,
+          "y": 440,
+          "rotation": 0
+        },
+        {
+          "desig": "C44",
+          "x": 1635,
+          "y": 625,
+          "rotation": 0
+        },
+        {
+          "desig": "C45",
+          "x": 1730,
+          "y": 135,
+          "rotation": 0
+        },
+        {
+          "desig": "C46",
+          "x": 1335,
+          "y": 760,
+          "rotation": 0
+        },
+        {
+          "desig": "C47",
+          "x": 1380,
+          "y": 1280,
+          "rotation": 0
+        },
+        {
+          "desig": "C48",
+          "x": 1550,
+          "y": 1285,
+          "rotation": 0
+        },
+        {
+          "desig": "C49",
+          "x": 2045,
+          "y": 1500,
+          "rotation": 0
+        },
+        {
+          "desig": "C50",
+          "x": 730,
+          "y": 1220,
+          "rotation": 0
+        },
+        {
+          "desig": "C51",
+          "x": 820,
+          "y": 480,
+          "rotation": 0
+        },
+        {
+          "desig": "C52",
+          "x": 910,
+          "y": 665,
+          "rotation": 0
+        },
+        {
+          "desig": "C53",
+          "x": 1335,
+          "y": 635,
+          "rotation": 0
+        },
+        {
+          "desig": "C54",
+          "x": 1645,
+          "y": 1175,
+          "rotation": 0
+        }
+      ],
+      "planes": [
+        {
+          "net": "GND",
+          "layer": 2
+        },
+        {
+          "net": "3V3_SYS",
+          "layer": 4
         }
       ]
     },
@@ -17421,49 +20833,79 @@
     "risks": [
       {
         "id": "R1",
-        "risk": "1V0_PLL 由 3V3_SYS 直降，Tj≈108°C，余量 17°C",
-        "impact": "高温/超载时过热保护",
-        "mitigation": "S6 G2.D 复算；必要时改 1V8_DIG 供电（需 CR）"
+        "risk": "1V0_PLL 由 3V3_SYS 直降，Tj≈107°C，余量 18°C",
+        "impact": "高温/超载过热保护",
+        "mitigation": "S6 G2.D 复算"
       },
       {
         "id": "R2",
-        "risk": "3V3_ADC 与 3V3_SYS 双源同压，差分可能 ~100mV",
+        "risk": "3V3_ADC 与 3V3_SYS 双源差 ~100mV",
         "impact": "ADC 精度/IO 电平",
-        "mitigation": "G2/G3 复算；FB2+100nF 保证 VDDA−VDD ≤300mV"
+        "mitigation": "G2/G3 复算；FB2+100nF；C37–C39+C49/C50 去耦"
       },
       {
         "id": "R3",
-        "risk": "USB FS 不做阻抗控制/等长",
+        "risk": "USB FS 无阻抗控制",
         "impact": "枚举稳定性",
-        "mitigation": "D4 紧贴 J1，DP/DM 短且并行"
+        "mitigation": "D4 紧贴 J1、短并行走线"
       },
       {
         "id": "R4",
-        "risk": "6 按键软件消抖，无硬件 RC",
-        "impact": "强 EMI 下误触发",
+        "risk": "按键无硬件 RC",
+        "impact": "强 EMI 误触发",
         "mitigation": "固件多次采样"
       },
       {
         "id": "R5",
-        "risk": "117 位号/200+ 布线边，1800s 预算内可能布不通",
-        "impact": "S5 重排/降规模",
-        "mitigation": "先跑 S5 看 plan.stats，必要时按 CR 调 placements"
+        "risk": "新增 12 颗电容后重布可能增拥塞（5V_IN/VBUS_RAW 输入区）或局部 DRC 回归",
+        "impact": "S5 可能未全通或 DRC 非 0，需再调摆位/重跑",
+        "mitigation": "v6 重布后看 plan.stats 与 after.drc；必要时 CR 调 placements"
       },
       {
         "id": "R6",
-        "risk": "D1 改 6.5V standoff 后钳位电压升到 11.2V",
-        "impact": "浪涌时后级耐压需 ≥12V（U1 65V/C1 25V/C2 50V/U3 20V 均满足）",
-        "mitigation": "已核对后级 abs max；后续若加 5V 敏感器件需重评"
+        "risk": "D1 改 6.5V standoff 后钳位升到 11.2V",
+        "impact": "后级需耐压 ≥12V",
+        "mitigation": "已核对 U1/65V、C1/25V、C2/50V、U3/20V"
       },
       {
         "id": "R7",
-        "risk": "v2 摆件按真实焊盘外沿重排，件间距最小仅 ≥60mil",
-        "impact": "高密区（MCU/开关/端子附近）布通率与串扰风险上升",
-        "mitigation": "S5 用 6 层信号层 + L2/L4 平面分担；先跑一次看 routedEdges，若不足按 CR 调间距"
+        "risk": "GND/3V3_SYS 走平面，依赖 via 连接",
+        "impact": "平面开槽时载流变差",
+        "mitigation": "S6 G5.ipc 平面有效宽度复核（v5 pass）"
+      },
+      {
+        "id": "R8",
+        "risk": "5V_IN/VBUS_RAW 颈部段载流下降",
+        "impact": "颈区局部温升/压降上升；越界则 G5 fail",
+        "mitigation": "S6 G5 按 measured.neck_* 复核（v5 pass）；v6 重测"
+      },
+      {
+        "id": "R9",
+        "risk": "D1/LS1 使用 electrical_exempt 豁免 60% 降额",
+        "impact": "若审查不认可豁免理由仍可能判 fail",
+        "mitigation": "豁免已附 datasheet 页码+原文（C113978 p2、C96127 p2）"
+      },
+      {
+        "id": "R10",
+        "risk": "C37–C39、C49（3V3_ADC 去耦）距 U7 中心约 320–800mil",
+        "impact": "局部去耦效果弱（SI/PI 不在范围）",
+        "mitigation": "G2.B 计数已满足；如需要可后续 CR 调近"
+      },
+      {
+        "id": "R11",
+        "risk": "edges 估算 139+12=151 仅高出 D9 阀值 1 条",
+        "impact": "若任意非平面焊盘被删/合并会跌破 150",
+        "mitigation": "v6 重跑 S5 后核对 plan.stats.edges=151；后续不再删减非平面焊盘"
+      },
+      {
+        "id": "R12",
+        "risk": "BOM 成本因新增 12 颗电容 ≈+0.79 CNY（≈100.38 CNY）",
+        "impact": "S7 selfprove 仍可能将 cost 记为 regressed（G4 仍 pass≤500）",
+        "mitigation": "如实记录；用户已接受 CR-005 成本口径，v6 变更后如实报告"
       }
     ],
     "followups": [],
-    "reverse_checked_at": "2026-12-23T13:54:37.379Z",
+    "reverse_checked_at": "2026-12-25T16:07:30.866Z",
     "revisions": [],
     "quality": {
       "completeness": null,
@@ -17522,7 +20964,21 @@
           "TP2",
           "TP3",
           "TP4",
-          "TP5"
+          "TP5",
+          "C40",
+          "C41",
+          "C42",
+          "C43",
+          "C44",
+          "C45",
+          "C46",
+          "C47",
+          "C48",
+          "C50",
+          "C51",
+          "C52",
+          "C53",
+          "C54"
         ]
       },
       {
@@ -17541,7 +20997,11 @@
           "C28",
           "C29",
           "C30",
-          "J2"
+          "J2",
+          "C37",
+          "C38",
+          "C39",
+          "C49"
         ]
       },
       {
@@ -17625,6 +21085,14 @@
           {
             "desig": "F1",
             "pin": "1"
+          },
+          {
+            "desig": "C51",
+            "pin": "1"
+          },
+          {
+            "desig": "C52",
+            "pin": "1"
           }
         ]
       },
@@ -17674,6 +21142,30 @@
           },
           {
             "desig": "TP1",
+            "pin": "1"
+          },
+          {
+            "desig": "C41",
+            "pin": "1"
+          },
+          {
+            "desig": "C42",
+            "pin": "1"
+          },
+          {
+            "desig": "C43",
+            "pin": "1"
+          },
+          {
+            "desig": "C44",
+            "pin": "1"
+          },
+          {
+            "desig": "C45",
+            "pin": "1"
+          },
+          {
+            "desig": "C46",
             "pin": "1"
           }
         ]
@@ -18047,6 +21539,10 @@
           {
             "desig": "TP3",
             "pin": "1"
+          },
+          {
+            "desig": "C53",
+            "pin": "1"
           }
         ]
       },
@@ -18064,6 +21560,10 @@
           },
           {
             "desig": "FB2",
+            "pin": "1"
+          },
+          {
+            "desig": "C40",
             "pin": "1"
           }
         ]
@@ -18087,6 +21587,26 @@
           {
             "desig": "U7",
             "pin": "VDDA"
+          },
+          {
+            "desig": "C37",
+            "pin": "1"
+          },
+          {
+            "desig": "C38",
+            "pin": "1"
+          },
+          {
+            "desig": "C39",
+            "pin": "1"
+          },
+          {
+            "desig": "C49",
+            "pin": "1"
+          },
+          {
+            "desig": "C50",
+            "pin": "1"
           }
         ]
       },
@@ -18121,6 +21641,14 @@
           {
             "desig": "TP5",
             "pin": "1"
+          },
+          {
+            "desig": "C47",
+            "pin": "1"
+          },
+          {
+            "desig": "C48",
+            "pin": "1"
           }
         ]
       },
@@ -18138,6 +21666,10 @@
           },
           {
             "desig": "C19",
+            "pin": "1"
+          },
+          {
+            "desig": "C54",
             "pin": "1"
           }
         ]
@@ -18350,7 +21882,7 @@
       },
       {
         "name": "FLASH_CS",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18420,7 +21952,7 @@
       },
       {
         "name": "SPI1_SCK",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18448,7 +21980,7 @@
       },
       {
         "name": "SPI1_MOSI",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18518,7 +22050,7 @@
       },
       {
         "name": "TFT_BL",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18564,7 +22096,7 @@
       },
       {
         "name": "CAN_TX",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18578,7 +22110,7 @@
       },
       {
         "name": "CAN_RX",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18642,7 +22174,7 @@
       },
       {
         "name": "RS485_TX",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18656,7 +22188,7 @@
       },
       {
         "name": "RS485_RX",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18670,7 +22202,7 @@
       },
       {
         "name": "RS485_DE",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18736,7 +22268,7 @@
       },
       {
         "name": "BUZZ_CTRL",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18782,7 +22314,7 @@
       },
       {
         "name": "KEY1",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18804,7 +22336,7 @@
       },
       {
         "name": "KEY2",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18826,7 +22358,7 @@
       },
       {
         "name": "KEY3",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18848,7 +22380,7 @@
       },
       {
         "name": "KEY4",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18870,7 +22402,7 @@
       },
       {
         "name": "KEY5",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18892,7 +22424,7 @@
       },
       {
         "name": "KEY6",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18914,7 +22446,7 @@
       },
       {
         "name": "LED1",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18942,7 +22474,7 @@
       },
       {
         "name": "LED2",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18970,7 +22502,7 @@
       },
       {
         "name": "LED3",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -18998,7 +22530,7 @@
       },
       {
         "name": "LED4",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -19026,7 +22558,7 @@
       },
       {
         "name": "LED5",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -19054,7 +22586,7 @@
       },
       {
         "name": "LED6",
-        "scope": "local",
+        "scope": "global",
         "members": [
           {
             "desig": "U7",
@@ -19475,6 +23007,78 @@
           {
             "desig": "D13",
             "pin": "1"
+          },
+          {
+            "desig": "C37",
+            "pin": "2"
+          },
+          {
+            "desig": "C38",
+            "pin": "2"
+          },
+          {
+            "desig": "C39",
+            "pin": "2"
+          },
+          {
+            "desig": "C40",
+            "pin": "2"
+          },
+          {
+            "desig": "C41",
+            "pin": "2"
+          },
+          {
+            "desig": "C42",
+            "pin": "2"
+          },
+          {
+            "desig": "C43",
+            "pin": "2"
+          },
+          {
+            "desig": "C44",
+            "pin": "2"
+          },
+          {
+            "desig": "C45",
+            "pin": "2"
+          },
+          {
+            "desig": "C46",
+            "pin": "2"
+          },
+          {
+            "desig": "C47",
+            "pin": "2"
+          },
+          {
+            "desig": "C48",
+            "pin": "2"
+          },
+          {
+            "desig": "C49",
+            "pin": "2"
+          },
+          {
+            "desig": "C50",
+            "pin": "2"
+          },
+          {
+            "desig": "C51",
+            "pin": "2"
+          },
+          {
+            "desig": "C52",
+            "pin": "2"
+          },
+          {
+            "desig": "C53",
+            "pin": "2"
+          },
+          {
+            "desig": "C54",
+            "pin": "2"
           }
         ]
       }

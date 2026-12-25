@@ -1,0 +1,577 @@
+{
+  "checked_at": "2026-12-23T15:17:33.128Z",
+  "spec_version": "v2",
+  "ok": true,
+  "checks": [
+    {
+      "id": "A1",
+      "verdict": "pass",
+      "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 4 个图页 / 1 块 PCB",
+      "data": {
+        "projectDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board",
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/Board.eprj3",
+        "dirName": "Board",
+        "indexName": "Board",
+        "counts": {
+          "schematics": 1,
+          "sheets": 4,
+          "pcbs": 1
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "verdict": "pass",
+      "detail": "5 个文件（4 .esch2 / 1 .epcb2）格式校验无 error",
+      "data": {
+        "files": [
+          {
+            "file": "sch/Schematic1/hmi.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/io.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/mcu.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/power.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          }
+        ],
+        "counts": {
+          "esch2": 4,
+          "epcb2": 1
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "verdict": "pass",
+      "detail": "工程已用真编辑器打开（session ac007657-451b-43a3-9a9e-df7f73247259，headless）",
+      "data": {
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/Board.eprj3",
+        "sessionId": "ac007657-451b-43a3-9a9e-df7f73247259",
+        "headless": true,
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/Board.eprj3"
+      }
+    },
+    {
+      "id": "A4",
+      "verdict": "pass",
+      "detail": "117 个位号全部放置、器件名一致，且工程内没有多余位号（4 个图页）",
+      "data": {
+        "specDesignators": [
+          "J1",
+          "F1",
+          "D1",
+          "C1",
+          "C2",
+          "R37",
+          "R38",
+          "U1",
+          "L1",
+          "D2",
+          "C3",
+          "R1",
+          "C4",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "C5",
+          "C6",
+          "C7",
+          "U2",
+          "C8",
+          "C9",
+          "C10",
+          "U3",
+          "C11",
+          "C12",
+          "FB2",
+          "C13",
+          "U4",
+          "C14",
+          "C15",
+          "C16",
+          "U5",
+          "C17",
+          "C18",
+          "C19",
+          "U6",
+          "C20",
+          "C21",
+          "C22",
+          "D3",
+          "R6",
+          "TP1",
+          "TP2",
+          "TP3",
+          "TP4",
+          "TP5",
+          "U7",
+          "Y1",
+          "C23",
+          "C24",
+          "R7",
+          "C25",
+          "R8",
+          "C26",
+          "C27",
+          "C28",
+          "C29",
+          "C30",
+          "J2",
+          "U8",
+          "C31",
+          "R9",
+          "R10",
+          "U9",
+          "C32",
+          "R11",
+          "D4",
+          "U10",
+          "C33",
+          "R12",
+          "R13",
+          "J3",
+          "U11",
+          "C34",
+          "R14",
+          "R15",
+          "D5",
+          "D7",
+          "J4",
+          "J5",
+          "R16",
+          "R17",
+          "Q1",
+          "R18",
+          "R19",
+          "C35",
+          "LS1",
+          "Q2",
+          "R20",
+          "D6",
+          "C36",
+          "SW1",
+          "SW2",
+          "SW3",
+          "SW4",
+          "SW5",
+          "SW6",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "R25",
+          "R26",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "R29",
+          "R30",
+          "R31",
+          "R32",
+          "R33",
+          "R34"
+        ],
+        "pageCount": 4,
+        "found": [
+          "J1",
+          "F1",
+          "D1",
+          "C1",
+          "C2",
+          "R37",
+          "R38",
+          "U1",
+          "L1",
+          "D2",
+          "C3",
+          "R1",
+          "C4",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "C5",
+          "C6",
+          "C7",
+          "U2",
+          "C8",
+          "C9",
+          "C10",
+          "U3",
+          "C11",
+          "C12",
+          "FB2",
+          "C13",
+          "U4",
+          "C14",
+          "C15",
+          "C16",
+          "U5",
+          "C17",
+          "C18",
+          "C19",
+          "U6",
+          "C20",
+          "C21",
+          "C22",
+          "D3",
+          "R6",
+          "TP1",
+          "TP2",
+          "TP3",
+          "TP4",
+          "TP5",
+          "U7",
+          "Y1",
+          "C23",
+          "C24",
+          "R7",
+          "C25",
+          "R8",
+          "C26",
+          "C27",
+          "C28",
+          "C29",
+          "C30",
+          "J2",
+          "U8",
+          "C31",
+          "R9",
+          "R10",
+          "U9",
+          "C32",
+          "R11",
+          "D4",
+          "U10",
+          "C33",
+          "R12",
+          "R13",
+          "J3",
+          "U11",
+          "C34",
+          "R14",
+          "R15",
+          "D5",
+          "D7",
+          "J4",
+          "J5",
+          "R16",
+          "R17",
+          "Q1",
+          "R18",
+          "R19",
+          "C35",
+          "LS1",
+          "Q2",
+          "R20",
+          "D6",
+          "C36",
+          "SW1",
+          "SW2",
+          "SW3",
+          "SW4",
+          "SW5",
+          "SW6",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "R25",
+          "R26",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "R29",
+          "R30",
+          "R31",
+          "R32",
+          "R33",
+          "R34"
+        ],
+        "enumerated": true,
+        "extra": []
+      }
+    },
+    {
+      "id": "A5",
+      "verdict": "pass",
+      "detail": "网表与 spec.nets 一致：74 个网络 / 358 个引脚键，格式 jlc-json",
+      "data": {
+        "expectedNets": 74,
+        "expectedPins": 358,
+        "bytes": 248810,
+        "netlistType": "JLCEDA",
+        "format": "jlc-json",
+        "actualNets": 74,
+        "actualDesignators": 117
+      }
+    },
+    {
+      "id": "A6",
+      "verdict": "pass",
+      "detail": "BOM 与 spec.parts 一致：117 个位号，器件名一致",
+      "data": {
+        "specParts": 117,
+        "encoding": "utf8",
+        "delimiter": "tab",
+        "rows": 117
+      }
+    },
+    {
+      "id": "A7",
+      "verdict": "pass",
+      "detail": "多图页预览已解包并验过 4 张 PNG：第一页 616373 字节",
+      "data": {
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/preview/schematic.png",
+        "writtenPath": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/project/Board/preview/schematic.png",
+        "bytes": 1874528,
+        "pages": [
+          {
+            "index": 1,
+            "name": "SCH_Schematic1_1-hmi_2026-12-23.png",
+            "bytes": 616373,
+            "file": "schematic.png"
+          },
+          {
+            "index": 2,
+            "name": "SCH_Schematic1_2-io_2026-12-23.png",
+            "bytes": 240040,
+            "file": "preview-2.png"
+          },
+          {
+            "index": 3,
+            "name": "SCH_Schematic1_3-mcu_2026-12-23.png",
+            "bytes": 675797,
+            "file": "preview-3.png"
+          },
+          {
+            "index": 4,
+            "name": "SCH_Schematic1_4-power_2026-12-23.png",
+            "bytes": 341710,
+            "file": "preview-4.png"
+          }
+        ],
+        "zipBytes": 1874528
+      }
+    },
+    {
+      "id": "A8",
+      "verdict": "pass",
+      "detail": "三方脚号一致：117 个位号、387 个符号脚、389 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "data": {
+        "specParts": 117,
+        "files": [
+          "sch/Schematic1/hmi.esch2",
+          "sch/Schematic1/io.esch2",
+          "sch/Schematic1/mcu.esch2",
+          "sch/Schematic1/power.esch2"
+        ],
+        "counts": {
+          "symbols": 117,
+          "footprints": 117,
+          "pages": 4
+        },
+        "pinsChecked": 387,
+        "padsChecked": 389,
+        "missing": [],
+        "symbolFootprintMismatch": [],
+        "specMismatch": [],
+        "symbolPinsErrors": [],
+        "invisibleNumbers": []
+      }
+    },
+    {
+      "id": "A9",
+      "verdict": "pass",
+      "detail": "几何质量通过：117 个符号无 40×40 占位；117 个封装无 60×30 占位且多脚封装非单行；原理图 117 个元件重叠 0、压线 0",
+      "data": {
+        "symbols": 117,
+        "footprints": 117,
+        "placeholderSymbols": [],
+        "placeholderFootprints": [],
+        "singleRowFootprints": [],
+        "singleRowAllowed": [
+          {
+            "title": "插件,P=2.54mm_81",
+            "rows": 1,
+            "cols": 14,
+            "pads": 14,
+            "lcsc": "C5142340"
+          }
+        ],
+        "schematic": {
+          "placed": 117,
+          "overlaps": 0,
+          "crossings": 0,
+          "overlapPairs": [],
+          "crossingPairs": []
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "verdict": "pass",
+      "detail": "功能分区可读性通过：4 页、117 个元件全部落在 20 个分区框内，标题/网络标签齐全且无重叠压字",
+      "data": {
+        "pages": [
+          {
+            "name": "power",
+            "title": "P1 电源与保护（Type-C 输入 / buck / 7 轨 LDO / 测试点）",
+            "components": 48,
+            "frames": 9,
+            "texts": 10,
+            "netLabels": 120,
+            "expectedNets": 21,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 144,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 3600
+          },
+          {
+            "name": "mcu",
+            "title": "P2 主控（STM32F103RCT6 / 晶振 / 复位 / 去耦 / SWD）",
+            "components": 13,
+            "frames": 2,
+            "texts": 3,
+            "netLabels": 75,
+            "expectedNets": 41,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 39,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 2250
+          },
+          {
+            "name": "io",
+            "title": "P3 外设与总线（EEPROM / SPI Flash / USB FS / CAN / RS-485 / TFT 排座）",
+            "components": 27,
+            "frames": 6,
+            "texts": 7,
+            "netLabels": 92,
+            "expectedNets": 31,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 81,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 2760
+          },
+          {
+            "name": "hmi",
+            "title": "P4 人机接口（6 按键 / 6 LED / 有源蜂鸣器）",
+            "components": 29,
+            "frames": 3,
+            "texts": 4,
+            "netLabels": 71,
+            "expectedNets": 23,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 87,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 2130
+          }
+        ],
+        "totals": {
+          "frames": 20,
+          "components": 117,
+          "pages": 4
+        }
+      }
+    }
+  ],
+  "summary": {
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "undetermined": 0
+  }
+}

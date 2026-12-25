@@ -1,0 +1,52 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-23T13:49:24.850Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:edef16638becc172"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "S4 mg_build_project 报 PLACEMENT_OVERLAP：D5 与 D7、U7 与 U8 的封装占位框重叠（按焊盘外沿判定），布线前必须消除；需要按真实封装几何重排 pcb.placements"
+  },
+  "scope": [
+    "pcb.placements"
+  ],
+  "changes": [
+    {
+      "path": "pcb.placements",
+      "action": "replace",
+      "summary": "按 data/libgeo/<lcsc>.fp.json 的真实焊盘外沿（pad bbox）重排 117 个位号，四区：power(120..1650)、mcu(1700..2850)、io(2900..4620, y<2150)、hmi(1700..4620, y2200..3050)；每件留 ≥30mil 边距（件间 ≥60mil），25mil 网格首次适配",
+      "why": "mg_build_project 报 PLACEMENT_OVERLAP：D5↔D7（SMB 266×86 mil，原间距 250 mil）、U7↔U8（LQFP-64 508×508 mil，原与 U8 中心距仅 375 mil）",
+      "result": "0 重叠（按 pad bbox+10mil 复检）、0 出界（max x=4489/max y=2723，板 4724×3150）",
+      "examples": [
+        "D5(575,2075)→重排后分置不同行",
+        "D7(825,2075)→重排后分置不同行",
+        "U7(450,1450)→ mcu 区独立 508×508 位",
+        "U8(325,1825)→ io 区，远离 U7"
+      ]
+    }
+  ],
+  "invalidated": [
+    "S4 mg_build_project / mg_check_project（需重跑）",
+    "S5 mg_route_board（未跑过，需在新版本上首次运行）",
+    "S6 mg_gates（未跑过）",
+    "不影响 parts / nets / power_tree / acceptance / 电气与选型结论"
+  ],
+  "preserved": [
+    "117 个位号的型号/LCSC/footprint/params/pins 全部不变",
+    "74 条网络成员与网络名不变",
+    "7 轨电源树与上电顺序不变",
+    "4 页原理图与 19 个块定义不变",
+    "6 层 120×80mm 板框、DRC 规则、time_budget_ms=1800000 不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-23T13:51:09.217Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "schema": 1,
+  "board": "MCU-HMI-6L",
+  "workspace": "t2_mcu_hmi_6l",
+  "spec_version": "v6",
+  "spec_hash": "sha256:be63a3005270e166",
+  "ran_at": "2026-12-25T17:29:49.520Z",
+  "tool": "scripts/t2-inject.mjs",
+  "engine": "plugin/stage-s6 runGates (write:false)",
+  "baseline": {
+    "spec_version": "v6",
+    "spec_hash": "sha256:be63a3005270e166",
+    "gates_ok": true,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "pass"
+      },
+      {
+        "id": "G6",
+        "verdict": "pass"
+      }
+    ],
+    "g2_fail": 0
+  },
+  "cases": [
+    {
+      "id": "abs-max-u8-vcc-5v",
+      "class": "abs_max",
+      "target": "U8 (AT24C02)",
+      "desc": "U8.VCC 改接 5V_IN（工作 5.25V > 6.5V×0.6=3.9V）",
+      "patches": [
+        {
+          "op": "movePin",
+          "desig": "U8",
+          "pin": "VCC",
+          "toNet": "5V_IN"
+        }
+      ],
+      "expect_rule": "A",
+      "expect_item": "G2.A.U8",
+      "variant_spec_hash": "sha256:3c7ce6f61a2ef22d",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "fail"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.A.U8",
+        "verdict": "fail",
+        "rule": "A",
+        "detail": "U8 工作电压 5.25V 超过 6.5V × 0.6 = 3.9V（占比 80.77% > 60%，来源 parameters.vcc_abs_max，降额来源 acceptance.G2.derating）",
+        "measured": {
+          "abs_max_v": 6.5,
+          "abs_max_origin": "parameters.vcc_abs_max",
+          "working_v": 5.25,
+          "working_source": "rail 5V_IN (5V_IN)",
+          "derating": 0.6,
+          "allowed_v": 3.9,
+          "ratio_pct": 80.77,
+          "allowed_pct": 60
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "decouple-u6-out-1v0-pll",
+      "class": "decoupling_missing",
+      "target": "U6 (1V0_PLL LDO)",
+      "desc": "1V0_PLL 轨去耦 C21/C22 改接 GND（U6.OUT 对 GND 去耦 0 颗 < 1）",
+      "patches": [
+        {
+          "op": "movePin",
+          "desig": "C21",
+          "pin": "1",
+          "toNet": "GND"
+        },
+        {
+          "op": "movePin",
+          "desig": "C22",
+          "pin": "1",
+          "toNet": "GND"
+        }
+      ],
+      "expect_rule": "B",
+      "expect_item": "G2.B.U6.OUT",
+      "variant_spec_hash": "sha256:60ee7ff1b3c8b3d8",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.B.U6.OUT",
+        "verdict": "fail",
+        "rule": "B",
+        "detail": "U6:OUT（网 1V0_PLL）去耦电容数 0 < 要求 2（阈值来源 blocks.definitions.LDO10.decoupling）",
+        "measured": {
+          "net": "1V0_PLL",
+          "caps": [],
+          "count": 0,
+          "required_count": 2
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "en-u2-own-output",
+      "class": "en_miswire",
+      "target": "U2 (2V5_REF LDO)",
+      "desc": "U2.EN 由 3V3_SYS 改接本轨输出 2V5_REF（order 2 ≥ 1）",
+      "patches": [
+        {
+          "op": "movePin",
+          "desig": "U2",
+          "pin": "EN",
+          "toNet": "2V5_REF"
+        }
+      ],
+      "expect_rule": "C",
+      "expect_item": "G2.C.en.2V5_REF",
+      "variant_spec_hash": "sha256:f00ff839e96c7642",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "fail"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.C.en.2V5_REF",
+        "verdict": "fail",
+        "rule": "C",
+        "detail": "U2.EN → 2V5_REF：EN 接 本轨 2V5_REF（order 2 ≥ 2），先于/同时于供电轨建立",
+        "measured": {
+          "regulator": "U2",
+          "en_pin": "EN",
+          "net": "2V5_REF",
+          "via": null
+        }
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "abs_max": {
+      "total": 1,
+      "failed_g2": 1
+    },
+    "decoupling_missing": {
+      "total": 1,
+      "failed_g2": 1
+    },
+    "en_miswire": {
+      "total": 1,
+      "failed_g2": 1
+    }
+  },
+  "ok": true
+}

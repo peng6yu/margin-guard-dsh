@@ -1,0 +1,57 @@
+{
+  "id": "CR-002",
+  "at": "2026-12-24T02:13:38.590Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v2",
+    "hash": "sha256:295f08341413a9c2"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "S5 布线 1800s 预算耗尽：286 边仅 105 通，GND（101 边）与 3V3_SYS（52 边）零布通，占未布通 85%；需要把这两条多焊盘网改走内层平面（6 层板的 L2_GND / L4_PWR），不再逐边拉线"
+  },
+  "scope": [
+    "pcb.planes"
+  ],
+  "changes": [
+    {
+      "action": "add",
+      "path": "pcb.planes",
+      "planned_value": [
+        {
+          "net": "GND",
+          "layer": 2
+        },
+        {
+          "net": "3V3_SYS",
+          "layer": 4
+        }
+      ],
+      "result_expected": "GND 101 边 + 3V3_SYS 52 边不再走逐边布线，改为 via-in-pad + 平面铺铜；逐边布线队列从 286 减到 ~133 边，预计可落入 1800s 预算",
+      "summary": "新增平面网配置：GND → L2（stackup L2_GND 整层地）、3V3_SYS → L4（L4_PWR 主电源层）；layer 用铜层序号（L2=2、L4=4）",
+      "why": "S5 实测：286 边只布通 105，GND 101 边 / 3V3_SYS 52 边全部未布（158 条 time-budget），两条大网占未布通 85%；6 层板本应用 L2/L4 平面承接这两条多焊盘网"
+    }
+  ],
+  "invalidated": [
+    "S5 mg_route_board / DRC（需按新平面配置重跑）",
+    "S6 mg_gates（G5.ipc 将按平面有效宽度重算）",
+    "S7 mg_selfprove（需重新留快照后对比）",
+    "不影响 S4 A1–A10（已全过）与选型/网表/电源树"
+  ],
+  "preserved": [
+    "117 个位号的型号/LCSC/footprint/params/pins 不变",
+    "74 条网络（含 GND / 3V3_SYS 成员）不变",
+    "7 轨电源树与上电顺序不变",
+    "4 页原理图 / 19 块定义不变",
+    "6 层 stackup（L1/L2_GND/L3/L4_PWR/L5/L6）、120×80mm 板框、time_budget_ms=1800000 不变",
+    "pcb.placements（CR-001 重排结果）不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-24T02:16:27.802Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

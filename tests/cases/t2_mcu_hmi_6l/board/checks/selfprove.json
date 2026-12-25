@@ -1,0 +1,1910 @@
+{
+  "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
+  "ruleset": "S7-selfprove-v1",
+  "computed_at": "2026-12-25T17:00:21.533Z",
+  "ok": false,
+  "verdict": "regressed",
+  "before": {
+    "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/.selfprove-before",
+    "spec_version": "v2",
+    "spec_hash": "sha256:295f08341413a9c2",
+    "spec_verified": true,
+    "gates_ok": false,
+    "gates": {
+      "G1": "fail",
+      "G2": "fail",
+      "G3": "undetermined",
+      "G4": "pass",
+      "G5": "fail",
+      "G6": "pass"
+    }
+  },
+  "after": {
+    "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l",
+    "spec_version": "v6",
+    "spec_hash": "sha256:be63a3005270e166",
+    "spec_verified": true,
+    "gates_ok": true,
+    "gates": {
+      "G1": "pass",
+      "G2": "pass",
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass",
+      "G6": "pass"
+    }
+  },
+  "gates": {
+    "before": {
+      "G1": "fail",
+      "G2": "fail",
+      "G3": "undetermined",
+      "G4": "pass",
+      "G5": "fail",
+      "G6": "pass"
+    },
+    "after": {
+      "G1": "pass",
+      "G2": "pass",
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass",
+      "G6": "pass"
+    },
+    "improved": [
+      "G1",
+      "G2",
+      "G3",
+      "G5"
+    ],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
+      "G4",
+      "G6"
+    ],
+    "items": {
+      "improved": [
+        "G1.block.KP1",
+        "G1.block.LB1",
+        "G1.block.PI1",
+        "G1.sheet",
+        "G2.A.C23",
+        "G2.A.C24",
+        "G2.A.C25",
+        "G2.A.C3",
+        "G2.A.C4",
+        "G2.A.D1",
+        "G2.A.D2",
+        "G2.A.D5",
+        "G2.A.D7",
+        "G2.A.J3",
+        "G2.A.J4",
+        "G2.A.LS1",
+        "G2.A.R1",
+        "G2.A.R12",
+        "G2.A.R13",
+        "G2.A.R14",
+        "G2.A.R15",
+        "G2.A.R16",
+        "G2.A.R17",
+        "G2.A.R18",
+        "G2.A.R20",
+        "G2.A.R29",
+        "G2.A.R3",
+        "G2.A.R30",
+        "G2.A.R31",
+        "G2.A.R32",
+        "G2.A.R33",
+        "G2.A.R34",
+        "G2.A.R37",
+        "G2.A.R38",
+        "G2.A.R8",
+        "G2.B.U1.VIN",
+        "G2.B.U3.OUT",
+        "G2.B.U7.VDDA",
+        "G2.B.cap.C23",
+        "G2.B.cap.C24",
+        "G2.B.cap.C25",
+        "G2.B.cap.C3",
+        "G2.B.cap.C4",
+        "G3.3V3_SYS",
+        "G5.drc",
+        "G5.ipc.3V3_SYS",
+        "G5.ipc.VBUS_RAW",
+        "G5.s5",
+        "G5.unrouted"
+      ],
+      "regressed": [],
+      "undetermined": [],
+      "unchanged": [
+        "G1.block.BK1",
+        "G1.block.BZ1",
+        "G1.block.CA1",
+        "G1.block.EE1",
+        "G1.block.FL1",
+        "G1.block.IN1",
+        "G1.block.L101",
+        "G1.block.L121",
+        "G1.block.L181",
+        "G1.block.L251",
+        "G1.block.LAD1",
+        "G1.block.MC1",
+        "G1.block.RS1",
+        "G1.block.SW1I",
+        "G1.block.TF1",
+        "G1.block.TPI1",
+        "G1.block.UE1",
+        "G1.pin_coverage",
+        "G2.A.C1",
+        "G2.A.C10",
+        "G2.A.C11",
+        "G2.A.C12",
+        "G2.A.C13",
+        "G2.A.C14",
+        "G2.A.C15",
+        "G2.A.C16",
+        "G2.A.C17",
+        "G2.A.C18",
+        "G2.A.C19",
+        "G2.A.C2",
+        "G2.A.C20",
+        "G2.A.C21",
+        "G2.A.C22",
+        "G2.A.C26",
+        "G2.A.C27",
+        "G2.A.C28",
+        "G2.A.C29",
+        "G2.A.C30",
+        "G2.A.C31",
+        "G2.A.C32",
+        "G2.A.C33",
+        "G2.A.C34",
+        "G2.A.C35",
+        "G2.A.C36",
+        "G2.A.C5",
+        "G2.A.C6",
+        "G2.A.C7",
+        "G2.A.C8",
+        "G2.A.C9",
+        "G2.A.D10",
+        "G2.A.D11",
+        "G2.A.D12",
+        "G2.A.D13",
+        "G2.A.D3",
+        "G2.A.D4",
+        "G2.A.D6",
+        "G2.A.D8",
+        "G2.A.D9",
+        "G2.A.F1",
+        "G2.A.FB2",
+        "G2.A.J1",
+        "G2.A.J2",
+        "G2.A.J5",
+        "G2.A.L1",
+        "G2.A.Q1",
+        "G2.A.Q2",
+        "G2.A.R10",
+        "G2.A.R11",
+        "G2.A.R19",
+        "G2.A.R2",
+        "G2.A.R21",
+        "G2.A.R22",
+        "G2.A.R23",
+        "G2.A.R24",
+        "G2.A.R25",
+        "G2.A.R26",
+        "G2.A.R4",
+        "G2.A.R5",
+        "G2.A.R6",
+        "G2.A.R7",
+        "G2.A.R9",
+        "G2.A.SW1",
+        "G2.A.SW2",
+        "G2.A.SW3",
+        "G2.A.SW4",
+        "G2.A.SW5",
+        "G2.A.SW6",
+        "G2.A.TP1",
+        "G2.A.TP2",
+        "G2.A.TP3",
+        "G2.A.TP4",
+        "G2.A.TP5",
+        "G2.A.U1",
+        "G2.A.U10",
+        "G2.A.U11",
+        "G2.A.U2",
+        "G2.A.U3",
+        "G2.A.U4",
+        "G2.A.U5",
+        "G2.A.U6",
+        "G2.A.U7",
+        "G2.A.U8",
+        "G2.A.U9",
+        "G2.A.Y1",
+        "G2.B.U1.PAD",
+        "G2.B.U10.VCC",
+        "G2.B.U11.VCC",
+        "G2.B.U2.IN",
+        "G2.B.U2.OUT",
+        "G2.B.U2.Pad",
+        "G2.B.U3.IN",
+        "G2.B.U4.IN",
+        "G2.B.U4.OUT",
+        "G2.B.U5.IN",
+        "G2.B.U5.OUT",
+        "G2.B.U6.IN",
+        "G2.B.U6.OUT",
+        "G2.B.U7.VBAT",
+        "G2.B.U7.VDD_1",
+        "G2.B.U7.VDD_2",
+        "G2.B.U7.VDD_3",
+        "G2.B.U7.VDD_4",
+        "G2.B.U8.VCC",
+        "G2.B.U9.VCC",
+        "G2.B.cap.C1",
+        "G2.B.cap.C10",
+        "G2.B.cap.C11",
+        "G2.B.cap.C12",
+        "G2.B.cap.C13",
+        "G2.B.cap.C14",
+        "G2.B.cap.C15",
+        "G2.B.cap.C16",
+        "G2.B.cap.C17",
+        "G2.B.cap.C18",
+        "G2.B.cap.C19",
+        "G2.B.cap.C2",
+        "G2.B.cap.C20",
+        "G2.B.cap.C21",
+        "G2.B.cap.C22",
+        "G2.B.cap.C26",
+        "G2.B.cap.C27",
+        "G2.B.cap.C28",
+        "G2.B.cap.C29",
+        "G2.B.cap.C30",
+        "G2.B.cap.C31",
+        "G2.B.cap.C32",
+        "G2.B.cap.C33",
+        "G2.B.cap.C34",
+        "G2.B.cap.C35",
+        "G2.B.cap.C36",
+        "G2.B.cap.C5",
+        "G2.B.cap.C6",
+        "G2.B.cap.C7",
+        "G2.B.cap.C8",
+        "G2.B.cap.C9",
+        "G2.C.cycles",
+        "G2.C.dropout.1V0_PLL",
+        "G2.C.dropout.1V2_CORE",
+        "G2.C.dropout.1V8_DIG",
+        "G2.C.dropout.2V5_REF",
+        "G2.C.dropout.3V3_ADC",
+        "G2.C.dropout.3V3_SYS",
+        "G2.C.en.1V0_PLL",
+        "G2.C.en.1V2_CORE",
+        "G2.C.en.1V8_DIG",
+        "G2.C.en.2V5_REF",
+        "G2.C.en.3V3_ADC",
+        "G2.C.en.3V3_SYS",
+        "G2.C.order.1V0_PLL",
+        "G2.C.order.1V2_CORE",
+        "G2.C.order.1V8_DIG",
+        "G2.C.order.2V5_REF",
+        "G2.C.order.3V3_ADC",
+        "G2.C.order.3V3_SYS",
+        "G2.D.1V0_PLL",
+        "G2.D.1V2_CORE",
+        "G2.D.1V8_DIG",
+        "G2.D.2V5_REF",
+        "G2.D.3V3_ADC",
+        "G2.D.3V3_SYS",
+        "G3.1V0_PLL",
+        "G3.1V2_CORE",
+        "G3.1V8_DIG",
+        "G3.2V5_REF",
+        "G3.3V3_ADC",
+        "G3.tolerance",
+        "G4.area",
+        "G4.bom",
+        "G4.budget",
+        "G4.pcb_price",
+        "G4.snapshot",
+        "G5.ipc.1V0_PLL",
+        "G5.ipc.1V2_CORE",
+        "G5.ipc.1V8_DIG",
+        "G5.ipc.2V5_REF",
+        "G5.ipc.3V3_ADC",
+        "G5.ipc.3V3_ADC_RAW",
+        "G5.ipc.5V_IN",
+        "G5.s4",
+        "G5.spacing",
+        "G6.fab.layers",
+        "G6.fab.min_drill",
+        "G6.fab.snapshot",
+        "G6.fab.thickness",
+        "G6.fab.thickness_max",
+        "G6.fab.trace_spacing",
+        "G6.fab.trace_width",
+        "G6.stock.C100042",
+        "G6.stock.C105621",
+        "G6.stock.C106858",
+        "G6.stock.C113978",
+        "G6.stock.C115962",
+        "G6.stock.C12084",
+        "G6.stock.C14663",
+        "G6.stock.C15850",
+        "G6.stock.C179171",
+        "G6.stock.C181090",
+        "G6.stock.C18186509",
+        "G6.stock.C187611",
+        "G6.stock.C20345",
+        "G6.stock.C21190",
+        "G6.stock.C22787",
+        "G6.stock.C22815",
+        "G6.stock.C22994",
+        "G6.stock.C23076",
+        "G6.stock.C238122",
+        "G6.stock.C25804",
+        "G6.stock.C25905",
+        "G6.stock.C2765186",
+        "G6.stock.C2865385",
+        "G6.stock.C2876256",
+        "G6.stock.C2877863",
+        "G6.stock.C476261",
+        "G6.stock.C5116483",
+        "G6.stock.C5142340",
+        "G6.stock.C524806",
+        "G6.stock.C544744",
+        "G6.stock.C6119868",
+        "G6.stock.C65009",
+        "G6.stock.C688857",
+        "G6.stock.C72334",
+        "G6.stock.C7519",
+        "G6.stock.C8323",
+        "G6.stock.C83852",
+        "G6.stock.C880336",
+        "G6.stock.C8963",
+        "G6.stock.C96127",
+        "G6.stock.C965812"
+      ],
+      "added": [
+        "G2.A.C37",
+        "G2.A.C38",
+        "G2.A.C39",
+        "G2.A.C40",
+        "G2.A.C41",
+        "G2.A.C42",
+        "G2.A.C43",
+        "G2.A.C44",
+        "G2.A.C45",
+        "G2.A.C46",
+        "G2.A.C47",
+        "G2.A.C48",
+        "G2.A.C49",
+        "G2.A.C50",
+        "G2.A.C51",
+        "G2.A.C52",
+        "G2.A.C53",
+        "G2.A.C54",
+        "G2.B.cap.C37",
+        "G2.B.cap.C38",
+        "G2.B.cap.C39",
+        "G2.B.cap.C40",
+        "G2.B.cap.C41",
+        "G2.B.cap.C42",
+        "G2.B.cap.C43",
+        "G2.B.cap.C44",
+        "G2.B.cap.C45",
+        "G2.B.cap.C46",
+        "G2.B.cap.C47",
+        "G2.B.cap.C48",
+        "G2.B.cap.C49",
+        "G2.B.cap.C50",
+        "G2.B.cap.C51",
+        "G2.B.cap.C52",
+        "G2.B.cap.C53",
+        "G2.B.cap.C54"
+      ],
+      "removed": []
+    }
+  },
+  "s4": {
+    "checks": {
+      "A1": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 4 个图页 / 1 块 PCB"
+      },
+      "A10": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "功能分区可读性通过：4 页、135 个元件全部落在 20 个分区框内，标题/网络标签齐全且无重叠压字"
+      },
+      "A2": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "5 个文件（4 .esch2 / 1 .epcb2）格式校验无 error"
+      },
+      "A3": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "工程已用真编辑器打开（session b524a622-caa8-4bc8-abc5-40745ad81d1b，headless）"
+      },
+      "A4": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "135 个位号全部放置、器件名一致，且工程内没有多余位号（4 个图页）"
+      },
+      "A5": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "网表与 spec.nets 一致：74 个网络 / 394 个引脚键，格式 jlc-json"
+      },
+      "A6": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "BOM 与 spec.parts 一致：135 个位号，器件名一致"
+      },
+      "A7": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "多图页预览已解包并验过 4 张 PNG：第一页 616373 字节"
+      },
+      "A8": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "三方脚号一致：135 个位号、423 个符号脚、425 个焊盘；符号脚号全部可见，无机械脚以外的错配"
+      },
+      "A9": {
+        "before": "pass",
+        "after": "pass",
+        "change": "unchanged",
+        "detail": "几何质量通过：135 个符号无 40×40 占位；135 个封装无 60×30 占位且多脚封装非单行；原理图 135 个元件重叠 0、压线 0"
+      }
+    },
+    "improved": [],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
+      "A1",
+      "A10",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8",
+      "A9"
+    ]
+  },
+  "s5": {
+    "before": {
+      "ok": false,
+      "unrouted_edges": 181,
+      "drc_failed_items": 206,
+      "ratlines": 181,
+      "fabrication_files": 3,
+      "spec_version": "v2"
+    },
+    "after": {
+      "ok": true,
+      "unrouted_edges": 0,
+      "drc_failed_items": 0,
+      "ratlines": 0,
+      "fabrication_files": 3,
+      "spec_version": "v6"
+    },
+    "improved": [
+      "ok",
+      "unrouted_edges",
+      "drc_failed_items",
+      "ratlines"
+    ],
+    "regressed": [],
+    "undetermined": [],
+    "unchanged": [
+      "fabrication_files"
+    ]
+  },
+  "connectivity": {
+    "equal": false,
+    "before": {
+      "nets": 74,
+      "members": 355
+    },
+    "after": {
+      "nets": 74,
+      "members": 391
+    },
+    "added": [
+      "1V2_CORE:C54:1",
+      "1V8_DIG:C47:1",
+      "1V8_DIG:C48:1",
+      "2V5_REF:C53:1",
+      "3V3_ADC:C37:1",
+      "3V3_ADC:C38:1",
+      "3V3_ADC:C39:1",
+      "3V3_ADC:C49:1",
+      "3V3_ADC:C50:1",
+      "3V3_ADC_RAW:C40:1",
+      "5V_IN:C41:1",
+      "5V_IN:C42:1",
+      "5V_IN:C43:1",
+      "5V_IN:C44:1",
+      "5V_IN:C45:1",
+      "5V_IN:C46:1",
+      "GND:C37:2",
+      "GND:C38:2",
+      "GND:C39:2",
+      "GND:C40:2",
+      "GND:C41:2",
+      "GND:C42:2",
+      "GND:C43:2",
+      "GND:C44:2",
+      "GND:C45:2",
+      "GND:C46:2",
+      "GND:C47:2",
+      "GND:C48:2",
+      "GND:C49:2",
+      "GND:C50:2",
+      "GND:C51:2",
+      "GND:C52:2",
+      "GND:C53:2",
+      "GND:C54:2",
+      "VBUS_RAW:C51:1",
+      "VBUS_RAW:C52:1"
+    ],
+    "removed": []
+  },
+  "cost": {
+    "before_total_cny": 99.197,
+    "after_total_cny": 100.2758,
+    "delta": 1.0788,
+    "currency": "CNY"
+  },
+  "accuracy": {
+    "rails": {
+      "1V0_PLL": {
+        "before_worst_pct": 2.6,
+        "after_worst_pct": 2.6,
+        "before_verdict": "pass",
+        "after_verdict": "pass",
+        "delta": 0
+      },
+      "1V2_CORE": {
+        "before_worst_pct": 3.0716,
+        "after_worst_pct": 3.0716,
+        "before_verdict": "pass",
+        "after_verdict": "pass",
+        "delta": 0
+      },
+      "1V8_DIG": {
+        "before_worst_pct": 2.2777,
+        "after_worst_pct": 2.2777,
+        "before_verdict": "pass",
+        "after_verdict": "pass",
+        "delta": 0
+      },
+      "2V5_REF": {
+        "before_worst_pct": 2.02,
+        "after_worst_pct": 2.02,
+        "before_verdict": "pass",
+        "after_verdict": "pass",
+        "delta": 0
+      },
+      "3V3_ADC": {
+        "before_worst_pct": 1.6,
+        "after_worst_pct": 1.6,
+        "before_verdict": "pass",
+        "after_verdict": "pass",
+        "delta": 0
+      },
+      "3V3_SYS": {
+        "before_worst_pct": null,
+        "after_worst_pct": 3,
+        "before_verdict": "undetermined",
+        "after_verdict": "pass",
+        "delta": null
+      }
+    }
+  },
+  "lists": {
+    "improved": [
+      {
+        "area": "gate",
+        "id": "G1",
+        "before": "fail",
+        "after": "pass",
+        "detail": "G1 由 fail 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "gate",
+        "id": "G2",
+        "before": "fail",
+        "after": "pass",
+        "detail": "G2 由 fail 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "gate",
+        "id": "G3",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "G3 由 undetermined 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "gate",
+        "id": "G5",
+        "before": "fail",
+        "after": "pass",
+        "detail": "G5 由 fail 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "item",
+        "id": "G1.block.KP1",
+        "gate": "G1",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "通过 2 条（KP.R1,KP.R2）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "按键对地 + 10k 上拉，低有效 | model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G1.block.LB1",
+        "gate": "G1",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "通过 2 条（LB.R1,LB.R2）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "GPIO 经 120Ω 驱动 LED 到地 | model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G1.block.PI1",
+        "gate": "G1",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "通过 2 条（PI.R1,PI.R2）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "指示 LED 3V3→R→LED→GND | model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G1.sheet",
+        "gate": "G1",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "已核对 135 个器件归属 4 页，36 条跨页网络均标 global",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.C23",
+        "gate": "G2",
+        "rule": "A",
+        "target": "C23",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C23 工作电压 3.4V ≤ 50V × 0.6 = 30V（占比 6.8% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C105621.pdf",
+            "page": 1,
+            "quote": "16 V TO 50 V | table: General purpose Class 1, NP0"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.OSC_IN=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.C24",
+        "gate": "G2",
+        "rule": "A",
+        "target": "C24",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C24 工作电压 3.4V ≤ 50V × 0.6 = 30V（占比 6.8% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C105621.pdf",
+            "page": 1,
+            "quote": "16 V TO 50 V | table: General purpose Class 1, NP0"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.OSC_OUT=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.C25",
+        "gate": "G2",
+        "rule": "A",
+        "target": "C25",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C25 工作电压 3.4V ≤ 50V × 0.6 = 30V（占比 6.8% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": 2,
+            "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.NRST=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.C3",
+        "gate": "G2",
+        "rule": "A",
+        "target": "C3",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C3 工作电压 10.75V ≤ 50V × 0.6 = 30V（占比 21.5% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": 2,
+            "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUCK_BOOT=10.75V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.C4",
+        "gate": "G2",
+        "rule": "A",
+        "target": "C4",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C4 工作电压 1V ≤ 50V × 0.6 = 30V（占比 2% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": 2,
+            "quote": "RATED VOLTAGE 9 = 50V | doc: YAGEO CC0603 规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUCK_COMP=1V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.D1",
+        "gate": "G2",
+        "rule": "A",
+        "target": "D1",
+        "before": "fail",
+        "after": "pass",
+        "detail": "D1 声明电气豁免：TVS 为保护钳位器件，SMBJ6.5A 的 stand-off 6.5V 必须高于所保护 5V_IN 轨 vmax 5.25V（若按 60% 降额需 ≥8.75V，钳位电压将抬到 >15V 并逼近后级耐压）；按 datasheet 推荐工作条件（VRWM 6.5V、VC 11.2V）校核，不按 60% 降额判定（依据：data/datasheets/C113978.pdf p2 Electrical Characteristics: SMBJ6.5A: VRWM 6.5 V, VBR 7.22~7.98 V @IT 10mA, VC 11.2 V, IPP 53.6 A）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json",
+            "quote": "electrical_exempt: TVS 为保护钳位器件，SMBJ6.5A 的 stand-off 6.5V 必须高于所保护 5V_IN 轨 vmax 5.25V（若按 60% 降额需 ≥8.75V，钳位电压将抬到 >15V 并逼近后级耐压）；按 datasheet 推荐工作条件（VRWM 6.5V、VC 11.2V）校核，不按 60% 降额判定"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.D2",
+        "gate": "G2",
+        "rule": "A",
+        "target": "D2",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "D2 工作电压 5.75V ≤ 60V × 0.6 = 36V（占比 9.58% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C65009.pdf",
+            "page": 1,
+            "quote": "Maximum repetitive peak reverse voltage             VRRM     20      30        40      50           60 | table: Maximum Ratings — VRRM 列（SS56）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUCK_SW=5.75V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.D5",
+        "gate": "G2",
+        "rule": "A",
+        "target": "D5",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "D5 工作电压 3.4V ≤ 6.5V × 0.6 = 3.9V（占比 52.31% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C113978.pdf",
+            "page": 2,
+            "quote": "SMBJ6.5A: VRWM 6.5 V, VBR 7.22~7.98 V @IT 10mA, VC 11.2 V, IPP 53.6 A, IR 500 µA | table: Electrical Characteristics"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.RS485_A=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.D7",
+        "gate": "G2",
+        "rule": "A",
+        "target": "D7",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "D7 工作电压 3.4V ≤ 6.5V × 0.6 = 3.9V（占比 52.31% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C113978.pdf",
+            "page": 2,
+            "quote": "SMBJ6.5A: VRWM 6.5 V, VBR 7.22~7.98 V @IT 10mA, VC 11.2 V, IPP 53.6 A, IR 500 µA | table: Electrical Characteristics"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.RS485_B=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.J3",
+        "gate": "G2",
+        "rule": "A",
+        "target": "J3",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "J3 工作电压 3.4V ≤ 300V × 0.6 = 180V（占比 1.13% ≤ 60%，来源 parameters.rated_voltage (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C72334.pdf",
+            "page": 1,
+            "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.CANH=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.J4",
+        "gate": "G2",
+        "rule": "A",
+        "target": "J4",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "J4 工作电压 3.4V ≤ 300V × 0.6 = 180V（占比 1.13% ≤ 60%，来源 parameters.rated_voltage (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C72334.pdf",
+            "page": 1,
+            "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.RS485_A=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.LS1",
+        "gate": "G2",
+        "rule": "A",
+        "target": "LS1",
+        "before": "fail",
+        "after": "pass",
+        "detail": "LS1 声明电气豁免：有源蜂鸣器为电压范围器件（Operating Voltage 3–7V，Rated Voltage 5V 为标称），非绝对最大供电额定；本板 3V3_SYS vmax 3.4V 在 3–7V 工作范围内，按手册推荐工作范围校核，不按 5V 额定 60% 判定（依据：data/datasheets/C96127.pdf p2 1. Technical Parameter: \"Operating Voltage 3-7Vo-p\", \"Rated Voltage 5 Vo-p\"）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json",
+            "quote": "electrical_exempt: 有源蜂鸣器为电压范围器件（Operating Voltage 3–7V，Rated Voltage 5V 为标称），非绝对最大供电额定；本板 3V3_SYS vmax 3.4V 在 3–7V 工作范围内，按手册推荐工作范围校核，不按 5V 额定 60% 判定"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R1",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R1",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R1 工作电压 1V ≤ 75V × 0.6 = 45V（占比 1.33% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUCK_COMP=1V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R12",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R12",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R12 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.CANH=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R13",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R13",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R13 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.CAN_RS=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R14",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R14",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R14 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.RS485_A=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R15",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R15",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R15 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.RS485_DE=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R16",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R16",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R16 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.SPI1_SCK=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R17",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R17",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R17 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.SPI1_MOSI=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R18",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R18",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R18 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.TFT_BL=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R20",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R20",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R20 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUZZ_CTRL=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R29",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R29",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R29 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.LED1=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R3",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R3",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R3 工作电压 1.3V ≤ 75V × 0.6 = 45V（占比 1.73% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C23076.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUCK_EN=1.3V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R30",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R30",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R30 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.LED2=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R31",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R31",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R31 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.LED3=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R32",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R32",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R32 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.LED4=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R33",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R33",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R33 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.LED5=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R34",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R34",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R34 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "data/datasheets/C22787.pdf",
+            "page": 5,
+            "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.LED6=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R37",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R37",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R37 工作电压 5.25V ≤ 50V × 0.6 = 30V（占比 10.5% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0402 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.CC1=5.25V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R38",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R38",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R38 工作电压 5.25V ≤ 50V × 0.6 = 30V（占比 10.5% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0402 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.CC2=5.25V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.A.R8",
+        "gate": "G2",
+        "rule": "A",
+        "target": "R8",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "R8 工作电压 3.4V ≤ 75V × 0.6 = 45V（占比 4.53% ≤ 60%，来源 parameters.voltage_rating (rated)）",
+        "evidence": [
+          {
+            "file": "",
+            "page": "4-5",
+            "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BOOT0=3.4V"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "model_derived"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.U1.VIN",
+        "gate": "G2",
+        "rule": "B",
+        "target": "U1:VIN",
+        "before": "fail",
+        "after": "pass",
+        "detail": "U1:VIN（网 5V_IN，轨电压 5.25V） 去耦电容 9 颗（C1,C2,C11,C41,C42,C43,C44,C45,C46），有效容值下界 0.0000248285F ≥ 要求 0.00001F（阈值来源 blocks.definitions.BUCK.decoupling）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "rail 5V_IN vmax=5.25"
+          },
+          {
+            "file": "data/parts/C15850.json",
+            "quote": "DCBias ΔC%: 0V 0.0000; 5V -50.3148; 10V -73.3923; 15V -85.0357; 20V -90.6782; 25V -92.7123 (121 points, 0~25V) | table: datasheetData[graphType=DCBias].selectPartsList[0].chartList[0].data（asixYOption=DeltaC，degC=25，dsDcFre=1000 Hz，dsDcSign=1.0） | doc: Samsung Electro-Mechanics 产品页 CL21A106KAYNNN..."
+          },
+          {
+            "file": "data/parts/C14663.json",
+            "quote": "DCBias ΔC%: 0V 0.0000%; 5V 0.0000%; 10V -2.4592%; 15V -9.5491%; 20V -18.7271%; 25V -28.6985%; 30V -38.3260%; 35V -46.8740%; 40V -54.0516%; 45V -59.7892%; 50V -64.5715% (11 points, 0~50V) | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Ya..."
+          },
+          {
+            "file": "data/parts/C106858.json",
+            "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.U3.OUT",
+        "gate": "G2",
+        "rule": "B",
+        "target": "U3:OUT",
+        "before": "fail",
+        "after": "pass",
+        "detail": "U3:OUT（网 3V3_ADC_RAW，轨电压 3.35V） 去耦电容 2 颗（C12,C40），有效容值下界 0.0000010483F ≥ 要求 0.000001F（阈值来源 blocks.definitions.LDOADC.decoupling）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "rail 3V3_ADC vmax=3.35"
+          },
+          {
+            "file": "data/parts/C106858.json",
+            "quote": "vbias_values: 0V +0.0000%; 2.5V +0.0686%; 5V -15.2086%; 7.5V -33.9965%; 10V -49.9251%; 12.5V -61.6563%; 15V -69.9458%; 17.5V -75.6831%; 20V -79.7534%; 22.5V -82.6569%; 25V -84.7877% | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Yageo G..."
+          },
+          {
+            "file": "data/parts/C14663.json",
+            "quote": "DCBias ΔC%: 0V 0.0000%; 5V 0.0000%; 10V -2.4592%; 15V -9.5491%; 20V -18.7271%; 25V -28.6985%; 30V -38.3260%; 35V -46.8740%; 40V -54.0516%; 45V -59.7892%; 50V -64.5715% (11 points, 0~50V) | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Ya..."
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.U7.VDDA",
+        "gate": "G2",
+        "rule": "B",
+        "target": "U7:VDDA",
+        "before": "fail",
+        "after": "pass",
+        "detail": "U7:VDDA（网 3V3_ADC，轨电压 3.35V） 去耦电容 6 颗（C13,C37,C38,C39,C49,C50），有效容值下界 6e-7F ≥ 要求 1e-7F（阈值来源 blocks.definitions.MCU.decoupling）",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "rail 3V3_ADC vmax=3.35"
+          },
+          {
+            "file": "data/parts/C14663.json",
+            "quote": "DCBias ΔC%: 0V 0.0000%; 5V 0.0000%; 10V -2.4592%; 15V -9.5491%; 20V -18.7271%; 25V -28.6985%; 30V -38.3260%; 35V -46.8740%; 40V -54.0516%; 45V -59.7892%; 50V -64.5715% (11 points, 0~50V) | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | doc: Ya..."
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.cap.C23",
+        "gate": "G2",
+        "rule": "B",
+        "target": "C23",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C23 工作电压 3.4V ≤ 额定 50V × 0.5 = 25V（占比 6.8%）",
+        "evidence": [
+          {
+            "file": "data/parts/C105621.json",
+            "quote": "rated 50V (spec voltage_rating)"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.OSC_IN = 3.4"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.cap.C24",
+        "gate": "G2",
+        "rule": "B",
+        "target": "C24",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C24 工作电压 3.4V ≤ 额定 50V × 0.5 = 25V（占比 6.8%）",
+        "evidence": [
+          {
+            "file": "data/parts/C105621.json",
+            "quote": "rated 50V (spec voltage_rating)"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.OSC_OUT = 3.4"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.cap.C25",
+        "gate": "G2",
+        "rule": "B",
+        "target": "C25",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C25 工作电压 3.4V ≤ 额定 50V × 0.5 = 25V（占比 6.8%）",
+        "evidence": [
+          {
+            "file": "data/parts/C14663.json",
+            "quote": "rated 50V (lib voltage_rating)"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.NRST = 3.4"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.cap.C3",
+        "gate": "G2",
+        "rule": "B",
+        "target": "C3",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C3 工作电压 10.75V ≤ 额定 50V × 0.5 = 25V（占比 21.5%）",
+        "evidence": [
+          {
+            "file": "data/parts/C14663.json",
+            "quote": "rated 50V (lib voltage_rating)"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUCK_BOOT = 10.75"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G2.B.cap.C4",
+        "gate": "G2",
+        "rule": "B",
+        "target": "C4",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "C4 工作电压 1V ≤ 额定 50V × 0.5 = 25V（占比 2%）",
+        "evidence": [
+          {
+            "file": "data/parts/C100042.json",
+            "quote": "rated 50V (spec voltage_rating)"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "power_tree.net_voltages.BUCK_COMP = 1"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G3.3V3_SYS",
+        "gate": "G3",
+        "rule": null,
+        "target": "3V3_SYS",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "U1 最坏情况 3% ≤ 容差 5%（RSS 1.7321%）；r_top=1%（tolerance_pct）；r_bottom=1%（tolerance_pct）；vref=1%",
+        "evidence": [
+          {
+            "file": "board/spec/v6.json",
+            "quote": "rail 3V3_SYS tolerance=5%"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "spec.power_tree.rails.3V3_SYS.accuracy_model"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "r_top tolerance_pct=1"
+          },
+          {
+            "file": "board/spec/v6.json",
+            "quote": "r_bottom tolerance_pct=1"
+          },
+          {
+            "file": "data/datasheets/C524806.pdf",
+            "page": 1,
+            "quote": "0.8 V 1% Internal Voltage Reference | doc: TI TPS54360B datasheet（data/datasheets/C524806.pdf）p1 Features：0.8 V 1% Internal Voltage Reference | datasheet"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.drc",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "DRC state=passed，failedItems=0，violations=0，ratlines=0",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.ipc.3V3_SYS",
+        "gate": "G5",
+        "rule": null,
+        "target": "3V3_SYS",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "3V3_SYS 平面网（层 17）：电流 1.12A，要求有效宽度 ≥ 35.969mil，板框短边 3150mil，via-in-pad 50 个",
+        "evidence": [
+          {
+            "file": "board/route/routes.json"
+          },
+          {
+            "file": "board/spec/v6.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.ipc.VBUS_RAW",
+        "gate": "G5",
+        "rule": null,
+        "target": "VBUS_RAW",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "VBUS_RAW 电流 1.8A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 26.603mil，实际最小 22mil；颈部 8 段（最短 22mil，最长 35mil，按 rules.neckdown 接受）",
+        "evidence": [
+          {
+            "file": "board/route/routes.json"
+          },
+          {
+            "file": "board/spec/v6.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.s5",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "S5 报告 ok=true，制造文件 3 个（B8）",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.unrouted",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "未布通边 0（nets=72, edges=151, routedEdges=151）",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s5",
+        "id": "ok",
+        "before": false,
+        "after": true,
+        "detail": "S5 ok: false -> true",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s5",
+        "id": "unrouted_edges",
+        "before": 181,
+        "after": 0,
+        "detail": "S5 unrouted_edges: 181 -> 0",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s5",
+        "id": "drc_failed_items",
+        "before": 206,
+        "after": 0,
+        "detail": "S5 drc_failed_items: 206 -> 0",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s5",
+        "id": "ratlines",
+        "before": 181,
+        "after": 0,
+        "detail": "S5 ratlines: 181 -> 0",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      }
+    ],
+    "regressed": [
+      {
+        "area": "cost",
+        "id": "bom",
+        "before": 99.197,
+        "after": 100.2758,
+        "detail": "BOM 成本 99.197 -> 100.2758 CNY（升高 1.0788）",
+        "evidence": [
+          {
+            "file": "board/checks/s6-report.json",
+            "quote": "gates.G4.items[G4.bom].measured.total_cny"
+          }
+        ]
+      }
+    ],
+    "undetermined": [
+      {
+        "area": "accuracy",
+        "id": "3V3_SYS",
+        "before": null,
+        "after": 3,
+        "detail": "精度无法比较（3V3_SYS）：改前 的 G3.3V3_SYS 没有可用的 worst_pct（缺少精度参数）",
+        "evidence": [
+          {
+            "file": "board/checks/s6-report.json"
+          },
+          {
+            "file": "board/spec"
+          }
+        ]
+      }
+    ],
+    "unchanged": [
+      {
+        "area": "accuracy",
+        "id": "1V0_PLL",
+        "before": 2.6,
+        "after": 2.6,
+        "detail": "最坏精度不变 1V0_PLL：2.6%",
+        "evidence": []
+      },
+      {
+        "area": "accuracy",
+        "id": "1V2_CORE",
+        "before": 3.0716,
+        "after": 3.0716,
+        "detail": "最坏精度不变 1V2_CORE：3.0716%",
+        "evidence": []
+      },
+      {
+        "area": "accuracy",
+        "id": "1V8_DIG",
+        "before": 2.2777,
+        "after": 2.2777,
+        "detail": "最坏精度不变 1V8_DIG：2.2777%",
+        "evidence": []
+      },
+      {
+        "area": "accuracy",
+        "id": "2V5_REF",
+        "before": 2.02,
+        "after": 2.02,
+        "detail": "最坏精度不变 2V5_REF：2.02%",
+        "evidence": []
+      },
+      {
+        "area": "accuracy",
+        "id": "3V3_ADC",
+        "before": 1.6,
+        "after": 1.6,
+        "detail": "最坏精度不变 3V3_ADC：1.6%",
+        "evidence": []
+      }
+    ]
+  },
+  "summary": {
+    "improved": 57,
+    "regressed": 1,
+    "undetermined": 1,
+    "unchanged": 5
+  },
+  "report_path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/checks/selfprove.json"
+}

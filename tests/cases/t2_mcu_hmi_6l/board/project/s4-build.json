@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-23T14:26:08.864Z",
-  "spec_version": "v2",
-  "spec_hash": "sha256:295f08341413a9c2",
+  "built_at": "2026-12-25T16:38:12.270Z",
+  "spec_version": "v6",
+  "spec_hash": "sha256:be63a3005270e166",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -11,14 +11,14 @@
       "name": "power",
       "title": "P1 电源与保护（Type-C 输入 / buck / 7 轨 LDO / 测试点）",
       "uuid": "b3e6aa6f5380079a",
-      "components": 48,
+      "components": 62,
       "frames": 9
     },
     {
       "name": "mcu",
       "title": "P2 主控（STM32F103RCT6 / 晶振 / 复位 / 去耦 / SWD）",
       "uuid": "d6eef15636581296",
-      "components": 13,
+      "components": 17,
       "frames": 2
     },
     {
@@ -39,9 +39,9 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 160929.343,
+    "hpwl_mil": 163429.543,
     "crossings": 0,
-    "constraint_violations": 15,
+    "constraint_violations": 19,
     "constraint_violation_items": [
       {
         "desig": "J2",
@@ -70,9 +70,9 @@
       }
     ],
     "baseline": {
-      "hpwl_mil": 160929.343,
+      "hpwl_mil": 163429.543,
       "crossings": 0,
-      "constraint_violations": 15
+      "constraint_violations": 19
     },
     "improvements": {
       "hpwl_delta_mil": 0,
@@ -84,7 +84,7 @@
   },
   "files": 7,
   "nets": {
-    "labeled": 358,
+    "labeled": 394,
     "failures": [],
     "pages": [
       {
@@ -101,15 +101,15 @@
       },
       {
         "name": "mcu",
-        "labeled": 75,
-        "comps": 13,
-        "aligned": 75
+        "labeled": 83,
+        "comps": 17,
+        "aligned": 83
       },
       {
         "name": "power",
-        "labeled": 120,
-        "comps": 48,
-        "aligned": 120
+        "labeled": 148,
+        "comps": 62,
+        "aligned": 148
       }
     ]
   },
@@ -259,6 +259,12 @@
       }
     ],
     "failures": []
+  },
+  "netlist": {
+    "file": "board/project/netlist_JLCEDA.json",
+    "bytes": 272063,
+    "sha256": "ddd2f91bde30f96c9ee94c58dbd283e4a4dabe0f6b47e4269e3cc421e6befc2e",
+    "netlistType": "JLCEDA"
   },
   "pcb_primitive_display_fixed": 3
 }

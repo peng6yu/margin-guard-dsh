@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-23T13:54:37.379Z",
+  "checked_by": "model",
+  "questions": {
+    "boundary": {
+      "answer": "边界：25°C 非凝露台架；5V 输入 ≤5.5V（D1 SMBJ6.5A standoff 6.5V）；3V3_SYS 负载 1.12A；USB 仅 FS（≤1m）；不适用隔离总线/USB HS/EMC 认证场景。",
+      "basis": "constraints.environment；acceptance G1/G2；exclusions"
+    },
+    "failure_mode": {
+      "answer": "失效路径：①1V0_PLL 从 3V3_SYS 直降，TLV75710 dropout 1.2V，P=0.36W，θJA 231 → Tj≈108°C（余量 17°C）；②3V3_ADC 与 3V3_SYS 双源同压可能差 ~100mV，需保 VDDA−VDD ≤300mV；③USB FS 无阻抗控制，长走线可能枚举失败；④D1 改 6.5V 后钳位升到 11.2V，浪涌时后级需耐压 ≥12V；⑤v2 按真实封装重排后部分器件间距仅 ≥60mil，高密区布通率风险仍在。",
+      "basis": "data/parts/C2865385.json；STM32 DS5792 p44 注 2；C113978 datasheet；v2 placements 实检（0 重叠、max x=4489/max y=2723）"
+    },
+    "tradeoffs": {
+      "answer": "取舍：非隔离 485/CAN；按键软件消抖；L2 单地+L4 电源平面；1V2/1V0 轨只接测试点；D1 换 6.5V standoff 换 5V 不导通（代价：钳位抬高）；v2 摆件按真实焊盘外沿重排（代价：器件间距收紧到 ≥60mil，依赖布线叠层与扇出）。",
+      "basis": "architecture 与 exclusions；CR-001 变更内容"
+    },
+    "unverified_assumptions": {
+      "answer": "未验证：①TPS54360B RT/CLK 悬空是否等价默认频率（已标 nc，若手册要求外接 RT 需 CR）；②COMP 网络未做环路补偿（T2 排除 SPICE）；③按键软件消抖的 EMI 误码率；④USB-C 源 ≥5V/1.5A；⑤0.5mm LQFP-64 在 6/6 mil 规则下可扇出并布通 74 网。",
+      "basis": "T2 exclusions；未做 EMC/热实测；S4/S5 尚未运行"
+    }
+  },
+  "risks": [
+    {
+      "id": "R1",
+      "risk": "1V0_PLL 由 3V3_SYS 直降，Tj≈108°C，余量 17°C",
+      "impact": "高温/超载时过热保护",
+      "mitigation": "S6 G2.D 复算；必要时改 1V8_DIG 供电（需 CR）"
+    },
+    {
+      "id": "R2",
+      "risk": "3V3_ADC 与 3V3_SYS 双源同压，差分可能 ~100mV",
+      "impact": "ADC 精度/IO 电平",
+      "mitigation": "G2/G3 复算；FB2+100nF 保证 VDDA−VDD ≤300mV"
+    },
+    {
+      "id": "R3",
+      "risk": "USB FS 不做阻抗控制/等长",
+      "impact": "枚举稳定性",
+      "mitigation": "D4 紧贴 J1，DP/DM 短且并行"
+    },
+    {
+      "id": "R4",
+      "risk": "6 按键软件消抖，无硬件 RC",
+      "impact": "强 EMI 下误触发",
+      "mitigation": "固件多次采样"
+    },
+    {
+      "id": "R5",
+      "risk": "117 位号/200+ 布线边，1800s 预算内可能布不通",
+      "impact": "S5 重排/降规模",
+      "mitigation": "先跑 S5 看 plan.stats，必要时按 CR 调 placements"
+    },
+    {
+      "id": "R6",
+      "risk": "D1 改 6.5V standoff 后钳位电压升到 11.2V",
+      "impact": "浪涌时后级耐压需 ≥12V（U1 65V/C1 25V/C2 50V/U3 20V 均满足）",
+      "mitigation": "已核对后级 abs max；后续若加 5V 敏感器件需重评"
+    },
+    {
+      "id": "R7",
+      "risk": "v2 摆件按真实焊盘外沿重排，件间距最小仅 ≥60mil",
+      "impact": "高密区（MCU/开关/端子附近）布通率与串扰风险上升",
+      "mitigation": "S5 用 6 层信号层 + L2/L4 平面分担；先跑一次看 routedEdges，若不足按 CR 调间距"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "CR-004",
+  "at": "2026-12-25T05:42:26.791Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v3",
+    "hash": "sha256:48780797df5ca30c"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "同一处 S5 卡点合并为一张 CR（避免连续锁两次版本）：run19/20 在 v3（1800s）下 133 边只布通 117、16 条未布通，其中 4 条 blocked-terminal 全在 5V_IN 的 U3.4/U3.6 焊盘（0.65mm 间距 WSON，cap≈19.9mil vs 载流要求外层 26.6mil/内层 69.5mil），另 12 条为 time-budget 或拥挤边。需同时（a）把布线预算提到 3600s，（b）新增 pcb.rules.neckdown 允许焊盘颈部短段降宽（minRatio 0.5、maxLenMil 60）"
+  },
+  "scope": [
+    "pcb.rules"
+  ],
+  "changes": [
+    {
+      "action": "modify",
+      "path": "pcb.rules.time_budget_ms",
+      "from": 1800000,
+      "result_expected": "133 边 × 实测 ~15.4–16.2s/边 ≈ 2050–2160s，加 rip-up/repair 与平面 via 生成，3600s 内可跑完；消除 12 条纯 time-budget 未布通（含最后一条 USB_DN J1.A7→J1.B7）",
+      "summary": "布线时间预算 1800000ms（30min）→ 3600000ms（60min）",
+      "to": 3600000,
+      "why": "run19/20 实测：133 边仅布通 117，1800s 整点耗尽（budgetExhausted=true，elapsed 1800147ms）；其中 12 条是纯 time-budget（含 2V5_REF/TFT_DC/USB_DN 等），按 15.4–16.2s/边估算需 2050–2160s，30min 预算本身不够"
+    },
+    {
+      "action": "add",
+      "path": "pcb.rules.neckdown",
+      "planned_value": {
+        "minRatio": 0.5,
+        "maxLenMil": 60
+      },
+      "result_expected": "5V_IN 在 U3.4/U3.6 焊盘出口的 69.5mil（内层）/26.6mil（外层）在线宽不得超 escapeCap≈19.9mil 的位置降为 max(6, 26.6×0.5)=13.3mil，颈部段 ≤60mil，离开颈部立即恢复载流线宽；预计消除 4 条 blocked-terminal",
+      "summary": "新增焊盘颈部降宽规则：仅当载流要求线宽 > 细间距焊盘可行出口宽度（escapeCap）时，才在焊盘颈部区把线宽降到 max(min_track_mil, 载流要求×minRatio)，颈部段最长 maxLenMil=60mil，出颈部立即恢复要求线宽",
+      "why": "run19/20 的 16 条未布通里有 4 条 blocked-terminal 全在 5V_IN 的 U3.4/U3.6（WSON-6，0.65mm 间距，焊盘可行出口 cap≈19.9mil），而 5V_IN 1.8A 的 IPC 要求外层 26.6mil / 内层保守 69.5mil，等宽物理上出不了焊盘；布局无解，需规则层允许“焊盘颈部短段降宽”。该规则只在颈区生效（≤60mil），主干与其余段仍按完整 IPC 载流线宽，非伪造线宽；S5 router 与 S6 G5 已实现：G5 只对同时满足 neck 标记 / 长度≤maxLenMil / 线宽≥max(min_track_mil, 要求×minRatio) 的段计为颈部并写入 measured.neck_segments/neck_min_width_mil/neck_max_len_mil/neck_total_len_mil/neckdown_rule，否则仍 fail；规则缺省关闭时 T1 行为不变"
+    }
+  ],
+  "invalidated": [
+    "S5 mg_route_board / DRC（需按新预算与 neckdown 规则重跑）",
+    "S6 mg_gates（G5.ipc 将按 measured.neck_* 复核颈部段）",
+    "S7 mg_selfprove（需重跑对比）"
+  ],
+  "preserved": [
+    "117 位号型号/参数/引脚、74 网、7 轨电源树、4 页、19 块不变",
+    "pcb.planes（GND→L2、3V3_SYS→L4）不变",
+    "pcb.placements（CR-001 重排）不变",
+    "6 层 stackup、120×80mm 板框、min_spacing_mil=6 / min_track_mil=6 / cell_mil=2.5 不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-25T05:43:24.593Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

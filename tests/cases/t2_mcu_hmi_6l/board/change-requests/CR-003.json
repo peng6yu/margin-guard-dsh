@@ -1,0 +1,49 @@
+{
+  "id": "CR-003",
+  "at": "2026-12-24T18:27:30.552Z",
+  "status": "rejected",
+  "base": {
+    "spec": "v3",
+    "hash": "sha256:48780797df5ca30c"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "S5 在 29765af/dcb9ff8 下：111/133 布通、22 未布通（12 条 time-budget、10 条 blocked），预算 1800s 整点耗尽；DRC 仅剩 41 条 No Connection（均为未布通引起），间距/槽孔问题已清零。按 133 边×16.2s/边估算需 ~2160s"
+  },
+  "scope": [
+    "pcb.rules"
+  ],
+  "changes": [
+    {
+      "action": "modify",
+      "path": "pcb.rules.time_budget_ms",
+      "from": 1800000,
+      "result_expected": "133 边 × 实测 ~16.2s/边 ≈ 2160s，加上 rip-up/repair 与平面 via 生成，预计 2400–3200s 内完成；消除 12 条纯 time-budget 未布通",
+      "summary": "把布线时间预算 1800000ms（30min）提到 3600000ms（60min）",
+      "to": 3600000,
+      "why": "29765af/dcb9ff8 实测：111/133 布通、22 未布通，其中 12 条是 time-budget（含 BUCK_COMP2/PWR_LED/BOOT0/SWDIO 等 2 脚简单网，根本没轮到），预算在 1800s 整点耗尽；DRC 41 条全部是未布通导致的 No Connection，没有其他违规"
+    }
+  ],
+  "invalidated": [
+    "S5 mg_route_board / DRC（需按新预算重跑）",
+    "S6 mg_gates（G5.s5 依赖 S5 通过）",
+    "S7 mg_selfprove（需重跑对比）"
+  ],
+  "preserved": [
+    "117 位号型号/参数/引脚、74 网、7 轨电源树、4 页、19 块不变",
+    "pcb.planes（GND→L2、3V3_SYS→L4）不变",
+    "pcb.placements（CR-001 重排）不变",
+    "6 层 stackup、120×80mm 板框、min_spacing_mil=6 / min_track_mil=6 / cell_mil=2.5 不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": null,
+  "confirmed_by": null,
+  "rejected_at": "2026-12-25T05:37:39.606Z",
+  "rejected_by": "user",
+  "rejected_reason": "同一处 S5 卡点要把布线预算 3600s 与细间距焊盘颈部规则（pcb.rules.neckdown = {minRatio:0.5, maxLenMil:60}）合并成一张 CR 一起改、一次锁 v4，避免连续锁两次版本。请重新提交含这两项的 CR。",
+  "reject_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}
