@@ -98,6 +98,10 @@ export function designMinSpacingMil(routes, spec) {
   if (!Number.isFinite(min)) return null
   return { mil: round(min, 3), source: 'routes.json 同层异网段边到边最小间距', pair }
 }
+// 明确为信号脚的 kind（器件库给出时不再按名字猜电源脚）。
+const POWER_PIN_SIGNAL_KINDS = new Set(['io', 'input', 'output', 'passive', 'analog', 'bidirectional', 'bidir', 'signal', 'no_connect', 'nc', 'ground', 'gnd'])
+// 电源脚名整词匹配：VDD/VCC 族（含 AVDD/DVDD/PVDD/VDDIO/VCCA 等）、VBUS/VBAT 族、VIN/VOUT（可带数字后缀）。
+const POWER_PIN_NAME_RE = /^(?:(?:a|d|p)?v(?:dd|cc)[a-z0-9_]*|v(?:bus|bat)[a-z0-9_]*|(?:vin|vout)(?:_?\d+[a-z]?)?)$/i
 function powerNetsOf(spec) {
   // non-ground rail nets + nets attached to non-ground power pins of ICs/connectors
   const out = new Map()
@@ -126,7 +130,14 @@ function powerNetsOf(spec) {
       const kind = String((isObj(pdef) && pdef.kind) || '').toLowerCase()
       const nm = String(pname)
       const isGndPin = /^(gnd|vss|vssa|agnd|dgnd|pgnd|ep|epad)/i.test(nm)
-      if (!isGndPin && (kind === 'power' || /^(vdd|vdda|vcc|vin|vout|vbus|vbat)/i.test(nm))) hasPower = true
+      // 器件库给了明确引脚类型时以 kind 为准：运放/比较器的 VINA-/VOUTA 等信号脚（kind=io）
+      // 不能因为名字以 VIN/VOUT 开头就被当成电源脚，否则运放输出网会被误判成「功率网」
+      // 要求给出负载电流（板2 v2 CH0_OP..CH3_RC 8 条 G5.ipc undetermined 的根因）。
+      // 只有 kind 缺失/未知时才退回名字启发式，且名字须是整词（VIN/VOUT 可带数字后缀，
+      // 不接受 VINA-/VOUTA 这类字母后缀的信号脚名）。
+      const powerKind = kind === 'power'
+      const powerName = !POWER_PIN_SIGNAL_KINDS.has(kind) && POWER_PIN_NAME_RE.test(nm)
+      if (!isGndPin && (powerKind || powerName)) hasPower = true
     }
     if (hasPower) out.set(net.name, { rail: null })
   }

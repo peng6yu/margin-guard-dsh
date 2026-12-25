@@ -367,8 +367,13 @@ function ruleAItems(ctx, derating) {
     cands.sort((a, b) => a.v - b.v)
     const limit = cands[0]
     if (working === null) {
+      const nvMap = isObj(spec.power_tree) && isObj(spec.power_tree.net_voltages) ? spec.power_tree.net_voltages : {}
+      const malformed = [...partNets(spec, part.desig)].filter((n) => nvMap[n] !== undefined && !isObj(nvMap[n]))
+      const malformedNote = malformed.length
+        ? '；注意 power_tree.net_voltages 中 ' + malformed.map((n) => n + '=' + JSON.stringify(nvMap[n])).join('、') + ' 不是 {value,unit,source} 对象，无法读取'
+        : ''
       items.push(item(baseId, '规则 A：工作电压 ≤ 绝对最大额定 × 降额', 'undetermined',
-        part.desig + ' 的最大额定 ' + limit.v + 'V（' + limit.origin + '）已知，但工作电压未知（引脚所在网络不在 power_tree.rails 中，power_tree.net_voltages 未给出该网络电压，且 spec.parts.' + part.desig + '.params 未给出工作电压）',
+        part.desig + ' 的最大额定 ' + limit.v + 'V（' + limit.origin + '）已知，但工作电压未知（引脚所在网络不在 power_tree.rails 中，power_tree.net_voltages 未给出该网络电压，且 spec.parts.' + part.desig + '.params 未给出工作电压）' + malformedNote,
         [{ file: ctx.files.spec }, { file: ctx.libRel(part.lcsc) }],
         { rule: 'A', target: part.desig, measured: { abs_max_v: limit.v, working_v: null, derating: derating.value } }))
       continue

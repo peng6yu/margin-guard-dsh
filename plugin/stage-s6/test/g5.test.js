@@ -253,3 +253,24 @@ test('G5 neckdown：开启但缺 neck 标记 / 超长 / 窄于 minRatio×IPC 均
   assert.equal(it3.verdict, 'fail', it3.detail)
   assert.equal(it3.measured.failed_segments, 1)
 })
+
+test('G5 power-net detection: op-amp VINA-/VOUTA io pins are signal nets, not power nets (board2 CH0_OP root cause)', async () => {
+  const mk = (s) => {
+    s.parts.push({ desig: 'U9', lcsc: 'C94271', pins: { 'VINA-': { number: '2', kind: 'io' }, 'VOUTA': { number: '1', kind: 'io' } } })
+    s.nets.push({ name: 'CH0_OP', members: [{ desig: 'U9', pin: 'VINA-' }, { desig: 'U9', pin: 'VOUTA' }, { desig: 'R1', pin: '1' }] })
+  }
+  const rep = await run(mk)
+  assert.equal(findItem(rep, 'G5.ipc.CH0_OP'), null, 'op-amp output net must not be sized as a power net')
+  assert.equal(gateOf(rep, 'G5').verdict, 'pass')
+})
+
+test('G5 power-net detection: power pin with kind=power still sized; unknown kind VDD name still sized', async () => {
+  const mk = (s) => {
+    s.parts.push({ desig: 'U9', lcsc: 'C94271', pins: { 'VDD': { number: '8', kind: 'power' }, 'VDDIO': { number: '9' } } })
+    s.nets.push({ name: 'AUX_PWR', members: [{ desig: 'U9', pin: 'VDD' }, { desig: 'R1', pin: '1' }] })
+    s.nets.push({ name: 'AUX_IO', members: [{ desig: 'U9', pin: 'VDDIO' }, { desig: 'R2', pin: '1' }] })
+  }
+  const rep = await run(mk)
+  assert.ok(findItem(rep, 'G5.ipc.AUX_PWR'), 'kind=power pin net is a power net')
+  assert.ok(findItem(rep, 'G5.ipc.AUX_IO'), 'unknown-kind VDDIO pin net is a power net by name')
+})
