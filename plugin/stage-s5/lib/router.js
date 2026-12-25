@@ -140,6 +140,62 @@ export function pointSegDist(px, py, x1, y1, x2, y2) {
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
 }
 
+// 过孔↔走线精确净空（T2 2026-12-25）：过孔 A* 用半径 viaRadius 的 16 方向栅格探针判净空，
+// 格心量化会漏 0.2~1.7mil 的擦边（板1 v5 run29 真板 DRC Track↔Via 5.825 < 6mil 即此因）。
+// 加第二圈探针会把过孔实际间距抬到 ~8mil、堵死细间距区（探针 132/133、耗时 2.8 倍），
+// 所以只在栅格判过后，对候选孔再做一次「孔心到各层异网走线中心线」的点到线段精确复核。
+// 走线按 25mil 桶建索引，查询只看孔心周围 reach 覆盖的桶，避免全量扫描拖慢 A*。
+const VIA_SEG_BUCKET = 25
+
+/** 把各层已布走线按 bbox±半线宽 装进 25mil 桶索引：Map<bucketKey, [net, seg, halfWidth][]>。 */
+export function buildViaSegIndex(grids) {
+  const segIndex = new Map()
+  for (const g of grids) {
+    for (const [n, m] of g.segs) {
+      for (const e of m.values()) {
+        const s = e.seg
+        const hw = (Number(s.widthMil) || DEFAULT_TRACK_MIL) / 2
+        const bx0 = Math.floor((Math.min(s.x1, s.x2) - hw) / VIA_SEG_BUCKET)
+        const bx1 = Math.floor((Math.max(s.x1, s.x2) + hw) / VIA_SEG_BUCKET)
+        const by0 = Math.floor((Math.min(s.y1, s.y2) - hw) / VIA_SEG_BUCKET)
+        const by1 = Math.floor((Math.max(s.y1, s.y2) + hw) / VIA_SEG_BUCKET)
+        for (let bx = bx0; bx <= bx1; bx++) {
+          for (let by = by0; by <= by1; by++) {
+            const k = bx * 100003 + by
+            let arr = segIndex.get(k)
+            if (!arr) { arr = []; segIndex.set(k, arr) }
+            arr.push([n, s, hw])
+          }
+        }
+      }
+    }
+  }
+  return segIndex
+}
+
+/**
+ * 孔心 (x,y) 的铜环到异网走线的最小边间隙是否不足 reach（reach = 孔半径 + 净空）。
+ * 同网走线不拦；命中任一异网线段即返回 true。
+ */
+export function viaSegConflict(x, y, net, reach, segIndex) {
+  const bx0 = Math.floor((x - reach) / VIA_SEG_BUCKET)
+  const bx1 = Math.floor((x + reach) / VIA_SEG_BUCKET)
+  const by0 = Math.floor((y - reach) / VIA_SEG_BUCKET)
+  const by1 = Math.floor((y + reach) / VIA_SEG_BUCKET)
+  for (let bx = bx0; bx <= bx1; bx++) {
+    for (let by = by0; by <= by1; by++) {
+      const arr = segIndex.get(bx * 100003 + by)
+      if (!arr) continue
+      for (let i = 0; i < arr.length; i += 1) {
+        const [n, s, hw] = arr[i]
+        if (n === net) continue
+        if (pointSegDist(x, y, s.x1, s.y1, s.x2, s.y2) < reach + hw) return true
+      }
+    }
+  }
+  return false
+}
+
 /**
  * PCB 的 Y 轴与原理图/规格书相反（实测：器件摆在 y=+216，焊盘报 -216.9）。
  * 板框和焊盘不在同一象限时，把板框沿 X 轴镜像一次；镜像后才包住焊盘的才算对。
@@ -1109,6 +1165,9 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const t = (Math.PI * i) / 8
     viaProbes.push([viaRadius * Math.cos(t), viaRadius * Math.sin(t)])
   }
+  // T2 2026-12-25：过孔精确净空复核用的走线索引（见 buildViaSegIndex / viaSegConflict）。
+  const segIndex = buildViaSegIndex(allGrids)
+  const viaClr = allGrids.reduce((m, g) => Math.max(m, Number(g.clearance) || 0), 0)
   const viaOk = (li, cx, cy) => {
     const ci = li * K + cy * W + cx
     const cached = viaCache[ci]
@@ -1147,6 +1206,8 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
         }
       }
     }
+    // 精确复核：过孔铜环到各层别的网走线中心线 ≥ viaRadius + clearance + 半线宽（消除格心量化误差）。
+    if (ok && viaSegConflict(x, y, net, viaRadius + viaClr, segIndex)) ok = false
     viaCache[ci] = ok ? 1 : 2
     return ok
   }
@@ -2024,11 +2085,13 @@ export function planRoutes(input = {}) {
         if (hd < pb.holeDia / 2 + size.hole / 2 + viaHoleSpace) return false
       }
     }
-    // 小过孔（via-in-pad）还要确认各层没压到别的网的走线/焊盘（内层走线不在 viaPadCells 里）。
-    // 2026-12-25：走线改用精确点到线段距离判——栅格走廊按格心膨胀比真实铜环宽 3~4mil，
+    // 过孔（标准与细间距小过孔）都要确认各层没压到别的网的走线（内层走线不在 viaPadCells 里）。
+    // 2026-12-25：走线用精确点到线段距离判——栅格走廊按格心膨胀比真实铜环宽 3~4mil，
     // 会把距孔心 16.8mil 的合法邻脚走线（需 ≥ 5+6+5=16）误判成冲突（run25 剩 4 条 blocked 即此因）。
+    // 以前只对小过孔做，标准过孔（终端 via-in-pad 换层）漏了精确判：v5 run29 的 Track↔Via 5.825mil
+    // 违规就是标准过孔落在走线旁 31.32mil（需 31.5）时栅格探针没看到。现在两种规格一视同仁。
     // 格心仍查 conflictAt（盖住别的网过孔/平面/走廊预留等非走线障碍）。
-    if (size.dia < VIA_DIAMETER_MIL) {
+    {
       const reach = size.dia / 2 + clearance
       for (const g of grids.values()) {
         if (g.conflictAt(x, y, net)) return false
