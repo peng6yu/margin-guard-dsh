@@ -142,6 +142,41 @@ test('G2.B capacitor on a signal net (no rail) -> undetermined working voltage',
   assert.match(it.detail, /工作电压未知/)
 })
 
+test('G2.B 电容两端都在 GND → 工作电压 0V（DC-Bias 比值 1）→ pass', async () => {
+  const rep = await run((s) => {
+    s.parts.push({ desig: 'C10', lcsc: 'C14663', pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } }, params: { dc_bias_curve: { value: [[0, 1], [5, 0.8]], source: { doc: 'fixture' } } } })
+    s.nets.find((n) => n.name === 'GND').members.push({ desig: 'C10', pin: '1' })
+    s.nets.find((n) => n.name === 'GND').members.push({ desig: 'C10', pin: '2' })
+  })
+  const it = findItem(rep, 'G2.B.cap.C10')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.working_v, 0)
+})
+
+test('G2.B 信号网电容：power_tree.net_voltages 给电压后按该电压判耐压（不是 0V）', async () => {
+  const rep = await run((s) => {
+    s.power_tree.net_voltages = { ...(s.power_tree.net_voltages || {}), SIGX: { value: 3.3, unit: 'V', source: { doc: 'fixture' } } }
+    s.parts.push({ desig: 'C9', lcsc: 'C14663', pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } }, params: { dc_bias_curve: { value: [[0, 1], [5, 0.8]], source: { doc: 'fixture' } } } })
+    s.nets.push({ name: 'SIGX', members: [{ desig: 'C9', pin: '1' }] })
+    s.nets.find((n) => n.name === 'GND').members.push({ desig: 'C9', pin: '2' })
+  })
+  const it = findItem(rep, 'G2.B.cap.C9')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.working_v, 3.3)
+})
+
+test('G2.B 信号网电容：net_voltages 电压超额定 × 降额 → fail（不因另一端是 GND 被拉成 0V）', async () => {
+  const rep = await run((s) => {
+    s.power_tree.net_voltages = { ...(s.power_tree.net_voltages || {}), SIGX: { value: 30, unit: 'V', source: { doc: 'fixture' } } }
+    s.parts.push({ desig: 'C9', lcsc: 'C14663', pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } }, params: { dc_bias_curve: { value: [[0, 1], [5, 0.8]], source: { doc: 'fixture' } } } })
+    s.nets.push({ name: 'SIGX', members: [{ desig: 'C9', pin: '1' }] })
+    s.nets.find((n) => n.name === 'GND').members.push({ desig: 'C9', pin: '2' })
+  })
+  const it = findItem(rep, 'G2.B.cap.C9')
+  assert.equal(it.verdict, 'fail', it.detail)
+  assert.equal(it.measured.working_v, 30)
+})
+
 test('G2.B block definition decoupling threshold overrides defaults', async () => {
   const rep = await run((s) => {
     s.blocks.definitions.DECO = { decoupling: { min_capacitors: 1, min_effective_capacitance_f: 5e-5 } }

@@ -10,7 +10,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { planRoutes, padRect, escapeLanes } from '../lib/router.js'
-import { planeViasFor, pourRectFor, drcRuleSetCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets } from '../lib/pipeline.js'
+import { planeViasFor, pourRectFor, drcRuleSetCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets, loadFabCapability, viaSizeRuleLimits } from '../lib/pipeline.js'
 
 const pad = (net, x, y, extra = {}) => ({ net, x, y, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin: '1', ...extra })
 const OUTLINE = { points: [[-100, -100], [-100, 500], [500, 500], [500, -100]] }
@@ -113,6 +113,23 @@ test('drcRuleSetCode: 把 Safe Spacing 表绝对赋值为 spec 间距（6 mil �
   assert.doesNotMatch(code, /3\.937/)
   assert.equal(drcRuleSetCode(0), '')
   assert.equal(drcRuleSetCode(undefined), '')
+})
+
+test('drcRuleSetCode: Via Size 规则下限按板厂能力落（0.25/0.15mm），不传能力时不动 Via Size', () => {
+  const fab = loadFabCapability(null)
+  assert.ok(fab && fab.capabilities, '仓库 data/fab/capability.json 应可读')
+  assert.equal(fab.capabilities.min_via_diameter_mm.value, 0.25)
+  const lim = viaSizeRuleLimits(fab)
+  assert.deepEqual(lim, { diaMm: 0.25, holeMm: 0.15 })
+  const code = drcRuleSetCode(6, lim)
+  assert.match(code, /const diaMin = 0\.25/)
+  assert.match(code, /const holeMin = 0\.15/)
+  assert.match(code, /Physics\['Via Size'\]\.viaSize\.form/)
+  const plain = drcRuleSetCode(6)
+  assert.match(plain, /const diaMin = null/)
+  assert.match(plain, /const holeMin = null/)
+  assert.doesNotMatch(plain, /viaOuterdiameterMin = 0/)
+  assert.deepEqual(viaSizeRuleLimits(null), { diaMm: null, holeMm: null })
 })
 
 test('copperLayersFor: 6 层返回 [1,15,16,17,18,2]', () => {

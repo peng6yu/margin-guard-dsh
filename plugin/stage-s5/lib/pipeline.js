@@ -9,6 +9,7 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import * as bridge from '../../stage-s4/lib/bridge.js'
 import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
@@ -361,12 +362,43 @@ return out
  * （6 mil → 0.1524 mm）。用绝对赋值而不是乘法缩放：重复调用、重开工程后再调都不漂移。
  */
 export const MIL_TO_MM = 0.0254
-export function drcRuleSetCode(clearanceMil) {
+
+/**
+ * 读板厂工艺能力：workspace/data/fab/capability.json 优先，缺省用仓库 data/fab/capability.json。
+ * DRC 的 Via Size 规则下限要按板厂能力落，而不是编辑器板默认的 0.5mm（细间距小过孔 10/6mil 会全被报 Via Size）。
+ */
+export function loadFabCapability(workspace) {
+  // 用 fileURLToPath：仓库路径含中文（EDA比赛），URL.pathname 是百分号编码会读不到文件。
+  const here = dirname(fileURLToPath(import.meta.url))
+  const candidates = [
+    workspace ? join(workspace, 'data', 'fab', 'capability.json') : null,
+    join(here, '..', '..', '..', 'data', 'fab', 'capability.json'),
+  ].filter(Boolean)
+  for (const f of candidates) {
+    try { if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8')) } catch {}
+  }
+  return null
+}
+
+/** 从 capability.json 取过孔尺寸下限（mm）：最小过孔直径（能力页 min via diameter）与最小钻孔。 */
+export function viaSizeRuleLimits(fab) {
+  const caps = fab && fab.capabilities ? fab.capabilities : {}
+  const num = (v) => (v && Number(v.value) > 0 ? Number(v.value) : null)
+  const dia = num(caps.min_via_diameter_mm)
+  const hole = num(caps.min_drill_mm)
+  return { diaMm: dia, holeMm: hole }
+}
+
+export function drcRuleSetCode(clearanceMil, viaLimits = {}) {
   const mil = Number(clearanceMil)
   if (!Number.isFinite(mil) || mil <= 0) return ''
   const mm = Math.round(mil * MIL_TO_MM * 1e6) / 1e6
+  const diaMin = Number(viaLimits.diaMm) > 0 ? Number(viaLimits.diaMm) : null
+  const holeMin = Number(viaLimits.holeMm) > 0 ? Number(viaLimits.holeMm) : null
   return `
 // 2026-12-24：把 DRC 的 Safe Spacing 表绝对赋值为 spec 的 min_spacing_mil（内存值单位 mm）。
+// 2026-12-25：Via Size 规则下限按板厂能力（capability.json）落：细间距小过孔 10/6mil 在能力内（≥0.25/0.15mm），
+// 编辑器板默认下限 0.5mm 会把它们全判 Via Size。
 try {
   const cur = await eda.pcb_Drc.getCurrentRuleConfiguration()
   const cfg = cur && cur.config
@@ -381,9 +413,17 @@ try {
         for (let i = 0; i < row.length; i++) { if (typeof row[i] === 'number') row[i] = mm }
       }
     }
-    await eda.pcb_Drc.overwriteCurrentRuleConfiguration(cfg)
     out.drcRule = { min_spacing_mil: ${mil}, safe_spacing_mm: ${mm} }
   }
+  const viaForm = cfg && cfg.Physics && cfg.Physics['Via Size'] && cfg.Physics['Via Size'].viaSize && cfg.Physics['Via Size'].viaSize.form
+  const diaMin = ${diaMin === null ? 'null' : diaMin}
+  const holeMin = ${holeMin === null ? 'null' : holeMin}
+  if (viaForm && (diaMin !== null || holeMin !== null)) {
+    if (diaMin !== null) viaForm.viaOuterdiameterMin = diaMin
+    if (holeMin !== null) viaForm.viaInnerdiameterMin = holeMin
+    out.drcRule = { ...(out.drcRule || {}), via_outer_min_mm: viaForm.viaOuterdiameterMin, via_inner_min_mm: viaForm.viaInnerdiameterMin }
+  }
+  if (tables || viaForm) await eda.pcb_Drc.overwriteCurrentRuleConfiguration(cfg)
 } catch (e) { out.failures.push({ kind: 'drc-rule', error: String((e && e.message) || e).slice(0, 160) }) }
 `
 }
@@ -609,7 +649,7 @@ if (planPlaneLayers.length) {
     } catch (e) { out.failures.push({ kind: 'plane-layer', net: pl.net, error: String((e && e.message) || e).slice(0, 160) }) }
   }
 }
-${drcRuleSetCode(plan.clearanceMil)}
+${drcRuleSetCode(plan.clearanceMil, viaLimits)}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   types: [...new Set((drc.violations || []).map(x => x.errorType))].slice(0, 12),
@@ -622,13 +662,13 @@ return out
 }
 
 /** 第 4 步：DRC 独立复验（重新读文件后再跑一次，不复用内存结果）。 */
-export async function drcAfterSave(eprj3File, { clearanceMil } = {}) {
+export async function drcAfterSave(eprj3File, { clearanceMil, viaLimits } = {}) {
   return bridge.withProject(eprj3File, async (sessionId) => {
     const code = `
 ${PRELUDE}
 await __openPcb()
 const out = {}
-${drcRuleSetCode(clearanceMil)}
+${drcRuleSetCode(clearanceMil, viaLimits)}
 const drc = await eda.pcb_Drc.checkDetailed({ includeGroups: true })
 out.drc = { state: drc.state, failedItems: Math.max(Number(drc.failedItems || 0), (drc.violations || []).length), totalCount: drc.totalCount,
   violations: (drc.violations || []).map(${drcBrief.toString()}).slice(0, 60),
@@ -725,6 +765,8 @@ return out
 export async function runS5({ workspace, spec, projectFile, export: doExport = true, rules = {} }) {
   const outDir = join(workspace, 'board', 'route')
   mkdirSync(outDir, { recursive: true })
+  // 板厂能力 → DRC Via Size 下限（见 drcRuleSetCode）。
+  const viaLimits = viaSizeRuleLimits(loadFabCapability(workspace))
 
   const steps = []
   const t0 = Date.now()
@@ -796,7 +838,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
   // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上（见 project.js）。
   try { normalizePcbPrimitiveDisplay(dirname(projectFile)) } catch {}
 
-  const after = await drcAfterSave(projectFile, { clearanceMil: result.plan.clearanceMil }).catch((error) => ({ error: String(error?.message || error) }))
+  const after = await drcAfterSave(projectFile, { clearanceMil: result.plan.clearanceMil, viaLimits }).catch((error) => ({ error: String(error?.message || error) }))
 
   let fab = null
   if (doExport) {

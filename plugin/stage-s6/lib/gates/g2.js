@@ -516,7 +516,9 @@ function ruleBItems(ctx) {
       const thr = decouplingThresholdFor(spec, part.desig)
       const caps = findCapsBetween(spec, ctx, net, 'GND')
       const rr = netRail(net, spec)
-      const biasV = rr ? rr.vmax : null
+      // GND 网 0V（DC-Bias 曲线在 0V 处比值 1）；非轨网可读 power_tree.net_voltages。
+      const nvBias = netVoltageEntry(spec, net)
+      const biasV = isGndNet(net) ? 0 : (rr && isNum(rr.vmax)) ? rr.vmax : (nvBias ? nvBias.v : null)
       const capRows = []
       const unknownCaps = []
       let knownSum = 0
@@ -612,14 +614,21 @@ function ruleBItems(ctx) {
     let working = null
     let railInfo = null
     let maxV = -Infinity
+    let unknownNet = null
     for (const n of partNets(spec, part.desig)) {
       const rr = netRail(n, spec)
-      if (rr && isNum(rr.vmax) && rr.vmax > maxV) {
-        maxV = rr.vmax
-        working = rr.vmax
-        railInfo = { net: n, rail: rr.rail }
+      // 工作电压：电源轨 vmax > GND 0V > power_tree.net_voltages（非轨网由 spec 给出）。
+      const nv = netVoltageEntry(spec, n)
+      const v = isGndNet(n) ? 0 : (rr && isNum(rr.vmax)) ? rr.vmax : (nv ? nv.v : null)
+      if (v === null) { if (unknownNet === null) unknownNet = n; continue }
+      if (v > maxV) {
+        maxV = v
+        working = v
+        railInfo = rr ? { net: n, rail: rr.rail } : { net: n, rail: null, v, source: nv ? 'net_voltages' : 'gnd' }
       }
     }
+    // 有未知电压的网时不能只按已知网取 max（会把「信号网↔GND」的电容误判成 0V）→ 保守判 undetermined。
+    if (unknownNet !== null) { working = null; railInfo = null }
     if (!rated) {
       items.push(item(itemId, checkText, 'undetermined',
         target + ' 无额定电压数据（spec.params 与器件库均未给出），无法核对耐压降额',
@@ -629,17 +638,19 @@ function ruleBItems(ctx) {
     }
     if (working === null) {
       items.push(item(itemId, checkText, 'undetermined',
-        target + ' 额定电压 ' + rated.v + 'V 已知，但工作电压未知（所在网络不在 power_tree 中，可在 spec.parts.' + part.desig + '.params 补工作电压或电源轨）',
+        target + ' 额定电压 ' + rated.v + 'V 已知，但工作电压未知（网络 ' + (unknownNet || '?') + ' 不在 power_tree / net_voltages 中，可在 spec.power_tree.net_voltages 补该网电压）',
         [{ file: ctx.files.spec }, { file: ctx.libRel(part.lcsc) }],
         { rule: 'B', target, measured: { rated_v: rated.v, working_v: null, derate: capDerate.value } }))
       continue
     }
     const allowed = rated.v * capDerate.value
     const ev = [{ file: ctx.libRel(part.lcsc), quote: 'rated ' + rated.v + 'V (' + rated.source + ' ' + rated.key + ')' }]
-    if (railInfo) {
+    if (railInfo && railInfo.rail) {
       const rr = railOfName(railInfo.rail, spec)
       const se = rr ? evidenceFrom({ source: rr.source }, ctx.files.spec, 'rail ' + railInfo.rail + ' vmax=' + rr.vmax) : []
       ev.push(...(se.length ? se : [{ file: ctx.files.spec, quote: 'power_tree.rails.' + railInfo.rail + ' vmax=' + rr.vmax }]))
+    } else if (railInfo) {
+      ev.push({ file: ctx.files.spec, quote: railInfo.source === 'gnd' ? 'net ' + railInfo.net + ' is GND (0V)' : 'power_tree.net_voltages.' + railInfo.net + ' = ' + railInfo.v })
     }
     const measured = { rated_v: rated.v, working_v: working, working_net: railInfo ? railInfo.net : null, derate: capDerate.value, allowed_v: round(allowed, 4), ratio_pct: pct((working / rated.v) * 100, 2) }
     if (working > allowed + EPS) {

@@ -5,7 +5,41 @@
 // 全部离线夹具（Grid / planRoutes），不碰 MG 工作区（K14）。
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Grid, planRoutes, FINE_VIA_DIAMETER_MIL, DEFAULT_CLEARANCE_MIL } from '../lib/router.js'
+import { Grid, planRoutes, FINE_VIA_DIAMETER_MIL, DEFAULT_CLEARANCE_MIL, viaSpacingMil } from '../lib/router.js'
+
+test('viaSpacingMil：标准过孔中心距 ≥ 直径 + 铜间距（24+6=30mil），与孔距/孔边项取大', () => {
+  assert.equal(viaSpacingMil({}, 6), 30)
+  assert.equal(viaSpacingMil({ viaClearanceMil: 8 }, 6), 32)
+  assert.equal(viaSpacingMil({ viaHoleSpaceMil: 40 }, 6), 40)
+  // run26 违例：dia24 孔中心距 29.26mil → 边间隙 5.26 < 6mil；新下限 30mil 才放行
+  assert.ok(viaSpacingMil({}, 6) > 29.26)
+})
+
+test('planRoutes：换层过孔异网铜边间隙 ≥ 6mil，标准孔中心距 ≥ 30mil（真板 DRC Safe Spacing Via-Via）', () => {
+  const pads = []
+  // 两条网各需换层：顶层一排焊盘，中间整条顶层异网墙（横跨板外）→ 只能打孔走底层
+  for (let i = 0; i < 2; i += 1) {
+    const net = 'N' + i
+    pads.push({ net, x: 100 + i * 30, y: 100, w: 12, h: 12, rot: 0, layer: 1, desig: 'T' + i, pin: '1' })
+    pads.push({ net, x: 100 + i * 30, y: 200, w: 12, h: 12, rot: 0, layer: 1, desig: 'B' + i, pin: '2' })
+  }
+  for (let i = 0; i < 46; i += 1) pads.push({ net: 'W' + i, x: -200 + i * 20, y: 150, w: 20, h: 16, rot: 0, layer: 1, desig: 'W' + i, pin: '1' })
+  const res = planRoutes({ pads, outline: { points: [[0, 0], [0, 300], [500, 300], [500, 0]] }, rules: { layers: [1, 2], clearanceMil: 6, cellMil: 2.5, timeBudgetMs: 60000 } })
+  const vias = res.vias || []
+  assert.equal(res.unrouted.length, 0, `应全部布通：${JSON.stringify(res.unrouted)}`)
+  assert.ok(vias.length >= 4, `每条网至少两个换层过孔，实际 ${vias.length}`)
+  for (let i = 0; i < vias.length; i += 1) {
+    for (let j = i + 1; j < vias.length; j += 1) {
+      if (vias[i].net === vias[j].net) continue
+      const d = Math.hypot(vias[i].x - vias[j].x, vias[i].y - vias[j].y)
+      const gap = d - ((vias[i].diameterMil ?? 24) + (vias[j].diameterMil ?? 24)) / 2
+      assert.ok(gap >= 6 - 1e-6, `异网过孔铜边间隙 ${gap.toFixed(2)} < 6mil（${vias[i].net} vs ${vias[j].net}，中心距 ${d.toFixed(2)}）`)
+      if ((vias[i].diameterMil ?? 24) === 24 && (vias[j].diameterMil ?? 24) === 24) {
+        assert.ok(d >= 30 - 1e-6, `标准孔中心距 ${d.toFixed(2)} < 30mil`)
+      }
+    }
+  }
+})
 
 test('Grid.markDisc：10mil 小过孔圆盘 11mil，不盖 19.7mil 外邻脚焊盘中心的 8 点采样；旧方格会盖', () => {
   const g = new Grid({ minX: 0, maxX: 300, minY: 0, maxY: 300 }, 2.5, 12, 6)

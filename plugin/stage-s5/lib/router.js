@@ -33,6 +33,26 @@ export const HOLE_SPACE_MIL = 12 // 孔边到孔边最小间距（真板 DRC hol
 // 只由几何推导（标准过孔放不下、小过孔放得下），不认具体器件；rules.fineVia=false 可关。
 export const FINE_VIA_DIAMETER_MIL = 10
 export const FINE_VIA_HOLE_MIL = 6
+
+/**
+ * 标准过孔（24/12）两孔中心距下限（mil），取四项最大：
+ *  - rules.viaHoleSpaceMil：板厂孔边间距；
+ *  - 孔边 + 2×铜间距（viaClearanceMil ?? clearance）；
+ *  - 孔边 + HOLE_SPACE_MIL（hole2Hole 0.3mm ≈ 11.81mil）；
+ *  - T2 2026-12-25：直径 + 铜间距——真板 DRC Safe Spacing 的 Via-Via 按铜边间隙判（run26 违例：
+ *    dia24 孔中心距 29.26mil → 边间隙 5.26 < 6mil）。小过孔走 viaMinDist 的细间距公式，不受这一项影响。
+ */
+export function viaSpacingMil(rules = {}, clearance = DEFAULT_CLEARANCE_MIL) {
+  const viaClear = Number(rules.viaClearanceMil ?? clearance ?? 0)
+  const hole = Number(rules.viaHoleMil) || VIA_HOLE_MIL
+  const dia = Number(rules.viaDiameterMil) || VIA_DIAMETER_MIL
+  return Math.max(
+    Number(rules.viaHoleSpaceMil) || 0,
+    hole + 2 * viaClear,
+    hole + HOLE_SPACE_MIL,
+    dia + viaClear,
+  )
+}
 // 2026-12-22 T1：布线总时限（毫秒）。细间距器件（X2SON/WSON-6）加入后 rip-up 递归可能长时间
 // 不返回（实测 v4 板 1 的 mg_route_board 超过 30 分钟仍在算）；加墙钟预算，超时后未布的边
 // 如实记 unrouted（reason: 'time-budget'），由报告呈现，不让工具调用无限挂住。
@@ -1932,12 +1952,7 @@ export function planRoutes(input = {}) {
   else if (order === 'desc') netNames = baseNames.sort().reverse()
   else netNames = baseNames.sort()
 
-  const viaSpace = Math.max(
-    Number(rules.viaHoleSpaceMil) || 0,
-    (Number(rules.viaHoleMil) || VIA_HOLE_MIL) + 2 * Number(rules.viaClearanceMil ?? clearance ?? 0),
-    // P5：真板 DRC Other Spacing hole2Hole = 0.3mm ≈ 11.81mil，孔边到孔边至少留 12mil。
-    (Number(rules.viaHoleMil) || VIA_HOLE_MIL) + HOLE_SPACE_MIL,
-  )
+  const viaSpace = viaSpacingMil(rules, clearance)
   const viaCells = Math.ceil((VIA_DIAMETER_MIL / 2 + clearance) / cell)
   // T2 2026-12-25：过孔规格对象与两孔中心距（标准 24/12 与细间距小过孔 10/6 混放）。
   const viaHoleSpace = Math.max(Number(rules.viaHoleSpaceMil) || 0, HOLE_SPACE_MIL)
@@ -2704,10 +2719,7 @@ export function planRoutesLegacy({ pads, outline, rules = {} } = {}) {
   // (1302.5,827.5) 和 (1302.5,837.5) 这种 10mil 内，DRC 报 Hole vs Hole
   //（实测 3 处）。这里维护已放孔列表，放孔前要求与任意已有孔圆心距 >= viaSpace。
   const placedVias = []
-  const viaSpace = Math.max(
-    Number(rules.viaHoleSpaceMil) || 0,
-    (Number(rules.viaHoleMil) || VIA_HOLE_MIL) + 2 * Number(rules.viaClearanceMil ?? clearance ?? 0),
-  )
+  const viaSpace = viaSpacingMil(rules, clearance)
 
   for (const net of netNames) {
     const netPads = byNet.get(net)
