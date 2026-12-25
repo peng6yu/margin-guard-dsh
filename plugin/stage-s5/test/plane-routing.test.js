@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os'
 import path from 'node:path'
 
-import { planRoutes, padRect } from '../lib/router.js'
+import { planRoutes, padRect, escapeLanes } from '../lib/router.js'
 import { planeViasFor, pourRectFor, drcRuleSetCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets } from '../lib/pipeline.js'
 
 const pad = (net, x, y, extra = {}) => ({ net, x, y, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin: '1', ...extra })
@@ -216,4 +216,52 @@ test('槽孔字段经 padsForPlan 带入：holeType/slotLen/holeRot 不能丢（
   assert.equal(p[0].slotLen, 51.181)
   assert.equal(p[0].holeRot, 90)
   assert.ok(slotSpine(p[0]), 'padsForPlan 输出必须能算出槽孔脊柱')
+})
+
+test('T2 宽线拐角帽弧：69.5mil 内层 5V_IN 绕行平面 via 时，线段两端圆帽不得擦进 via 间距（run22 DRC Safe Spacing 3.44mil 回归）', async () => {
+  const { pointSegDist } = await import('../lib/router.js')
+  const mk = (x, y, pin) => ({ net: '5V_IN', x, y, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin })
+  const pads = [mk(0, 0, '1'), mk(300, 0, '2')]
+  const planeVias = [{ net: 'GND', x: 150, y: 40, holeMil: 12, diameterMil: 24 }]
+  const rules = { layers: [1, 16, 18, 2], planes: [{ net: 'GND', layer: 15 }], planeVias, clearanceMil: 6, cellMil: 2.5, netMinWidths: { '5V_IN': 69.5 }, timeBudgetMs: 60000 }
+  const r = planRoutes({ pads, outline: { points: [[-200, -200], [-200, 500], [500, 500], [500, -200]] }, rules })
+  assert.equal(r.stats.unroutedEdges, 0, '应绕开平面 via 布通')
+  const segs = r.segments.filter((s) => s.net === '5V_IN')
+  assert.ok(segs.length >= 1 && segs.every((s) => s.widthMil >= 69.5), '应为 69.5mil 宽线')
+  for (const s of segs) {
+    const half = s.widthMil / 2
+    const gap = pointSegDist(150, 40, s.x1, s.y1, s.x2, s.y2) - half - 12
+    assert.ok(gap >= 6 - 1e-6, `线段 ((${s.x1},${s.y1})-(${s.x2},${s.y2})) 圆帽到 GND via 间距 ${gap.toFixed(2)}mil < 6mil`)
+  }
+})
+
+test('planeViasFor: 平面 via 不压别网细间距引脚的逃逸走廊（0.5mm 间距排里的 GND 脚）', () => {
+  // 9 脚细间距排（0.5mm 间距），中间一脚是 GND 平面网，其余是信号
+  const pads = []
+  for (let i = 0; i < 9; i++) {
+    pads.push(pad(i === 4 ? 'GND' : 'S' + i, 100 + i * 19.7, 100, { w: 12, h: 40, desig: 'U1', pin: String(i + 1) }))
+  }
+  const box = { minX: 0, maxX: 400, minY: 0, maxY: 400 }
+  const out = planeViasFor(pads, [{ net: 'GND', layer: 2 }], { clearanceMil: 6, box, cellMil: 2.5 })
+  assert.equal(out.length, 1)
+  const v = out[0]
+  assert.ok(!v.fanoutFailed, 'GND 脚应能扇出到走廊外，而不是留在原地')
+  const lanes = escapeLanes(pads, { cell: 2.5, clearance: 6 })
+  assert.equal(lanes.length, 9)
+  // via 中心到别网走廊矩形 ≥ viaR 12 + 间距 6 + 格 2.5 = 20.5mil
+  const R = 12 + 6 + 2.5
+  for (const l of lanes) {
+    if (l.net === 'GND') continue
+    const dx = v.x < l.x0 ? l.x0 - v.x : v.x > l.x1 ? v.x - l.x1 : 0
+    const dy = v.y < l.y0 ? l.y0 - v.y : v.y > l.y1 ? v.y - l.y1 : 0
+    assert.ok(Math.hypot(dx, dy) >= R - 1e-6, `via 压进 ${l.net} 的走廊：距 ${Math.hypot(dx, dy).toFixed(2)} < ${R}`)
+  }
+  // 对照：稀疏排（间距 100mil）不产生走廊，GND 脚保持 via-in-pad 不扇出
+  const sparse = []
+  for (let i = 0; i < 9; i++) {
+    sparse.push(pad(i === 4 ? 'GND' : 'S' + i, 100 + i * 100, 100, { w: 12, h: 40, desig: 'U1', pin: String(i + 1) }))
+  }
+  const out2 = planeViasFor(sparse, [{ net: 'GND', layer: 2 }], { clearanceMil: 6, box: { minX: 0, maxX: 1200, minY: 0, maxY: 400 }, cellMil: 2.5 })
+  assert.equal(out2.length, 1)
+  assert.ok(!out2[0].fanoutFrom, '稀疏排不应触发走廊扇出')
 })

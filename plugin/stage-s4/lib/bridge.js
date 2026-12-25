@@ -445,7 +445,15 @@ for (let attempt = 1; attempt <= 2; attempt += 1) {
   const ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, ${DOC_READY_TIMEOUT_MS});
   if (ready) {
     const activated = await eda.dmt_EditorControl.activateDocument(tabId);
-    return { ready: true, reused: false, activated, uuid: list[0].uuid, tabId, polls, attempts: attempt };
+    // L15：文档就绪 ≠ 画布已按最新源数据重建。读网表 / DRC / 区域查询前，
+    // 用编辑器自己的栅栏接口等到全部文档一致（v4.1.118 起可用）；失败只降级
+    // 记录，不阻断读取（旧版本编辑器没有这个接口）。
+    let consistent = null;
+    try {
+      const c = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 20000 });
+      consistent = !!(c && c.ok);
+    } catch (e) { consistent = null; }
+    return { ready: true, reused: false, activated, uuid: list[0].uuid, tabId, polls, attempts: attempt, consistent };
   }
   lastReason = 'not-ready';
   try { await eda.dmt_EditorControl.closeDocument(tabId); } catch (e) { /* keep the retry going */ }
@@ -666,6 +674,54 @@ return out;
   }
 }
 
+/** 落盘栅栏的 invoke 片段（导出供单测核对接口名与参数形状）。 */
+export function persistReadySnippet(ms) {
+  return `
+try {
+  const info = await eda.dmt_Project.getCurrentProjectInfo();
+  const projectId = info && info.uuid;
+  if (!projectId) return { available: true, ok: false, reason: 'no-project-id' };
+  const r = await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: ${ms} });
+  if (r && r.ok === false) return { available: true, ok: false, projectId, error: (r.error && (r.error.code || r.error.message)) || 'persist-failed' };
+  return { available: true, ok: true, projectId };
+} catch (e) { return { available: false, ok: false, error: String((e && e.message) || e) }; }
+`
+}
+
+/** 画布一致性栅栏的 invoke 片段（导出供单测核对接口名与参数形状）。 */
+export function docsConsistentSnippet(ms) {
+  return `
+try {
+  const r = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: ${ms} });
+  return { available: true, ok: !!(r && r.ok), timeout: !!(r && r.timeout) };
+} catch (e) { return { available: false, ok: false, error: String((e && e.message) || e) }; }
+`
+}
+
+function fenceMs(timeoutMs) {
+  return Math.max(1000, Math.min(120000, Number(timeoutMs) || 20000))
+}
+
+/**
+ * L15 栅栏：等编辑器把待写的源数据真正落盘（SCH_SourceDocument.waitForPersistReady，v4.1.106 起）。
+ * 调用方在关会话 / 换会话 / 让别的进程读 eprj3 之前用它；旧编辑器没有该接口时返回 {available:false}，不抛。
+ */
+export async function waitPersistReady(sessionId, { timeoutMs = 20000 } = {}) {
+  const ms = fenceMs(timeoutMs)
+  const result = await invoke(sessionId, persistReadySnippet(ms), { timeoutMs: ms + 15000 })
+  return result && typeof result === 'object' ? result : { available: false, ok: false }
+}
+
+/**
+ * L15 栅栏：等全部文档的画布按最新源数据重建完成（SCH_Document.waitForAllDocsConsistent，v4.1.118 起）。
+ * 读网表 / DRC / 区域查询之前用；旧编辑器没有该接口时返回 {available:false}，不抛。
+ */
+export async function waitAllDocsConsistent(sessionId, { timeoutMs = 20000 } = {}) {
+  const ms = fenceMs(timeoutMs)
+  const result = await invoke(sessionId, docsConsistentSnippet(ms), { timeoutMs: ms + 15000 })
+  return result && typeof result === 'object' ? result : { available: false, ok: false }
+}
+
 /**
  * open -> `fn(sessionId)` -> close, always.
  *
@@ -705,6 +761,8 @@ export async function withProject(eprj3File, fn) {
   try {
     return await fn(opened.sessionId)
   } finally {
+    // 关会话前先等编辑器把待写的源数据落盘（best effort：失败不盖住回调结果）。
+    try { await waitPersistReady(opened.sessionId) } catch { /* 尽力而为 */ }
     await closeSession(opened.sessionId)
   }
 }
@@ -720,6 +778,8 @@ export default {
   getBom,
   exportPng,
   pcbDrc,
+  waitPersistReady,
+  waitAllDocsConsistent,
   withProject,
   CliError,
   NETLIST_TYPES,

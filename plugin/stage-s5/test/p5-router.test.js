@@ -5,6 +5,8 @@ import { padsForPlan } from '../lib/pipeline.js'
 import {
   planRoutes,
   escapeZoneMask,
+  escapeLanes,
+  Grid,
   padRect,
   DEFAULT_TRACK_MIL,
   POWER_TRACK_MIL,
@@ -170,4 +172,93 @@ test('扇出走廊掩码：细间距多脚器件标出线走廊，稀疏/少脚�
   const small = []
   for (let i = 0; i < 4; i++) small.push(pad('P' + i, 100 + i * 20, 100, { w: 12, h: 40, desig: 'J9' }))
   assert.equal(sum(escapeZoneMask(small, g)), 0)
+})
+
+test('逃逸走廊 escapeLanes：只给细间距多脚器件标走廊，沿焊盘长轴朝外，宽度覆盖焊盘+间距+格', () => {
+  const dense = []
+  for (let i = 0; i < 8; i++) dense.push(pad('N' + i, 100 + i * 19.7, 100, { w: 12, h: 40, desig: 'U1' }))
+  const lanes = escapeLanes(dense, { cell: 2.5, clearance: 6 })
+  assert.equal(lanes.length, 8)
+  for (const l of lanes) {
+    // 竖长焊盘：走廊沿 y 伸出焊盘长边之外（laneLen = 40 + 6 = 46）
+    assert.ok(Math.abs(l.y1 - l.y0 - 46) < 1e-6, `走廊长度应为 46，实际 ${l.y1 - l.y0}`)
+    assert.ok(l.x1 - l.x0 > 12 + 2 * 6 && l.x1 - l.x0 < 12 + 2 * 6 + 5, '横向宽度 = 焊盘短边 + 2×(间距+格)')
+  }
+  // 稀疏器件 / 少于 8 脚不标
+  const sparse = [pad('A', 100, 100, { desig: 'R1' }), pad('B', 200, 100, { desig: 'R1' })]
+  assert.equal(escapeLanes(sparse, { cell: 2.5, clearance: 6 }).length, 0)
+  const small = []
+  for (let i = 0; i < 4; i++) small.push(pad('P' + i, 100 + i * 20, 100, { w: 12, h: 40, desig: 'J9' }))
+  assert.equal(escapeLanes(small, { cell: 2.5, clearance: 6 }).length, 0)
+})
+
+test('逃逸走廊硬预留：别网走线进走廊格即冲突，别网过孔不得压走廊外扩区，本网放行', () => {
+  const cell = 2.5
+  const box = { minX: 0, maxX: 500, minY: 0, maxY: 500 }
+  const dense = []
+  for (let i = 0; i < 8; i++) dense.push(pad('N' + i, 100 + i * 19.7, 100, { w: 12, h: 40, desig: 'U1' }))
+  const lanes = escapeLanes(dense, { cell, clearance: 6 })
+  const g = new Grid(box, cell, 0, 6)
+  g.reserveEscapeLanes(lanes, { viaHalo: 12 + 6 + cell })
+  const l3 = lanes[3]
+  const px = (l3.x0 + l3.x1) / 2
+  const py = (l3.y0 + l3.y1) / 2
+  // 走线预留：本网可走自己的走廊，别网不可
+  assert.equal(g.conflictAt(px, py, 'N3'), false)
+  assert.equal(g.conflictAt(px, py, 'OTHER'), true)
+  // 过孔预留：走廊外扩 viaHalo(=20.5mil) 内别网不可放过孔
+  assert.equal(g.viaReserveConflict(px, py, 'OTHER'), true)
+  // 远离走廊处任何网都可放
+  assert.equal(g.viaReserveConflict(330, 100, 'OTHER'), false)
+  // 不开启预留时（reserveEscapeLanes 未调用）行为与旧版一致
+  const g2 = new Grid(box, cell, 0, 6)
+  assert.equal(g2.conflictAt(px, py, 'OTHER'), false)
+  assert.equal(g2.viaReserveConflict(px, py, 'OTHER'), false)
+})
+
+test('planRoutes：细间距排（QFP 两排）带逃逸走廊硬预留仍能全部布通，且别网走线不穿走廊', () => {
+  const cell = 2.5
+  const outline = { points: [[0, 0], [0, 300], [400, 300], [400, 0]] }
+  const pads = []
+  const lanes = []
+  for (let i = 0; i < 8; i++) {
+    const x = 100 + i * 19.7
+    pads.push(pad('T' + i, x, 100, { w: 12, h: 40, desig: 'U1', pin: 'T' + i }))
+    pads.push(pad('B' + i, x, 160, { w: 12, h: 40, desig: 'U1', pin: 'B' + i }))
+    pads.push(pad('T' + i, x, 12, { w: 10, h: 10, desig: 'R' + i, pin: '1' }))
+    pads.push(pad('B' + i, x, 248, { w: 10, h: 10, desig: 'Q' + i, pin: '1' }))
+  }
+  lanes.push(...escapeLanes(pads, { cell, clearance: 6 }))
+  assert.equal(lanes.length, 16)
+  const res = planRoutes({ pads, outline, rules: { layers: [1], clearanceMil: 6, cellMil: cell, timeBudgetMs: 60000 } })
+  assert.equal(res.unrouted.length, 0, `应全部布通：${JSON.stringify(res.unrouted)}`)
+  assert.equal(res.stats.routedEdges, 16)
+  // 逐段采样：别的网的走线不得落进某网的走廊矩形内（走廊本身已含间距+格）
+  for (const s of res.segments || []) {
+    const dx = s.x2 - s.x1
+    const dy = s.y2 - s.y1
+    const L = Math.hypot(dx, dy)
+    const n = Math.max(1, Math.ceil(L / 1))
+    for (let k = 0; k <= n; k++) {
+      const x = s.x1 + (dx * k) / n
+      const y = s.y1 + (dy * k) / n
+      for (const l of lanes) {
+        if (l.net === s.net) continue
+        assert.ok(!(x > l.x0 && x < l.x1 && y > l.y0 && y < l.y1), `${s.net} 的走线穿进 ${l.net} 的走廊 (${x.toFixed(1)},${y.toFixed(1)})`)
+      }
+    }
+  }
+})
+
+test('T2 宽线圆周采样：69.5mil 线帽在 22.5° 缝里擦到 24mil via 时必须判冲突（run22 DRC Safe Spacing 3.44mil 回归）', async () => {
+  const { spotFreeAt } = await import('../lib/router.js')
+  const g = new Grid({ minX: 0, maxX: 300, minY: 0, maxY: 300 }, 2.5, 12, 6)
+  // 24mil GND 平面 via 中心 (150,100)；5V_IN 帽心 (170.65,145.75) 距 via 中心 50.2mil，
+  // 真圆帽最近点 50.2-34.75=15.45 < via 半径 12 + 间距 6；via 方位 245.7° 落在 8 点采样的 225°/270° 缝里。
+  g.markPad({ x: 150, y: 100, w: 24, h: 24, rot: 0 }, 6, 'GND')
+  const half = 34.75
+  assert.equal(spotFreeAt(g, 170.65, 145.75, '5V_IN', half, true), false, '宽线圆帽擦进 via halo 必须判冲突')
+  assert.equal(spotFreeAt(g, 170.65, 145.75, 'GND', half, true), true, '同网放行')
+  // 对照：帽心挪远（圆帽到 via 间距 > 6）应放行
+  assert.equal(spotFreeAt(g, 210, 145.75, '5V_IN', half, true), true)
 })

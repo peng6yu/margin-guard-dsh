@@ -13,7 +13,7 @@ import { dirname, join, relative } from 'node:path'
 import * as bridge from '../../stage-s4/lib/bridge.js'
 import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
 import { normalizePcbPrimitiveDisplay } from '../../stage-s4/lib/project.js'
-import { planRoutes, outlineBox, fitOutline, routingBox, padRect, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL, POWER_TRACK_MIL, slotSpine, pointSegDist } from './router.js'
+import { planRoutes, outlineBox, fitOutline, routingBox, padRect, escapeLanes, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL, POWER_TRACK_MIL, slotSpine, pointSegDist } from './router.js'
 
 export const REPORT_FILE = 's5-report.json'
 export const ROUTES_FILE = 'routes.json'
@@ -146,8 +146,13 @@ export function planeViasFor(pads, planes, opts = {}) {
   const escapeWidth = Number.isFinite(Number(opts.escapeWidthMil)) ? Number(opts.escapeWidthMil) : POWER_TRACK_MIL
   const fanoutLayer = Number.isFinite(Number(opts.fanoutLayer)) ? Number(opts.fanoutLayer) : 1
   const box = opts.box ?? null
+  const cell = Number.isFinite(Number(opts.cellMil)) && Number(opts.cellMil) > 0 ? Number(opts.cellMil) : 2.5
   const byNet = new Map((Array.isArray(planes) ? planes : []).map((p) => [String(p.net), p]))
   const all = (Array.isArray(pads) ? pads : []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+  // 细间距引脚出线走廊（与 router.js 的 escapeLanes 同一套判据）：平面 via 若落进别的网的走廊，
+  // 那条引脚的出口就再也出不来（run22：U7.12 GND via 堵死 KEY4）。
+  // 半径用 viaR + clearance + 一格：与 router 栅格化后的 viaReserve 同口径，宁可保守。
+  const lanes = escapeLanes(all, { cell, clearance })
   const rects = all.map((p) => ({ net: String(p.net ?? ''), holeDia: Number(p.holeDia ?? 0), x: Number(p.x), y: Number(p.y), r: padRect(p), desig: String(p.desig ?? ''), slot: slotSpine(p) }))
   // 孔边到点的距离：槽孔按脊柱线段算（不是圆孔半径），圆孔按中心距算。
   const holeDistTo = (q, x, y) => {
@@ -165,8 +170,18 @@ export function planeViasFor(pads, planes, opts = {}) {
   const placed = []
   const seen = new Set()
 
+  const laneHit = (net, x, y, radius) => {
+    for (const l of lanes) {
+      if (l.net === net) continue
+      const dx = x < l.x0 ? l.x0 - x : x > l.x1 ? x - l.x1 : 0
+      const dy = y < l.y0 ? l.y0 - y : y > l.y1 ? y - l.y1 : 0
+      if (Math.hypot(dx, dy) < radius) return true
+    }
+    return false
+  }
   const siteLegal = (net, x, y, avoidRect = null) => {
     if (box && (x < box.minX + viaR || x > box.maxX - viaR || y < box.minY + viaR || y > box.maxY - viaR)) return false
+    if (laneHit(net, x, y, viaR + clearance + cell)) return false
     for (const q of rects) {
       const d = _rectDist(x, y, q.r)
       if (q.net !== net) {
@@ -191,6 +206,8 @@ export function planeViasFor(pads, planes, opts = {}) {
       const t = i / n
       const x = x1 + (x2 - x1) * t
       const y = y1 + (y2 - y1) * t
+      // 扇出短线：只在「钻进别的网的走廊」时挡（沿自己走廊走是允许的——相邻走廊在栅格上本就重叠）。
+      if (laneHit(net, x, y, 0)) return false
       for (const q of rects) {
         if (q.net === net) continue
         if (_rectDist(x, y, q.r) < fanoutWidth / 2 + clearance) return false
@@ -226,9 +243,15 @@ export function planeViasFor(pads, planes, opts = {}) {
     if (vlen > 1e-6) dirs.push([vx / vlen, vy / vlen])
     for (const a of [90, 270, 0, 180, 45, 135, 225, 315]) dirs.push([Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)])
     let site = null
+    // 搜索半径至少越过最长的出线走廊 + 过孔半径 + 间距：via 必须落在走廊外（走廊是引脚逃逸专用）。
+    let laneReach = 0
+    for (const l of lanes) {
+      laneReach = Math.max(laneReach, Math.hypot(l.x1 - l.x, l.y1 - l.y), Math.hypot(l.x0 - l.x, l.y0 - l.y), Math.hypot(l.x1 - l.x, l.y0 - l.y), Math.hypot(l.x0 - l.x, l.y1 - l.y))
+    }
+    const maxD = Math.max(90, laneReach + viaR + clearance + cell + 5)
     outer:
     for (const [dx, dy] of dirs) {
-      for (let d = viaR + 2; d <= 90; d += 2.5) {
+      for (let d = viaR + 2; d <= maxD; d += 2.5) {
         for (const lat of [0, 5, -5, 10, -10, 15, -15, 20, -20, 25, -25]) {
           const sx = x + dx * d - dy * lat
           const sy = y + dy * d + dx * lat
@@ -724,7 +747,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
         }))
       : []
     const planeLayers = planeEditorLayers(spec, planes)
-    const planeVias = planeViasFor(pads, planes, { clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL, box: outlineBox(outline, pads) })
+    const planeVias = planeViasFor(pads, planes, { clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL, cellMil: Number(rules.cellMil) > 0 ? Number(rules.cellMil) : undefined, box: outlineBox(outline, pads) })
     const plan = planRoutes({
       pads,
       outline,

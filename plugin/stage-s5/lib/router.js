@@ -210,6 +210,11 @@ class Grid {
     this.ny = Math.ceil((box.maxY + marginMil) / cell) - this.oy + 1
     this.cells = new Map()
     this.box = box
+    // 细间距引脚出线走廊预留（T2 2026-12-25，见 reserveEscapeLanes）：
+    //   reserve    —— 格 → 走廊所属网（别的网走线不得进入）；
+    //   viaReserve —— 格 → 走廊所属网（别的网过孔不得落在该格；过孔铜环 + 间距已膨胀进来）。
+    this.reserve = null
+    this.viaReserve = null
   }
 
   key(cx, cy) {
@@ -305,10 +310,77 @@ class Grid {
     // 2026-12-25 性能：A* 每格要探 5–13 个点，cellOf 返回数组会制造大量短命对象；这里直接算整数键。
     const cx = Math.floor(x / this.cell) - this.ox
     const cy = Math.floor(y / this.cell) - this.oy
-    const m = this.cells.get(cx * 100003 + cy)
-    if (!m) return false
-    for (const n of m.keys()) if (n !== net) return true
+    const k = cx * 100003 + cy
+    const m = this.cells.get(k)
+    if (m) for (const n of m.keys()) if (n !== net) return true
+    if (this.reserve) {
+      const rn = this.reserve.get(k)
+      if (rn !== undefined && rn !== net) return true
+    }
     return false
+  }
+
+  /** 过孔落点是否压到别的网的细间距引脚出线走廊（viaReserve 已按 via 铜环 + 间距膨胀）。 */
+  viaReserveConflict(x, y, net) {
+    if (!this.viaReserve) return false
+    const cx = Math.floor(x / this.cell) - this.ox
+    const cy = Math.floor(y / this.cell) - this.oy
+    const rn = this.viaReserve.get(cx * 100003 + cy)
+    return rn !== undefined && rn !== net
+  }
+
+  /**
+   * 细间距引脚出线走廊硬预留（T2 2026-12-25）。
+   * lanes 来自 escapeLanes()；每条走廊归属自己的网：
+   *   - 走线：别的网不得进入走廊格（相邻引脚的走廊在栅格上重叠时按最近焊盘中心切分，各管各的）；
+   *   - 过孔：过孔铜环 + 间距压到走廊的格对别的网禁放（viaHalo 由调用方给：via 半径 + 间距）；
+   *     同一格同时压到两个网的走廊 → 谁都不能放（'*'）。
+   * 不认具体器件/网络：只由焊盘几何（细间距判据）推导。
+   */
+  reserveEscapeLanes(lanes, opts = {}) {
+    const cell = this.cell
+    const W = this.nx
+    const H = this.ny
+    const viaHalo = Number(opts.viaHalo) > 0 ? Number(opts.viaHalo) : 0
+    const reserve = new Map() // key -> {d, net}
+    const viaSets = new Map() // key -> net | '*'
+    for (const l of Array.isArray(lanes) ? lanes : []) {
+      const net = String(l.net ?? '')
+      const [x0, y0] = this.cellOf(l.x0, l.y0)
+      const [x1, y1] = this.cellOf(l.x1, l.y1)
+      for (let cx = Math.max(0, x0); cx <= Math.min(W - 1, x1); cx++) {
+        for (let cy = Math.max(0, y0); cy <= Math.min(H - 1, y1); cy++) {
+          const px = (cx + this.ox + 0.5) * cell
+          const py = (cy + this.oy + 0.5) * cell
+          if (px < l.x0 || px > l.x1 || py < l.y0 || py > l.y1) continue
+          const k = cx * 100003 + cy
+          const d = Math.hypot(px - l.x, py - l.y)
+          const prev = reserve.get(k)
+          if (!prev || d < prev.d) reserve.set(k, { d, net })
+        }
+      }
+      if (viaHalo > 0) {
+        const [vx0, vy0] = this.cellOf(l.x0 - viaHalo, l.y0 - viaHalo)
+        const [vx1, vy1] = this.cellOf(l.x1 + viaHalo, l.y1 + viaHalo)
+        for (let cx = Math.max(0, vx0); cx <= Math.min(W - 1, vx1); cx++) {
+          for (let cy = Math.max(0, vy0); cy <= Math.min(H - 1, vy1); cy++) {
+            const px = (cx + this.ox + 0.5) * cell
+            const py = (cy + this.oy + 0.5) * cell
+            const dx = px < l.x0 ? l.x0 - px : px > l.x1 ? px - l.x1 : 0
+            const dy = py < l.y0 ? l.y0 - py : py > l.y1 ? py - l.y1 : 0
+            if (Math.hypot(dx, dy) > viaHalo) continue
+            const k = cx * 100003 + cy
+            const prev = viaSets.get(k)
+            if (prev === undefined) viaSets.set(k, net)
+            else if (prev !== net) viaSets.set(k, '*')
+          }
+        }
+      }
+    }
+    const rmap = new Map()
+    for (const [k, v] of reserve) rmap.set(k, v.net)
+    this.reserve = rmap
+    this.viaReserve = viaSets
   }
 
   /**
@@ -645,13 +717,25 @@ const DIAG_STEPS = [[1, 1], [1, -1], [-1, 1], [-1, -1]]
 
 /** 格心可走判定（与 astarPath 的 isFree 同语义：同网不算冲突；diag 时加 45° 角点探测）。
  *  抽出来供 solveEdge 的"终端死边"判定复用，保证两侧口径一致。 */
-function spotFreeAt(g, x, y, net, half, diag) {
+export function spotFreeAt(g, x, y, net, half, diag) {
   if (!g.inside(x, y) || g.conflictAt(x, y, net)) return false
   if (half > 0 && (
     g.conflictAt(x + half, y, net) || g.conflictAt(x - half, y, net) ||
     g.conflictAt(x, y + half, net) || g.conflictAt(x, y - half, net)
   )) return false
   if (diag && half > 0) {
+    // 2026-12-25 T2 真板：线帽/拐角圆盘只在 8 个方向采样，宽线（69.5mil 5V_IN 内层）
+    // 的圆弧从两个样本之间（如 -114°）擦进 24mil 平面 via 的 halo，A* 判可走、
+    // DRC 报 Safe Spacing 3.44mil < 6mil。宽线按弦高 ≤0.2mil 自适应加密圆周采样；
+    // 窄线（≤12mil 半宽）保持 8 点口径，避免全板 A* 变慢。
+    if (half > ARC_DENSE_HALF) {
+      const n = arcSampleCount(half)
+      for (let i = 0; i < n; i++) {
+        const t = (2 * Math.PI * i) / n
+        if (g.conflictAt(x + Math.cos(t) * half, y + Math.sin(t) * half, net)) return false
+      }
+      return true
+    }
     const q = half * 0.7071
     if (
       g.conflictAt(x + q, y + q, net) || g.conflictAt(x + q, y - q, net) ||
@@ -659,6 +743,21 @@ function spotFreeAt(g, x, y, net, half, diag) {
     ) return false
   }
   return true
+}
+
+/** 圆周采样点数缓存：弦高 ≤ 0.2mil（宽线帽圆弧不漏格）。 */
+const ARC_DENSE_HALF = 12
+const arcSampleCache = new Map()
+function arcSampleCount(half) {
+  const key = Math.round(half * 100) / 100
+  let n = arcSampleCache.get(key)
+  if (n === undefined) {
+    const sag = 0.2
+    const ratio = Math.max(-1, Math.min(1, 1 - sag / half))
+    n = Math.min(64, Math.max(8, Math.ceil(Math.PI / Math.acos(ratio))))
+    arcSampleCache.set(key, n)
+  }
+  return n
 }
 
 export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
@@ -787,6 +886,8 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     }
     // 2026-12-18 P5：过孔铜环不能压在 SMD 焊盘上、不能压通孔盘/孔（真板 DRC 实测 SMD Pad vs Via / Hole vs Hole 违规）。
     if (ok && typeof opts.viaBlocked === 'function' && opts.viaBlocked(x, y)) ok = false
+    // 细间距引脚出线走廊：过孔落点压到别的网的走廊 → 禁放（见 planRoutes 的 laneBlocked）。
+    if (ok && typeof opts.viaLaneBlocked === 'function' && opts.viaLaneBlocked(x, y)) ok = false
     if (ok) {
       // P5：探测半径 = 过孔铜半径（旧算法把 clearance 又加了一次，等于间距算两遍）。
       // 16 方向探测覆盖 22.5° 斜向，避免小焊盘角从 8 方向缝隙里漏掉。
@@ -919,21 +1020,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     }
   }
   if (stats) stats.expansions = guard
-  if (!found) {
-    if (process.env.MG_DEBUG_NECK && neckZones.length) {
-      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, cnt = 0
-      for (let li = 0; li < layers.length; li++) {
-        for (let ci = 0; ci < K; ci++) {
-          if (dist[li * K + ci] === Infinity) continue
-          cnt++
-          const cx = ci % W, cy = Math.floor(ci / W)
-          minX = Math.min(minX, cx); maxX = Math.max(maxX, cx); minY = Math.min(minY, cy); maxY = Math.max(maxY, cy)
-        }
-      }
-      console.error('dbg-astar-null', 'start', ax, ay, 'goal', bx, by, 'reached', cnt, 'bbox', minX, maxX, minY, maxY, 'cell', cell, 'W', W, 'H', H)
-    }
-    return null
-  }
+  if (!found) return null
   // 回溯
   const chain = []
   let cur = goalIdx
@@ -1008,10 +1095,6 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
         if (segFree(g, prev, cand[0], prev.li) && segFree(g, cand[0], cand[1], prev.li)) { chosen = cand; break }
       }
       if (!chosen) return null
-      if (!chosen) {
-        if (process.env.MG_DEBUG_NECK && neckZones.length) console.error('dbg-simplify-fail', 'prev', prev.x, prev.y, 'cur', cur.x, cur.y, 'wPrev', widthAt(layers[prev.li], prev.x, prev.y), 'wCur', widthAt(layers[cur.li], cur.x, cur.y), 'cands', candidates.map((cd) => cd.map((q) => [q.x, q.y]).join(' ')).join(' | '))
-        return null
-      }
       fixed.push({ li: prev.li, x: chosen[0].x, y: chosen[0].y })
       fixed.push({ li: prev.li, x: chosen[1].x, y: chosen[1].y })
     }
@@ -1286,19 +1369,24 @@ export function mergeCollinearSegments(segs) {
  * 这里给每个细间距焊盘沿径向标一条走廊（laneLen 长、laneHalf 半宽），A* 在走廊里
  * 步进代价 × penalty，逼走线先出走廊再拐弯，从根上保住每条引脚的出线通道。
  */
-export function escapeZoneMask(pads, grid, opts = {}) {
-  // 默认参数由焊盘几何推导，不写死某个板子的数字：
-  //   laneLen  = 焊盘长边 + clearance（焊盘外缘再往外的出线走廊长度）
-  //   laneHalf = 焊盘短边/2 + clearance + 半格（覆盖焊盘自身 + 间距 halo 的通道半宽）
-  //   densePitch = 30 mil（0.76mm，QFP/QFN/TSSOP 的通用细间距分界）
-  const cell = Number(grid.cell) || 0
-  const clr = Number(grid.clearance) || 0
+/**
+ * 细间距引脚出线走廊（T2 2026-12-25）：返回每个细间距焊盘的径向走廊矩形。
+ * 判据与参数全部由焊盘几何推导（同器件焊盘数 ≥ 8 且最小中心距 < densePitch），不认具体器件/网络：
+ *   laneLen  = 焊盘长边 + clearance（焊盘外缘再往外的出线走廊长度）
+ *   laneHalf = 焊盘短边/2 + clearance + 半格（覆盖焊盘自身 + 间距 halo 的通道半宽）
+ *   densePitch = 30 mil（0.76mm，QFP/QFN/TSSOP 的通用细间距分界）
+ * 走廊同时用于：(1) A* 软代价（escapeZoneMask）；(2) 走廊硬预留（planRoutes → Grid.reserveEscapeLanes）：
+ * 别的网的走线不得横穿走廊、别的网的过孔（含铜环 + 间距）不得压走廊 —— 否则邻居的过孔/横穿线
+ * 会把引脚的出口堵死（run22：U7 KEY1/KEY3/KEY4、J1 USB 对）。
+ */
+export function escapeLanes(pads, opts = {}) {
+  const cell = Number(opts.cell) > 0 ? Number(opts.cell) : DEFAULT_CELL_MIL
+  const clr = Number.isFinite(Number(opts.clearance)) ? Number(opts.clearance) : DEFAULT_CLEARANCE_MIL
   const densePitch = Number(opts.densePitch) > 0 ? Number(opts.densePitch) : 30
-  const W = grid.nx
-  const H = grid.ny
-  const mask = new Uint8Array(W * H)
+  const lanes = []
   const byDesig = new Map()
-  for (const p of pads) {
+  for (const p of Array.isArray(pads) ? pads : []) {
+    if (!p || !Number.isFinite(Number(p.x)) || !Number.isFinite(Number(p.y))) continue
     const d = String(p.desig ?? '')
     if (!d) continue
     if (!byDesig.has(d)) byDesig.set(d, [])
@@ -1309,14 +1397,14 @@ export function escapeZoneMask(pads, grid, opts = {}) {
     let minD = Infinity
     for (let i = 0; i < ps.length; i++) {
       for (let j = i + 1; j < ps.length; j++) {
-        const d = Math.hypot(ps[i].x - ps[j].x, ps[i].y - ps[j].y)
+        const d = Math.hypot(Number(ps[i].x) - Number(ps[j].x), Number(ps[i].y) - Number(ps[j].y))
         if (d < minD) minD = d
       }
     }
     if (!(minD < densePitch)) continue
     let cx0 = 0
     let cy0 = 0
-    for (const p of ps) { cx0 += p.x; cy0 += p.y }
+    for (const p of ps) { cx0 += Number(p.x); cy0 += Number(p.y) }
     cx0 /= ps.length
     cy0 /= ps.length
     for (const p of ps) {
@@ -1328,25 +1416,38 @@ export function escapeZoneMask(pads, grid, opts = {}) {
       const laneHalf = Number(opts.laneHalf) > 0 ? Number(opts.laneHalf) : (shortDim / 2 + clr + cell / 2)
       // 出线方向 = 焊盘长轴朝外：横长焊盘（左/右排）沿 ±x，竖长焊盘（上/下排）沿 ±y。
       const horiz = w > h
-      const dir = horiz ? (p.x >= cx0 ? 1 : -1) : (p.y >= cy0 ? 1 : -1)
+      const dir = horiz ? (Number(p.x) >= cx0 ? 1 : -1) : (Number(p.y) >= cy0 ? 1 : -1)
       const edge = horiz ? (w / 2) : (h / 2)
       let x0, x1, y0, y1
       if (horiz) {
-        const sx = p.x + dir * edge
+        const sx = Number(p.x) + dir * edge
         const ex = sx + dir * laneLen
         x0 = Math.min(sx, ex); x1 = Math.max(sx, ex)
-        y0 = p.y - laneHalf; y1 = p.y + laneHalf
+        y0 = Number(p.y) - laneHalf; y1 = Number(p.y) + laneHalf
       } else {
-        const sy = p.y + dir * edge
+        const sy = Number(p.y) + dir * edge
         const ey = sy + dir * laneLen
         y0 = Math.min(sy, ey); y1 = Math.max(sy, ey)
-        x0 = p.x - laneHalf; x1 = p.x + laneHalf
+        x0 = Number(p.x) - laneHalf; x1 = Number(p.x) + laneHalf
       }
-      const [c0x, c0y] = grid.cellOf(x0, y0)
-      const [c1x, c1y] = grid.cellOf(x1, y1)
-      for (let cx = Math.max(0, c0x); cx <= Math.min(W - 1, c1x); cx++) {
-        for (let cy = Math.max(0, c0y); cy <= Math.min(H - 1, c1y); cy++) mask[cy * W + cx] = 1
-      }
+      lanes.push({ net: String(p.net ?? ''), desig: String(p.desig ?? ''), pin: String(p.pin ?? ''), x: Number(p.x), y: Number(p.y), x0, y0, x1, y1 })
+    }
+  }
+  return lanes
+}
+
+export function escapeZoneMask(pads, grid, opts = {}) {
+  const cell = Number(grid.cell) || 0
+  const clr = Number(grid.clearance) || 0
+  const lanes = escapeLanes(pads, { ...opts, cell, clearance: clr })
+  const W = grid.nx
+  const H = grid.ny
+  const mask = new Uint8Array(W * H)
+  for (const l of lanes) {
+    const [c0x, c0y] = grid.cellOf(l.x0, l.y0)
+    const [c1x, c1y] = grid.cellOf(l.x1, l.y1)
+    for (let cx = Math.max(0, c0x); cx <= Math.min(W - 1, c1x); cx++) {
+      for (let cy = Math.max(0, c0y); cy <= Math.min(H - 1, c1y); cy++) mask[cy * W + cx] = 1
     }
   }
   return mask
@@ -1393,6 +1494,21 @@ export function planRoutes(input = {}) {
         densePitch: Number(rules.escapeZonePitch) > 0 ? Number(rules.escapeZonePitch) : undefined,
       })
     : null
+  // 细间距引脚出线走廊硬预留（T2 2026-12-25）：别的网的走线不得横穿走廊、过孔（含铜环 + 间距）不得压走廊。
+  // 软代价挡不住「邻居先放过孔」——过孔一旦落在邻脚的走廊里，那条引脚就再也出不来（run22 实测）。
+  // 规则只看焊盘几何（与 escapeZoneMask 同一套细间距判据）；rules.escapeLaneReserve=false 可关掉。
+  const escapeLaneReserve = rules.escapeLaneReserve !== false
+  if (escapeLaneReserve) {
+    const lanes = escapeLanes(list, {
+      cell,
+      clearance,
+      laneLen: Number(rules.escapeZoneLen) > 0 ? Number(rules.escapeZoneLen) : undefined,
+      laneHalf: Number(rules.escapeZoneHalf) > 0 ? Number(rules.escapeZoneHalf) : undefined,
+      densePitch: Number(rules.escapeZonePitch) > 0 ? Number(rules.escapeZonePitch) : undefined,
+    })
+    // viaHalo 多加一格：viaReserve 按格心归属判定，多加一格保证「真实孔位压到走廊」一定被拦下。
+    grids.get(layers[0]).reserveEscapeLanes(lanes, { viaHalo: VIA_DIAMETER_MIL / 2 + clearance + cell })
+  }
   const byNet = new Map()
   const padBlocks = [] // P5：过孔避让用（焊盘铜矩形 + 通孔孔径）
   for (const p of list) {
@@ -1550,11 +1666,14 @@ export function planRoutes(input = {}) {
     const [cx, cy] = g0.cellOf(x, y)
     return viaPadCells.has(cy * 100000 + cx)
   }
-  const viaOkAt = (x, y) => !viaBlocked(x, y) && !placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)
+  // 细间距引脚出线走廊：过孔落点压到别的网的走廊 → 禁放（不给 net 时任何网的走廊都挡）。
+  const laneBlocked = (x, y, net) => g0.viaReserveConflict(x, y, net === undefined ? '__lane__' : net)
+  const viaOkAt = (x, y, net) => !viaBlocked(x, y) && !laneBlocked(x, y, net) && !placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)
   // T2 2026-12-24：按网判的过孔检查——同网焊盘上的 via-in-pad 允许（平面 via 一直这么做），
   // 其它网焊盘 / 孔距 / 已放 via 照旧挡。只给终端逃逸（via-in-pad 换层）用。
   const viaOkAtNet = (x, y, net) => {
     if (placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)) return false
+    if (laneBlocked(x, y, net)) return false
     for (const pb of padBlocks) {
       if (pb.net === net) continue
       const dx = x < pb.minX ? pb.minX - x : x > pb.maxX ? x - pb.maxX : 0
@@ -1587,7 +1706,7 @@ export function planRoutes(input = {}) {
   const addVia = (net, v) => {
     const key = `${net}@${Math.round(v.x)},${Math.round(v.y)}`
     if (seenVias.has(key)) return
-    if (!viaOkAt(v.x, v.y) && !viaOkAtNet(v.x, v.y, net)) return
+    if (!viaOkAt(v.x, v.y, net) && !viaOkAtNet(v.x, v.y, net)) return
     seenVias.add(key)
     placedVias.push({ x: v.x, y: v.y, net })
     for (const g of grids.values()) g.markPoint(v.x, v.y, viaCells, net)
@@ -1665,10 +1784,7 @@ export function planRoutes(input = {}) {
       // 几何允许的颈部宽度低于规则下限（max(min_track, 载流要求 × minRatio)）时不建颈区：
       // 宁可不布（S5 报 blocked-terminal），也不产出 G5 必然判 fail 的非法颈段。
       const reqMin = Math.min(...zoneLayers.map((l) => reqAt(l)))
-      if (w < Math.max(MIN_TRACK_MIL, reqMin * neckMinRatio) - 1e-9) {
-        if (process.env.MG_DEBUG_NECK) console.error('neck-skip', net, p.desig + '.' + p.pin, 'cap', cap, 'w', w, 'reqMin', reqMin, 'ratio', neckMinRatio)
-        continue
-      }
+      if (w < Math.max(MIN_TRACK_MIL, reqMin * neckMinRatio) - 1e-9) continue
       const r = padRect(p)
       const half = Math.max(r.maxX - r.minX, r.maxY - r.minY) / 2
       // 颈部半径：除了本盘半长 + 净空 + 宽线半宽 + 一格，还要越过限制出口的邻盘 halo ——
@@ -1691,7 +1807,6 @@ export function planRoutes(input = {}) {
         }
       }
       neck.push({ x: Number(p.x), y: Number(p.y), w, half, r: radius, layers: zoneLayers, desig: String(p.desig ?? '') })
-      if (process.env.MG_DEBUG_NECK) console.error('neck-zone', net, p.desig + '.' + p.pin, 'w', w, 'r', radius, 'req', reqAt(1), 'layers', zoneLayers)
     }
     const neckWidthAt = (layer, x, y) => {
       let w = wAt(layer)
@@ -1706,7 +1821,7 @@ export function planRoutes(input = {}) {
       return w
     }
     const terminalVia = rules.terminalVia !== false
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
     const astarStats = { timedOut: false }
     // 单次 A* 的墙钟上限可被 rules 覆盖（测试/调参用）：缺省用模块常量。
     const dlMulti = Number(rules.astarDeadlineMultiMs) > 0 ? Number(rules.astarDeadlineMultiMs) : ASTAR_DEADLINE_MULTI_MS
@@ -1752,21 +1867,19 @@ export function planRoutes(input = {}) {
           if (!inner) return false
           return true
         }
-        if (needsVia(p, layer) && !viaOkAt(p.x, p.y)) return false
+        if (needsVia(p, layer) && !viaOkAt(p.x, p.y, net)) return false
         return true
       }
       const gTop0 = grids.get(top)
       const gBot0 = grids.get(bottom)
       const topConn = termOk(gTop0, a, top) && termOk(gTop0, b, top)
       const botConn = top === bottom ? topConn : (termOk(gBot0, a, bottom) && termOk(gBot0, b, bottom))
-      if (process.env.MG_DEBUG_NECK && neck.length) console.error('dbg-term', edge.from.desig + '.' + edge.from.pin, '->', edge.to.desig + '.' + edge.to.pin, 'topConn', topConn, 'botConn', botConn, 'topA', termOk(gTop0, a, top), 'topB', termOk(gTop0, b, top))
       if (!topConn && !botConn) return { reason: 'blocked-terminal' }
     }
     // 1) diag A*：两层联合优先（换层代价 viaCost 让「顶层绕很远」输给「底层直走+2 孔」），
     //    再单层（顶层、底层），保证单层可达时也不额外打孔。每次 A* 带墙钟 deadline。
     {
      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
-      if (process.env.MG_DEBUG_NECK && neck.length) console.error('dbg-astar45', edge.from.desig + '.' + edge.from.pin, '->', edge.to.desig + '.' + edge.to.pin, 'path', path ? path.segments.length + 'seg/' + path.vias.length + 'via' : 'null', 'timedOut', astarStats.timedOut, 'exp', astarStats.expansions)
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar45' }
     }
     for (const layer of [top, bottom]) {
@@ -1778,7 +1891,7 @@ export function planRoutes(input = {}) {
         if (layer !== top) {
           if (needsVia(edge.from, layer)) vias.push({ x: a.x, y: a.y })
           if (needsVia(edge.to, layer)) vias.push({ x: b.x, y: b.y })
-          if (vias.some((v) => !viaOkAt(v.x, v.y))) continue
+          if (vias.some((v) => !viaOkAt(v.x, v.y, net))) continue
         }
         return { segs, vias, kind: 'astar45' }
       }
@@ -1805,7 +1918,7 @@ export function planRoutes(input = {}) {
           ],
           kind: cand.kind,
         }
-        if (entry.vias.some((v) => !viaOkAt(v.x, v.y))) continue
+        if (entry.vias.some((v) => !viaOkAt(v.x, v.y, net))) continue
         if (score === 0) return entry
         if (!bestFallback || score < bestFallback.score) bestFallback = { ...entry, score }
       }
