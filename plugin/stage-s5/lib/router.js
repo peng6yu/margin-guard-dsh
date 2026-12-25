@@ -672,6 +672,9 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     return Math.max(0, Number(widthMil) || 0)
   }
   const viaCost = Number(opts.viaCost) > 0 ? Number(opts.viaCost) : 60
+  // T2 2026-12-25：扇出走廊代价（见 escapeZoneMask）——走廊格里的步进代价 × zonePenalty。
+  const zoneMask = opts.zoneMask instanceof Uint8Array ? opts.zoneMask : null
+  const zonePenalty = Number(opts.zonePenalty) > 1 ? Number(opts.zonePenalty) : 1
   // 墙钟上限（绝对时间戳 ms）：每 ~4096 次展开查一次，超时按"不可达"返回 null。
   const deadline = Number(opts.deadline) > 0 ? Number(opts.deadline) : 0
   // 可选统计：opts.stats.expansions 记录实际展开次数（0 = 预检阶段就返回，没进循环）。
@@ -726,6 +729,15 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 过孔：直径 12mil + 间距 24mil 的圆，两层都要空。
   const placedVias = Array.isArray(opts.placedVias) ? opts.placedVias : []
   const viaSpace = Number(opts.viaSpace) > 0 ? Number(opts.viaSpace) : 0
+  const viaSpace2 = viaSpace * viaSpace
+  const viaRadius = Number(opts.viaRadius) > 0 ? Number(opts.viaRadius) : 6
+  const allGrids = Array.from(grids.values())
+  // 探针偏移只与半径有关，提到 viaOk 外面，避免每次调用都新建 17 个数组（2026-12-25 性能）。
+  const viaProbes = [[0, 0]]
+  for (let i = 0; i < 16; i += 1) {
+    const t = (Math.PI * i) / 8
+    viaProbes.push([viaRadius * Math.cos(t), viaRadius * Math.sin(t)])
+  }
   const viaOk = (li, cx, cy) => {
     const ci = li * K + cy * W + cx
     const cached = viaCache[ci]
@@ -735,24 +747,30 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const y = cellY(g, cy)
     let ok = true
     // 2026-12-17：已放下的过孔（含同网）也占位，孔-孔必须留够 viaSpace。
-    if (viaSpace > 0 && placedVias.some((p) => Math.hypot(p.x - x, p.y - y) < viaSpace)) ok = false
+    // 2026-12-25 性能：用平方距离 + 包围盒早退替代 Math.hypot。
+    if (viaSpace > 0) {
+      for (let i = 0; i < placedVias.length; i += 1) {
+        const p = placedVias[i]
+        const ddx = p.x - x
+        if (ddx > viaSpace || ddx < -viaSpace) continue
+        const ddy = p.y - y
+        if (ddy > viaSpace || ddy < -viaSpace) continue
+        if (ddx * ddx + ddy * ddy < viaSpace2) { ok = false; break }
+      }
+    }
     // 2026-12-18 P5：过孔铜环不能压在 SMD 焊盘上、不能压通孔盘/孔（真板 DRC 实测 SMD Pad vs Via / Hole vs Hole 违规）。
-    else if (typeof opts.viaBlocked === 'function' && opts.viaBlocked(x, y)) ok = false
-    else {
+    if (ok && typeof opts.viaBlocked === 'function' && opts.viaBlocked(x, y)) ok = false
+    if (ok) {
       // P5：探测半径 = 过孔铜半径（旧算法把 clearance 又加了一次，等于间距算两遍）。
       // 16 方向探测覆盖 22.5° 斜向，避免小焊盘角从 8 方向缝隙里漏掉。
-      const R = Number(opts.viaRadius) > 0 ? Number(opts.viaRadius) : 6
-      const probes = [[0, 0]]
-      for (let i = 0; i < 16; i += 1) {
-        const t = (Math.PI * i) / 8
-        probes.push([R * Math.cos(t), R * Math.sin(t)])
-      }
       // 2026-12-22：过孔是通孔，换层时 curLi/li 只覆盖起止两层——4 层板的另外两层
       // （内层）如果走了别的网，会被漏检（真板 DRC 4 项 Safe Spacing 即此因）。探测全部层。
-      for (const [dx, dy] of probes) {
-        let hit = false
-        for (const gg of grids.values()) if (gg.conflictAt(x + dx, y + dy, net)) { hit = true; break }
-        if (hit) { ok = false; break }
+      for (let i = 0; i < viaProbes.length && ok; i += 1) {
+        const dx = viaProbes[i][0]
+        const dy = viaProbes[i][1]
+        for (let gi = 0; gi < allGrids.length; gi += 1) {
+          if (allGrids[gi].conflictAt(x + dx, y + dy, net)) { ok = false; break }
+        }
       }
     }
     viaCache[ci] = ok ? 1 : 2
@@ -842,7 +860,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const relax = (nextIdx, nextLi, nx, ny, cost) => {
       if (!isFree(nextLi, nx, ny)) return
       if (nextLi === 0 && escapedTerminal(0, nx, ny) && !(curLi !== 0 && cx === nx && cy === ny)) return
-      const nd = d0 + cost
+      const nd = d0 + cost * (zoneMask && zoneMask[nextIdx - nextLi * K] ? zonePenalty : 1)
       if (nd < dist[nextIdx]) {
         dist[nextIdx] = nd
         parent[nextIdx] = cur
@@ -1132,6 +1150,79 @@ export function mergeCollinearSegments(segs) {
  * （Grid 占用按引用计数递减），先重布本边，再重布被撤的网络（最多 rules.ripupRounds 轮）。
  * 全部走线按网络合并共线碎段后输出；rules.legacy === true 时走旧的轴对齐算法。
  */
+/**
+ * 扇出走廊掩码（T2 2026-12-25）：细间距器件（同器件焊盘中心距 < densePitch）的引脚，
+ * 出线只能沿径向先离开焊盘排；别的网若在焊盘外侧几十 mil 横穿，就把这条出线通道切断
+ * （run18：U7 的 KEY1/2/3、LED2/6、SPI2、RS485_DE 共 10 条边都是被这种横穿堵死的）。
+ * 这里给每个细间距焊盘沿径向标一条走廊（laneLen 长、laneHalf 半宽），A* 在走廊里
+ * 步进代价 × penalty，逼走线先出走廊再拐弯，从根上保住每条引脚的出线通道。
+ */
+export function escapeZoneMask(pads, grid, opts = {}) {
+  // 默认参数由焊盘几何推导，不写死某个板子的数字：
+  //   laneLen  = 焊盘长边 + clearance（焊盘外缘再往外的出线走廊长度）
+  //   laneHalf = 焊盘短边/2 + clearance + 半格（覆盖焊盘自身 + 间距 halo 的通道半宽）
+  //   densePitch = 30 mil（0.76mm，QFP/QFN/TSSOP 的通用细间距分界）
+  const cell = Number(grid.cell) || 0
+  const clr = Number(grid.clearance) || 0
+  const densePitch = Number(opts.densePitch) > 0 ? Number(opts.densePitch) : 30
+  const W = grid.nx
+  const H = grid.ny
+  const mask = new Uint8Array(W * H)
+  const byDesig = new Map()
+  for (const p of pads) {
+    const d = String(p.desig ?? '')
+    if (!d) continue
+    if (!byDesig.has(d)) byDesig.set(d, [])
+    byDesig.get(d).push(p)
+  }
+  for (const ps of byDesig.values()) {
+    if (ps.length < 8) continue
+    let minD = Infinity
+    for (let i = 0; i < ps.length; i++) {
+      for (let j = i + 1; j < ps.length; j++) {
+        const d = Math.hypot(ps[i].x - ps[j].x, ps[i].y - ps[j].y)
+        if (d < minD) minD = d
+      }
+    }
+    if (!(minD < densePitch)) continue
+    let cx0 = 0
+    let cy0 = 0
+    for (const p of ps) { cx0 += p.x; cy0 += p.y }
+    cx0 /= ps.length
+    cy0 /= ps.length
+    for (const p of ps) {
+      const w = Number(p.w) || 0
+      const h = Number(p.h) || 0
+      const longDim = Math.max(w, h)
+      const shortDim = Math.min(w, h)
+      const laneLen = Number(opts.laneLen) > 0 ? Number(opts.laneLen) : (longDim + clr)
+      const laneHalf = Number(opts.laneHalf) > 0 ? Number(opts.laneHalf) : (shortDim / 2 + clr + cell / 2)
+      // 出线方向 = 焊盘长轴朝外：横长焊盘（左/右排）沿 ±x，竖长焊盘（上/下排）沿 ±y。
+      const horiz = w > h
+      const dir = horiz ? (p.x >= cx0 ? 1 : -1) : (p.y >= cy0 ? 1 : -1)
+      const edge = horiz ? (w / 2) : (h / 2)
+      let x0, x1, y0, y1
+      if (horiz) {
+        const sx = p.x + dir * edge
+        const ex = sx + dir * laneLen
+        x0 = Math.min(sx, ex); x1 = Math.max(sx, ex)
+        y0 = p.y - laneHalf; y1 = p.y + laneHalf
+      } else {
+        const sy = p.y + dir * edge
+        const ey = sy + dir * laneLen
+        y0 = Math.min(sy, ey); y1 = Math.max(sy, ey)
+        x0 = p.x - laneHalf; x1 = p.x + laneHalf
+      }
+      const [c0x, c0y] = grid.cellOf(x0, y0)
+      const [c1x, c1y] = grid.cellOf(x1, y1)
+      for (let cx = Math.max(0, c0x); cx <= Math.min(W - 1, c1x); cx++) {
+        for (let cy = Math.max(0, c0y); cy <= Math.min(H - 1, c1y); cy++) mask[cy * W + cx] = 1
+      }
+    }
+  }
+  return mask
+}
+
 export function planRoutes(input = {}) {
   const { pads, outline, rules = {} } = input
   if (rules.legacy === true) return planRoutesLegacy(input)
@@ -1163,6 +1254,16 @@ export function planRoutes(input = {}) {
     : []
   const box = routingBox(outline, list)
   const grids = new Map(layers.map((l) => { return [l, new Grid(box, cell, clearance * 2, clearance)] }))
+  // 扇出走廊代价（T2 2026-12-25）：细间距引脚出线通道被横穿会整排堵死。缺省 penalty 3，
+  // rules.escapeZonePenalty=0 可关掉。
+  const escapeZonePenalty = rules.escapeZonePenalty === 0 ? 0 : (Number(rules.escapeZonePenalty) > 0 ? Number(rules.escapeZonePenalty) : 3)
+  const escapeZone = escapeZonePenalty > 0
+    ? escapeZoneMask(list, grids.get(layers[0]), {
+        laneLen: Number(rules.escapeZoneLen) > 0 ? Number(rules.escapeZoneLen) : undefined,
+        laneHalf: Number(rules.escapeZoneHalf) > 0 ? Number(rules.escapeZoneHalf) : undefined,
+        densePitch: Number(rules.escapeZonePitch) > 0 ? Number(rules.escapeZonePitch) : undefined,
+      })
+    : null
   const byNet = new Map()
   const padBlocks = [] // P5：过孔避让用（焊盘铜矩形 + 通孔孔径）
   for (const p of list) {
@@ -1406,7 +1507,7 @@ export function planRoutes(input = {}) {
     const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
     const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
     const terminalVia = rules.terminalVia !== false
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}) }
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
     const astarStats = { timedOut: false }
     // 单次 A* 的墙钟上限可被 rules 覆盖（测试/调参用）：缺省用模块常量。
     const dlMulti = Number(rules.astarDeadlineMultiMs) > 0 ? Number(rules.astarDeadlineMultiMs) : ASTAR_DEADLINE_MULTI_MS

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { padsForPlan } from '../lib/pipeline.js'
 import {
   planRoutes,
+  escapeZoneMask,
   padRect,
   DEFAULT_TRACK_MIL,
   POWER_TRACK_MIL,
@@ -117,4 +118,32 @@ test('T1 板 3：基准线宽低于 IPC 载流下限时整条线抬到下限（5
   const segs = r.segments.filter((s) => s.net === '5V')
   assert.ok(segs.length > 0)
   assert.ok(segs.every((s) => s.widthMil >= 15.5), `下限 15.5mil，实际 ${segs.map((s) => s.widthMil)}`)
+})
+
+test('扇出走廊掩码：细间距多脚器件标出线走廊，稀疏/少脚不标', () => {
+  const cell = 2.5
+  const fakeGrid = (box) => ({
+    cell,
+    clearance: 6,
+    ox: 0,
+    oy: 0,
+    nx: Math.ceil(box.maxX / cell) + 1,
+    ny: Math.ceil(box.maxY / cell) + 1,
+    cellOf: (x, y) => [Math.floor(x / cell), Math.floor(y / cell)],
+  })
+  const g = fakeGrid({ maxX: 400, maxY: 400 })
+  const sum = (m) => m.reduce((a, b) => a + b, 0)
+  // 8 脚、20mil 间距的细间距排（QFP/QFN 级别）
+  const dense = []
+  for (let i = 0; i < 8; i++) dense.push(pad('N' + i, 100 + i * 20, 100, { w: 12, h: 40, desig: 'U1' }))
+  const m = escapeZoneMask(dense, g)
+  assert.ok(m instanceof Uint8Array)
+  assert.ok(sum(m) > 0)
+  // 稀疏器件（间距 100mil）不标
+  const sparse = [pad('A', 100, 100, { desig: 'R1' }), pad('B', 200, 100, { desig: 'R1' })]
+  assert.equal(sum(escapeZoneMask(sparse, g)), 0)
+  // 少于 8 脚的密排排针不标
+  const small = []
+  for (let i = 0; i < 4; i++) small.push(pad('P' + i, 100 + i * 20, 100, { w: 12, h: 40, desig: 'J9' }))
+  assert.equal(sum(escapeZoneMask(small, g)), 0)
 })
