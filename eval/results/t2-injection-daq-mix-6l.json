@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "board": "DAQ-MIX-6L",
+  "workspace": "t2_daq_mix_6l",
+  "spec_version": "v3",
+  "spec_hash": "sha256:933dde30ef226cbc",
+  "ran_at": "2026-12-25T17:35:18.511Z",
+  "tool": "scripts/t2-inject.mjs",
+  "engine": "plugin/stage-s6 runGates (write:false)",
+  "baseline": {
+    "spec_version": "v3",
+    "spec_hash": "sha256:933dde30ef226cbc",
+    "gates_ok": true,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "pass"
+      },
+      {
+        "id": "G6",
+        "verdict": "pass"
+      }
+    ],
+    "g2_fail": 0
+  },
+  "cases": [
+    {
+      "id": "abs-max-u5-vcc-5v",
+      "class": "abs_max",
+      "target": "U5 (AT24C256)",
+      "desc": "U5.VCC 由 3V3_D 改接 5V_IN（5.25V > 6.25V×0.6=3.75V）",
+      "patches": [
+        {
+          "op": "movePin",
+          "desig": "U5",
+          "pin": "VCC",
+          "toNet": "5V_IN"
+        }
+      ],
+      "expect_rule": "A",
+      "expect_item": "G2.A.U5",
+      "variant_spec_hash": "sha256:49c9b14a870bd84a",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "fail"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.A.U5",
+        "verdict": "fail",
+        "rule": "A",
+        "detail": "U5 工作电压 5.25V 超过 6.25V × 0.6 = 3.75V（占比 84% > 60%，来源 parameters.vcc_abs_max，降额来源 acceptance.G2.derating）",
+        "measured": {
+          "abs_max_v": 6.25,
+          "abs_max_origin": "parameters.vcc_abs_max",
+          "working_v": 5.25,
+          "working_source": "rail 5V_IN (5V_IN)",
+          "derating": 0.6,
+          "allowed_v": 3.75,
+          "ratio_pct": 84,
+          "allowed_pct": 60
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "decouple-u14-out-2v5-vref",
+      "class": "decoupling_missing",
+      "target": "U14 (2V5_VREF LDO)",
+      "desc": "2V5_VREF 轨去耦 C17/C18/C19 改接 GND（U14.OUT 对 GND 去耦 0 颗）",
+      "patches": [
+        {
+          "op": "movePin",
+          "desig": "C17",
+          "pin": "1",
+          "toNet": "GND"
+        },
+        {
+          "op": "movePin",
+          "desig": "C18",
+          "pin": "1",
+          "toNet": "GND"
+        },
+        {
+          "op": "movePin",
+          "desig": "C19",
+          "pin": "1",
+          "toNet": "GND"
+        }
+      ],
+      "expect_rule": "B",
+      "expect_item": "G2.B.U14.OUT",
+      "variant_spec_hash": "sha256:4fc22c05c9dcbb38",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "fail"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.B.U14.OUT",
+        "verdict": "fail",
+        "rule": "B",
+        "detail": "U14:OUT（网 2V5_VREF）去耦电容数 0 < 要求 2（阈值来源 blocks.definitions.LDO25.decoupling）",
+        "measured": {
+          "net": "2V5_VREF",
+          "caps": [],
+          "count": 0,
+          "required_count": 2
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "en-u14-own-output",
+      "class": "en_miswire",
+      "target": "U14 (2V5_VREF LDO)",
+      "desc": "U14.EN 由 3V3_A 改接本轨输出 2V5_VREF（order 2 ≥ 2）",
+      "patches": [
+        {
+          "op": "movePin",
+          "desig": "U14",
+          "pin": "EN",
+          "toNet": "2V5_VREF"
+        }
+      ],
+      "expect_rule": "C",
+      "expect_item": "G2.C.en.2V5_VREF",
+      "variant_spec_hash": "sha256:8566d2370753e568",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "fail"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.C.en.2V5_VREF",
+        "verdict": "fail",
+        "rule": "C",
+        "detail": "U14.EN → 2V5_VREF：EN 接 本轨 2V5_VREF（order 2 ≥ 2），先于/同时于供电轨建立",
+        "measured": {
+          "regulator": "U14",
+          "en_pin": "EN",
+          "net": "2V5_VREF",
+          "via": null
+        }
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "abs_max": {
+      "total": 1,
+      "failed_g2": 1
+    },
+    "decoupling_missing": {
+      "total": 1,
+      "failed_g2": 1
+    },
+    "en_miswire": {
+      "total": 1,
+      "failed_g2": 1
+    }
+  },
+  "ok": true
+}

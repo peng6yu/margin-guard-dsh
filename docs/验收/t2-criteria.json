@@ -3,7 +3,7 @@
   "title": "三块中大型板（6 层、≥100 位号、细间距、≥150 布线边）",
   "updated": "2026-12-23",
   "source": "docs/设计/中大型板清单与规范基线.md",
-  "achieved": 1,
+  "achieved": 2,
   "total": 3,
   "produced_by": "MG session via mg_* tools only (K14) — precondition for all boards, not a criterion number; lead provides tools/specs/data only",
   "evidence_required": [
@@ -731,13 +731,374 @@
     {
       "id": "DAQ-MIX-6L",
       "name": "中大型多通道混合信号采集板",
-      "status": "pending",
+      "status": "done",
       "workspace": "t2_daq_mix_6l",
       "board_mm": [
         120,
         80
       ],
-      "theme": "≥4 通道模拟前端（运放 + RC 滤波）→ ADC（≥16 位）→ MCU（LQFP-48 0.5mm）→ RS-485/CAN/USB FS/SPI"
+      "theme": "≥4 通道模拟前端（运放 + RC 滤波）→ ADC（≥16 位）→ MCU（LQFP-48 0.5mm）→ RS-485/CAN/USB FS/SPI",
+      "D1": {
+        "layers": 6,
+        "stackup": [
+          "L1_signal",
+          "L2_GND",
+          "L3_signal",
+          "L4_PWR",
+          "L5_signal",
+          "L6_signal"
+        ],
+        "reference_planes": [
+          "GND",
+          "PWR"
+        ],
+        "inner_signal_layers": 2
+      },
+      "D2": {
+        "min_parts": 131,
+        "fine_pitch_mm": 0.5,
+        "fine_pitch_pins": 48,
+        "fine_pitch_part": "U7 STM32F103C8T6 LQFP-48(7x7)",
+        "fine_pitch_lcsc": "C8734"
+      },
+      "D3": {
+        "rails": [
+          "5V_IN",
+          "3V3_D",
+          "3V3_A",
+          "2V5_VREF",
+          "1V8_D",
+          "1V2_CORE"
+        ],
+        "cascaded_rails": 5,
+        "power_tree": [
+          [
+            "3V3_D",
+            "5V_IN"
+          ],
+          [
+            "3V3_A",
+            "5V_IN"
+          ],
+          [
+            "2V5_VREF",
+            "3V3_A"
+          ],
+          [
+            "1V8_D",
+            "3V3_D"
+          ],
+          [
+            "1V2_CORE",
+            "1V8_D"
+          ]
+        ]
+      },
+      "D4": {
+        "edges": [
+          {
+            "down": "3V3_D",
+            "up": "5V_IN",
+            "via": "C524806",
+            "type": "en"
+          },
+          {
+            "down": "3V3_A",
+            "up": "5V_IN",
+            "via": "C2876256",
+            "type": "en"
+          },
+          {
+            "down": "2V5_VREF",
+            "up": "3V3_A",
+            "via": "C544744",
+            "type": "en"
+          },
+          {
+            "down": "1V8_D",
+            "up": "3V3_D",
+            "via": "C2877863",
+            "type": "en"
+          },
+          {
+            "down": "1V2_CORE",
+            "up": "1V8_D",
+            "via": "C880336",
+            "type": "en"
+          }
+        ],
+        "en_chain_depth": 4,
+        "longest_chain": [
+          "5V_IN",
+          "3V3_D",
+          "1V8_D",
+          "1V2_CORE"
+        ]
+      },
+      "D5": {
+        "max_path": {
+          "rail": "3V3_D",
+          "a": 1.5
+        },
+        "paths": [
+          {
+            "rail": "3V3_D",
+            "a": 1.5,
+            "regulator": "C524806",
+            "vin": 5.25,
+            "vout": 3.3
+          },
+          {
+            "rail": "3V3_A",
+            "a": 0.15,
+            "regulator": "C2876256",
+            "vin": 5.25,
+            "vout": 3.3
+          },
+          {
+            "rail": "2V5_VREF",
+            "a": 0.05,
+            "regulator": "C544744",
+            "vin": 3.4,
+            "vout": 2.5
+          },
+          {
+            "rail": "1V8_D",
+            "a": 0.15,
+            "regulator": "C2877863",
+            "vin": 3.4,
+            "vout": 1.8
+          },
+          {
+            "rail": "1V2_CORE",
+            "a": 0.1,
+            "regulator": "C880336",
+            "vin": 1.82,
+            "vout": 1.2
+          }
+        ]
+      },
+      "D6": {
+        "pages": 4
+      },
+      "D7": {
+        "parts": [
+          {
+            "desig": "U2",
+            "name": "OPA4188AIDR",
+            "lcsc": "C94271",
+            "kind": "OPA4188AIDR 四路精密运放，SOIC-14，3V3_A 供电",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U3",
+            "name": "ADS1118IDGSR",
+            "lcsc": "C55347",
+            "kind": "ADS1118IDGSR 16 位 ΔΣ ADC，VSSOP-10，SPI，3V",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U6",
+            "name": "REF3025AIDBZR",
+            "lcsc": "C11334",
+            "kind": "REF3025AIDBZR 2.5V 精密基准，SOT-23，3V3_A 供电",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U7",
+            "name": "STM32F103C8T6",
+            "lcsc": "C8734",
+            "kind": "STM32F103C8T6 LQFP-48 0.5mm，72MHz Cortex",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U4",
+            "name": "W25Q32JVSSIQ",
+            "lcsc": "C179173",
+            "kind": "W25Q32JVSSIQ 32Mbit SPI NOR Flash，SOIC-8",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U5",
+            "name": "AT24C256C-SSHL-T",
+            "lcsc": "C6482",
+            "kind": "AT24C256C-SSHL-T 256Kbit I2C EEPROM，SOIC",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U8",
+            "name": "USBLC6-4SC6",
+            "lcsc": "C111212",
+            "kind": "USBLC6-4SC6 USB ESD 保护阵列，SOT-23-6L",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U9",
+            "name": "MAX3485EESA+T",
+            "lcsc": "C9943",
+            "kind": "MAX3485EESA+T 3.3V/12Mbps 半双工 RS-485 收发器",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U10",
+            "name": "SM712",
+            "lcsc": "C293966",
+            "kind": "SM712 RS-485 专用 TVS 阵列，SOT-23",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U11",
+            "name": "TCAN332D",
+            "lcsc": "C1544505",
+            "kind": "TCAN332D 3.3V CAN FD 收发器，SOIC-8",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U12",
+            "name": "NUP2105LT1G",
+            "lcsc": "C14486",
+            "kind": "NUP2105LT1G CAN 总线 TVS，SOT-23",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          }
+        ],
+        "library_out_lcsc": [
+          "C111212",
+          "C11334",
+          "C14486",
+          "C1544505",
+          "C179173",
+          "C293966",
+          "C55347",
+          "C6482",
+          "C8734",
+          "C94271",
+          "C9943"
+        ],
+        "injection_scope": "board",
+        "injection_report": "eval/results/t2-injection-daq-mix-6l.json",
+        "injection_cases": [
+          {
+            "id": "abs-max-u5-vcc-5v",
+            "class": "abs_max",
+            "target": "U5 (AT24C256)",
+            "desc": "U5.VCC 由 3V3_D 改接 5V_IN（5.25V > 6.25V×0.6=3.75V）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "U5",
+                "pin": "VCC",
+                "toNet": "5V_IN"
+              }
+            ],
+            "expect_rule": "A",
+            "expect_item": "G2.A.U5"
+          },
+          {
+            "id": "decouple-u14-out-2v5-vref",
+            "class": "decoupling_missing",
+            "target": "U14 (2V5_VREF LDO)",
+            "desc": "2V5_VREF 轨去耦 C17/C18/C19 改接 GND（U14.OUT 对 GND 去耦 0 颗）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "C17",
+                "pin": "1",
+                "toNet": "GND"
+              },
+              {
+                "op": "movePin",
+                "desig": "C18",
+                "pin": "1",
+                "toNet": "GND"
+              },
+              {
+                "op": "movePin",
+                "desig": "C19",
+                "pin": "1",
+                "toNet": "GND"
+              }
+            ],
+            "expect_rule": "B",
+            "expect_item": "G2.B.U14.OUT"
+          },
+          {
+            "id": "en-u14-own-output",
+            "class": "en_miswire",
+            "target": "U14 (2V5_VREF LDO)",
+            "desc": "U14.EN 由 3V3_A 改接本轨输出 2V5_VREF（order 2 ≥ 2）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "U14",
+                "pin": "EN",
+                "toNet": "2V5_VREF"
+              }
+            ],
+            "expect_rule": "C",
+            "expect_item": "G2.C.en.2V5_VREF"
+          }
+        ]
+      },
+      "D8": {
+        "required": true,
+        "stages": "S0-S9",
+        "gates_ok": true,
+        "drc_zero": true,
+        "gerber_files": 3
+      },
+      "D9": {
+        "board_mm": [
+          120,
+          80
+        ],
+        "nets": 68,
+        "route_edges": 163
+      },
+      "evidence_doc": "docs/evidence/2026-12-26-t2-daq-mix-6l.md"
     },
     {
       "id": "PWR-DIST-6L",

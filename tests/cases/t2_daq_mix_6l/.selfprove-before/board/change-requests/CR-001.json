@@ -1,0 +1,65 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-25T16:56:14.520Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:13938a49ea3a30e2"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "PLACEMENT_OVERLAP：mg_build_project 报 R33 与 SW1、R33 与 SW2、R34 与 SW2 占位框重叠（实测 SW1/SW2 焊盘外沿 x 半宽≈210.6mil、R33/R34 半宽≈45.5mil；当前 R33(3855,570)/R34(4365,570) 与 SW1(3600,460)/SW2(4110,460) 框在 x/y 都相交）。"
+  },
+  "scope": [
+    "pcb.placements"
+  ],
+  "changes": {
+    "pcb.placements": [
+      {
+        "desig": "R33",
+        "before": {
+          "x": 3855,
+          "y": 570,
+          "rotation": 0
+        },
+        "after": {
+          "x": 3600,
+          "y": 250,
+          "rotation": 0
+        },
+        "reason": "移到 SW1 下方 y=250：R33 框 y≈233–267，SW1 框 y≈348–572，间隙≈81mil≥6mil；x 3600 与 SW1 对齐，避开板框（y_min 233>100）"
+      },
+      {
+        "desig": "R34",
+        "before": {
+          "x": 4365,
+          "y": 570,
+          "rotation": 0
+        },
+        "after": {
+          "x": 4110,
+          "y": 250,
+          "rotation": 0
+        },
+        "reason": "移到 SW2 下方 y=250：R34 框 y≈233–267，SW2 框 y≈348–572，间隙≈81mil≥6mil；x 4110 与 SW2 对齐，避开板框（y_min 233>100）"
+      }
+    ],
+    "net_changes": "无：仅调整 R33/R34 坐标，保持 SW1/SW2 及其它器件位置与所有网络连接不变",
+    "expected_tool_result": "mg_build_project 不再报 PLACEMENT_OVERLAP；131 个 placements 完整、互不重叠且在板框内"
+  },
+  "invalidated": [],
+  "preserved": [
+    "所有 nets.members 与网络名不变",
+    "parts 与引脚/参数不变",
+    "blocks/sheets/interfaces/power_tree 不变",
+    "SW1/SW2 坐标 (3600,460)/(4110,460) 不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-25T16:58:00.777Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}
