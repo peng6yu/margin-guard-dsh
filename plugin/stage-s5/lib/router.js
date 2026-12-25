@@ -799,6 +799,9 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // T2 2026-12-25：扇出走廊代价（见 escapeZoneMask）——走廊格里的步进代价 × zonePenalty。
   const zoneMask = opts.zoneMask instanceof Uint8Array ? opts.zoneMask : null
   const zonePenalty = Number(opts.zonePenalty) > 1 ? Number(opts.zonePenalty) : 1
+  // 加权 A*（T2 2026-12-25）：hWeight>1 时 f=g+w·h，搜索更贪心、展开数大幅下降（最坏路径长度 ≤ w×最优）。
+  // 默认 1 = 保持原行为；由 rules.astarWeight 传入。
+  const hWeight = Number(opts.hWeight) > 1 ? Number(opts.hWeight) : 1
   // 墙钟上限（绝对时间戳 ms）：每 ~4096 次展开查一次，超时按"不可达"返回 null。
   const deadline = Number(opts.deadline) > 0 ? Number(opts.deadline) : 0
   // 可选统计：opts.stats.expansions 记录实际展开次数（0 = 预检阶段就返回，没进循环）。
@@ -974,7 +977,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     if (!diag) return dx + dy
     return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy)
   }
-  push(h(startIdx), startIdx)
+  push(h(startIdx) * hWeight, startIdx)
   let found = false
   let guard = 0
   while (heap.length && guard++ < 4000000) {
@@ -994,7 +997,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       if (nd < dist[nextIdx]) {
         dist[nextIdx] = nd
         parent[nextIdx] = cur
-        push(nd + h(nextIdx), nextIdx)
+        push(nd + h(nextIdx) * hWeight, nextIdx)
       }
     }
     const frozenTop = escapedTerminal(curLi, cx, cy)
@@ -1496,8 +1499,11 @@ export function planRoutes(input = {}) {
     : null
   // 细间距引脚出线走廊硬预留（T2 2026-12-25）：别的网的走线不得横穿走廊、过孔（含铜环 + 间距）不得压走廊。
   // 软代价挡不住「邻居先放过孔」——过孔一旦落在邻脚的走廊里，那条引脚就再也出不来（run22 实测）。
-  // 规则只看焊盘几何（与 escapeZoneMask 同一套细间距判据）；rules.escapeLaneReserve=false 可关掉。
-  const escapeLaneReserve = rules.escapeLaneReserve !== false
+  // 规则只看焊盘几何（与 escapeZoneMask 同一套细间距判据）。
+  // T2 2026-12-25 回退：硬预留默认关闭——run23 证明把 0.5mm 器件外 65mil 环整圈封死会让
+  // 62 次 rip-up 也借不到走廊（112/133，预算烧满）。软代价（escapeZonePenalty，默认 ×3）保留；
+  // rules.escapeLaneReserve=true 才启用硬预留（供对比实验）。
+  const escapeLaneReserve = rules.escapeLaneReserve === true
   if (escapeLaneReserve) {
     const lanes = escapeLanes(list, {
       cell,
@@ -1615,15 +1621,72 @@ export function planRoutes(input = {}) {
   // 缺省（未给层）按顶层外层档。
   const edgeWidth = (edge, netWidth, net) => edgeWidthForLayer(edge, netWidth, net, 1)
 
+  // T2 2026-12-25：细间距引脚「实际出线通道」硬预留（替代 0b9476d 的整圈走廊预留）。
+  // 每个细间距引脚从焊盘外缘向外 laneLen 的矩形里，用本网实际线宽判 spotFreeAt 为「可走」的格
+  // （0.5mm QFP 上典型是 1 格宽 × ~26 格长）归该网：别的网不得走线/打孔；通道外照常共享。
+  // 这样引脚必有一条出线通道，又不会把器件周围整圈封死（run23 的回归根因）。
+  // 默认关闭：U7 隔离探针里通道预留让 240s 只布通 10/39（无预留 25/39）——viaReserve 把 U7 周边
+  // 过孔全禁了，别的网换层失败。rules.escapeChannelReserve=true 才开（供对比实验）。
+  if (!escapeLaneReserve && rules.escapeChannelReserve === true) {
+    const g0c = grids.get(layers[0])
+    const viaHalo = VIA_DIAMETER_MIL / 2 + clearance + cell
+    const trackRes = new Map()
+    const viaRes = new Map()
+    const put = (map, k, net) => { const prev = map.get(k); if (prev === undefined) map.set(k, net); else if (prev !== net) map.set(k, '*') }
+    const padByPin = new Map()
+    for (const pp of list) padByPin.set(String(pp.desig ?? '') + '.' + String(pp.pin ?? ''), pp)
+    const lanes = escapeLanes(list, { cell, clearance, densePitch: Number(rules.escapeZonePitch) > 0 ? Number(rules.escapeZonePitch) : undefined })
+    for (const l of lanes) {
+      const net = String(l.net ?? '')
+      const pad = padByPin.get(String(l.desig) + '.' + String(l.pin))
+      const floorW = Math.max(MIN_TRACK_MIL, netMinWidth(net, 1))
+      let w = Math.max(trackWidthFor(net, rules), floorW)
+      const cap = pad ? escapeCap(pad) : Infinity
+      if (cap < w) w = Math.max(floorW, Math.floor(cap * 2) / 2)
+      const half = w / 2
+      const [x0, y0] = g0c.cellOf(l.x0, l.y0)
+      const [x1, y1] = g0c.cellOf(l.x1, l.y1)
+      for (let cx = Math.max(0, x0); cx <= Math.min(g0c.nx - 1, x1); cx++) {
+        for (let cy = Math.max(0, y0); cy <= Math.min(g0c.ny - 1, y1); cy++) {
+          const px = (cx + g0c.ox + 0.5) * cell
+          const py = (cy + g0c.oy + 0.5) * cell
+          if (px < l.x0 || px > l.x1 || py < l.y0 || py > l.y1) continue
+          if (!spotFreeAt(g0c, px, py, net, half, true)) continue
+          put(trackRes, cx * 100003 + cy, net)
+          const [vx0, vy0] = g0c.cellOf(px - viaHalo, py - viaHalo)
+          const [vx1, vy1] = g0c.cellOf(px + viaHalo, py + viaHalo)
+          for (let ix = Math.max(0, vx0); ix <= Math.min(g0c.nx - 1, vx1); ix++) {
+            for (let iy = Math.max(0, vy0); iy <= Math.min(g0c.ny - 1, vy1); iy++) {
+              const qx = (ix + g0c.ox + 0.5) * cell
+              const qy = (iy + g0c.oy + 0.5) * cell
+              if (Math.hypot(qx - px, qy - py) > viaHalo) continue
+              put(viaRes, ix * 100003 + iy, net)
+            }
+          }
+        }
+      }
+    }
+    if (trackRes.size) g0c.reserve = trackRes
+    if (viaRes.size) g0c.viaReserve = viaRes
+  }
+
   const mstLen = (n) => mstEdges(byNet.get(n)).reduce((acc, e) => acc + e.lengthMil, 0)
   const baseNames = [...byNet.keys()].filter((n) => !planeNets.has(n))
   const order = rules.order || 'length'
+  // T2 2026-12-25：细间距扇出优先（order='dense-first'）——先布「焊盘落在细间距器件上」的网。
+  // 它们必须从 0.5mm 引脚的窄走廊出线；等别的网把走廊周边占满再布就出不来（run22 的 6 条 U7 边）。
+  const denseNets = new Set()
+  if (order === 'dense-first') {
+    const denseDesig = new Set(escapeLanes(list, { clearance, cell }).map((l) => l.desig))
+    for (const pad of list) if (pad && denseDesig.has(String(pad.desig ?? ''))) denseNets.add(String(pad.net ?? ''))
+  }
   let netNames
   if (order === 'length') netNames = baseNames.sort((a, b) => mstLen(a) - mstLen(b) || a.localeCompare(b))
   else if (order === 'signal') netNames = baseNames.sort((a, b) => Number(isPowerNet(a)) - Number(isPowerNet(b)) || a.localeCompare(b))
   else if (order === 'signal-length') netNames = baseNames.sort((a, b) => Number(isPowerNet(a)) - Number(isPowerNet(b)) || mstLen(a) - mstLen(b))
   // P5：电源网先走（细间距引脚旁的 15mil 走廊先占），信号 10mil 后走可以贴边绕。
   else if (order === 'power') netNames = baseNames.sort((a, b) => Number(isPowerNet(b)) - Number(isPowerNet(a)) || mstLen(a) - mstLen(b))
+  else if (order === 'dense-first') netNames = baseNames.sort((a, b) => (denseNets.has(a) ? 0 : 1) - (denseNets.has(b) ? 0 : 1) || mstLen(a) - mstLen(b) || a.localeCompare(b))
   else if (order === 'desc') netNames = baseNames.sort().reverse()
   else netNames = baseNames.sort()
 
@@ -1821,7 +1884,10 @@ export function planRoutes(input = {}) {
       return w
     }
     const terminalVia = rules.terminalVia !== false
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
+    // T2 2026-12-25：加权 A* 默认 1.5（h 放大，找路更快、略偏不最优）。300s 全板探针：
+    // 73/133 vs 加权前 ~50/133（run22 全程 125/133/2389s ≈ 6.3s/边）。rules.astarWeight=1 关掉。
+    const astarWeight = rules.astarWeight === 0 || rules.astarWeight === false ? 1 : (Number(rules.astarWeight) > 0 ? Number(rules.astarWeight) : 1.5)
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
     const astarStats = { timedOut: false }
     // 单次 A* 的墙钟上限可被 rules 覆盖（测试/调参用）：缺省用模块常量。
     const dlMulti = Number(rules.astarDeadlineMultiMs) > 0 ? Number(rules.astarDeadlineMultiMs) : ASTAR_DEADLINE_MULTI_MS
@@ -1876,15 +1942,30 @@ export function planRoutes(input = {}) {
       const botConn = top === bottom ? topConn : (termOk(gBot0, a, bottom) && termOk(gBot0, b, bottom))
       if (!topConn && !botConn) return { reason: 'blocked-terminal' }
     }
-    // 1) diag A*：两层联合优先（换层代价 viaCost 让「顶层绕很远」输给「底层直走+2 孔」），
+    const prof = process.env.MG_EDGE_PROFILE === '1'
+    const t0p = prof ? Date.now() : 0
+    // 1) diag A*：多层联合优先（换层代价 viaCost 让「顶层绕很远」输给「底层直走+2 孔」），
     //    再单层（顶层、底层），保证单层可达时也不额外打孔。每次 A* 带墙钟 deadline。
+    //    T2 2026-12-25 失败快速退出：多层 diag A* 搜完（未超时、未撞 4M 上限）仍找不到时，
+    //    目标在 4 层空间里就是不可达——单层 / 轴对齐 A* 只是同一空间的子集，再跑必然同样失败
+    //    （每条死边原本白烧 ~25s：single top 2.5s + single bottom 0.25s + ortho 15s）。
+    let incomplete = false
+    let multiTimedOut = false
     {
      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
+      if (prof) console.error('  astar45-multi', Date.now() - t0p, 'ms exp', astarStats.expansions, astarStats.timedOut ? 'TIMEOUT' : '', path ? 'FOUND' : 'null', net)
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar45' }
+      multiTimedOut = astarStats.timedOut === true
+      incomplete = multiTimedOut || astarStats.expansions >= 4000000
     }
     for (const layer of [top, bottom]) {
+      if (!incomplete) break
       if (layer === bottom && top === bottom) continue
+      // 终端过孔预检：SMD 焊盘上打不了孔时，该单层路径找到也会被下面的 via 检查丢掉，别白跑。
+      if (layer !== top && ((needsVia(edge.from, layer) && !viaOkAt(a.x, a.y, net)) || (needsVia(edge.to, layer) && !viaOkAt(b.x, b.y, net)))) continue
+      const t1p = prof ? Date.now() : 0
       const path = astarPath(a, b, net, grids, [layer], cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlSingle), stats: astarStats, widthForLayer: wAt })
+      if (prof) console.error('  astar45-single', layer, Date.now() - t1p, 'ms exp', astarStats.expansions, astarStats.timedOut ? 'TIMEOUT' : '', path ? 'FOUND' : 'null', net)
       if (path && path.segments.length) {
         const segs = path.segments.map((s) => ({ ...s, layer: s.layer ?? layer }))
         let vias = []
@@ -1923,11 +2004,14 @@ export function planRoutes(input = {}) {
         if (!bestFallback || score < bestFallback.score) bestFallback = { ...entry, score }
       }
     }
-    {
+    // 轴对齐 A* 只在多层 diag A* 被墙钟截断（还没搜完）时才有机会；搜完或撞 4M 上限时跳过。
+    if (multiTimedOut) {
+      const t2p = prof ? Date.now() : 0
       const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: false, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
+      if (prof) console.error('  astar-ortho-multi', Date.now() - t2p, 'ms exp', astarStats.expansions, astarStats.timedOut ? 'TIMEOUT' : '', path ? 'FOUND' : 'null', net)
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar' }
     }
-    return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape', timedOut: astarStats.timedOut === true }
+    return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape', timedOut: multiTimedOut }
   }
 
   /** 找挡路网络：直线走廊 + 旧候选形状沿线的占用者，确定性排序。 */
@@ -2064,7 +2148,9 @@ export function planRoutes(input = {}) {
         })
         continue
       }
+      const t0e = process.env.MG_EDGE_PROFILE === '1' ? Date.now() : 0
       const r = routeEdgeWithRipup(net, edges[i], width, i, 0)
+      if (process.env.MG_EDGE_PROFILE === '1') console.error('EDGE', net, (edges[i].from.desig ?? '?') + '.' + (edges[i].from.pin ?? '?'), '->', (edges[i].to.desig ?? '?') + '.' + (edges[i].to.pin ?? '?'), r.segs ? 'ok:' + r.kind : 'FAIL:' + r.reason, Date.now() - t0e + 'ms')
       if (r.segs) {
         if (!r.committed) commitRoute(net, { segs: r.segs, vias: r.vias, kind: r.kind })
       } else {
