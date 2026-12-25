@@ -213,3 +213,43 @@ test('G5 IPC plane: spec.pcb.planes 指定的功率网走内层平面载流（�
   assert.equal(it3.verdict, 'fail', it3.detail)
   assert.match(it3.detail, /平面有效宽度/)
 })
+
+test('G5 neckdown：显式开启 rules.neckdown 时，带 neck 标记的短颈段按规则接受并计入报告', async () => {
+  // 5V 要求 2.247mil；min_track_mil=1 → 下限 max(1, 0.5×2.247)=1.1235，1.5mil 颈段合格
+  const mk = (s) => { s.pcb.rules = { neckdown: { minRatio: 0.5, maxLenMil: 60 }, min_track_mil: 1 } }
+  const neck = (r) => { const s = r.segments.find((x) => x.net === '5V'); s.widthMil = 1.5; s.neck = true; s.x2 = s.x1 + 20; s.y2 = s.y1 }
+  const rep = await run(mk, { routes: neck })
+  const it = findItem(rep, 'G5.ipc.5V')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.neck_segments, 1)
+  assert.equal(it.measured.neck_min_width_mil, 1.5)
+  assert.equal(it.measured.neck_max_len_mil, 20)
+  assert.equal(it.measured.neck_total_len_mil, 20)
+  assert.deepEqual(it.measured.neckdown_rule, { minRatio: 0.5, maxLenMil: 60, minTrackMil: 1 })
+  assert.match(it.detail, /颈部 1 段/)
+  assert.equal(gateOf(rep, 'G5').verdict, 'pass')
+})
+
+test('G5 neckdown：未开启时同样的颈段仍判 fail（T1 行为不变）', async () => {
+  const neck = (r) => { const s = r.segments.find((x) => x.net === '5V'); s.widthMil = 1.5; s.neck = true; s.x2 = s.x1 + 20; s.y2 = s.y1 }
+  const rep = await run(() => {}, { routes: neck })
+  const it = findItem(rep, 'G5.ipc.5V')
+  assert.equal(it.verdict, 'fail', it.detail)
+  assert.equal(it.measured.failed_segments, 1)
+  assert.equal(it.measured.neckdown_rule, null)
+  assert.equal(it.measured.neck_segments, 0)
+})
+
+test('G5 neckdown：开启但缺 neck 标记 / 超长 / 窄于 minRatio×IPC 均判 fail', async () => {
+  const mk = (s) => { s.pcb.rules = { neckdown: { minRatio: 0.5, maxLenMil: 60 }, min_track_mil: 1 } }
+  const neck = (r, patch) => { const s = r.segments.find((x) => x.net === '5V'); Object.assign(s, { widthMil: 1.5, neck: true, x2: s.x1 + 20, y2: s.y1 }, patch) }
+  const r1 = await run(mk, { routes: (r) => neck(r, { neck: undefined }) })
+  assert.equal(findItem(r1, 'G5.ipc.5V').verdict, 'fail')
+  const r2 = await run(mk, { routes: (r) => neck(r, { x2: r.segments.find((x) => x.net === '5V').x1 + 61 }) })
+  assert.equal(findItem(r2, 'G5.ipc.5V').verdict, 'fail')
+  // 0.5×2.247=1.1235；1.0mil 低于它 → fail
+  const r3 = await run(mk, { routes: (r) => neck(r, { widthMil: 1.0 }) })
+  const it3 = findItem(r3, 'G5.ipc.5V')
+  assert.equal(it3.verdict, 'fail', it3.detail)
+  assert.equal(it3.measured.failed_segments, 1)
+})

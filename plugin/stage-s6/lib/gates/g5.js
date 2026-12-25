@@ -486,10 +486,18 @@ export function runG5(ctx) {
     for (const [net] of powerNets) {
       if (s.net === net) {
         if (!netWidths.has(net)) netWidths.set(net, [])
-        netWidths.get(net).push({ widthMil: w, layer: s.layer ?? 1 })
+        netWidths.get(net).push({ ...s, widthMil: w, layer: s.layer ?? 1 })
       }
     }
   }
+  // 颈部（neckdown）规则：spec.pcb.rules.neckdown 显式开启时，细间距焊盘出口允许短颈段，
+  // 但必须带 neck 标记、宽度 ≥ max(min_track, minRatio × IPC 要求)、长度 ≤ maxLenMil。
+  // 缺省关闭 → 任何低于 IPC 要求的段都判 fail（T1 行为不变）。
+  const ndRule = spec && spec.pcb && spec.pcb.rules ? spec.pcb.rules.neckdown : null
+  const ndOn = ndRule === true || (ndRule && typeof ndRule === 'object')
+  const ndMinRatio = ndRule && typeof ndRule === 'object' && Number(ndRule.minRatio) > 0 ? Number(ndRule.minRatio) : 0.5
+  const ndMaxLenMil = ndRule && typeof ndRule === 'object' && Number(ndRule.maxLenMil) > 0 ? Number(ndRule.maxLenMil) : 0
+  const ndMinTrackMil = spec && spec.pcb && spec.pcb.rules && Number(spec.pcb.rules.min_track_mil) > 0 ? Number(spec.pcb.rules.min_track_mil) : 5
   let ipcItems = 0
   for (const [net, hint] of powerNets) {
     const itemId = 'G5.ipc.' + idPart(net)
@@ -560,6 +568,10 @@ export function runG5(ctx) {
     }
     let worst = null
     let fails = 0
+    let neckCount = 0
+    let neckTotalLen = 0
+    let neckMinWidth = Infinity
+    let neckMaxLen = 0
     for (const s of segList) {
       const external = layers ? (s.layer === 1 || s.layer === 2) : true
       const req = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, external)
@@ -567,7 +579,20 @@ export function runG5(ctx) {
       if (!worst || req / s.widthMil > worst.ratio || (req / s.widthMil === worst.ratio && req > worst.required_mil)) {
         worst = { ...row, ratio: req / s.widthMil }
       }
-      if (s.widthMil < req - 1e-6) fails += 1
+      if (s.widthMil < req - 1e-6) {
+        const len = Math.hypot(Number(s.x2) - Number(s.x1), Number(s.y2) - Number(s.y1))
+        const neckOk = ndOn && ndMaxLenMil > 0 && s.neck === true &&
+          len <= ndMaxLenMil + 1e-6 &&
+          s.widthMil >= Math.max(ndMinTrackMil, req * ndMinRatio) - 1e-6
+        if (neckOk) {
+          neckCount += 1
+          neckTotalLen += len
+          neckMinWidth = Math.min(neckMinWidth, s.widthMil)
+          neckMaxLen = Math.max(neckMaxLen, len)
+        } else {
+          fails += 1
+        }
+      }
     }
     const measured = {
       current_a: cur.a, current_source: cur.source, dT_c: th.dT, dT_source: th.dTSource,
@@ -575,14 +600,20 @@ export function runG5(ctx) {
       min_width_mil: Math.min(...segList.map((s) => s.widthMil)),
       required_mil: worst.required_mil, external: worst.external, layer: worst.layer,
       k: worst.external ? IPC_K_EXTERNAL : IPC_K_INTERNAL, segments: segList.length, failed_segments: fails,
+      neck_segments: neckCount,
+      neck_min_width_mil: neckCount ? neckMinWidth : null,
+      neck_max_len_mil: neckCount ? round(neckMaxLen, 3) : null,
+      neck_total_len_mil: neckCount ? round(neckTotalLen, 3) : null,
+      neckdown_rule: ndOn ? { minRatio: ndMinRatio, maxLenMil: ndMaxLenMil, minTrackMil: ndMinTrackMil } : null,
     }
+    const neckNote = neckCount ? '；颈部 ' + neckCount + ' 段（最短 ' + neckMinWidth + 'mil，最长 ' + round(neckMaxLen, 3) + 'mil，按 rules.neckdown 接受）' : ''
     if (fails > 0) {
       items.push(item(itemId, checkText, 'fail',
-        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，铜厚 ' + th.copperOz + 'oz，要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil（' + fails + ' 段不足）',
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，铜厚 ' + th.copperOz + 'oz，要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil（' + fails + ' 段不足）' + neckNote,
         [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
     } else {
       items.push(item(itemId, checkText, 'pass',
-        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，铜厚 ' + th.copperOz + 'oz（' + th.thicknessMil.toFixed(3) + 'mil），要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil',
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，铜厚 ' + th.copperOz + 'oz（' + th.thicknessMil.toFixed(3) + 'mil），要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil' + neckNote,
         [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
     }
     ipcItems += 1

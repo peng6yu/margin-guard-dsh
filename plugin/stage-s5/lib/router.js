@@ -395,7 +395,7 @@ class Grid {
   /** 走一条直线段（轴对齐或 45°）的冲突数；缺省 1mil 步进。
    *  2026-12-17：按线宽横向采样（±w/2），否则中心线不冲突、实际铜皮已经压线。
    *  P4：斜线也按法线方向采样 ±w/2（原来只查中心线，45° 走线会斜穿间距）。 */
-  segmentConflicts(seg, net, widthMil = DEFAULT_TRACK_MIL) {
+  segmentConflicts(seg, net, widthMil = DEFAULT_TRACK_MIL, noCap = false) {
     const { x1, y1, x2, y2 } = seg
     const len = Math.hypot(x2 - x1, y2 - y1)
     const half = Math.max(0, Number(widthMil) || 0) / 2
@@ -428,7 +428,7 @@ class Grid {
     // 53°~64° 的焊盘 halo 窗口整个落在 45° 与 90° 样本之间（弧长 27mil），真板
     // DRC 报 Track|SMD Pad 5.01mil < 6mil。改为按弧长步进 ≤ cell/2 自适应采点。
     // legacy 路径保持旧行为（capArcs=false），新旧对比基线不变。
-    if (half > 0 && this.capArcs) {
+    if (half > 0 && this.capArcs && !noCap) {
       const a = Math.atan2(y2 - y1, x2 - x1)
       const capSteps = this._capArcSteps(half)
       for (const [ex, ey, base] of [[x1, y1, a + Math.PI], [x2, y2, a]]) {
@@ -556,8 +556,10 @@ function simplifyLayerRun(pts, layer, grid, net, widthMil) {
   if (!pts || pts.length <= 2) return pts
   const out = [pts[0]]
   const octi = (dx, dy) => dx === 0 || dy === 0 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 1e-6
+  // widthMil 可以是常数，也可以是 (layer, x, y) → 线宽（T2 颈部：焊盘附近按净间隙收窄）。
+  const widthOf = typeof widthMil === 'function' ? widthMil : () => widthMil
   const free = (x1, y1, x2, y2) =>
-    grid.segmentFree({ x1, y1, x2, y2 }, net, widthMil)
+    grid.segmentFree({ x1, y1, x2, y2 }, net, widthOf(layer, (x1 + x2) / 2, (y1 + y2) / 2))
   // 八方向约束：直连只接受水平/垂直/45°；非八方向拆成「45°+HV」或「HV+45°」两段，
   // 两段都无碰撞才收（PCB 走线只能是八方向）。
   const connect = (a, b) => {
@@ -607,7 +609,7 @@ function simplifyPathSegments(segments, net, grids, widthMil) {
   const flush = () => {
     if (!pts) return
     const g = grids.get(layer)
-    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthOf(layer)) : pts
+    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthOf) : pts
     for (let i = 1; i < simp.length; i++) {
       const a = simp[i - 1]
       const b = simp[i]
@@ -663,13 +665,36 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   const top = layers[0]
   const gTop = grids.get(top)
   // T2 2026-12-24：线宽可以按层给（外层档 / 内层档），缺省仍是单值 widthMil。
-  const widthAt = (layer) => {
+  const baseWidthAt = (layer) => {
     const f = opts.widthForLayer
     if (typeof f === 'function') {
       const v = Number(f(layer))
       if (Number.isFinite(v) && v >= 0) return v
     }
     return Math.max(0, Number(widthMil) || 0)
+  }
+  // T2 2026-12-25：颈部（neckdown）。焊盘几何（细间距邻盘）把出口线宽压到载流要求以下时，
+  // 允许在焊盘周围半径 r 内按净间隙收窄（opts.neck = [{x,y,w,half}]），离开焊盘区恢复按层线宽。
+  // r = 焊盘半长 + 净空 + 载流线宽/2 + 一格：保证加宽后的线身不压邻盘。
+  const neckZones = Array.isArray(opts.neck)
+    ? opts.neck.filter((z) => z && Number.isFinite(z.x) && Number.isFinite(z.y) && Number.isFinite(z.w) && Number.isFinite(z.r) && z.w > 0)
+    : []
+  const zoneCovers = (z, layer) => !Array.isArray(z.layers) || z.layers.includes(layer)
+  const neckClear = Number(opts.clearance) >= 0 ? Number(opts.clearance) : 0
+  // 颈部半径由调用方按焊盘几何与限制出口的邻盘算出（z.r）；缺省退回旧口径。
+  const neckRadius = (z, layerW) => (Number.isFinite(z.r) ? z.r : z.half + neckClear + layerW / 2 + cell)
+  const widthAt = (layer, x, y) => {
+    let w = baseWidthAt(layer)
+    if (!neckZones.length || !Number.isFinite(x) || !Number.isFinite(y)) return w
+    for (const z of neckZones) {
+      if (!zoneCovers(z, layer)) continue
+      if (z.w >= w) continue
+      const r = neckRadius(z, w)
+      const dx = x - z.x
+      const dy = y - z.y
+      if (dx * dx + dy * dy <= r * r) w = z.w
+    }
+    return w
   }
   const viaCost = Number(opts.viaCost) > 0 ? Number(opts.viaCost) : 60
   // T2 2026-12-25：扇出走廊代价（见 escapeZoneMask）——走廊格里的步进代价 × zonePenalty。
@@ -712,14 +737,16 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const g = gAt(li)
     const x = cellX(g, cx)
     const y = cellY(g, cy)
-    let ok = spotFreeAt(g, x, y, net, widthAt(layers[li]) / 2, diag)
+    let ok = spotFreeAt(g, x, y, net, widthAt(layers[li], x, y) / 2, diag)
     if (!ok && terminalVia && li === 0 && layers.length > 1 && isTerminalCell(cx, cy)) {
       // 终端格被占：能打过孔且某其它层该格可走 → 放行（换层由 A* 的 via 步完成）
       const fn = opts.terminalViaOk
       if (typeof fn === 'function' && fn(x, y)) {
         for (let lj = 1; lj < layers.length; lj++) {
           const gj = gAt(lj)
-          if (spotFreeAt(gj, cellX(gj, cx), cellY(gj, cy), net, widthAt(layers[lj]) / 2, diag)) { ok = true; break }
+          const jx = cellX(gj, cx)
+          const jy = cellY(gj, cy)
+          if (spotFreeAt(gj, jx, jy, net, widthAt(layers[lj], jx, jy) / 2, diag)) { ok = true; break }
         }
       }
     }
@@ -778,7 +805,9 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   }
   const terminalBlocked = (vx, vy) => {
     const g0 = gAt(0)
-    return !spotFreeAt(g0, cellX(g0, vx), cellY(g0, vy), net, widthAt(layers[0]) / 2, diag)
+    const bx = cellX(g0, vx)
+    const by = cellY(g0, vy)
+    return !spotFreeAt(g0, bx, by, net, widthAt(layers[0], bx, by) / 2, diag)
   }
   // 终端逃逸格：顶层格被邻脚 halo 占住、只能靠焊盘中心打孔换层出去的格。
   // 这种格在 layer0 上只允许「换层」（起点的 via 出去 / 终点的 via 进来），不许在 layer0 上直接走线——
@@ -890,7 +919,21 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     }
   }
   if (stats) stats.expansions = guard
-  if (!found) return null
+  if (!found) {
+    if (process.env.MG_DEBUG_NECK && neckZones.length) {
+      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, cnt = 0
+      for (let li = 0; li < layers.length; li++) {
+        for (let ci = 0; ci < K; ci++) {
+          if (dist[li * K + ci] === Infinity) continue
+          cnt++
+          const cx = ci % W, cy = Math.floor(ci / W)
+          minX = Math.min(minX, cx); maxX = Math.max(maxX, cx); minY = Math.min(minY, cy); maxY = Math.max(maxY, cy)
+        }
+      }
+      console.error('dbg-astar-null', 'start', ax, ay, 'goal', bx, by, 'reached', cnt, 'bbox', minX, maxX, minY, maxY, 'cell', cell, 'W', W, 'H', H)
+    }
+    return null
+  }
   // 回溯
   const chain = []
   let cur = goalIdx
@@ -936,7 +979,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   let pathPts = pts
   if (diag) {
     const segFree = (g, p0, p1, li) =>
-      g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthAt(layers[li])) === 0
+      g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthAt(layers[li], (p0.x + p1.x) / 2, (p0.y + p1.y) / 2)) === 0
     const fixed = [pts[0]]
     for (let i = 1; i < pts.length; i++) {
       const prev = fixed[fixed.length - 1]
@@ -965,6 +1008,10 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
         if (segFree(g, prev, cand[0], prev.li) && segFree(g, cand[0], cand[1], prev.li)) { chosen = cand; break }
       }
       if (!chosen) return null
+      if (!chosen) {
+        if (process.env.MG_DEBUG_NECK && neckZones.length) console.error('dbg-simplify-fail', 'prev', prev.x, prev.y, 'cur', cur.x, cur.y, 'wPrev', widthAt(layers[prev.li], prev.x, prev.y), 'wCur', widthAt(layers[cur.li], cur.x, cur.y), 'cands', candidates.map((cd) => cd.map((q) => [q.x, q.y]).join(' ')).join(' | '))
+        return null
+      }
       fixed.push({ li: prev.li, x: chosen[0].x, y: chosen[0].y })
       fixed.push({ li: prev.li, x: chosen[1].x, y: chosen[1].y })
     }
@@ -1006,12 +1053,93 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   }
   flush()
   if (!segments.length) return null
-  for (const seg of segments) {
-    const g = grids.get(seg.layer)
-    const cc = g.segmentConflicts(seg, net, widthAt(seg.layer))
-    if (cc > 0) return null
+  // T2 2026-12-25：颈部切段——线段跨过颈部圆边界时在交点处切成两段，各按所在处的线宽（颈部窄、外部宽）。
+  const splitNeckSegments = (segs) => {
+    const out = []
+    for (const seg of segs) {
+      const layer = seg.layer
+      const base = baseWidthAt(layer)
+      const ts = [0, 1]
+      for (const z of neckZones) {
+        if (!zoneCovers(z, layer)) continue
+        if (z.w >= base) continue
+        const dx = seg.x2 - seg.x1
+        const dy = seg.y2 - seg.y1
+        const fx = seg.x1 - z.x
+        const fy = seg.y1 - z.y
+        const A = dx * dx + dy * dy
+        if (A <= 1e-12) continue
+        const r = neckRadius(z, base)
+        const B = 2 * (fx * dx + fy * dy)
+        const C = fx * fx + fy * fy - r * r
+        const disc = B * B - 4 * A * C
+        if (disc <= 0) continue
+        const sq = Math.sqrt(disc)
+        for (const t of [(-B - sq) / (2 * A), (-B + sq) / (2 * A)]) {
+          if (t > 1e-9 && t < 1 - 1e-9) ts.push(t)
+        }
+      }
+      ts.sort((p, q) => p - q)
+      for (let i = 1; i < ts.length; i++) {
+        if (ts[i] - ts[i - 1] < 1e-9) continue
+        const t0 = ts[i - 1]
+        const t1 = ts[i]
+        const x1 = seg.x1 + (seg.x2 - seg.x1) * t0
+        const y1 = seg.y1 + (seg.y2 - seg.y1) * t0
+        const x2 = seg.x1 + (seg.x2 - seg.x1) * t1
+        const y2 = seg.y1 + (seg.y2 - seg.y1) * t1
+        const mx = (x1 + x2) / 2
+        const my = (y1 + y2) / 2
+        const w = widthAt(layer, mx, my)
+        const outSeg = { layer, x1, y1, x2, y2, widthMil: w }
+        if (w < base - 1e-9) {
+          // 颈段：标出来源焊盘，供 G5.ipc 按颈部规则核对（限长、限宽比）。
+          let near = null
+          let best = Infinity
+          for (const z of neckZones) {
+            if (!zoneCovers(z, layer) || z.w >= base) continue
+            const d = (z.x - mx) * (z.x - mx) + (z.y - my) * (z.y - my)
+            if (d < best) { best = d; near = z }
+          }
+          outSeg.neck = true
+          if (near && near.desig) outSeg.neckDesig = String(near.desig)
+        }
+        out.push(outSeg)
+      }
+    }
+    return out
   }
-  const finalSegments = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt) : segments
+  // 2026-12-25：体采样按 noCap 查；端帽弧只在整条路径的真正端点（首段起点 / 末段终点）查。
+  // 之前每段都查两端 cap：中间格点处半径 half 的圆盘会伸进邻网 halo 的格量化边界
+  // （24mil GND 平面 via 的 halo 格比真实间距多 2.5mil），把本来合法的路径误判成冲突。
+  const capFree = (g, ex, ey, baseAngle, half) => {
+    const steps = g._capArcSteps(half)
+    for (let k = -steps; k <= steps; k++) {
+      const th = baseAngle + (k * Math.PI) / (2 * steps)
+      const sx = ex + Math.cos(th) * half, sy = ey + Math.sin(th) * half
+      if (!g.inside(sx, sy) || g.conflictAt(sx, sy, net)) return false
+    }
+    return true
+  }
+  const segsFree = (segs) => {
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i]
+      const g = grids.get(seg.layer)
+      if (g.segmentConflicts(seg, net, seg.widthMil, true) > 0) return false
+      if (seg.neck === true) continue
+      const half = seg.widthMil / 2
+      if (!(half > 0)) continue
+      const a = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1)
+      if (i === 0 && !capFree(g, seg.x1, seg.y1, a + Math.PI, half)) return false
+      if (i === segs.length - 1 && !capFree(g, seg.x2, seg.y2, a, half)) return false
+    }
+    return true
+  }
+  const checked = splitNeckSegments(segments)
+  if (!segsFree(checked)) return null
+  const simplified = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt) : segments
+  const finalSegments = splitNeckSegments(simplified)
+  if (!segsFree(finalSegments)) return null
   return { segments: finalSegments, vias }
 }
 
@@ -1126,6 +1254,7 @@ export function mergeCollinearSegments(segs) {
       const sameDir = (last.x2 - last.x1) * (s.x2 - s.x1) + (last.y2 - last.y1) * (s.y2 - s.y1) > 0
       if (
         last.net === s.net && last.layer === s.layer && last.widthMil === s.widthMil &&
+        !s.neck && !last.neck &&
         near(last.x2, s.x1) && near(last.y2, s.y1) && collinear && sameDir
       ) {
         last.x2 = s.x2
@@ -1498,16 +1627,86 @@ export function planRoutes(input = {}) {
   const solveEdge = (net, edge, width) => {
     // 2026-12-25 性能：wAt 会被 astarPath 的 isFree/spotFreeAt 每格每探针调用，escapeCap 是 O(焊盘数)，
     // 不缓存时整轮布线 2/3 的时间花在重复算同一层的线宽上（profile: padRect 20.5s/30s）。
+    // T2 2026-12-25 颈部（neckdown）：开启时基准线宽取「该层载流要求」（不再把整条边按 escapeCap 压窄），
+    // 细间距焊盘的出口只在颈部半径内收窄 —— 否则整条边都按窄宽走，G5.ipc 会把焊盘外的段也判成不足。
+    const neckRule = rules.neckdown
+    const neckOn = neckRule === true || (neckRule && typeof neckRule === 'object')
+    const neckMinRatio = neckRule && typeof neckRule === 'object' && Number(neckRule.minRatio) > 0 ? Number(neckRule.minRatio) : 0.5
     const wCache = new Map()
+    const reqCache = new Map()
+    const reqAt = (layer) => {
+      let v = reqCache.get(layer)
+      if (v === undefined) { v = Math.max(width, netMinWidth(net, layer)); reqCache.set(layer, v) }
+      return v
+    }
     const wAt = (layer) => {
       let v = wCache.get(layer)
-      if (v === undefined) { v = edgeWidthForLayer(edge, width, net, layer); wCache.set(layer, v) }
+      if (v === undefined) { v = neckOn ? reqAt(layer) : edgeWidthForLayer(edge, width, net, layer); wCache.set(layer, v) }
       return v
     }
     const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
     const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
+    // T2 2026-12-25 颈部（neckdown）：焊盘出口被细间距邻盘限制（escapeCap < 载流线宽）时，
+    // 允许在焊盘周围按邻盘净间隙收窄，离开焊盘区恢复载流线宽。通用规则：只看焊盘几何与净空，
+    // 不认具体器件/网络。
+    // 颈部规则：spec.pcb.rules.neckdown 显式开启（对象可给 minRatio/maxLenMil）；缺省关闭 →
+    // 出口线宽仍受 netMinWidths 硬下限约束（T1 行为不变）。
+    const neck = []
+    for (const p of neckOn ? [edge.from, edge.to] : []) {
+      if (!p || !Number.isFinite(Number(p.x)) || !Number.isFinite(Number(p.y))) continue
+      const cap = escapeCap(p)
+      if (!Number.isFinite(cap)) continue
+      const w = Math.max(MIN_TRACK_MIL, Math.floor(cap * 2) / 2)
+      if (!(w > 0)) continue
+      const pl = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
+      const zoneLayers = pl === 'both' ? [1, 2] : [pl]
+      // 只有确实低于焊盘所在层载流要求时才需要颈部（否则对布线没有影响，不建颈区）。
+      if (!zoneLayers.some((l) => w < reqAt(l))) continue
+      // 几何允许的颈部宽度低于规则下限（max(min_track, 载流要求 × minRatio)）时不建颈区：
+      // 宁可不布（S5 报 blocked-terminal），也不产出 G5 必然判 fail 的非法颈段。
+      const reqMin = Math.min(...zoneLayers.map((l) => reqAt(l)))
+      if (w < Math.max(MIN_TRACK_MIL, reqMin * neckMinRatio) - 1e-9) {
+        if (process.env.MG_DEBUG_NECK) console.error('neck-skip', net, p.desig + '.' + p.pin, 'cap', cap, 'w', w, 'reqMin', reqMin, 'ratio', neckMinRatio)
+        continue
+      }
+      const r = padRect(p)
+      const half = Math.max(r.maxX - r.minX, r.maxY - r.minY) / 2
+      // 颈部半径：除了本盘半长 + 净空 + 宽线半宽 + 一格，还要越过限制出口的邻盘 halo ——
+      // 宽线（载流宽度）在颈部圆外开始，若圆不够大，它贴着邻盘的角仍会冲突（0.65mm WSON 实测差 2.3mil）。
+      let radius = half + clearance + w / 2 + cell
+      {
+        const px = Number(p.x)
+        const py = Number(p.y)
+        for (const q of list) {
+          if (q === p) continue
+          const qnet = String(q.net ?? '')
+          if (p.net && qnet === p.net) continue
+          const qr = padRect(q)
+          const gapX = qr.minY < r.maxY && qr.maxY > r.minY ? 2 * (Math.abs((qr.minX + qr.maxX) / 2 - (r.minX + r.maxX) / 2) - (qr.maxX - qr.minX) / 2 - clearance - cell) : Infinity
+          const gapY = qr.minX < r.maxX && qr.maxX > r.minX ? 2 * (Math.abs((qr.minY + qr.maxY) / 2 - (r.minY + r.maxY) / 2) - (qr.maxY - qr.minY) / 2 - clearance - cell) : Infinity
+          // 只算真正卡住出口的邻盘（与 escapeCap 同口径）：gapX 限制 ±x 出口 → 走 ±y，看 y 向伸展；
+          // gapY 限制 ±y 出口 → 走 ±x，看 x 向伸展。
+          if (gapY <= cap + 1e-6) radius = Math.max(radius, Math.max(qr.maxX - px, px - qr.minX) + clearance + cell + w / 2 + cell)
+          if (gapX <= cap + 1e-6) radius = Math.max(radius, Math.max(qr.maxY - py, py - qr.minY) + clearance + cell + w / 2 + cell)
+        }
+      }
+      neck.push({ x: Number(p.x), y: Number(p.y), w, half, r: radius, layers: zoneLayers, desig: String(p.desig ?? '') })
+      if (process.env.MG_DEBUG_NECK) console.error('neck-zone', net, p.desig + '.' + p.pin, 'w', w, 'r', radius, 'req', reqAt(1), 'layers', zoneLayers)
+    }
+    const neckWidthAt = (layer, x, y) => {
+      let w = wAt(layer)
+      for (const z of neck) {
+        if (Array.isArray(z.layers) && !z.layers.includes(layer)) continue
+        if (z.w >= w) continue
+        const r = Number.isFinite(z.r) ? z.r : z.half + clearance + w / 2 + cell
+        const dx = x - z.x
+        const dy = y - z.y
+        if (dx * dx + dy * dy <= r * r) w = z.w
+      }
+      return w
+    }
     const terminalVia = rules.terminalVia !== false
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, viaBlocked, terminalVia, terminalViaOk: (x, y) => viaOkAtNet(x, y, net), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
     const astarStats = { timedOut: false }
     // 单次 A* 的墙钟上限可被 rules 覆盖（测试/调参用）：缺省用模块常量。
     const dlMulti = Number(rules.astarDeadlineMultiMs) > 0 ? Number(rules.astarDeadlineMultiMs) : ASTAR_DEADLINE_MULTI_MS
@@ -1523,7 +1722,7 @@ export function planRoutes(input = {}) {
       const direct = { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
       // 只在顶层直达：底层直达要打两个孔，让 A* 的 viaCost 与旧算法「同层能绕就不过孔」
       // 的偏好去决定（否则会为了少走几步从底层直穿，破坏旧测试的同层绕行语义）。
-      if (grids.get(top).segmentConflicts(direct, net, wAt(top)) === 0) {
+      if (!neck.length && grids.get(top).segmentConflicts(direct, net, wAt(top)) === 0) {
         return { segs: [{ layer: top, ...direct }], vias: [], kind: 'direct' }
       }
     }
@@ -1537,7 +1736,7 @@ export function planRoutes(input = {}) {
         const [cx, cy] = g.cellOf(p.x, p.y)
         const x = (cx + g.ox) * g.cell + g.cell / 2
         const y = (cy + g.oy) * g.cell + g.cell / 2
-        if (!spotFreeAt(g, x, y, net, wAt(layer) / 2, false)) {
+        if (!spotFreeAt(g, x, y, net, neckWidthAt(layer, x, y) / 2, false)) {
           // 终端逃逸：顶层终端格被邻脚 halo 占住时，若焊盘处能打过孔且某其它层该格可走 → 放行
           if (!terminalVia || layer !== top) return false
           if (!viaOkAtNet(p.x, p.y, net)) return false
@@ -1548,7 +1747,7 @@ export function planRoutes(input = {}) {
             const [icx, icy] = gl.cellOf(p.x, p.y)
             const ix = (icx + gl.ox) * gl.cell + gl.cell / 2
             const iy = (icy + gl.oy) * gl.cell + gl.cell / 2
-            if (spotFreeAt(gl, ix, iy, net, wAt(l) / 2, false)) { inner = true; break }
+            if (spotFreeAt(gl, ix, iy, net, neckWidthAt(l, ix, iy) / 2, false)) { inner = true; break }
           }
           if (!inner) return false
           return true
@@ -1560,12 +1759,14 @@ export function planRoutes(input = {}) {
       const gBot0 = grids.get(bottom)
       const topConn = termOk(gTop0, a, top) && termOk(gTop0, b, top)
       const botConn = top === bottom ? topConn : (termOk(gBot0, a, bottom) && termOk(gBot0, b, bottom))
+      if (process.env.MG_DEBUG_NECK && neck.length) console.error('dbg-term', edge.from.desig + '.' + edge.from.pin, '->', edge.to.desig + '.' + edge.to.pin, 'topConn', topConn, 'botConn', botConn, 'topA', termOk(gTop0, a, top), 'topB', termOk(gTop0, b, top))
       if (!topConn && !botConn) return { reason: 'blocked-terminal' }
     }
     // 1) diag A*：两层联合优先（换层代价 viaCost 让「顶层绕很远」输给「底层直走+2 孔」），
     //    再单层（顶层、底层），保证单层可达时也不额外打孔。每次 A* 带墙钟 deadline。
     {
-      const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
+     const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
+      if (process.env.MG_DEBUG_NECK && neck.length) console.error('dbg-astar45', edge.from.desig + '.' + edge.from.pin, '->', edge.to.desig + '.' + edge.to.pin, 'path', path ? path.segments.length + 'seg/' + path.vias.length + 'via' : 'null', 'timedOut', astarStats.timedOut, 'exp', astarStats.expansions)
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar45' }
     }
     for (const layer of [top, bottom]) {
@@ -1813,7 +2014,7 @@ export function planRoutes(input = {}) {
     const entries = netRoutes.get(net) || []
     const raw = []
     for (const entry of entries) {
-      for (const s of entry.segs) raw.push({ net, layer: s.layer, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, widthMil: s.widthMil ?? width, viaKind: entry.kind })
+      for (const s of entry.segs) raw.push({ net, layer: s.layer, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, widthMil: s.widthMil ?? width, viaKind: entry.kind, ...(s.neck ? { neck: true, ...(s.neckDesig ? { neckDesig: s.neckDesig } : {}) } : {}) })
       for (const v of entry.vias) {
         const key = `${net}@${Math.round(v.x)},${Math.round(v.y)}`
         if (seenViaOut.has(key)) continue

@@ -109,6 +109,30 @@ test('T1 板 2：rules.netMinWidths 给功率网设线宽下限，出口缩线�
   assert.ok(segs.length > 0)
   assert.ok(segs.every((s) => s.widthMil >= 12), `设了下限 12mil，实际 ${segs.map((s) => s.widthMil)}`)
 })
+test('颈部规则：rules.neckdown 开启时细间距焊盘出口按邻盘净间隙收窄并标 neck，离开焊盘区恢复载流线宽；缺省关闭仍受下限约束', () => {
+  // 0.65mm 间距 TSSOP 级：14.3×23.9mil 焊盘、25.6mil 间距（净间隙只够 ~19.9mil，IPC 外层要 26.6mil）
+  const row = [
+    pad('NC1', 0, 0, { w: 14.3, h: 23.9, layer: 1 }),
+    pad('NC2', 25.6, 0, { w: 14.3, h: 23.9, layer: 1 }),
+    pad('5V', 51.2, 0, { w: 14.3, h: 23.9, layer: 1 }),
+    pad('NC3', 76.8, 0, { w: 14.3, h: 23.9, layer: 1 }),
+    pad('NC4', 102.4, 0, { w: 14.3, h: 23.9, layer: 1 }),
+  ]
+  const target = pad('5V', 300, 200)
+  const outline = { points: [[-100, -150], [400, -150], [400, 300], [-100, 300]] }
+  const strict = planRoutes({ pads: [...row, target], outline, rules: { netMinWidths: { '5V': 26.6 } } })
+  // 关闭颈部时不允许出现低于下限的段（走不通就只能靠过孔逃逸，不会出现 <26.6mil 的走线）
+  assert.ok(strict.segments.filter((s) => s.net === '5V').every((s) => s.widthMil >= 26.6 - 1e-6), '关闭颈部时不得出现 < 26.6mil 的段')
+  const on = planRoutes({ pads: [...row, target], outline, rules: { netMinWidths: { '5V': 26.6 }, neckdown: { minRatio: 0.5, maxLenMil: 60 } } })
+  assert.equal(on.stats.routedEdges, 1)
+  const segs = on.segments.filter((s) => s.net === '5V')
+  const necks = segs.filter((s) => s.neck === true)
+  assert.ok(necks.length > 0, '应有颈段标记')
+  assert.ok(necks.every((s) => s.widthMil < 26.6 && s.widthMil >= 26.6 * 0.5 - 1e-6), `颈段宽度应在 [13.3, 26.6)mil：${necks.map((s) => s.widthMil)}`)
+  assert.ok(necks.every((s) => Math.hypot(s.x2 - s.x1, s.y2 - s.y1) <= 60 + 1e-6), '颈段长度应 ≤ 60mil')
+  assert.ok(segs.some((s) => !s.neck && s.widthMil >= 26.6 - 1e-6), '离开焊盘区恢复载流线宽')
+})
+
 test('T1 板 3：基准线宽低于 IPC 载流下限时整条线抬到下限（5V 15mil → 15.5mil）', () => {
   const pads = [pad('5V', 0, 0), pad('5V', 400, 0), pad('5V', 400, 300)]
   const outline = { points: [[-100, -150], [500, -150], [500, 400], [-100, 400]] }

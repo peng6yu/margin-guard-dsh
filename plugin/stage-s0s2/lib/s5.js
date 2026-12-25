@@ -62,6 +62,9 @@ export function effectiveRouteRules(spec, rules = {}) {
   if (out.ripupRounds === undefined && Number(specRules.ripup_rounds) >= 0) out.ripupRounds = Number(specRules.ripup_rounds)
   if (out.ripupDepth === undefined && Number(specRules.ripup_depth) >= 0) out.ripupDepth = Number(specRules.ripup_depth)
   if (out.maxRipups === undefined && Number(specRules.max_ripups) > 0) out.maxRipups = Number(specRules.max_ripups)
+  // 颈部（neckdown，T2 2026-12-25）：细间距焊盘出口允许短颈段时由板级规则显式开启；
+  // 缺省关闭（G5 对任何低于 IPC 要求的段判 fail）。true 或 { minRatio, maxLenMil } 原样透传。
+  if (out.neckdown === undefined && (specRules.neckdown === true || (specRules.neckdown && typeof specRules.neckdown === 'object'))) out.neckdown = specRules.neckdown
   // 功率网最小线宽（IPC-2221B 载流）：布线器在焊盘出口缩线时不得低于它，否则 G5.ipc 判 fail。
   if (out.netMinWidths === undefined) {
     const mins = netMinTraceWidthsMil(spec)

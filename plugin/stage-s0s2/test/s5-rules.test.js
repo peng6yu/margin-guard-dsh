@@ -62,3 +62,17 @@ test('effectiveRouteRules：spec.pcb.planes 映射成层 id，布线层收窄为
   assert.deepEqual(effectiveRouteRules({ pcb: { board: { layers: 4 }, planes: [{ net: 'GND', layer: 2 }, { net: 'X', layer: 9 }, { net: '' }] } }, {}).planes,
     [{ net: 'GND', layer: 15, ordinal: 2 }])
 })
+
+test('effectiveRouteRules：neckdown 板级规则透传（true / 对象），缺省不注入，非法值忽略', () => {
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: true } } }, {}), { neckdown: true })
+  const obj = { minRatio: 0.5, maxLenMil: 60 }
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: obj } } }, {}), { neckdown: obj })
+  // 显式传入的 rules 优先
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: true } } }, { neckdown: obj }).neckdown, obj)
+  // 缺省关闭：不注入键（T1 行为不变）
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { min_spacing_mil: 6 } } }, {}), { clearanceMil: 6 })
+  // 非法值忽略
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: 'yes' } } }, {}), {})
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: 0 } } }, {}), {})
+})
+
