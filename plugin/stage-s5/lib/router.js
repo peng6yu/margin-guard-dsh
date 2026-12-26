@@ -1155,6 +1155,9 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 可选统计：opts.stats.expansions 记录实际展开次数（0 = 预检阶段就返回，没进循环）。
   const stats = opts.stats && typeof opts.stats === 'object' ? opts.stats : null
   if (stats) { stats.expansions = 0; stats.timedOut = false }
+  // T2 2026-12-26 板3：穷尽搜索的边界占用统计（opts.blockedNets 传 Map）。搜索扩展到的不可走格
+  // 邻域里真正占着的网记上计数——穷尽仍无路时，这张表就是围住起/终点的「墙」网（见 routeEdgeWithRipup）。
+  const tally = opts.blockedNets instanceof Map ? opts.blockedNets : null
   // P4：允许 45° 八角步进（cost √2），并禁止穿角（两个相邻正交点都必须空）；
   // 缺省 false 以保持旧算法（rules.legacy）逐字节可比。
   const diag = opts.diag === true
@@ -1206,6 +1209,14 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     if (ok) {
       const halfW = widthAt(layers[li], x, y) / 2
       if (viaTrackPointConflict(x, y, net, halfW, placedVias, neckClear, viaPlaceIndex)) ok = false
+    }
+    if (!ok && tally) {
+      // 不可走格本身可能只是别的走线/过孔的净空光环（cell map 为空），要扫邻域把真正占着的网记上。
+      const r = Math.ceil((widthAt(layers[li], x, y) / 2 + (Number(opts.clearance) >= 0 ? Number(opts.clearance) : 6)) / cell) + 1
+      for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+        const m = g.cells.get(g.key(cx + dx, cy + dy))
+        if (m) for (const n of m.keys()) if (n !== net && n !== '__NC__') tally.set(n, (tally.get(n) || 0) + 1)
+      }
     }
     freeCache[ci] = ok ? 1 : 2
     return ok
@@ -1382,7 +1393,14 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const d0 = dist[cur]
     if (d0 === Infinity) continue
     const relax = (nextIdx, nextLi, nx, ny, cost) => {
-      if (!isFree(nextLi, nx, ny)) return
+      if (!isFree(nextLi, nx, ny)) {
+        if (tally) {
+          const g = gAt(nextLi)
+          const m = g.cells.get(g.key(nx, ny))
+          if (m) for (const n of m.keys()) if (n !== net && n !== '__NC__') tally.set(n, (tally.get(n) || 0) + 1)
+        }
+        return
+      }
       if (nextLi === 0 && escapedTerminal(0, nx, ny) && !(curLi !== 0 && cx === nx && cy === ny)) return
       const ci = nextIdx - nextLi * K
       const nd = d0 + cost * (zoneMask && zoneMask[ci] ? zonePenalty : 1) * (ownBands && ownBands[nextLi] && ownBands[nextLi].has(ci) ? ownPenalty : 1) * (viaBands && viaBands[nextLi] && viaBands[nextLi].has(ci) ? viaPenalty : 1)
@@ -1850,6 +1868,30 @@ export function escapeZoneMask(pads, grid, opts = {}) {
     }
   }
   return mask
+}
+
+/**
+ * 撤网目标选择（routeEdgeWithRipup 每轮调用）：
+ * - 第 0 轮：基线策略——终端邻近（near）的网优先，再按边数少的补，最多 ripupNets 个。
+ * - 第 1 轮：仅当本次多层 A* 是「穷尽」（res.exhausted，未撞 4M 上限也未超时）时，改撤「穷尽搜索
+ *   边界占用（res.blockedNets）」里占用最多的墙网——它们围住了起/终点，是真正打开口袋的网
+ *   （T2 2026-12-26 板3 24V_IN C1.1->U1.2）。撞 4M 上限时 blockedNets 只是可达大团的边界
+ *   （GND 平面光环等），不可用，故只认 exhausted；ripupWallFallback=false 可关。
+ */
+export function chooseRipupTargets({ rounds, res, net, near, corridor, nearSet, netEdges, netNames, netRoutes, activeNets, ripupNets, ripupWallFallback = true }) {
+  const usable = (n) => n !== net && !activeNets.has(n)
+  if (rounds === 0) {
+    const order = (arr) => arr.slice().sort((a, b) => ((netEdges.get(a) || []).length - (netEdges.get(b) || []).length) || (netNames.indexOf(a) - netNames.indexOf(b)))
+    const blockers = order([...new Set([...near, ...corridor])].filter(usable))
+    if (!blockers.length) return []
+    return [...blockers.filter((n) => nearSet.has(n)), ...blockers.filter((n) => !nearSet.has(n))].slice(0, Math.min(ripupNets, blockers.length))
+  }
+  if (!ripupWallFallback || res?.exhausted !== true || !(res.blockedNets instanceof Map) || !res.blockedNets.size) return []
+  const wall = [...res.blockedNets]
+    .filter(([n]) => usable(n) && (netRoutes.get(n) || []).length)
+    .sort((a, b) => (b[1] - a[1]) || (netNames.indexOf(a[0]) - netNames.indexOf(b[0])))
+    .map(([n]) => n)
+  return wall.slice(0, Math.min(ripupNets, wall.length))
 }
 
 export function planRoutes(input = {}) {
@@ -2432,8 +2474,9 @@ export function planRoutes(input = {}) {
     //    （每条死边原本白烧 ~25s：single top 2.5s + single bottom 0.25s + ortho 15s）。
     let incomplete = false
     let multiTimedOut = false
+    const blockedNets = new Map()
     {
-     const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt })
+     const path = astarPath(a, b, net, grids, layers, cell, width, { ...astarOpts, diag: true, simplify: true, deadline: budgetDeadline(dlMulti), stats: astarStats, widthForLayer: wAt, blockedNets })
       if (prof) console.error('  astar45-multi', Date.now() - t0p, 'ms exp', astarStats.expansions, astarStats.timedOut ? 'TIMEOUT' : '', path ? 'FOUND' : 'null', net)
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar45' }
       multiTimedOut = astarStats.timedOut === true
@@ -2493,7 +2536,7 @@ export function planRoutes(input = {}) {
       if (prof) console.error('  astar-ortho-multi', Date.now() - t2p, 'ms exp', astarStats.expansions, astarStats.timedOut ? 'TIMEOUT' : '', path ? 'FOUND' : 'null', net)
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar' }
     }
-    return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape', timedOut: multiTimedOut }
+    return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape', timedOut: multiTimedOut, blockedNets, exhausted: !incomplete }
   }
 
   /** 找挡路网络：直线走廊 + 旧候选形状沿线的占用者，确定性排序。 */
@@ -2518,9 +2561,9 @@ export function planRoutes(input = {}) {
   /** 终端邻近占用者：失败边两端 ripupNearMil 内已有走线的网。
    *  细间距排/扇出拥堵时真正挡路的是引脚附近那些网，直线走廊采样（findBlockers）看不到它们。 */
   const netsNearTerminals = (net, edge, rMil) => {
-    const found = new Set()
+    const mass = new Map()
     const r = Math.max(0, Number(rMil) || 0)
-    if (!r) return []
+    if (!r) return mass
     for (const p of [edge.from, edge.to]) {
       for (const g of grids.values()) {
         const [x0, y0] = g.cellOf(p.x - r, p.y - r)
@@ -2531,13 +2574,13 @@ export function planRoutes(input = {}) {
             if (!m) continue
             for (const n of m.keys()) {
               if (n === net || n === '__NC__') continue
-              if ((netRoutes.get(n) || []).length) found.add(n)
+              if ((netRoutes.get(n) || []).length) mass.set(n, (mass.get(n) || 0) + 1)
             }
           }
         }
       }
     }
-    return [...found].sort((x, y) => netNames.indexOf(x) - netNames.indexOf(y))
+    return mass
   }
   const routeEdgeWithRipup = (net, edge, width, edgeIdx, depth = 0) => {
     if (budgetOver()) return { reason: 'time-budget' }
@@ -2550,17 +2593,18 @@ export function planRoutes(input = {}) {
     const allowRipup = depth <= ripupDepth && ripupBudget > 0 && res.reason !== 'blocked-terminal'
     let rounds = 0
     const rippedLog = []
-    while (!res.segs && allowRipup && rounds < ripupRounds && !budgetOver()) {
-      const near = ripupNearMil > 0 ? netsNearTerminals(net, edge, ripupNearMil) : []
+    while (!res.segs && allowRipup && rounds < ripupRounds + 1 && !budgetOver()) {
+      const nearMass = ripupNearMil > 0 ? netsNearTerminals(net, edge, ripupNearMil) : new Map()
+      const near = [...nearMass.keys()].sort((x, y) => netNames.indexOf(x) - netNames.indexOf(y))
       const corridor = findBlockers(net, edge, ew)
-      // 终端邻近的网优先撤：失败边两端的引脚附近才是真正卡死出线口的地方（0.5mm 排的走廊只有 1 格宽）。
-      const order = (arr) => arr.slice().sort((a, b) => ((netEdges.get(a) || []).length - (netEdges.get(b) || []).length) || (netNames.indexOf(a) - netNames.indexOf(b)))
       const nearSet = new Set(near.filter((n) => n !== net && !activeNets.has(n)))
-      const blockers = order([...new Set([...near, ...corridor])].filter((n) => n !== net && !activeNets.has(n)))
-      if (!blockers.length) break
-      // 先取终端邻近的，再按边数少的补（小网络重布代价低，更容易绕回去）。
-      const chosen = [...blockers.filter((n) => nearSet.has(n)), ...blockers.filter((n) => !nearSet.has(n))].slice(0, Math.min(ripupNets, blockers.length))
+      const chosen = chooseRipupTargets({
+        rounds, res, net, near, corridor, nearSet, netEdges, netNames, netRoutes, activeNets, ripupNets,
+        ripupWallFallback: rules.ripupWallFallback !== false,
+      })
+      if (!chosen.length) break
       for (const n of chosen) rippedLog.push(n)
+      const snapshot = chosen.map((n) => [n, (netRoutes.get(n) || []).slice()])
       for (const n of chosen) ripUpNet(n)
       ripupBudget--
       // 先重试当前边
@@ -2599,28 +2643,12 @@ export function planRoutes(input = {}) {
       }
       if (typeof rules.onRipupRetry === 'function') rules.onRipupRetry({ net, edge: edgeIdx, chosen, reason: res.reason })
       rounds++
-      // 本轮重试仍失败：先把被撤的网络恢复（重布），然后看还有没有下一轮
-      for (const n of chosen) {
-        const eList = netEdges.get(n) || []
-        const wN = netWidths.get(n) ?? trackWidthFor(n, rules)
+      // 事务回滚：本轮撤网重试仍失败 → 把被撤的网原样恢复（快照重放，不重布），
+      // 避免一次失败的撤网把本来布好的网丢掉（板3 的级联丢网）。
+      for (const [n, entries] of snapshot) {
+        ripUpNet(n)
         netUnrouted.set(n, [])
-        for (let i = 0; i < eList.length; i++) {
-          const r2 = routeEdgeWithRipup(n, eList[i], wN, i, depth + 1)
-          if (r2.segs) {
-            if (!r2.committed) commitRoute(n, { segs: r2.segs, vias: r2.vias, kind: r2.kind })
-          }
-          else {
-            if (!netUnrouted.has(n)) netUnrouted.set(n, [])
-            netUnrouted.get(n).push({
-              net: n,
-              from: `${eList[i].from.desig ?? '?'}.${eList[i].from.pin ?? '?'}`,
-              to: `${eList[i].to.desig ?? '?'}.${eList[i].to.pin ?? '?'}`,
-              reason: r2.reason,
-              timedOut: r2.timedOut === true,
-              edgeIdx: i,
-            })
-          }
-        }
+        for (const e of entries) commitRoute(n, e)
       }
       ripups++
       if (typeof rules.onRipup === 'function') rules.onRipup({ net, edge: edgeIdx, blockers: chosen })
