@@ -35,7 +35,7 @@ npm start
 ```
 
 - `fetch-dsh.sh` 会校验 `DSH_SOURCE` 的版本必须等于 `0.2.2-rc.5`；版本不符请换同版本安装或让脚本从 npm 安装（`scripts/fetch-dsh.sh:14`）。**npm 回退路径尚未实测成功**：2026-12-21 测试中下载到 1.5G/2019 个包后 `npm error code ECONNRESET` 并回滚（约 15 分钟）；优先用 `DSH_SOURCE`。
-- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线：**621 项 / 616 pass / 5 skip / 0 fail（有 X 显示口径；无 X 显示时 615 pass / 6 skip，见下表）**（S0–S3 326、S4 86、S5 38、S6 167、外部导入产物复算 4；约 100 s）。
+- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线（2026-12-26 复跑 `npm test`，15.1s）：**771 项 / 765 pass / 6 skip / 0 fail**（S0–S3 369、S4 104（99 pass/5 skip）、S5 97（96 pass/1 skip）、S6 197、外部导入产物复算 4）。
 - fresh clone 复核（2026-12-21，提交 8822f57）：从 GitHub 克隆后 `npm test` 621/615/0/6 exit 0、`node scripts/gates.mjs tests/cases/c2_sequence --json --no-write` ok=true 六道全 pass、`node scripts/check-capability-parity.mjs` 33/33 无缺口、`node scripts/search.mjs tests/cases/c2_sequence/board/spec/v1.json --json --workspace tests/cases/c2_sequence` status=solved survivors=4、`TMPDIR=/tmp node eval/run.mjs` clean 3 板 G2 pass / 召回 100%/100%/100% / 修复 20/20 回归 0 / 探针 4/4 / 真实板 6 注入全检出；完整命令与输出见 `docs/evidence/fresh-clone-verification.md`。
 - 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会失败——`plugin/stage-s0s2/lib/domain/guidance.js:9-23` 的 `findRoot` 从 cwd 向上 5 层找 `board/`，仓库内临时目录会找到仓库根的 `board/`，把普通临时工作区误判为 MarginGuard 工作区；`TMPDIR=/tmp npm test` 全绿。
 - `bootstrap.sh` 初始化 `DSH_HOME`（默认仓库内 `.dsh-home/`，可用 `MARGINGUARD_DSH_HOME` 覆盖），并重放全部改造步骤；反代部署时把外部 Host 写入 `MARGINGUARD_TRUSTED_HOSTS`（`scripts/start.sh:13-14`）。
@@ -48,7 +48,7 @@ npm start
 | `npm run bootstrap` | 初始化并改造 profile（链插件、写 bundle 行、裁剪预设、替换品牌资源） |
 | `npm run check` | 不启动服务检查组合（被去掉的能力不可见、品牌行在、预设无残留） |
 | `npm start` | 启动 Web UI，固定 3099 端口；端口占用或未 bootstrap 直接拒绝 |
-| `npm test` | 全部插件单测（node:test；2026-12-21 实测 **621 tests / 615 pass / 6 skip / 0 fail（无 X 显示；有 X 显示时 S5 DRC 用例实跑为 616 pass / 5 skip，实测记录见 `docs/evidence/s5-drc-x-display-run.md`）**：S0–S3 326、S4 86（81 pass/5 skip）、S5 38（含 S5 DRC 实跑 1）、S6 167（含 S7 selfprove 21、解空间搜索 5）、外部导入产物复算 4；S6 分文件：gates 11、g1 22、g2a 11、g2b 12、g2c 24、g3 12、g4 16、g5 15、g6 18、search 5、selfprove 21） |
+| `npm test` | 全部插件单测（node:test；2026-12-26 实测 **771 tests / 765 pass / 6 skip / 0 fail**，15.1s：S0–S3 369、S4 104（99 pass/5 skip）、S5 97（96 pass/1 skip，含 S5 DRC 实跑 1）、S6 197（gates/g1/g2a/g2b/g2c/g3/g4/g5/g6/search/selfprove 等）、外部导入产物复算 4） |
 | `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
@@ -114,7 +114,7 @@ npm start
 
 **方法**：同一版本、同一案例、同一提示词，只换模型；记录真实日志、命令、退出码、耗时；同厂商只计一次，只计实测通过。判定只认 `exit 0` + `s6-report.ok` + 存在网表；模型凭据只由 dsh 读取，bench 不打印、不落盘。
 
-**当前实测状态（2026-12-26）**：正式横评已完成——`bench/results/20261226-l7-bench163a/`（案例 `tests/cases/bench_t1_pwr_mgmt_4l`，dsh 0.2.2-rc.5，provider opendesign163，6 模型同版本同提示各跑一次）：**4 家实测通过**（DeepSeek / GLM / Claude / MiniMax），**网表一致率 100%（4/4）**（归一化 sha256 `028f335e9e7a…`，剔除 EDA 每次建工程生成的随机 `projectId`）；Kimi（缺网表）与 GPT（S6 G5/G6 undetermined）如实记 fail、不重跑掩盖。
+**当前实测状态（2026-12-26）**：正式横评已完成——`bench/results/20261226-l7-bench163a/`（案例 `tests/cases/bench_t1_pwr_mgmt_4l`，dsh 0.2.2-rc.5，provider opendesign163，6 模型同版本同提示各跑一次）：**4/6 家实测通过**（DeepSeek / GLM / Claude / MiniMax），**网表一致率 100%（4/4）**（归一化 sha256 `028f335e9e7a…`，剔除 EDA 每次建工程生成的随机 `projectId`）；Kimi（缺网表）与 GPT（S6 G5/G6 undetermined）如实记 fail、不重跑掩盖。
 
 | 厂商 | 模型 | 结果 | 耗时 | 工具调用 | S6 | 网表 sha256（归一化） | 说明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,9 +145,9 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 | L8 | 闭环五步：扫→定位→改法→写回→重算证明 | 已达成 | C4 案例（`tests/cases/c4_fixloop/`）：v1 G2.C.en.1V8 fail → CR-001 → v2 改接 3V3 → S4/S5 实跑 exit 0 → gates 六道全过 → selfprove ok=true improved；S4/S5 写回与重跑另有 p5 真机证据（S4 10/10、S5 74/74、DRC 0） |
 | L9 | 中文 README（安装、命令、案例预期、验收表、话题标签） | 已达成 | 本文件 |
 | L10 | ≥3 个可运行案例覆盖不同板型 | 已达成 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject,c4_fixloop}/README.md`：C2 六道全过 `ok=true`；C1 如实 G3 fail；C4 演示 fail→改→六道全过；C3 三例拒绝（A `INTENT_INCOMPLETE`、B `LOCK_BLOCKED 16.electrical_safety`、C `UNSUPPORTED_FUNCTION_DOMAIN` 均代码级）；另 4 块公开开源板导入为 review-mode |
-| L11 | 公开 GitHub 仓库 | 已达成 | <https://github.com/peng6yu/margin-guard-dsh>（public，2026-12-21 推送；旧私仓 `peng6yu/margin-guard` 不复用、不公开） |
+| L11 | 公开 GitHub 仓库 | 已达成 | <https://github.com/peng6yu/margin-guard-dsh>（public，2026-12-21 首发；2026-12-26 推送 22 个 commit，`main` 与 `master` 均与本地 HEAD 一致；旧私仓 `peng6yu/margin-guard` 不复用、不公开） |
 | L12 | 5–8 分钟真实录屏 | 已达成 | `docs/evidence/video/margin-guard-demo-20261221.mp4`：5:47（347s，含 20s 片头 + 20s 片尾）、1280×720 / 25fps / h264、15.0 MB、中文字幕烧录无配音；全部为真实终端/真实页面（README→bootstrap/check→干净 clone npm test 581→gates ui-check2→eval→C1/C2/C3+selfprove→MG Web UI→限制卡），402 限制在片中如实说明 |
-| L13 | 统一话题标签 | 部分 | README 并列官方赛事页版与公众号版两版并说明，最终以报名页为准（lead 确认） |
+| L13 | 统一话题标签 | 已达成 | 官方赛事页「统一参赛话题 · 必填」：**#嘉立创EDA AI生态热身赛**（<https://oshwhub.com/activities/ai-hardware-tool-ecosystem>，2026-12-26 抓取）；本文件「参赛信息」节已写入 |
 | L14 | 真接大模型 | 已达成 | 真实对话实测 |
 | L15 | 编辑器/CLI 版本门槛校验 | 已达成 | 实测编辑器 4.1.123（`plugin/stage-s4/lib/format.js:30`，≥4.1.118）；`waitForAllDocsConsistent`/`waitForPersistReady` 已接入 `plugin/stage-s4/lib/bridge.js`（453/678-722，`withProject` finally 关闭前等持久化）；单测 3/3 + 真实 CLI `bridge.check.mjs` 4/4 通过（2026-12-25） |
 | L16 | 数值不由大模型产生、带出处、无出处报无法判定 | 已达成 | 阶段插件与 S6 引擎零 LLM/零网络；26 份器件 json 均带 `source`；缺数据→undetermined；每闸输出 measured+evidence |
@@ -236,8 +236,7 @@ margin-guard-dsh/
 ## 参赛信息
 
 - 赛事：嘉立创EDA AI 硬件开发工具生态热身赛 · AI Agent 赛道
-- 统一话题标签：**#嘉立创EDA CLI API AI硬件开发工具生态热身赛**（官方赛事页版本，主用）
-  - 公众号文章版本：`#嘉立创EDA AI生态热身赛`（立项规划书 §十一同时列出两版；最终以报名页/官方公告为准，发布前请核对）。
+- 统一话题标签（官方赛事页「统一参赛话题 · 必填」）：**#嘉立创EDA AI生态热身赛**（<https://oshwhub.com/activities/ai-hardware-tool-ecosystem>，2026-12-26 抓取；GitHub 仓库 README.md 与项目演示视频的发布话题或简介均须完整保留该话题）。
 - GitHub 仓库：<https://github.com/peng6yu/margin-guard-dsh>
 - 演示视频：[`docs/evidence/video/margin-guard-demo-20261221.mp4`](docs/evidence/video/margin-guard-demo-20261221.mp4)（5:47、1280×720、字幕烧录；脚本见 docs/验收/演示视频脚本.md）
 

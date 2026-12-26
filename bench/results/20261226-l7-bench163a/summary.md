@@ -4,6 +4,7 @@
 - 提示 sha256: 93fab2c72be6（来源 /home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/bench_t1_pwr_mgmt_4l/TASK.md）
 - dsh: 0.2.2-rc.5 · repo HEAD: 814b4914387b · provider: opendesign163
 - 实测通过厂商: DeepSeek、GLM、Claude、MiniMax
+- 通过率: 4/6（66.7%）
 - 网表一致率: 100.0%（4/4）
 
 | 厂商 | 模型 | 状态 | exit | 耗时(s) | 工具调用 | S6 | 网表 sha256(归一化) | 说明 |
