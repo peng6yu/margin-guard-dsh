@@ -1,0 +1,47 @@
+{
+  "id": "CR-003",
+  "at": "2026-12-22T01:33:46.309Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v3",
+    "hash": "sha256:5221ddddcf9ac1cf"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v3 上 G2.A.R1/R2 因 CC1/CC2 不在 power_tree.rails 里而 undetermined；用设计层网络工作电压 power_tree.net_voltages 表达（工具已支持该字段），不把设计值冒充器件手册事实。"
+  },
+  "scope": [
+    "power_tree.net_voltages"
+  ],
+  "changes": [
+    {
+      "after": "power_tree.net_voltages.CC1 = { value: 5.25, unit: \"V\", source: { type: \"model_derived\", derivation: \"USB-C CC 线经 5.1k Rd 下拉，工作电压按 VBUS 上限 5.25V 保守取值；这是设计推导/假设，不是器件手册事实\" } }",
+      "before": "不存在（CC1 不在 power_tree.rails，G2.A 无法取到工作电压）",
+      "path": "power_tree.net_voltages.CC1",
+      "why": "R1 两端在 CC1 网；用设计层网络工作电压让 G2.A 能拿到 5.25V，消除 undetermined"
+    },
+    {
+      "after": "power_tree.net_voltages.CC2 = { value: 5.25, unit: \"V\", source: { type: \"model_derived\", derivation: \"同上（CC2 经 5.1k Rd 下拉），按 VBUS 上限 5.25V 保守取值；不是器件手册事实\" } }",
+      "before": "不存在",
+      "path": "power_tree.net_voltages.CC2",
+      "why": "R2 两端在 CC2 网，同上"
+    }
+  ],
+  "invalidated": [
+    "G2.A.R1/R2 判定（下一个版本）",
+    "S6 报告需在新版本上重跑"
+  ],
+  "preserved": [
+    "v3 已锁内容不变",
+    "电源树 rails / 器件选型 / 网表 / 布局不变",
+    "CC1/CC2 仍只是 Type-C 配置通道那两根网，不新增电源轨"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T01:34:05.547Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

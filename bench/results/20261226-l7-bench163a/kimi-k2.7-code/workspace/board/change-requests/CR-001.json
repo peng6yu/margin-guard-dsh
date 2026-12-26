@@ -1,0 +1,100 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-22T00:28:17.234Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:d8d920e1c7ff7df7"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "S6 六道闸门未过：G1 功能、G2 电气裕量、G5 布线规则（IPC 载流缺 VBUS_RAW 电流）三项可由方案文本修正；G5 的 A2/A9 与 S5 Netlist Error、G6 的 C2867878 库存属工具/数据侧缺口，不在本 CR 范围。"
+  },
+  "scope": [
+    "blocks.definitions.REG_3V3.typical_application.requirements",
+    "blocks.definitions.REG_2V5.typical_application.requirements",
+    "blocks.definitions.REG_1V8.typical_application.requirements",
+    "blocks.definitions.REG_1V2.typical_application.requirements",
+    "blocks.definitions.REG_1V0.typical_application.requirements",
+    "blocks.definitions.OUT.typical_application.requirements",
+    "parts.R1.params",
+    "parts.R2.params",
+    "power_tree.net_currents"
+  ],
+  "changes": [
+    {
+      "path": "blocks.definitions.REG_3V3.typical_application.requirements",
+      "before": "U1.VIN→net \"VIN\"；U1.VOUT→net \"VOUT\"",
+      "after": "改为实际网络名：U1.VIN→\"5V_IN\"，U1.VOUT→\"3V3\"（其余 GND/去耦项不变）",
+      "why": "G1 DSL 对字符串 net 直接按网络名查，不解析端口名，导致 3V3.R1/R2 误判 fail"
+    },
+    {
+      "path": "blocks.definitions.REG_2V5.typical_application.requirements",
+      "before": "IN/EN→\"VIN\"；OUT→\"VOUT\"",
+      "after": "IN/EN→\"3V3\"，OUT→\"2V5\"",
+      "why": "同 G1 端口名问题"
+    },
+    {
+      "path": "blocks.definitions.REG_1V8.typical_application.requirements",
+      "before": "IN/EN→\"VIN\"；OUT→\"VOUT\"",
+      "after": "IN/EN→\"3V3\"，OUT→\"1V8\"",
+      "why": "同 G1 端口名问题"
+    },
+    {
+      "path": "blocks.definitions.REG_1V2.typical_application.requirements",
+      "before": "IN/EN→\"VIN\"；OUT→\"VOUT\"",
+      "after": "IN/EN→\"2V5\"，OUT→\"1V2\"",
+      "why": "同 G1 端口名问题"
+    },
+    {
+      "path": "blocks.definitions.REG_1V0.typical_application.requirements",
+      "before": "IN/EN→\"VIN\"；OUT→\"VOUT\"；U5.PAD→\"GND\"",
+      "after": "IN/EN→\"2V5\"，OUT→\"1V0\"，散热脚改 U5.EP→GND（spec 引脚键为 EP，不是 PAD）",
+      "why": "G1 报 U5.PAD 未连接；实际网表里是 U5.EP 接 GND"
+    },
+    {
+      "path": "blocks.definitions.OUT.typical_application.requirements",
+      "before": "J2.1→\"V3V3\"、TP2.1→\"V3V3\" 等端口名",
+      "after": "改为实际网名：V3V3→3V3、V2V5→2V5、V1V8→1V8、V1V2→1V2、V1V0→1V0、V5_IN→5V_IN",
+      "why": "G1 报 OUT1 11 条不满足，全部是端口名未解析"
+    },
+    {
+      "path": "parts.R1.params",
+      "before": "resistance / tolerance",
+      "after": "增加 working_v = 5.25V（model_derived：CC 下拉两端最高电压 = VBUS 上限 5.25V，Type-C 5V±5%），供 G2.A 工作电压判定",
+      "why": "G2.A.R1 undetermined：R1 在 CC1 网（不在 power_tree 轨上），缺工作电压"
+    },
+    {
+      "path": "parts.R2.params",
+      "before": "resistance / tolerance",
+      "after": "增加 working_v = 5.25V（同上，CC2 网）",
+      "why": "G2.A.R2 undetermined"
+    },
+    {
+      "path": "power_tree.net_currents",
+      "before": "不存在",
+      "after": "{\"VBUS_RAW\": 0.55}",
+      "why": "G5.ipc.VBUS_RAW undetermined：功率网缺负载电流；VBUS_RAW 与 5V_IN 同电流 0.55A"
+    }
+  ],
+  "invalidated": [
+    "S4/S5/S6 报告需在 v2 上重跑",
+    "G1 块级典型应用判定",
+    "G2.A 电阻工作电压",
+    "G5.ipc VBUS_RAW 载流线宽"
+  ],
+  "preserved": [
+    "电源树拓扑/轨窗口/器件选型不变",
+    "网表 nets 不变（只改 block 需求里的引用写法）",
+    "布局/布线结果不变（需重跑但输入数据不变）"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T00:29:08.294Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099",
+    "panel": "[object Object]"
+  }
+}

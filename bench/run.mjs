@@ -78,6 +78,10 @@ function usage() {
 }
 
 function sha256(text) { return createHash('sha256').update(text).digest('hex'); }
+// 网表归一化：剔除与设计无关的随机字段（projectId 由 EDA 每次建工程生成），只比连通性。
+function normalizeNetlist(text) {
+  return text.replace(/^[ \t]*"projectId"[ \t]*:[ \t]*"[^"]*",?[ \t]*\n/m, '');
+}
 function nowIso() { return new Date().toISOString(); }
 function slugOf(s) { return s.replace(/[^a-zA-Z0-9._-]+/g, '-'); }
 
@@ -325,6 +329,8 @@ async function main() {
     if (nets.length) {
       const content = readFileSync(nets[0], 'utf8').replace(/\r\n/g, '\n');
       verdict.netlistSha256 = sha256(content);
+      // 网表一致率比对「连通性」：projectId 是 EDA 每次建工程生成的随机 UUID，与设计无关，先剔掉再比。
+      verdict.netlistNormalizedSha256 = sha256(normalizeNetlist(content));
       writeFileSync(join(dir, 'netlist.txt'), content);
       writeFileSync(join(dir, 'netlist.sha256'), verdict.netlistSha256 + '  ' + relative(ws, nets[0]) + '\n');
     }
@@ -340,10 +346,17 @@ async function main() {
     process.stderr.write(`[${verdict.status}] ${vendor} ${model} exit=${r.code} ${r.durationMs}ms${verdict.blockedReason ? ' · ' + verdict.blockedReason : ''}\n`);
   }
   // 网表一致率：有网表的厂商里，与多数哈希一致的比例（不同哈希逐一列出）。
-  const withNet = summary.results.filter((v) => v.netlistSha256);
-  const counts = {}; for (const v of withNet) counts[v.netlistSha256] = (counts[v.netlistSha256] || 0) + 1;
+  // 用归一化哈希（剔 projectId）比连通性；旧 verdict 缺该字段时从 netlist.txt 现算。
+  const netHashOf = (v) => {
+    if (v.netlistNormalizedSha256) return v.netlistNormalizedSha256;
+    const p = join(runDir, slugOf(v.model), 'netlist.txt');
+    if (v.netlistSha256 && existsSync(p)) return sha256(normalizeNetlist(readFileSync(p, 'utf8')));
+    return v.netlistSha256 || null;
+  };
+  const withNet = summary.results.filter((v) => netHashOf(v));
+  const counts = {}; for (const v of withNet) { const h = netHashOf(v); counts[h] = (counts[h] || 0) + 1; }
   const majority = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  const consistent = withNet.filter((v) => v.netlistSha256 === majority);
+  const consistent = withNet.filter((v) => netHashOf(v) === majority);
   summary.netlist = { withNetlist: withNet.length, hashes: counts, majoritySha256: majority, consistencyRate: withNet.length ? consistent.length / withNet.length : null };
   summary.vendorsPassed = summary.results.filter((v) => v.status === 'pass').map((v) => v.vendor);
   summary.finishedAt = nowIso();
@@ -357,9 +370,9 @@ async function main() {
     `- 实测通过厂商: ${summary.vendorsPassed.length ? summary.vendorsPassed.join('、') : '0 家'}`,
     `- 网表一致率: ${summary.netlist.consistencyRate == null ? 'n/a（无网表）' : (summary.netlist.consistencyRate * 100).toFixed(1) + '%（' + consistent.length + '/' + withNet.length + '）'}`,
     '',
-    '| 厂商 | 模型 | 状态 | exit | 耗时(s) | 工具调用 | S6 | 网表 sha256 | 说明 |',
+    '| 厂商 | 模型 | 状态 | exit | 耗时(s) | 工具调用 | S6 | 网表 sha256(归一化) | 说明 |',
     '|---|---|---|---|---|---|---|---|---|',
-    ...summary.results.map((v) => `| ${v.vendor} | ${v.model} | ${v.status} | ${v.exitCode ?? ''} | ${v.durationMs != null ? (v.durationMs / 1000).toFixed(1) : ''} | ${v.toolCallCount ?? ''} | ${v.s6 ? (v.s6.ok === true ? 'pass' : 'fail') : (v.s6 ? '?' : '—')} | ${v.netlistSha256 ? v.netlistSha256.slice(0, 12) : '—'} | ${v.blockedReason || v.note || ''} |`),
+    ...summary.results.map((v) => `| ${v.vendor} | ${v.model} | ${v.status} | ${v.exitCode ?? ''} | ${v.durationMs != null ? (v.durationMs / 1000).toFixed(1) : ''} | ${v.toolCallCount ?? ''} | ${v.s6 ? (v.s6.ok === true ? 'pass' : 'fail') : (v.s6 ? '?' : '—')} | ${netHashOf(v) ? netHashOf(v).slice(0, 12) : '—'} | ${v.blockedReason || v.note || ''} |`),
     '',
   ];
   writeFileSync(join(runDir, 'summary.md'), lines.join('\n'));

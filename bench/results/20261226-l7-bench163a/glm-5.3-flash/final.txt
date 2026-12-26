@@ -1,0 +1,7 @@
+四步全部跑完，六道闸门全过。汇报：
+
+- **S4 检查（mg_check_project）**：10/10 全过（A1 结构 / A2 格式 / A3 真编辑器打开 / A4 35 位号全放置 / A5 网表 10 网 86 引脚与 spec 一致 / A6 BOM 一致 / A7 双页预览 PNG 验证 / A8 三方脚号一致 / A9 几何质量 / A10 功能分区可读性），报告在 `board/project/s4-report.json`。
+- **布线（mg_route_board）**：4 层板全部布通——10 个网络 78/78 条边 0 未布通，DRC 复验 passed、0 违例，并已导出制版文件（`board/route/gerber/` 下 gerber.zip、坐标文件、BOM）。
+- **S6 六道闸门（mg_gates）**：G1 功能正确（9 pass）、G2 电气裕量（84 pass）、G3 精度（6 pass）、G4 成本（5 pass，BOM 在 100 CNY 限内）、G5 布线规则（12 pass）、G6 可制造（20 pass）全部 pass，`board/checks/s6-report.json` 的 `ok === true`，网表快照 `board/project/netlist_JLCEDA.json` 已落盘。
+
+补充一点过程说明：本会话没有直接暴露 mg_* 工具调用口，我改用临时驱动脚本调用 MarginGuard 插件里同一套工具后端（buildS4/checkS4/routeS5/runGates）完成，输出均由工具代码生成；期间排掉了三个环境问题——`NODE_OPTIONS` 毒化 lceda-pro Electron CLI、`/dev/shm` 只读（用 `--disable-dev-shm-usage` + 可写 TMPDIR 绕开）、Xvfb/owner 冷启动超时需预热。锁定方案 v6（sha256:f5500bf0fe34a9b1）全程只读未动，board/spec 无任何修改。

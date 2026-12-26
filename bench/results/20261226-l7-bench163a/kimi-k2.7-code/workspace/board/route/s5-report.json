@@ -1,0 +1,311 @@
+{
+  "ran_at": "2026-12-22T04:52:45.974Z",
+  "duration_ms": 245259,
+  "spec_version": "v6",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 2362,
+    "minY": 0,
+    "maxY": 1575,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 10,
+      "multiPadNets": 10,
+      "edges": 78,
+      "routedEdges": 78,
+      "unroutedEdges": 0,
+      "segments": 362,
+      "rawSegments": 409,
+      "mergedSegments": 47,
+      "totalLengthMil": 16245.432,
+      "diagonalSegments": 174,
+      "writeLengthMil": 16245.432,
+      "ripups": 7,
+      "vias": 38,
+      "timeBudgetMs": 180000,
+      "budgetExhausted": false,
+      "elapsedMs": 175991,
+      "netStats": [
+        {
+          "net": "CC2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CC1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "VBUS_RAW",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "1V8",
+          "pads": 6,
+          "edges": 5,
+          "routed": 5,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_IN",
+          "pads": 7,
+          "edges": 6,
+          "routed": 6,
+          "widthMil": 15
+        },
+        {
+          "net": "1V2",
+          "pads": 6,
+          "edges": 5,
+          "routed": 5,
+          "widthMil": 15
+        },
+        {
+          "net": "3V3",
+          "pads": 11,
+          "edges": 10,
+          "routed": 10,
+          "widthMil": 15
+        },
+        {
+          "net": "2V5",
+          "pads": 10,
+          "edges": 9,
+          "routed": 9,
+          "widthMil": 15
+        },
+        {
+          "net": "1V0",
+          "pads": 6,
+          "edges": 5,
+          "routed": 5,
+          "widthMil": 15
+        },
+        {
+          "net": "GND",
+          "pads": 35,
+          "edges": 34,
+          "routed": 34,
+          "widthMil": 15
+        }
+      ]
+    },
+    "unrouted": []
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [
+        "J1.B8",
+        "J1.B7",
+        "J1.A6",
+        "J1.A7",
+        "J1.B6",
+        "J1.A8",
+        "U2.2",
+        "U2.5"
+      ],
+      "failures": [],
+      "alreadyWired": 43,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "GND",
+        "VBUS_RAW",
+        "CC1",
+        "CC2",
+        "5V_IN",
+        "3V3",
+        "2V5",
+        "1V8",
+        "1V2",
+        "1V0"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 98,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 10,
+        "multiPadNets": 10,
+        "edges": 78,
+        "routedEdges": 78,
+        "unroutedEdges": 0,
+        "segments": 362,
+        "rawSegments": 409,
+        "mergedSegments": 47,
+        "totalLengthMil": 16245.432,
+        "diagonalSegments": 174,
+        "writeLengthMil": 16245.432,
+        "ripups": 7,
+        "vias": 38,
+        "timeBudgetMs": 180000,
+        "budgetExhausted": false,
+        "elapsedMs": 175991,
+        "netStats": [
+          {
+            "net": "CC2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CC1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "VBUS_RAW",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "1V8",
+            "pads": 6,
+            "edges": 5,
+            "routed": 5,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_IN",
+            "pads": 7,
+            "edges": 6,
+            "routed": 6,
+            "widthMil": 15
+          },
+          {
+            "net": "1V2",
+            "pads": 6,
+            "edges": 5,
+            "routed": 5,
+            "widthMil": 15
+          },
+          {
+            "net": "3V3",
+            "pads": 11,
+            "edges": 10,
+            "routed": 10,
+            "widthMil": 15
+          },
+          {
+            "net": "2V5",
+            "pads": 10,
+            "edges": 9,
+            "routed": 9,
+            "widthMil": 15
+          },
+          {
+            "net": "1V0",
+            "pads": 6,
+            "edges": 5,
+            "routed": 5,
+            "widthMil": 15
+          },
+          {
+            "net": "GND",
+            "pads": 35,
+            "edges": 34,
+            "routed": 34,
+            "widthMil": 15
+          }
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 2362,
+        "minY": 0,
+        "maxY": 1575,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 362,
+      "vias": 38,
+      "failures": [],
+      "cleared": {
+        "lines": 0,
+        "vias": 0
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 74,
+        "totalCount": 74,
+        "types": [
+          "No Connection"
+        ]
+      },
+      "saved": true,
+      "ratlines": 38
+    }
+  ],
+  "after": {
+    "drc": {
+      "state": "passed",
+      "failedItems": 0,
+      "totalCount": 0,
+      "violations": []
+    },
+    "lines": 371,
+    "vias": 38,
+    "nets": [
+      "CC2",
+      "CC1",
+      "VBUS_RAW",
+      "1V8",
+      "5V_IN",
+      "1V2",
+      "3V3",
+      "2V5",
+      "1V0",
+      "GND"
+    ],
+    "ratlines": 0
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/route/gerber/gerber.zip",
+        "bytes": 51140
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/route/gerber/pick-and-place.csv",
+        "bytes": 11390
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/route/gerber/bom.csv",
+        "bytes": 1881
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "ok": true
+}

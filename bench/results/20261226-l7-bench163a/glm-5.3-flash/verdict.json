@@ -1,0 +1,757 @@
+{
+  "vendor": "GLM",
+  "model": "glm-5.3-flash",
+  "provider": "opendesign163",
+  "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/bench_t1_pwr_mgmt_4l",
+  "caseSha256": "e32cc578e6e00f8a6bf700efd0ea47b2c1191e658db5723a8c6016945442bb22",
+  "promptSha256": "93fab2c72be629ebfb018a04ab6eb61c4befd26ff07f9dd7413caffcd215fe5f",
+  "startedAt": "2026-12-26T02:48:28.212Z",
+  "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/glm-5.3-flash/model-overlay.yml <task>",
+  "dumpOk": true,
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 1151074,
+  "endedAt": "2026-12-26T03:07:39.293Z",
+  "sessionId": "session-360b4c6e-2d77-4d9d-ae4c-9cad70d41190",
+  "finalReason": {
+    "kind": "completed"
+  },
+  "toolCallCount": 120,
+  "toolCalls": {
+    "bash": 115,
+    "glob": 1,
+    "skill": 4
+  },
+  "usage": [
+    {
+      "inputTokens": 6005,
+      "outputTokens": 105,
+      "totalTokens": 6110
+    },
+    {
+      "inputTokens": 700,
+      "outputTokens": 75,
+      "totalTokens": 6663,
+      "cacheReadTokens": 5888
+    },
+    {
+      "inputTokens": 26667,
+      "outputTokens": 124,
+      "totalTokens": 33319,
+      "cacheReadTokens": 6528
+    },
+    {
+      "inputTokens": 543,
+      "outputTokens": 89,
+      "totalTokens": 33784,
+      "cacheReadTokens": 33152
+    },
+    {
+      "inputTokens": 511,
+      "outputTokens": 134,
+      "totalTokens": 34309
+    },
+    {
+      "inputTokens": 613,
+      "outputTokens": 210,
+      "totalTokens": 34871,
+      "cacheReadTokens": 34048
+    },
+    {
+      "inputTokens": 384,
+      "outputTokens": 56,
+      "totalTokens": 35000,
+      "cacheReadTokens": 34560
+    },
+    {
+      "inputTokens": 565,
+      "outputTokens": 158,
+      "totalTokens": 35539,
+      "cacheReadTokens": 34816
+    },
+    {
+      "inputTokens": 2326,
+      "outputTokens": 355,
+      "totalTokens": 38009,
+      "cacheReadTokens": 35328
+    },
+    {
+      "inputTokens": 493,
+      "outputTokens": 45,
+      "totalTokens": 38170,
+      "cacheReadTokens": 37632
+    },
+    {
+      "inputTokens": 793,
+      "outputTokens": 184,
+      "totalTokens": 38993,
+      "cacheReadTokens": 38016
+    },
+    {
+      "inputTokens": 799,
+      "outputTokens": 251,
+      "totalTokens": 39834,
+      "cacheReadTokens": 38784
+    },
+    {
+      "inputTokens": 546,
+      "outputTokens": 54,
+      "totalTokens": 40152,
+      "cacheReadTokens": 39552
+    },
+    {
+      "inputTokens": 101,
+      "outputTokens": 29,
+      "totalTokens": 40194,
+      "cacheReadTokens": 40064
+    },
+    {
+      "inputTokens": 1135,
+      "outputTokens": 159,
+      "totalTokens": 41358,
+      "cacheReadTokens": 40064
+    },
+    {
+      "inputTokens": 285,
+      "outputTokens": 121,
+      "totalTokens": 41494,
+      "cacheReadTokens": 41088
+    },
+    {
+      "inputTokens": 253,
+      "outputTokens": 72,
+      "totalTokens": 41669,
+      "cacheReadTokens": 41344
+    },
+    {
+      "inputTokens": 269,
+      "outputTokens": 81,
+      "totalTokens": 41822,
+      "cacheReadTokens": 41472
+    },
+    {
+      "inputTokens": 415,
+      "outputTokens": 49,
+      "totalTokens": 42192,
+      "cacheReadTokens": 41728
+    },
+    {
+      "inputTokens": 88,
+      "outputTokens": 202,
+      "totalTokens": 42402,
+      "cacheReadTokens": 42112
+    },
+    {
+      "inputTokens": 2952,
+      "outputTokens": 153,
+      "totalTokens": 45217,
+      "cacheReadTokens": 42112
+    },
+    {
+      "inputTokens": 200,
+      "outputTokens": 53,
+      "totalTokens": 45309,
+      "cacheReadTokens": 45056
+    },
+    {
+      "inputTokens": 134,
+      "outputTokens": 43,
+      "totalTokens": 45361,
+      "cacheReadTokens": 45184
+    },
+    {
+      "inputTokens": 93,
+      "outputTokens": 38,
+      "totalTokens": 45443,
+      "cacheReadTokens": 45312
+    },
+    {
+      "inputTokens": 190,
+      "outputTokens": 115,
+      "totalTokens": 45617,
+      "cacheReadTokens": 45312
+    },
+    {
+      "inputTokens": 929,
+      "outputTokens": 116,
+      "totalTokens": 46485,
+      "cacheReadTokens": 45440
+    },
+    {
+      "inputTokens": 209,
+      "outputTokens": 130,
+      "totalTokens": 46675,
+      "cacheReadTokens": 46336
+    },
+    {
+      "inputTokens": 354,
+      "outputTokens": 48,
+      "totalTokens": 46866,
+      "cacheReadTokens": 46464
+    },
+    {
+      "inputTokens": 156,
+      "outputTokens": 33,
+      "totalTokens": 46909,
+      "cacheReadTokens": 46720
+    },
+    {
+      "inputTokens": 72,
+      "outputTokens": 75,
+      "totalTokens": 46995,
+      "cacheReadTokens": 46848
+    },
+    {
+      "inputTokens": 583,
+      "outputTokens": 112,
+      "totalTokens": 47543,
+      "cacheReadTokens": 46848
+    },
+    {
+      "inputTokens": 778,
+      "outputTokens": 46,
+      "totalTokens": 48184,
+      "cacheReadTokens": 47360
+    },
+    {
+      "inputTokens": 149,
+      "outputTokens": 62,
+      "totalTokens": 48339,
+      "cacheReadTokens": 48128
+    },
+    {
+      "inputTokens": 90,
+      "outputTokens": 76,
+      "totalTokens": 48422,
+      "cacheReadTokens": 48256
+    },
+    {
+      "inputTokens": 435,
+      "outputTokens": 111,
+      "totalTokens": 48802,
+      "cacheReadTokens": 48256
+    },
+    {
+      "inputTokens": 258,
+      "outputTokens": 17,
+      "totalTokens": 48915,
+      "cacheReadTokens": 48640
+    },
+    {
+      "inputTokens": 43,
+      "outputTokens": 44,
+      "totalTokens": 48983,
+      "cacheReadTokens": 48896
+    },
+    {
+      "inputTokens": 95,
+      "outputTokens": 70,
+      "totalTokens": 49061,
+      "cacheReadTokens": 48896
+    },
+    {
+      "inputTokens": 173,
+      "outputTokens": 60,
+      "totalTokens": 49129,
+      "cacheReadTokens": 48896
+    },
+    {
+      "inputTokens": 1575,
+      "outputTokens": 130,
+      "totalTokens": 50729,
+      "cacheReadTokens": 49024
+    },
+    {
+      "inputTokens": 177,
+      "outputTokens": 55,
+      "totalTokens": 50792,
+      "cacheReadTokens": 50560
+    },
+    {
+      "inputTokens": 111,
+      "outputTokens": 80,
+      "totalTokens": 50879,
+      "cacheReadTokens": 50688
+    },
+    {
+      "inputTokens": 304,
+      "outputTokens": 40,
+      "totalTokens": 51032,
+      "cacheReadTokens": 50688
+    },
+    {
+      "inputTokens": 525,
+      "outputTokens": 100,
+      "totalTokens": 51569,
+      "cacheReadTokens": 50944
+    },
+    {
+      "inputTokens": 124,
+      "outputTokens": 17,
+      "totalTokens": 51597,
+      "cacheReadTokens": 51456
+    },
+    {
+      "inputTokens": 149,
+      "outputTokens": 131,
+      "totalTokens": 51736,
+      "cacheReadTokens": 51456
+    },
+    {
+      "inputTokens": 160,
+      "outputTokens": 29,
+      "totalTokens": 51773,
+      "cacheReadTokens": 51584
+    },
+    {
+      "inputTokens": 75,
+      "outputTokens": 34,
+      "totalTokens": 51821,
+      "cacheReadTokens": 51712
+    },
+    {
+      "inputTokens": 383,
+      "outputTokens": 194,
+      "totalTokens": 52289,
+      "cacheReadTokens": 51712
+    },
+    {
+      "inputTokens": 340,
+      "outputTokens": 10,
+      "totalTokens": 52318,
+      "cacheReadTokens": 51968
+    },
+    {
+      "inputTokens": 111,
+      "outputTokens": 849,
+      "totalTokens": 53184,
+      "cacheReadTokens": 52224
+    },
+    {
+      "inputTokens": 2467,
+      "outputTokens": 654,
+      "totalTokens": 55345,
+      "cacheReadTokens": 52224
+    },
+    {
+      "inputTokens": 1057,
+      "outputTokens": 199,
+      "totalTokens": 55912,
+      "cacheReadTokens": 54656
+    },
+    {
+      "inputTokens": 450,
+      "outputTokens": 96,
+      "totalTokens": 56226,
+      "cacheReadTokens": 55680
+    },
+    {
+      "inputTokens": 950,
+      "outputTokens": 66,
+      "totalTokens": 57080,
+      "cacheReadTokens": 56064
+    },
+    {
+      "inputTokens": 305,
+      "outputTokens": 729,
+      "totalTokens": 57994,
+      "cacheReadTokens": 56960
+    },
+    {
+      "inputTokens": 892,
+      "outputTokens": 551,
+      "totalTokens": 58659,
+      "cacheReadTokens": 57216
+    },
+    {
+      "inputTokens": 686,
+      "outputTokens": 50,
+      "totalTokens": 58720,
+      "cacheReadTokens": 57984
+    },
+    {
+      "inputTokens": 746,
+      "outputTokens": 94,
+      "totalTokens": 59464,
+      "cacheReadTokens": 58624
+    },
+    {
+      "inputTokens": 287,
+      "outputTokens": 121,
+      "totalTokens": 59672,
+      "cacheReadTokens": 59264
+    },
+    {
+      "inputTokens": 490,
+      "outputTokens": 225,
+      "totalTokens": 60235,
+      "cacheReadTokens": 59520
+    },
+    {
+      "inputTokens": 446,
+      "outputTokens": 215,
+      "totalTokens": 60565,
+      "cacheReadTokens": 59904
+    },
+    {
+      "inputTokens": 1225,
+      "outputTokens": 424,
+      "totalTokens": 61937,
+      "cacheReadTokens": 60288
+    },
+    {
+      "inputTokens": 1794,
+      "outputTokens": 136,
+      "totalTokens": 63370,
+      "cacheReadTokens": 61440
+    },
+    {
+      "inputTokens": 284,
+      "outputTokens": 295,
+      "totalTokens": 63811,
+      "cacheReadTokens": 63232
+    },
+    {
+      "inputTokens": 763,
+      "outputTokens": 105,
+      "totalTokens": 64356,
+      "cacheReadTokens": 63488
+    },
+    {
+      "inputTokens": 576,
+      "outputTokens": 168,
+      "totalTokens": 64872,
+      "cacheReadTokens": 64128
+    },
+    {
+      "inputTokens": 303,
+      "outputTokens": 557,
+      "totalTokens": 65500,
+      "cacheReadTokens": 64640
+    },
+    {
+      "inputTokens": 5968,
+      "outputTokens": 779,
+      "totalTokens": 71643,
+      "cacheReadTokens": 64896
+    },
+    {
+      "inputTokens": 919,
+      "outputTokens": 100,
+      "totalTokens": 71803,
+      "cacheReadTokens": 70784
+    },
+    {
+      "inputTokens": 261,
+      "outputTokens": 89,
+      "totalTokens": 72030,
+      "cacheReadTokens": 71680
+    },
+    {
+      "inputTokens": 17432,
+      "outputTokens": 1248,
+      "totalTokens": 90616,
+      "cacheReadTokens": 71936
+    },
+    {
+      "inputTokens": 2362,
+      "outputTokens": 400,
+      "totalTokens": 92106,
+      "cacheReadTokens": 89344
+    },
+    {
+      "inputTokens": 482,
+      "outputTokens": 183,
+      "totalTokens": 92313,
+      "cacheReadTokens": 91648
+    },
+    {
+      "inputTokens": 699,
+      "outputTokens": 908,
+      "totalTokens": 93639,
+      "cacheReadTokens": 92032
+    },
+    {
+      "inputTokens": 29721,
+      "outputTokens": 419,
+      "totalTokens": 122812,
+      "cacheReadTokens": 92672
+    },
+    {
+      "inputTokens": 464,
+      "outputTokens": 67,
+      "totalTokens": 122899,
+      "cacheReadTokens": 122368
+    },
+    {
+      "inputTokens": 271,
+      "outputTokens": 257,
+      "totalTokens": 123280,
+      "cacheReadTokens": 122752
+    },
+    {
+      "inputTokens": 327,
+      "outputTokens": 121,
+      "totalTokens": 123456,
+      "cacheReadTokens": 123008
+    },
+    {
+      "inputTokens": 360,
+      "outputTokens": 1410,
+      "totalTokens": 125034,
+      "cacheReadTokens": 123264
+    },
+    {
+      "inputTokens": 1709,
+      "outputTokens": 333,
+      "totalTokens": 125562,
+      "cacheReadTokens": 123520
+    },
+    {
+      "inputTokens": 543,
+      "outputTokens": 66,
+      "totalTokens": 125793,
+      "cacheReadTokens": 125184
+    },
+    {
+      "inputTokens": 106,
+      "outputTokens": 54,
+      "totalTokens": 125856,
+      "cacheReadTokens": 125696
+    },
+    {
+      "inputTokens": 305,
+      "outputTokens": 211,
+      "totalTokens": 126212,
+      "cacheReadTokens": 125696
+    },
+    {
+      "inputTokens": 437,
+      "outputTokens": 96,
+      "totalTokens": 126485,
+      "cacheReadTokens": 125952
+    },
+    {
+      "inputTokens": 174,
+      "outputTokens": 46,
+      "totalTokens": 126556,
+      "cacheReadTokens": 126336
+    },
+    {
+      "inputTokens": 120,
+      "outputTokens": 205,
+      "totalTokens": 126789,
+      "cacheReadTokens": 126464
+    },
+    {
+      "inputTokens": 433,
+      "outputTokens": 57,
+      "totalTokens": 126954,
+      "cacheReadTokens": 126464
+    },
+    {
+      "inputTokens": 155,
+      "outputTokens": 399,
+      "totalTokens": 127402,
+      "cacheReadTokens": 126848
+    },
+    {
+      "inputTokens": 593,
+      "outputTokens": 330,
+      "totalTokens": 127899,
+      "cacheReadTokens": 126976
+    },
+    {
+      "inputTokens": 461,
+      "outputTokens": 214,
+      "totalTokens": 128163,
+      "cacheReadTokens": 127488
+    },
+    {
+      "inputTokens": 300,
+      "outputTokens": 1050,
+      "totalTokens": 129222,
+      "cacheReadTokens": 127872
+    },
+    {
+      "inputTokens": 1536,
+      "outputTokens": 836,
+      "totalTokens": 130500,
+      "cacheReadTokens": 128128
+    },
+    {
+      "inputTokens": 973,
+      "outputTokens": 189,
+      "totalTokens": 130698,
+      "cacheReadTokens": 129536
+    },
+    {
+      "inputTokens": 281,
+      "outputTokens": 54,
+      "totalTokens": 130767,
+      "cacheReadTokens": 130432
+    },
+    {
+      "inputTokens": 832,
+      "outputTokens": 196,
+      "totalTokens": 131716,
+      "cacheReadTokens": 130688
+    },
+    {
+      "inputTokens": 1644,
+      "outputTokens": 152,
+      "totalTokens": 133252,
+      "cacheReadTokens": 131456
+    },
+    {
+      "inputTokens": 1479,
+      "outputTokens": 67,
+      "totalTokens": 134538,
+      "cacheReadTokens": 132992
+    },
+    {
+      "inputTokens": 1272,
+      "outputTokens": 40,
+      "totalTokens": 135712,
+      "cacheReadTokens": 134400
+    },
+    {
+      "inputTokens": 559,
+      "outputTokens": 488,
+      "totalTokens": 136599,
+      "cacheReadTokens": 135552
+    },
+    {
+      "inputTokens": 559,
+      "outputTokens": 79,
+      "totalTokens": 136702,
+      "cacheReadTokens": 136064
+    },
+    {
+      "inputTokens": 767,
+      "outputTokens": 347,
+      "totalTokens": 137690,
+      "cacheReadTokens": 136576
+    },
+    {
+      "inputTokens": 1048,
+      "outputTokens": 451,
+      "totalTokens": 138715,
+      "cacheReadTokens": 137216
+    },
+    {
+      "inputTokens": 526,
+      "outputTokens": 518,
+      "totalTokens": 139284,
+      "cacheReadTokens": 138240
+    },
+    {
+      "inputTokens": 591,
+      "outputTokens": 90,
+      "totalTokens": 139433,
+      "cacheReadTokens": 138752
+    },
+    {
+      "inputTokens": 240,
+      "outputTokens": 432,
+      "totalTokens": 139936,
+      "cacheReadTokens": 139264
+    },
+    {
+      "inputTokens": 1416,
+      "outputTokens": 519,
+      "totalTokens": 141327,
+      "cacheReadTokens": 139392
+    },
+    {
+      "inputTokens": 606,
+      "outputTokens": 466,
+      "totalTokens": 141872,
+      "cacheReadTokens": 140800
+    },
+    {
+      "inputTokens": 820,
+      "outputTokens": 244,
+      "totalTokens": 142376,
+      "cacheReadTokens": 141312
+    },
+    {
+      "inputTokens": 682,
+      "outputTokens": 283,
+      "totalTokens": 143045,
+      "cacheReadTokens": 142080
+    },
+    {
+      "inputTokens": 539,
+      "outputTokens": 180,
+      "totalTokens": 143439,
+      "cacheReadTokens": 142720
+    },
+    {
+      "inputTokens": 856,
+      "outputTokens": 322,
+      "totalTokens": 144410,
+      "cacheReadTokens": 143232
+    },
+    {
+      "inputTokens": 1046,
+      "outputTokens": 132,
+      "totalTokens": 145178,
+      "cacheReadTokens": 144000
+    },
+    {
+      "inputTokens": 271,
+      "outputTokens": 328,
+      "totalTokens": 145623,
+      "cacheReadTokens": 145024
+    },
+    {
+      "inputTokens": 519,
+      "outputTokens": 727,
+      "totalTokens": 146526,
+      "cacheReadTokens": 145280
+    }
+  ],
+  "stderrBlock": null,
+  "gates": {
+    "exitCode": 0,
+    "durationMs": 109,
+    "stdoutTail": "PASS v6 G1:pass G2:pass G3:pass G4:pass G5:pass G6:pass  undefined\n",
+    "stderrTail": ""
+  },
+  "s6": {
+    "ok": true,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "pass"
+      },
+      {
+        "id": "G6",
+        "verdict": "pass"
+      }
+    ]
+  },
+  "netlistFiles": [
+    "board/project/netlist_JLCEDA.json"
+  ],
+  "netlistSha256": "88f18c0a4b1ecd9c083cec52f155cfedb6329df2f1ad6c83fc962fa7b1b84720",
+  "status": "pass"
+}

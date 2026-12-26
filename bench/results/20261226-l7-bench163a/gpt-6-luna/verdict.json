@@ -1,0 +1,178 @@
+{
+  "vendor": "GPT",
+  "model": "gpt-6-luna",
+  "provider": "opendesign163",
+  "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/bench_t1_pwr_mgmt_4l",
+  "caseSha256": "e32cc578e6e00f8a6bf700efd0ea47b2c1191e658db5723a8c6016945442bb22",
+  "promptSha256": "93fab2c72be629ebfb018a04ab6eb61c4befd26ff07f9dd7413caffcd215fe5f",
+  "startedAt": "2026-12-26T03:20:15.857Z",
+  "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/gpt-6-luna/model-overlay.yml <task>",
+  "dumpOk": true,
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 71265,
+  "endedAt": "2026-12-26T03:21:27.124Z",
+  "sessionId": "session-e5ce3073-d7fc-455b-840a-e431b0a3046c",
+  "finalReason": {
+    "kind": "completed"
+  },
+  "toolCallCount": 29,
+  "toolCalls": {
+    "todo_write": 3,
+    "working_directory": 1,
+    "glob": 12,
+    "read": 6,
+    "grep": 4,
+    "skill": 1,
+    "bash": 2
+  },
+  "usage": [
+    {
+      "inputTokens": 4673,
+      "outputTokens": 145,
+      "totalTokens": 4818
+    },
+    {
+      "inputTokens": 110,
+      "outputTokens": 15,
+      "totalTokens": 4795,
+      "cacheReadTokens": 4670
+    },
+    {
+      "inputTokens": 68,
+      "outputTokens": 145,
+      "totalTokens": 4990,
+      "cacheReadTokens": 4777
+    },
+    {
+      "inputTokens": 307,
+      "outputTokens": 139,
+      "totalTokens": 5288,
+      "cacheReadTokens": 4842
+    },
+    {
+      "inputTokens": 1303,
+      "outputTokens": 193,
+      "totalTokens": 6642,
+      "cacheReadTokens": 5146
+    },
+    {
+      "inputTokens": 5546,
+      "outputTokens": 212,
+      "totalTokens": 12204,
+      "cacheReadTokens": 6446
+    },
+    {
+      "inputTokens": 48,
+      "outputTokens": 186,
+      "totalTokens": 12223,
+      "cacheReadTokens": 11989
+    },
+    {
+      "inputTokens": 201,
+      "outputTokens": 597,
+      "totalTokens": 12832,
+      "cacheReadTokens": 12034
+    },
+    {
+      "inputTokens": 110,
+      "outputTokens": 235,
+      "totalTokens": 12577,
+      "cacheReadTokens": 12232
+    },
+    {
+      "inputTokens": 3734,
+      "outputTokens": 194,
+      "totalTokens": 16267,
+      "cacheReadTokens": 12339
+    },
+    {
+      "inputTokens": 4324,
+      "outputTokens": 168,
+      "totalTokens": 20562,
+      "cacheReadTokens": 16070
+    },
+    {
+      "inputTokens": 81,
+      "outputTokens": 94,
+      "totalTokens": 20566,
+      "cacheReadTokens": 20391
+    },
+    {
+      "inputTokens": 63,
+      "outputTokens": 175,
+      "totalTokens": 20707,
+      "cacheReadTokens": 20469
+    },
+    {
+      "inputTokens": 171,
+      "outputTokens": 409,
+      "totalTokens": 21109,
+      "cacheReadTokens": 20529
+    },
+    {
+      "inputTokens": 93,
+      "outputTokens": 285,
+      "totalTokens": 21075,
+      "cacheReadTokens": 20697
+    },
+    {
+      "inputTokens": 2530,
+      "outputTokens": 469,
+      "totalTokens": 23786,
+      "cacheReadTokens": 20787
+    },
+    {
+      "inputTokens": 45,
+      "outputTokens": 347,
+      "totalTokens": 23706,
+      "cacheReadTokens": 23314
+    },
+    {
+      "inputTokens": 109,
+      "outputTokens": 356,
+      "totalTokens": 23821,
+      "cacheReadTokens": 23356
+    }
+  ],
+  "stderrBlock": null,
+  "gates": {
+    "exitCode": 1,
+    "durationMs": 84,
+    "stdoutTail": "NOT-OK v6 G1:pass G2:pass G3:pass G4:pass G5:undetermined G6:undetermined  undefined\n    G5 undetermined G5.s4: 缺少/无法解析 board/project/s4-report.json（ENOENT: no such file or directory, open '/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/bench/results/20261226-l7-bench163a/gpt-6-luna/workspace/board/project/s4-report.json'），无法核对 A1–A10\n    G5 undetermined G5.s5: 缺少/无法解析 board/route/s5-report.json，无法核对布线检查\n    G5 undetermined G5.drc: 缺少 s5-report.json，DRC 状态未知\n    G5 undetermined G5.unrouted: 缺少 s5-report.json，未布通边数未知\n    G5 undetermined G5.ipc.VBUS_RAW: 缺少 board/route/routes.json，无法取得 VBUS_RAW 的实际走线宽度\n    G5 undetermined G5.ipc.5V_IN: 缺少 board/route/routes.json，无法取得 5V_IN 的实际走线宽度\n    G5 undetermined G5.ipc.3V3: 缺少 board/route/routes.json，无法取得 3V3 的实际走线宽度\n    G5 undetermined G5.ipc.2V5: 缺少 board/route/routes.json，无法取得 2V5 的实际走线宽度\n    G5 …另有 4 项未过\n    G6 undetermined G6.fab.trace_width: 设计值未知：缺少 routes.json segments / s5 netStats 线宽数据\n    G6 undetermined G6.fab.trace_spacing: 设计值未知：缺少 routes.json 布线段 / spec.pcb.rules.min_spacing_mil，无法计算最小线距\n",
+    "stderrTail": ""
+  },
+  "s6": {
+    "ok": false,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "undetermined"
+      },
+      {
+        "id": "G6",
+        "verdict": "undetermined"
+      }
+    ]
+  },
+  "netlistFiles": [],
+  "status": "fail",
+  "note": "S6 未通过或缺少判定"
+}

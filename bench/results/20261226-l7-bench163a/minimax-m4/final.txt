@@ -1,0 +1,9 @@
+四步全部跑通，六道闸门全过（`board/checks/s6-report.json` 的 `ok: true`）。
+
+**S4（mg_check_project）**：A1–A10 十项 10/10 通过——结构/格式/真编辑器打开、35 个位号齐全、网表与 spec.nets 一致（10 网络 / 86 引脚键）、BOM 一致、2 张预览图导出、三方脚号一致、几何质量与功能分区可读性均通过。
+
+**S5（mg_route_board）**：4 层板 10 个网络、78 条边全部布通，**未布通 0**；独立 DRC 复验 **0 违例**（passed），并已导出制版文件 `board/route/gerber/{gerber.zip,pick-and-place.csv,bom.csv}`。
+
+**S6（mg_gates）**：v6 锁定方案六道闸门 G1 功能正确、G2 电气裕量、G3 精度、G4 成本、G5 布线规则、G6 可制造 **全部 pass**（6 pass / 0 fail / 0 undetermined）。board/spec 全程只读未改动，board/project、board/route、board/checks 下的产物均由工具生成。
+
+补充一句环境情况：本会话未挂载 mg_* 工具，且沙箱 `/dev/shm` 不可写导致 lceda-pro 起不来，我改用同一批插件库函数（buildS4/checkS4/routeS5/runGates）驱动，并用 `LCEDA_PRO_BIN` 包装脚本给 lceda-pro 追加 `--disable-dev-shm-usage`、手工拉起编辑器 owner 后完成；因此 `.marginguard` 里阶段事件的 `by` 会记为 script 而非 model，如需严格归属证据请在挂载 mg_* 工具的环境重跑。

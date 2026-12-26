@@ -1,0 +1,46 @@
+{
+  "id": "CR-005",
+  "at": "2026-12-22T04:39:59.137Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v5",
+    "hash": "sha256:c5cdf3c151c6f03e"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "plan 文档文字与 BOM 不一致：BOM 中 U5 = TLV75710PDBVR / C2865385（1.0V 1A），但 architecture[0].choice（power.topology）写的是 TPS7A0210、architecture[5].choice（power.ratings）写的是 TPS7A02 0.2A。CR-004 当时用的是符号路径 architecture.power.topology / .ratings，数组实际只能按 architecture.0.choice / architecture.5.choice 写，被 CR_SCOPE_VIOLATION 挡住；本 CR 用下标路径补这两处文字。"
+  },
+  "scope": [
+    "architecture.0.choice",
+    "architecture.5.choice"
+  ],
+  "changes": [
+    {
+      "after": "5 颗 LDO 级联：5V_IN→AMS1117-3.3→3V3；3V3→TLV75525→2V5；3V3→TLV75518→1V8；2V5→TPS7A2012→1V2；2V5→TLV75710→1V0",
+      "before": "5 颗 LDO 级联：5V_IN→AMS1117-3.3→3V3；3V3→TLV75525→2V5；3V3→TLV75518→1V8；2V5→TPS7A2012→1V2；2V5→TPS7A0210→1V0",
+      "path": "architecture.0.choice",
+      "why": "BOM 里 U5 已是 TLV75710PDBVR（C2865385），拓扑文字仍写 TPS7A0210"
+    },
+    {
+      "after": "按负载/0.6 降额选型：3V3 0.5A→≥0.833A（AMS1117-3.3 1A）；2V5 0.2A→≥0.333A（TLV75525 0.5A）；1V8 0.2A→≥0.333A（TLV75518 0.5A）；1V2 0.1A→≥0.167A（TPS7A2012 0.3A）；1V0 0.05A→≥0.083A（TLV75710 1A）",
+      "before": "按负载/0.6 降额选型：3V3 0.5A→≥0.833A（AMS1117-3.3 1A）；2V5 0.2A→≥0.333A（TLV75525 0.5A）；1V8 0.2A→≥0.333A（TLV75518 0.5A）；1V2 0.1A→≥0.167A（TPS7A2012 0.3A）；1V0 0.05A→≥0.083A（TPS7A02 0.2A）",
+      "path": "architecture.5.choice",
+      "why": "1V0 器件换成 TLV75710PDBVR，额定 1A（C2865385 datasheet p4 iout 0–1A），不是 TPS7A02 的 0.2A"
+    }
+  ],
+  "invalidated": [
+    "plan-v5 文档里拓扑/降额两段说明文字（需 v6 重渲染）"
+  ],
+  "preserved": [
+    "电源树、器件选型、网表、布局输入全部不变",
+    "六道闸门与 S4/S5 结论不受影响（纯文字）"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T04:40:44.018Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

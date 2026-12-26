@@ -1,0 +1,363 @@
+{
+  "vendor": "DeepSeek",
+  "model": "deepseek-v4.1-flash-1214",
+  "provider": "opendesign163",
+  "caseDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/bench_t1_pwr_mgmt_4l",
+  "caseSha256": "e32cc578e6e00f8a6bf700efd0ea47b2c1191e658db5723a8c6016945442bb22",
+  "promptSha256": "93fab2c72be629ebfb018a04ab6eb61c4befd26ff07f9dd7413caffcd215fe5f",
+  "startedAt": "2026-12-25T17:37:03.627Z",
+  "command": "DSH_HOME=<tmp>/_home TMPDIR=<tmp>/_tmp node vendor/dsh/lib/bin.js --profile mg-bench --json --permission-mode workspace-write --approval-policy never --patch <run>/deepseek-v4.1-flash-1214/model-overlay.yml <task>",
+  "dumpOk": true,
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 530197,
+  "endedAt": "2026-12-25T17:45:53.836Z",
+  "sessionId": "session-5833f6a0-ab8b-4c04-9caa-fa1ccc3c958f",
+  "finalReason": {
+    "kind": "completed"
+  },
+  "toolCallCount": 79,
+  "toolCalls": {
+    "bash": 77,
+    "job_list": 1,
+    "job_kill": 1
+  },
+  "usage": [
+    {
+      "inputTokens": 2232,
+      "outputTokens": 169,
+      "totalTokens": 6497,
+      "cacheReadTokens": 4096
+    },
+    {
+      "inputTokens": 493,
+      "outputTokens": 280,
+      "totalTokens": 7173,
+      "cacheReadTokens": 6400
+    },
+    {
+      "inputTokens": 5674,
+      "outputTokens": 405,
+      "totalTokens": 13247,
+      "cacheReadTokens": 7168
+    },
+    {
+      "inputTokens": 2670,
+      "outputTokens": 456,
+      "totalTokens": 16310,
+      "cacheReadTokens": 13184
+    },
+    {
+      "inputTokens": 4570,
+      "outputTokens": 509,
+      "totalTokens": 21335,
+      "cacheReadTokens": 16256
+    },
+    {
+      "inputTokens": 3946,
+      "outputTokens": 740,
+      "totalTokens": 25934,
+      "cacheReadTokens": 21248
+    },
+    {
+      "inputTokens": 15591,
+      "outputTokens": 633,
+      "totalTokens": 42080,
+      "cacheReadTokens": 25856
+    },
+    {
+      "inputTokens": 8926,
+      "outputTokens": 897,
+      "totalTokens": 51807,
+      "cacheReadTokens": 41984
+    },
+    {
+      "inputTokens": 22290,
+      "outputTokens": 1017,
+      "totalTokens": 75019,
+      "cacheReadTokens": 51712
+    },
+    {
+      "inputTokens": 438,
+      "outputTokens": 191,
+      "totalTokens": 75637,
+      "cacheReadTokens": 75008
+    },
+    {
+      "inputTokens": 226,
+      "outputTokens": 356,
+      "totalTokens": 76102,
+      "cacheReadTokens": 75520
+    },
+    {
+      "inputTokens": 869,
+      "outputTokens": 501,
+      "totalTokens": 77402,
+      "cacheReadTokens": 76032
+    },
+    {
+      "inputTokens": 938,
+      "outputTokens": 440,
+      "totalTokens": 78690,
+      "cacheReadTokens": 77312
+    },
+    {
+      "inputTokens": 907,
+      "outputTokens": 388,
+      "totalTokens": 79887,
+      "cacheReadTokens": 78592
+    },
+    {
+      "inputTokens": 21111,
+      "outputTokens": 681,
+      "totalTokens": 101664,
+      "cacheReadTokens": 79872
+    },
+    {
+      "inputTokens": 140,
+      "outputTokens": 178,
+      "totalTokens": 101950,
+      "cacheReadTokens": 101632
+    },
+    {
+      "inputTokens": 161,
+      "outputTokens": 189,
+      "totalTokens": 102238,
+      "cacheReadTokens": 101888
+    },
+    {
+      "inputTokens": 860,
+      "outputTokens": 548,
+      "totalTokens": 103552,
+      "cacheReadTokens": 102144
+    },
+    {
+      "inputTokens": 754,
+      "outputTokens": 497,
+      "totalTokens": 104803,
+      "cacheReadTokens": 103552
+    },
+    {
+      "inputTokens": 16520,
+      "outputTokens": 319,
+      "totalTokens": 121543,
+      "cacheReadTokens": 104704
+    },
+    {
+      "inputTokens": 45773,
+      "outputTokens": 937,
+      "totalTokens": 168182,
+      "cacheReadTokens": 121472
+    },
+    {
+      "inputTokens": 3858,
+      "outputTokens": 799,
+      "totalTokens": 172721,
+      "cacheReadTokens": 168064
+    },
+    {
+      "inputTokens": 1875,
+      "outputTokens": 500,
+      "totalTokens": 175047,
+      "cacheReadTokens": 172672
+    },
+    {
+      "inputTokens": 5572,
+      "outputTokens": 640,
+      "totalTokens": 181188,
+      "cacheReadTokens": 174976
+    },
+    {
+      "inputTokens": 414,
+      "outputTokens": 430,
+      "totalTokens": 181964,
+      "cacheReadTokens": 181120
+    },
+    {
+      "inputTokens": 880,
+      "outputTokens": 414,
+      "totalTokens": 183182,
+      "cacheReadTokens": 181888
+    },
+    {
+      "inputTokens": 214,
+      "outputTokens": 184,
+      "totalTokens": 183566,
+      "cacheReadTokens": 183168
+    },
+    {
+      "inputTokens": 404,
+      "outputTokens": 407,
+      "totalTokens": 184363,
+      "cacheReadTokens": 183552
+    },
+    {
+      "inputTokens": 828,
+      "outputTokens": 293,
+      "totalTokens": 185441,
+      "cacheReadTokens": 184320
+    },
+    {
+      "inputTokens": 1762,
+      "outputTokens": 548,
+      "totalTokens": 187654,
+      "cacheReadTokens": 185344
+    },
+    {
+      "inputTokens": 744,
+      "outputTokens": 210,
+      "totalTokens": 188602,
+      "cacheReadTokens": 187648
+    },
+    {
+      "inputTokens": 1081,
+      "outputTokens": 336,
+      "totalTokens": 189961,
+      "cacheReadTokens": 188544
+    },
+    {
+      "inputTokens": 58,
+      "outputTokens": 190,
+      "totalTokens": 190200,
+      "cacheReadTokens": 189952
+    },
+    {
+      "inputTokens": 133,
+      "outputTokens": 308,
+      "totalTokens": 190521,
+      "cacheReadTokens": 190080
+    },
+    {
+      "inputTokens": 842,
+      "outputTokens": 474,
+      "totalTokens": 191780,
+      "cacheReadTokens": 190464
+    },
+    {
+      "inputTokens": 634,
+      "outputTokens": 461,
+      "totalTokens": 192839,
+      "cacheReadTokens": 191744
+    },
+    {
+      "inputTokens": 978,
+      "outputTokens": 669,
+      "totalTokens": 194415,
+      "cacheReadTokens": 192768
+    },
+    {
+      "inputTokens": 573,
+      "outputTokens": 339,
+      "totalTokens": 195216,
+      "cacheReadTokens": 194304
+    },
+    {
+      "inputTokens": 3470,
+      "outputTokens": 323,
+      "totalTokens": 198993,
+      "cacheReadTokens": 195200
+    },
+    {
+      "inputTokens": 4397,
+      "outputTokens": 854,
+      "totalTokens": 204163,
+      "cacheReadTokens": 198912
+    },
+    {
+      "inputTokens": 5476,
+      "outputTokens": 345,
+      "totalTokens": 209981,
+      "cacheReadTokens": 204160
+    },
+    {
+      "inputTokens": 4653,
+      "outputTokens": 450,
+      "totalTokens": 215023,
+      "cacheReadTokens": 209920
+    },
+    {
+      "inputTokens": 5831,
+      "outputTokens": 1096,
+      "totalTokens": 221839,
+      "cacheReadTokens": 214912
+    },
+    {
+      "inputTokens": 2044,
+      "outputTokens": 287,
+      "totalTokens": 224155,
+      "cacheReadTokens": 221824
+    },
+    {
+      "inputTokens": 2784,
+      "outputTokens": 432,
+      "totalTokens": 227344,
+      "cacheReadTokens": 224128
+    },
+    {
+      "inputTokens": 923,
+      "outputTokens": 632,
+      "totalTokens": 228883,
+      "cacheReadTokens": 227328
+    },
+    {
+      "inputTokens": 867,
+      "outputTokens": 797,
+      "totalTokens": 230528,
+      "cacheReadTokens": 228864
+    },
+    {
+      "inputTokens": 102,
+      "outputTokens": 530,
+      "totalTokens": 231160,
+      "cacheReadTokens": 230528
+    },
+    {
+      "inputTokens": 573,
+      "outputTokens": 289,
+      "totalTokens": 231902,
+      "cacheReadTokens": 231040
+    }
+  ],
+  "stderrBlock": null,
+  "gates": {
+    "exitCode": 0,
+    "durationMs": 96,
+    "stdoutTail": "PASS v6 G1:pass G2:pass G3:pass G4:pass G5:pass G6:pass  undefined\n",
+    "stderrTail": ""
+  },
+  "s6": {
+    "ok": true,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "pass"
+      },
+      {
+        "id": "G6",
+        "verdict": "pass"
+      }
+    ]
+  },
+  "netlistFiles": [
+    "board/project/netlist_JLCEDA.json"
+  ],
+  "netlistSha256": "7f0f1638ac0a0600263a969f12b066bbf051b4d429d19003fd45cd256b02154b",
+  "status": "pass"
+}

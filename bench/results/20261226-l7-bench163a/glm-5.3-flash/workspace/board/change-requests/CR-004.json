@@ -1,0 +1,77 @@
+{
+  "id": "CR-004",
+  "at": "2026-12-22T02:49:47.386Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v4",
+    "hash": "sha256:bd5d05b5c2609849"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v4 的 G6 因 C2867878（TPS7A0210，1V0 LDO）实时库存 0 而 fail；lead 指定替代 C2865385（TLV75710PDBVR，1.0V 1A，SOT-23-5，库存 1377，已在 data/parts 与 data/libgeo）。换料需要改器件事实、block 需求、GND 网表成员与两段架构描述。"
+  },
+  "scope": [
+    "parts.24",
+    "blocks.definitions.REG_1V0.parts.0.requirement",
+    "blocks.definitions.REG_1V0.typical_application.requirements",
+    "nets.7.members",
+    "architecture.power.topology",
+    "architecture.power.ratings"
+  ],
+  "changes": [
+    {
+      "after": "U5 = TLV75710PDBVR（C2865385，SOT-23-5，1.0V 1A，库存 1377），params 改为该料 datasheet 数据（vin_abs_max 6.0V、dropout_v 1.2V、theta_ja 231.1°C/W、tj_max 125°C、en_vih_min 1.0V），pins 改为 OUT=5/NC=4/EN=3/GND=2/IN=1（带 datasheet 四要素+snapshot），footprint=SOT-23-5",
+      "before": "U5 = TPS7A0210PDQNR（C2867878，X2-SON-4，0.2A，库存 0）；pins OUT=1/GND=2/EN=3/IN=4/EP=5，footprint=X2SON-4-1X1",
+      "path": "parts.24",
+      "why": "G6 硬 fail：C2867878 库存 0；换有货且带完整 datasheet 参数的 TLV75710（1A ≥ 0.05/0.6）"
+    },
+    {
+      "after": "TLV75710 固定 1.0V 1A LDO（SOT-23-5，有 EN）",
+      "before": "TPS7A02 固定 1.0V 0.2A 超低静态 LDO（X2-SON-4 1×1，有 EN）",
+      "path": "blocks.definitions.REG_1V0.parts.0.requirement",
+      "why": "与换料后的型号一致"
+    },
+    {
+      "after": "保留 IN→2V5、EN→2V5、OUT→1V0、GND→GND 与 C16–C18 去耦项；删除 1V0.R5（U5.EP→GND，新料无 EP、NC 脚不接）",
+      "before": "含 1V0.R5 U5.EP→GND",
+      "path": "blocks.definitions.REG_1V0.typical_application.requirements",
+      "why": "SOT-23-5 无散热焊盘；NC（4 脚）为 no-connect，不接网络"
+    },
+    {
+      "after": "GND 网去掉 {\"desig\":\"U5\",\"pin\":\"EP\"} 成员（保留 U5.GND）；nu 其余 31 个成员不变",
+      "before": "GND 网含 U5.GND 与 U5.EP 两个成员",
+      "path": "nets.7.members",
+      "why": "新料没有 EP 引脚，网表成员必须与实际 pins 对应（check 18/19）"
+    },
+    {
+      "after": "把 “2V5→TPS7A0210→1V0” 改为 “2V5→TLV75710→1V0”",
+      "before": "“2V5→TPS7A0210→1V0”",
+      "path": "architecture.power.topology",
+      "why": "拓扑描述与新选型一致"
+    },
+    {
+      "after": "1V0 降额描述改为 0.05A→≥0.083A（TLV75710 1A）",
+      "before": "1V0 0.05A→≥0.083A（TPS7A02 0.2A）",
+      "path": "architecture.power.ratings",
+      "why": "降额描述与新选型一致"
+    }
+  ],
+  "invalidated": [
+    "G6（U5 库存）需在 v5 重判",
+    "G2/G3 的 1V0 轨需用新料参数重算（预期仍 pass）",
+    "S4/S5/S6 报告需在 v5 上重跑"
+  ],
+  "preserved": [
+    "1V0 轨电压/负载不变（1.0V / 0.05A）",
+    "其余 34 个位号不变",
+    "电源树结构与上电次序不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-22T03:24:41.625Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

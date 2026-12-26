@@ -114,18 +114,18 @@ npm start
 
 **方法**：同一版本、同一案例、同一提示词，只换模型；记录真实日志、命令、退出码、耗时；同厂商只计一次，只计实测通过。判定只认 `exit 0` + `s6-report.ok` + 存在网表；模型凭据只由 dsh 读取，bench 不打印、不落盘。
 
-**当前实测状态（2026-12-21）**：横评通道已打通（`bench/run.mjs`，5 家 + MiniMax 备选），做了一次**通道自测**（`bench/results/20261221-selftest-blocked/`，提示词只要求回复 OK，**不是正式横评，不计入验收**）：6 个模型的真实请求都到了 opendesign 网关，但全部返回 `402 insufficient_balance`（workspace 未充值）——**6 个模型全部 blocked（exit 1）、0 家通过、网表一致率 n/a**。**正式横评尚未开始**（需先给网关充值、再选案例运行）；下表记录通道自测：
+**当前实测状态（2026-12-26）**：正式横评已完成——`bench/results/20261226-l7-bench163a/`（案例 `tests/cases/bench_t1_pwr_mgmt_4l`，dsh 0.2.2-rc.5，provider opendesign163，6 模型同版本同提示各跑一次）：**4 家实测通过**（DeepSeek / GLM / Claude / MiniMax），**网表一致率 100%（4/4）**（归一化 sha256 `028f335e9e7a…`，剔除 EDA 每次建工程生成的随机 `projectId`）；Kimi（缺网表）与 GPT（S6 G5/G6 undetermined）如实记 fail、不重跑掩盖。
 
-| 厂商 | 模型 | 案例 | 结果 | 网表一致率 | 耗时 | 日志 |
-| --- | --- | --- | --- | --- | --- | --- |
-| DeepSeek | deepseek-v4.1-flash-1214 | 通道自测 | blocked（网关 402） | n/a | 3.0s | `bench/results/20261221-selftest-blocked/` |
-| Kimi | kimi-k2.7-code | 通道自测 | blocked（网关 402） | n/a | 2.7s | 同上 |
-| GLM | glm-5.3-flash | 通道自测 | blocked（网关 402） | n/a | 2.8s | 同上 |
-| Claude | claude-haiku-5.5 | 通道自测 | blocked（网关 402） | n/a | 2.9s | 同上 |
-| GPT | gpt-6-luna | 通道自测 | blocked（网关 402） | n/a | 2.9s | 同上 |
-| MiniMax（备选） | minimax-m4 | 通道自测 | blocked（网关 402） | n/a | 2.9s | 同上 |
+| 厂商 | 模型 | 结果 | 耗时 | 工具调用 | S6 | 网表 sha256（归一化） | 说明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DeepSeek | deepseek-v4.1-flash-1214 | pass | 530.2s | 79 | pass | `028f335e9e7a` | — |
+| GLM | glm-5.3-flash | pass | 1151.1s | 120 | pass | `028f335e9e7a` | — |
+| Claude | claude-haiku-5.5 | pass | 756.1s | 71 | pass | `028f335e9e7a` | — |
+| MiniMax | minimax-m4 | pass | 729.1s | 59 | pass | `028f335e9e7a` | — |
+| Kimi | kimi-k2.7-code | fail | 1227.7s | 133 | pass | — | 缺少网表（S6 全过、78/78 布通 DRC 0，但未产出网表文件） |
+| GPT | gpt-6-luna | fail | 71.3s | 29 | fail | — | S6 未通过（G5/G6 undetermined） |
 
-Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。正式横评命令：`node bench/run.mjs --case <夹具/案例目录> --all --run-id <id>`（记录 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256 到 `bench/results/<run-id>/`）。
+Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（用 GLM/MiniMax 补足 4 家）。402 时期的通道自测记录保留在 `bench/results/20261221-selftest-blocked/`（不计入验收）。横评命令：`node bench/run.mjs --case <夹具/案例目录> --all --run-id <id>`（记录 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256 到 `bench/results/<run-id>/`）。
 
 ## 目标验收表（摘要）
 
@@ -141,7 +141,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 | L4 | 规则 C 时序/dropout 召回≥80% 误报≤10% | 已达成 | G2 规则 C（顺序/EN 门控/LDO 压差含 −Iout×R_drop/环）；注入 C 合成 6/6 + 真实 2/2 = 100%、clean 误报 0/3=0%；真实基底仅 1 块 |
 | L5 | 自动修复并证明改善 成功率≥70% 回归≤10% | 已达成 | golden fix 合成 20/20 + 真实 6/6 = 100%、回归 0、平均 71ms（评测只 gates 复算）；完整闭环 C4 案例：v1 fail → CR → v2 → S4/S5 实跑 → 六道全过 → selfprove ok=true improved（`tests/cases/c4_fixloop/`）；改法由脚本 `fix.mjs` 生成，非 LLM 自动改板 |
 | L6 | 缺陷注入评测集（3–4 基底，A8/B6/C6 + clean baseline，held-out） | 部分 | 2 块合成板（21 合成器件，held-out）+ 1 块真实公开板 c2_sequence：注入 30 个（合成 A8/B6/C6 + 真实 A2/B2/C2）+ clean 3 板 + 4 探针（`eval/results/w4-results.md`）；4 块公开板已导入（`tests/imported/`）但注入评测未在其上跑 |
-| L7 | 多厂商 ≥4 家实测通过 | 未达成 | 通道自测 6 模型全被网关 402 拒（blocked、0 通过、网表一致率 n/a；`bench/results/20261221-selftest-blocked/`）；正式横评待充值后重跑，不写通过 |
+| L7 | 多厂商 ≥4 家实测通过 | 已达成 | 正式横评 `bench/results/20261226-l7-bench163a/`：DeepSeek/GLM/Claude/MiniMax 4 家实测通过，网表一致率 100%（4/4）；Kimi 缺网表、GPT S6 未通过如实记 fail |
 | L8 | 闭环五步：扫→定位→改法→写回→重算证明 | 已达成 | C4 案例（`tests/cases/c4_fixloop/`）：v1 G2.C.en.1V8 fail → CR-001 → v2 改接 3V3 → S4/S5 实跑 exit 0 → gates 六道全过 → selfprove ok=true improved；S4/S5 写回与重跑另有 p5 真机证据（S4 10/10、S5 74/74、DRC 0） |
 | L9 | 中文 README（安装、命令、案例预期、验收表、话题标签） | 已达成 | 本文件 |
 | L10 | ≥3 个可运行案例覆盖不同板型 | 已达成 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject,c4_fixloop}/README.md`：C2 六道全过 `ok=true`；C1 如实 G3 fail；C4 演示 fail→改→六道全过；C3 三例拒绝（A `INTENT_INCOMPLETE`、B `LOCK_BLOCKED 16.electrical_safety`、C `UNSUPPORTED_FUNCTION_DOMAIN` 均代码级）；另 4 块公开开源板导入为 review-mode |
@@ -167,7 +167,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充。�
 | N8 | 六道全过才交付；不过就改；判不了 UNDETERMINED | 已达成 | 判定规则已实现（`util.js:274`、`index.js:202`；gates.test.js 覆盖）；S7 自证引擎已落盘（`selfprove.js`+CLI+21 用例）；C4 公开案例实测『fail→改→六道全过』（selfprove ok=true improved，`tests/cases/c4_fixloop/`） |
 | N9 | 三案例 C1/C2/C3（+C4 自证闭环） | 已达成 | `tests/cases/{c1_power_tree,c2_sequence,c3_reject,c4_fixloop}/README.md`；C2 gates exit 0 六道全过，C1 gates exit 1（G3 fail 如实），C3 三例拒绝均代码级，C4 v1 fail→v2 全过 |
 | N10 | 注入指标实测并如实写进 README | 已达成 | 见「缺陷注入评测」节（含诚实度声明） |
-| N11 | 多厂商横评 | 未达成 | 同 L7 |
+| N11 | 多厂商横评 | 已达成 | 同 L7（`bench/results/20261226-l7-bench163a/`，4 家通过、网表一致率 100%） |
 | N12 | 每闸输出数字/公式/出处；模型不产生数值 | 已达成 | S6 无 LLM；每闸 measured+evidence（文件/页码/引文）；G4/G6 部分为快照文件出处 |
 | N13 | S7 自证/回归：改前改后对比 | 已达成 | `plugin/stage-s6/lib/selfprove.js`、`scripts/selfprove.mjs`、`mg_selfprove`、`test/selfprove.test.js` 21 用例；真机对比 ui-check2 副本（verdict undetermined、ok false、成本 Δ0、连通性 equal，如实） |
 | N14 | held-out 原则 + clean baseline | 已达成 | 合成夹具 held-out（21 件不在规则/器件库输入）；clean 3 板（2 合成 + c2_sequence）误报 0/3 |
