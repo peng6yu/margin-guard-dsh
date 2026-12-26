@@ -1,21 +1,21 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-26T03:57:48.372Z",
+  "computed_at": "2026-12-26T11:27:47.730Z",
   "ok": true,
-  "verdict": "improved",
+  "verdict": "unchanged",
   "before": {
     "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/.selfprove-before",
     "spec_version": "v2",
     "spec_hash": "sha256:4a64d3e5e6ca8f4b",
     "spec_verified": true,
-    "gates_ok": false,
+    "gates_ok": true,
     "gates": {
       "G1": "pass",
       "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "fail",
+      "G5": "pass",
       "G6": "pass"
     }
   },
@@ -40,7 +40,7 @@
       "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "fail",
+      "G5": "pass",
       "G6": "pass"
     },
     "after": {
@@ -51,9 +51,7 @@
       "G5": "pass",
       "G6": "pass"
     },
-    "improved": [
-      "G5"
-    ],
+    "improved": [],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
@@ -61,14 +59,11 @@
       "G2",
       "G3",
       "G4",
+      "G5",
       "G6"
     ],
     "items": {
-      "improved": [
-        "G5.drc",
-        "G5.s5",
-        "G5.unrouted"
-      ],
+      "improved": [],
       "regressed": [],
       "undetermined": [],
       "unchanged": [
@@ -356,6 +351,7 @@
         "G4.budget",
         "G4.pcb_price",
         "G4.snapshot",
+        "G5.drc",
         "G5.ipc.1V0_PLL",
         "G5.ipc.1V2_CORE",
         "G5.ipc.1V8_SYS",
@@ -364,7 +360,9 @@
         "G5.ipc.3V3_SYS",
         "G5.ipc.5V_MAIN",
         "G5.s4",
+        "G5.s5",
         "G5.spacing",
+        "G5.unrouted",
         "G6.fab.layers",
         "G6.fab.min_drill",
         "G6.fab.snapshot",
@@ -435,7 +433,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session 19b5d249-8db5-4416-aa86-1f1c87db7c50，headless）"
+        "detail": "工程已用真编辑器打开（session da367518-1275-493a-acfd-d4ffee4ee5fd，headless）"
       },
       "A4": {
         "before": "pass",
@@ -492,10 +490,10 @@
   },
   "s5": {
     "before": {
-      "ok": false,
-      "unrouted_edges": 2,
-      "drc_failed_items": 4,
-      "ratlines": 2,
+      "ok": true,
+      "unrouted_edges": 0,
+      "drc_failed_items": 0,
+      "ratlines": 0,
       "fabrication_files": 3,
       "spec_version": "v2"
     },
@@ -507,15 +505,14 @@
       "fabrication_files": 3,
       "spec_version": "v2"
     },
-    "improved": [
-      "ok",
-      "unrouted_edges",
-      "drc_failed_items",
-      "ratlines"
-    ],
+    "improved": [],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
+      "ok",
+      "unrouted_edges",
+      "drc_failed_items",
+      "ratlines",
       "fabrication_files"
     ]
   },
@@ -585,109 +582,7 @@
     }
   },
   "lists": {
-    "improved": [
-      {
-        "area": "gate",
-        "id": "G5",
-        "before": "fail",
-        "after": "pass",
-        "detail": "G5 由 fail 变为 pass",
-        "evidence": []
-      },
-      {
-        "area": "item",
-        "id": "G5.drc",
-        "gate": "G5",
-        "rule": null,
-        "target": null,
-        "before": "fail",
-        "after": "pass",
-        "detail": "DRC state=passed，failedItems=0，violations=0，ratlines=0",
-        "evidence": [
-          {
-            "file": "board/route/s5-report.json"
-          }
-        ]
-      },
-      {
-        "area": "item",
-        "id": "G5.s5",
-        "gate": "G5",
-        "rule": null,
-        "target": null,
-        "before": "fail",
-        "after": "pass",
-        "detail": "S5 报告 ok=true，制造文件 3 个（B8）",
-        "evidence": [
-          {
-            "file": "board/route/s5-report.json"
-          }
-        ]
-      },
-      {
-        "area": "item",
-        "id": "G5.unrouted",
-        "gate": "G5",
-        "rule": null,
-        "target": null,
-        "before": "fail",
-        "after": "pass",
-        "detail": "未布通边 0（nets=64, edges=187, routedEdges=187）",
-        "evidence": [
-          {
-            "file": "board/route/s5-report.json"
-          }
-        ]
-      },
-      {
-        "area": "s5",
-        "id": "ok",
-        "before": false,
-        "after": true,
-        "detail": "S5 ok: false -> true",
-        "evidence": [
-          {
-            "file": "board/route/s5-report.json"
-          }
-        ]
-      },
-      {
-        "area": "s5",
-        "id": "unrouted_edges",
-        "before": 2,
-        "after": 0,
-        "detail": "S5 unrouted_edges: 2 -> 0",
-        "evidence": [
-          {
-            "file": "board/route/s5-report.json"
-          }
-        ]
-      },
-      {
-        "area": "s5",
-        "id": "drc_failed_items",
-        "before": 4,
-        "after": 0,
-        "detail": "S5 drc_failed_items: 4 -> 0",
-        "evidence": [
-          {
-            "file": "board/route/s5-report.json"
-          }
-        ]
-      },
-      {
-        "area": "s5",
-        "id": "ratlines",
-        "before": 2,
-        "after": 0,
-        "detail": "S5 ratlines: 2 -> 0",
-        "evidence": [
-          {
-            "file": "board/route/s5-report.json"
-          }
-        ]
-      }
-    ],
+    "improved": [],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
@@ -750,7 +645,7 @@
     ]
   },
   "summary": {
-    "improved": 8,
+    "improved": 0,
     "regressed": 0,
     "undetermined": 0,
     "unchanged": 7

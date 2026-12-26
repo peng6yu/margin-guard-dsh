@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-23T02:55:42.127Z",
+  "computed_at": "2026-12-26T12:35:36.836Z",
   "ok": true,
   "verdict": "improved",
   "before": {
@@ -12,7 +12,7 @@
     "gates_ok": false,
     "gates": {
       "G1": "fail",
-      "G2": "fail",
+      "G2": "pass",
       "G3": "pass",
       "G4": "pass",
       "G5": "fail",
@@ -37,7 +37,7 @@
   "gates": {
     "before": {
       "G1": "fail",
-      "G2": "fail",
+      "G2": "pass",
       "G3": "pass",
       "G4": "pass",
       "G5": "fail",
@@ -53,12 +53,12 @@
     },
     "improved": [
       "G1",
-      "G2",
       "G5"
     ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
+      "G2",
       "G3",
       "G4",
       "G6"
@@ -224,12 +224,6 @@
         "G2.A.TP2",
         "G2.A.TP3",
         "G2.A.TP4",
-        "G2.B.U1.VIN-",
-        "G2.B.U1.VIN_",
-        "G2.B.U1.VOUT",
-        "G5.ipc.3V3_A_AINN",
-        "G5.ipc.3V3_A_AINP",
-        "G5.ipc.3V3_A_VOUT",
         "G6.stock.C238122"
       ]
     }
@@ -258,7 +252,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session 96545bb1-1913-4188-bca9-1f22e895329c，headless）"
+        "detail": "工程已用真编辑器打开（session e5de689c-f976-445c-8271-bec44e292fd6，headless）"
       },
       "A4": {
         "before": "pass",
@@ -282,7 +276,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "多图页预览已解包并验过 2 张 PNG：第一页 496381 字节"
+        "detail": "多图页预览已解包并验过 2 张 PNG：第一页 367289 字节"
       },
       "A8": {
         "before": "pass",
@@ -417,14 +411,6 @@
         "before": "fail",
         "after": "pass",
         "detail": "G1 由 fail 变为 pass",
-        "evidence": []
-      },
-      {
-        "area": "gate",
-        "id": "G2",
-        "before": "fail",
-        "after": "pass",
-        "detail": "G2 由 fail 变为 pass",
         "evidence": []
       },
       {
@@ -655,7 +641,7 @@
     ]
   },
   "summary": {
-    "improved": 16,
+    "improved": 15,
     "regressed": 0,
     "undetermined": 0,
     "unchanged": 4

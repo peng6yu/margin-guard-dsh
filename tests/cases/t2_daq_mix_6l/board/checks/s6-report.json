@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v3",
   "spec_hash": "sha256:933dde30ef226cbc",
-  "computed_at": "2026-12-25T17:33:17.943Z",
+  "computed_at": "2026-12-26T12:20:53.579Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v3.json",
@@ -12693,15 +12693,15 @@
           "id": "G4.snapshot",
           "check": "价格快照带抓取时间",
           "verdict": "pass",
-          "detail": "价格快照 fetched_at=2026-12-25T14:14:24.885Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
+          "detail": "价格快照 fetched_at=2026-12-25T17:45:43.762Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
           "evidence": [
             {
               "file": "data/prices/cny-latest.json",
-              "quote": "fetched_at=2026-12-25T14:14:24.885Z"
+              "quote": "fetched_at=2026-12-25T17:45:43.762Z"
             }
           ],
           "measured": {
-            "fetched_at": "2026-12-25T14:14:24.885Z"
+            "fetched_at": "2026-12-25T17:45:43.762Z"
           },
           "required": true
         },
@@ -12709,7 +12709,7 @@
           "id": "G4.bom",
           "check": "总成本（BOM + 板面积）≤ 上限",
           "verdict": "pass",
-          "detail": "BOM 共 40 个 lcsc / 131 个器件，按快照 2026-12-25T14:14:24.885Z 阶梯计价合计 157.8102 CNY + 板面积成本 96.003679 cm² × 0.04 CNY/cm² = 3.8401 CNY，总成本 161.6503 CNY ≤ 上限 500",
+          "detail": "BOM 共 40 个 lcsc / 131 个器件，按快照 2026-12-25T17:45:43.762Z 阶梯计价合计 157.8102 CNY + 板面积成本 96.003679 cm² × 0.04 CNY/cm² = 3.8401 CNY，总成本 161.6503 CNY ≤ 上限 500",
           "evidence": [
             {
               "file": "data/fab/pcb-price.json"
@@ -12731,7 +12731,7 @@
             "bom_total_max": 500,
             "unpriced": 0,
             "currency": "CNY",
-            "fetched_at": "2026-12-25T14:14:24.885Z",
+            "fetched_at": "2026-12-25T17:45:43.762Z",
             "area_source": "https://www.jlc.com/"
           },
           "required": true
@@ -12779,7 +12779,7 @@
           ],
           "measured": {
             "spec_version": "v3",
-            "ran_at": "2026-12-25T17:33:09.524Z",
+            "ran_at": "2026-12-26T12:20:47.798Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_daq_mix_6l/board/route/gerber/gerber.zip",
@@ -12831,7 +12831,7 @@
           "id": "G5.ipc.1V2_CORE",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "1V2_CORE 电流 0.1A（power_tree.rails.1V2_CORE.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.494mil，实际最小 5mil",
+          "detail": "1V2_CORE 电流 0.1A（power_tree.rails.1V2_CORE.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 1.285mil，实际最小 5mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -12850,11 +12850,11 @@
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
             "min_width_mil": 5,
-            "required_mil": 0.494,
-            "external": true,
-            "layer": 1,
-            "k": 0.048,
-            "segments": 45,
+            "required_mil": 1.285,
+            "external": false,
+            "layer": 18,
+            "k": 0.024,
+            "segments": 43,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12895,7 +12895,7 @@
             "external": false,
             "layer": 18,
             "k": 0.024,
-            "segments": 57,
+            "segments": 58,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12936,7 +12936,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 32,
+            "segments": 27,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12977,7 +12977,7 @@
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 142,
+            "segments": 118,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -13049,7 +13049,7 @@
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 80,
+            "segments": 72,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -13108,7 +13108,7 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 456497 对，最紧：层 1 上 LED3_K/LED2_K 间距 0.1905mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=5.25V 档 0–15V）；板压范围 0–5.25V",
+          "detail": "共 380362 对，最紧：层 1 上 OSC_IN/SPI2_SCK 间距 0.1905mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=5.25V 档 0–15V）；板压范围 0–5.25V",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -13131,42 +13131,42 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 456497,
+            "pairs": 380362,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 403873,
+                "pairs": 298020,
                 "min_spacing_mm": 0.1905,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 19723,
+                "pairs": 6867,
                 "min_spacing_mm": 0.1905,
                 "required_mm": 0.1
               },
               {
                 "layer": 16,
                 "column": "B1",
-                "pairs": 19555,
-                "min_spacing_mm": 0.1638,
+                "pairs": 21676,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               },
               {
                 "layer": 18,
                 "column": "B1",
-                "pairs": 13346,
-                "min_spacing_mm": 0.1905,
+                "pairs": 53799,
+                "min_spacing_mm": 0.1714,
                 "required_mm": 0.05
               }
             ],
             "worst": {
               "layer": 1,
-              "a": "LED3_K",
-              "b": "LED2_K",
+              "a": "OSC_IN",
+              "b": "SPI2_SCK",
               "spacing_mm": 0.1905,
               "required_mm": 0.1,
               "diff_v": 5.25,

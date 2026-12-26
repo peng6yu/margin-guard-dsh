@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-25T17:00:21.533Z",
+  "computed_at": "2026-12-26T12:10:24.473Z",
   "ok": false,
   "verdict": "regressed",
   "before": {
@@ -432,7 +432,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session b524a622-caa8-4bc8-abc5-40745ad81d1b，headless）"
+        "detail": "工程已用真编辑器打开（session 157c0dac-f079-4af8-aeeb-8caf8c758ef9，headless）"
       },
       "A4": {
         "before": "pass",
@@ -1736,7 +1736,7 @@
         "target": "VBUS_RAW",
         "before": "undetermined",
         "after": "pass",
-        "detail": "VBUS_RAW 电流 1.8A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 26.603mil，实际最小 22mil；颈部 8 段（最短 22mil，最长 35mil，按 rules.neckdown 接受）",
+        "detail": "VBUS_RAW 电流 1.8A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 26.603mil，实际最小 22mil；颈部 7 段（最短 22mil，最长 43.65mil，按 rules.neckdown 接受）",
         "evidence": [
           {
             "file": "board/route/routes.json"

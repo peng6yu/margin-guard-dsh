@@ -35,7 +35,7 @@ npm start
 ```
 
 - `fetch-dsh.sh` 会校验 `DSH_SOURCE` 的版本必须等于 `0.2.2-rc.5`；版本不符请换同版本安装或让脚本从 npm 安装（`scripts/fetch-dsh.sh:14`）。**npm 回退路径尚未实测成功**：2026-12-21 测试中下载到 1.5G/2019 个包后 `npm error code ECONNRESET` 并回滚（约 15 分钟）；优先用 `DSH_SOURCE`。
-- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线（2026-12-26 复跑 `npm test`，15.1s）：**771 项 / 765 pass / 6 skip / 0 fail**（S0–S3 369、S4 104（99 pass/5 skip）、S5 97（96 pass/1 skip）、S6 197、外部导入产物复算 4）。
+- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线（2026-12-26 复跑 `npm test`）：**781 项 / 775 pass / 6 skip / 0 fail**（S0–S3 369、S4 104（99 pass/5 skip）、S5 107（106 pass/1 skip）、S6 197、外部导入产物复算 4）。
 - fresh clone 复核（2026-12-21，提交 8822f57）：从 GitHub 克隆后 `npm test` 621/615/0/6 exit 0、`node scripts/gates.mjs tests/cases/c2_sequence --json --no-write` ok=true 六道全 pass、`node scripts/check-capability-parity.mjs` 33/33 无缺口、`node scripts/search.mjs tests/cases/c2_sequence/board/spec/v1.json --json --workspace tests/cases/c2_sequence` status=solved survivors=4、`TMPDIR=/tmp node eval/run.mjs` clean 3 板 G2 pass / 召回 100%/100%/100% / 修复 20/20 回归 0 / 探针 4/4 / 真实板 6 注入全检出；完整命令与输出见 `docs/evidence/fresh-clone-verification.md`。
 - 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会失败——`plugin/stage-s0s2/lib/domain/guidance.js:9-23` 的 `findRoot` 从 cwd 向上 5 层找 `board/`，仓库内临时目录会找到仓库根的 `board/`，把普通临时工作区误判为 MarginGuard 工作区；`TMPDIR=/tmp npm test` 全绿。
 - `bootstrap.sh` 初始化 `DSH_HOME`（默认仓库内 `.dsh-home/`，可用 `MARGINGUARD_DSH_HOME` 覆盖），并重放全部改造步骤；反代部署时把外部 Host 写入 `MARGINGUARD_TRUSTED_HOSTS`（`scripts/start.sh:13-14`）。
@@ -48,7 +48,7 @@ npm start
 | `npm run bootstrap` | 初始化并改造 profile（链插件、写 bundle 行、裁剪预设、替换品牌资源） |
 | `npm run check` | 不启动服务检查组合（被去掉的能力不可见、品牌行在、预设无残留） |
 | `npm start` | 启动 Web UI，固定 3099 端口；端口占用或未 bootstrap 直接拒绝 |
-| `npm test` | 全部插件单测（node:test；2026-12-26 实测 **771 tests / 765 pass / 6 skip / 0 fail**，15.1s：S0–S3 369、S4 104（99 pass/5 skip）、S5 97（96 pass/1 skip，含 S5 DRC 实跑 1）、S6 197（gates/g1/g2a/g2b/g2c/g3/g4/g5/g6/search/selfprove 等）、外部导入产物复算 4） |
+| `npm test` | 全部插件单测（node:test；2026-12-26 实测 **781 tests / 775 pass / 6 skip / 0 fail**：S0–S3 369、S4 104（99 pass/5 skip）、S5 107（106 pass/1 skip，含 S5 DRC 实跑 1）、S6 197（gates/g1/g2a/g2b/g2c/g3/g4/g5/g6/search/selfprove 等）、外部导入产物复算 4） |
 | `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
@@ -127,6 +127,34 @@ npm start
 
 Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（用 GLM/MiniMax 补足 4 家）。402 时期的通道自测记录保留在 `bench/results/20261221-selftest-blocked/`（不计入验收）。横评命令：`node bench/run.mjs --case <夹具/案例目录> --all --run-id <id>`（记录 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256 到 `bench/results/<run-id>/`）。
 
+## 布线质量（S5，2026-12-26 升级）
+
+**背景**：2026-12-26 用户反馈「布线的问题依旧很大」（原布线器斜线满板、过孔成片、无层方向分工）。S5 布线器升级为质量代价（`0cf08ad`）：
+- **A* 代价**：层方向偏好（偶索引层横走、奇索引层竖走，距端点 25 mil 逃逸区豁免）、斜步惩罚 1.35、层权重（外层 1.25/1.1，内层 0.95）、过孔代价；
+- **路径简化**：正交模式只压 H/V L 形，不再把台阶合并成 45° 斜线；
+- **收尾**：修复轮多轮续跑（有进展继续）、多网序重试（`length` → `length+promote` → `length+relaxed`，逐轮取布通最多）、事务回滚（撤网失败回滚快照，不丢待布边）、墙网回退 rip-up；
+- **量化**：`scripts/route-quality.mjs`（段/边、斜段%、<5 mil 短段%、信号过孔/边、总长/MST 比、穿器件体%、层轴向一致率、IPC-2221 线宽）、`scripts/route-preview.mjs`（SVG 预览）、`scripts/route-geo.mjs`（导出工程几何）。
+
+**六块板重跑**（同一份已锁 spec，MG 自跑 S4–S9；S5 全部 100% 布通、DRC 0；S6 6/6；Gerber 三件重导出；before=升级前交付态，after=当前交付态）：
+
+| 板 | 布线边 | 斜段占比 前→后 | 段/边 前→后 | 信号过孔/边 前→后 | 总长 mil 前→后 | 耗时 前→后 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T2 `MCU-HMI-6L` | 151/151 | 49.6% → 16.8% | 11.48 → 12.11 | 1.36 → 1.38 | 146729 → 168064 | 206s → 1996s |
+| T2 `DAQ-MIX-6L` | 163/163 | 49.7% → 11.2% | 9.15 → 8.95 | 0.96 → 1.03 | 126349 → 146510 | 159s → 365s |
+| T2 `PWR-DIST-6L` | 187/187 | 49.1% → 3.2% | 14.50 → 12.36 | 1.79 → 1.70 | 220474 → 244436 | 624s → 1077s |
+| T1 `PWR-MGMT-4L` | 78/78 | 48.1% → 0% | 4.64 → 3.76 | 0.49 → 0.54 | 16245 → 17852 | 176s → 33s |
+| T1 `DAQ-MIX-4L` | 111/111 | 47.8% → 0% | 5.39 → 4.79 | 0.74 → 0.68 | 30061 → 34966 | 262s → 52s |
+| T1 `IND-24V-4L` | 108/108 | 48.5% → 0% | 5.38 → 4.49 | 0.70 → 0.60 | 28808 → 32354 | 466s → 248s |
+
+**怎么读**：斜段占比从 ~48–50% 降到 0–17%（T1 三块全正交；T2 三块剩 3–17% 来自兜底轮），走线按层方向正交化、层分工清楚；代价是总长增加 10–33%（正交走线 + 层方向偏好绕行）、T2 布线耗时增加（多网序重试 + 修复轮），个别信号过孔略增（板 1 205→208、板 2 157→168）；板 1 `MCU-HMI-6L` 第 1 轮 `length` 150/151，第 2 轮 `length+promote` 才 151/151（S7 仍 `regressed`，原因同 run36：CR-006 加 12 颗去耦电容使 BOM +1.0788 CNY，与布线无关）。**不夸大为可制造水准**：仍是自动布线 + G5/DRC 把关，不是设计签核。
+
+**前后预览**（`scripts/route-preview.mjs` 渲染，before=升级前 routes，after=当前交付 routes）：
+- T2 板 1：`docs/evidence/2026-12-26-route-quality-b1-before.png` / `docs/evidence/2026-12-26-route-quality-b1-after.png`
+- T2 板 2：`docs/evidence/2026-12-26-route-quality-b2-before.png` / `docs/evidence/2026-12-26-route-quality-b2-after.png`
+- T2 板 3：`docs/evidence/2026-12-26-route-quality-b3-before.png` / `docs/evidence/2026-12-26-route-quality-b3-after.png`
+- T1 三块：`docs/evidence/2026-12-26-route-quality-t1p-before.png` / `-t1p-after.png`、`-t1d-before.png` / `-t1d-after.png`、`-t1i-before.png` / `-t1i-after.png`
+
+详细记录（基线/机制/限制）：`docs/evidence/2026-12-26-route-quality-upgrade.md`。
 ## 目标验收表（摘要）
 
 完整表（逐条承诺、出处、证据行号、备注）见 [`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)。状态三档：已达成 / 部分 / 未达成；**无证据不写已达成**。
@@ -176,7 +204,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 ## 能力限制（明确不做）
 
 - **立项 §三 不支持**：SI/PI 电磁分析、环路稳定性、EMI、热仿真、SPICE 仿真。
-- **目标-v2 §五 边界**：不保证自动布局布线到可制造水准（只做 G5 检查与 S5 布线，不做自动布线保证）；不生成功能块库之外的任意拓扑（库外拒绝）；不做 SPICE/时序仿真/环路稳定性；不做 SI/PI 电磁、EMI、热仿真；不自动爬取全部器件手册（手工入库+出处，覆盖不到报无法判定）；不预测成本涨跌（只报抓取当日价）。
+- **目标-v2 §五 边界**：不保证自动布局布线到可制造水准（只做 G5 检查与 S5 布线，不做自动布线保证）。2026-12-26 起 S5 布线器带质量代价（层方向偏好、斜步惩罚、层权重、正交化简化、多网序重试），**能布通且更整洁**；「可制造水准」仍由 G5 规则闸与 DRC 把关，不是设计签核；不生成功能块库之外的任意拓扑（库外拒绝）；不做 SPICE/时序仿真/环路稳定性；不做 SI/PI 电磁、EMI、热仿真；不自动爬取全部器件手册（手工入库+出处，覆盖不到报无法判定）；不预测成本涨跌（只报抓取当日价）。
 - **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）；爬电距离/电气隔离/保护器件/结温/电池曲线等不在当前自动化范围，相关检查报「无法判定」或不在清单。
 - **外部导入是 review-mode**：`scripts/import.mjs` 把公开 .eprj3 抽成未锁定草稿工作区；多原理图工程只取首张、页归属缺失、器件库外器件报 undetermined；4 块公开板上 G1 因真实悬空脚 fail、G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined，不代表这些板子设计错误（库覆盖有限）。限制与库缺口见 `docs/设计/外部导入.md`、`tests/imported/library-gaps.md`。
 - **C3『不支持此功能块』拒绝已代码级**：S0 功能域白名单（`plugin/stage-s0s2/lib/domain/function-domain.js`）+ 拒绝码 `UNSUPPORTED_FUNCTION_DOMAIN`，在 patchDraft（写 goal）与 advanceStage（S0→S1）两处拒绝；agent 级对话实测仍被网关 402 阻塞（未验证）。A（参数不足 `INTENT_INCOMPLETE`）/B（24V 直驱 `LOCK_BLOCKED`）同样是代码级。

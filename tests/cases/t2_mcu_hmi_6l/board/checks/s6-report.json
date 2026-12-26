@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v6",
   "spec_hash": "sha256:be63a3005270e166",
-  "computed_at": "2026-12-25T17:00:17.679Z",
+  "computed_at": "2026-12-26T12:10:19.826Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v6.json",
@@ -10922,15 +10922,15 @@
           "id": "G4.snapshot",
           "check": "价格快照带抓取时间",
           "verdict": "pass",
-          "detail": "价格快照 fetched_at=2026-12-25T14:14:24.885Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
+          "detail": "价格快照 fetched_at=2026-12-25T17:45:43.762Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
           "evidence": [
             {
               "file": "data/prices/cny-latest.json",
-              "quote": "fetched_at=2026-12-25T14:14:24.885Z"
+              "quote": "fetched_at=2026-12-25T17:45:43.762Z"
             }
           ],
           "measured": {
-            "fetched_at": "2026-12-25T14:14:24.885Z"
+            "fetched_at": "2026-12-25T17:45:43.762Z"
           },
           "required": true
         },
@@ -10938,7 +10938,7 @@
           "id": "G4.bom",
           "check": "总成本（BOM + 板面积）≤ 上限",
           "verdict": "pass",
-          "detail": "BOM 共 41 个 lcsc / 135 个器件，按快照 2026-12-25T14:14:24.885Z 阶梯计价合计 96.4357 CNY + 板面积成本 96.003679 cm² × 0.04 CNY/cm² = 3.8401 CNY，总成本 100.2758 CNY ≤ 上限 500",
+          "detail": "BOM 共 41 个 lcsc / 135 个器件，按快照 2026-12-25T17:45:43.762Z 阶梯计价合计 96.4357 CNY + 板面积成本 96.003679 cm² × 0.04 CNY/cm² = 3.8401 CNY，总成本 100.2758 CNY ≤ 上限 500",
           "evidence": [
             {
               "file": "data/fab/pcb-price.json"
@@ -10960,7 +10960,7 @@
             "bom_total_max": 500,
             "unpriced": 0,
             "currency": "CNY",
-            "fetched_at": "2026-12-25T14:14:24.885Z",
+            "fetched_at": "2026-12-25T17:45:43.762Z",
             "area_source": "https://www.jlc.com/"
           },
           "required": true
@@ -11008,7 +11008,7 @@
           ],
           "measured": {
             "spec_version": "v6",
-            "ran_at": "2026-12-25T17:00:13.081Z",
+            "ran_at": "2026-12-26T12:10:13.586Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_mcu_hmi_6l/board/route/gerber/gerber.zip",
@@ -11060,7 +11060,7 @@
           "id": "G5.ipc.VBUS_RAW",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "VBUS_RAW 电流 1.8A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 26.603mil，实际最小 22mil；颈部 8 段（最短 22mil，最长 35mil，按 rules.neckdown 接受）",
+          "detail": "VBUS_RAW 电流 1.8A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 26.603mil，实际最小 22mil；颈部 7 段（最短 22mil，最长 43.65mil，按 rules.neckdown 接受）",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -11083,12 +11083,12 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 24,
+            "segments": 21,
             "failed_segments": 0,
-            "neck_segments": 8,
+            "neck_segments": 7,
             "neck_min_width_mil": 22,
-            "neck_max_len_mil": 35,
-            "neck_total_len_mil": 137.222,
+            "neck_max_len_mil": 43.65,
+            "neck_total_len_mil": 151.583,
             "neckdown_rule": {
               "minRatio": 0.5,
               "maxLenMil": 60,
@@ -11124,12 +11124,12 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 123,
+            "segments": 103,
             "failed_segments": 0,
             "neck_segments": 10,
             "neck_min_width_mil": 19.5,
             "neck_max_len_mil": 26.4,
-            "neck_total_len_mil": 154.602,
+            "neck_total_len_mil": 165.516,
             "neckdown_rule": {
               "minRatio": 0.5,
               "maxLenMil": 60,
@@ -11194,9 +11194,9 @@
             "min_width_mil": 15,
             "required_mil": 4.546,
             "external": false,
-            "layer": 18,
+            "layer": 16,
             "k": 0.024,
-            "segments": 26,
+            "segments": 22,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -11214,7 +11214,7 @@
           "id": "G5.ipc.3V3_ADC_RAW",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "3V3_ADC_RAW 电流 0.2A（power_tree.rails.3V3_ADC.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 1.285mil，实际最小 15mil",
+          "detail": "3V3_ADC_RAW 电流 0.2A（power_tree.rails.3V3_ADC.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 3.342mil，实际最小 15mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -11233,11 +11233,11 @@
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
             "min_width_mil": 15,
-            "required_mil": 1.285,
-            "external": true,
-            "layer": 1,
-            "k": 0.048,
-            "segments": 26,
+            "required_mil": 3.342,
+            "external": false,
+            "layer": 16,
+            "k": 0.024,
+            "segments": 29,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -11278,7 +11278,7 @@
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 79,
+            "segments": 62,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -11296,7 +11296,7 @@
           "id": "G5.ipc.1V8_DIG",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "1V8_DIG 电流 0.2A（power_tree.rails.1V8_DIG.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 1.285mil，实际最小 5mil",
+          "detail": "1V8_DIG 电流 0.2A（power_tree.rails.1V8_DIG.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 3.342mil，实际最小 5mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -11315,11 +11315,11 @@
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
             "min_width_mil": 5,
-            "required_mil": 1.285,
-            "external": true,
-            "layer": 1,
-            "k": 0.048,
-            "segments": 54,
+            "required_mil": 3.342,
+            "external": false,
+            "layer": 18,
+            "k": 0.024,
+            "segments": 51,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -11360,7 +11360,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 18,
+            "segments": 10,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -11419,7 +11419,7 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 584157 对，最紧：层 1 上 PWR_LED/VBUS_RAW 间距 0.1651mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=5.25V 档 0–15V）；板压范围 0–5.25V",
+          "detail": "共 524544 对，最紧：层 1 上 5V_IN/BUCK_SW 间距 0.1651mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=5.25V 档 0–15V）；板压范围 0–5.25V",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -11442,42 +11442,42 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 584157,
+            "pairs": 524544,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 500496,
+                "pairs": 366856,
                 "min_spacing_mm": 0.1651,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 41624,
-                "min_spacing_mm": 0.1651,
+                "pairs": 18929,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.1
               },
               {
                 "layer": 16,
                 "column": "B1",
-                "pairs": 21936,
+                "pairs": 79732,
                 "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               },
               {
                 "layer": 18,
                 "column": "B1",
-                "pairs": 20101,
-                "min_spacing_mm": 0.1841,
+                "pairs": 59027,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               }
             ],
             "worst": {
               "layer": 1,
-              "a": "PWR_LED",
-              "b": "VBUS_RAW",
+              "a": "5V_IN",
+              "b": "BUCK_SW",
               "spacing_mm": 0.1651,
               "required_mm": 0.1,
               "diff_v": 5.25,

@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v2",
   "spec_hash": "sha256:4a64d3e5e6ca8f4b",
-  "computed_at": "2026-12-26T03:57:43.702Z",
+  "computed_at": "2026-12-26T11:27:42.067Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v2.json",
@@ -12351,7 +12351,7 @@
           ],
           "measured": {
             "spec_version": "v2",
-            "ran_at": "2026-12-26T03:57:38.249Z",
+            "ran_at": "2026-12-26T11:27:36.437Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/route/gerber/gerber.zip",
@@ -12457,7 +12457,7 @@
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 123,
+            "segments": 93,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12498,7 +12498,7 @@
             "external": false,
             "layer": 18,
             "k": 0.024,
-            "segments": 373,
+            "segments": 298,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12537,9 +12537,9 @@
             "min_width_mil": 15,
             "required_mil": 0.494,
             "external": false,
-            "layer": 18,
+            "layer": 16,
             "k": 0.024,
-            "segments": 60,
+            "segments": 54,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12557,7 +12557,7 @@
           "id": "G5.ipc.1V8_SYS",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "1V8_SYS 电流 0.15A（power_tree.net_currents.1V8_SYS），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.864mil，实际最小 5mil",
+          "detail": "1V8_SYS 电流 0.15A（power_tree.net_currents.1V8_SYS），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 5mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -12576,11 +12576,11 @@
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
             "min_width_mil": 5,
-            "required_mil": 0.864,
-            "external": true,
-            "layer": 1,
-            "k": 0.048,
-            "segments": 98,
+            "required_mil": 2.247,
+            "external": false,
+            "layer": 18,
+            "k": 0.024,
+            "segments": 87,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12621,7 +12621,7 @@
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 42,
+            "segments": 48,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12662,7 +12662,7 @@
             "external": false,
             "layer": 18,
             "k": 0.024,
-            "segments": 58,
+            "segments": 49,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12680,7 +12680,7 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 1097628 对，最紧：层 1 上 RS485_DE/3V3_SYS 间距 0.1714mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=26.4V 档 16–30V）；板压范围 0–26.4V",
+          "detail": "共 772574 对，最紧：层 2 上 ADC_24V/3V3_SYS 间距 0.1714mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=26.4V 档 16–30V）；板压范围 0–26.4V",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -12703,41 +12703,41 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 1097628,
+            "pairs": 772574,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 766395,
-                "min_spacing_mm": 0.1714,
+                "pairs": 508335,
+                "min_spacing_mm": 0.1829,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 106269,
-                "min_spacing_mm": 0.1905,
+                "pairs": 59030,
+                "min_spacing_mm": 0.1714,
                 "required_mm": 0.1
               },
               {
                 "layer": 16,
                 "column": "B1",
-                "pairs": 122574,
+                "pairs": 102041,
                 "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               },
               {
                 "layer": 18,
                 "column": "B1",
-                "pairs": 102390,
-                "min_spacing_mm": 0.1638,
+                "pairs": 103168,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               }
             ],
             "worst": {
-              "layer": 1,
-              "a": "RS485_DE",
+              "layer": 2,
+              "a": "ADC_24V",
               "b": "3V3_SYS",
               "spacing_mm": 0.1714,
               "required_mm": 0.1,

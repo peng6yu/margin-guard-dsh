@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-22T04:47:48.386Z",
+  "built_at": "2026-12-26T12:22:35.845Z",
   "spec_version": "v6",
   "spec_hash": "sha256:f5500bf0fe34a9b1",
   "project": "board/project/Board/Board.eprj3",
@@ -27,8 +27,13 @@
     "method": "constrained",
     "hpwl_mil": 9814.297,
     "crossings": 0,
-    "constraint_violations": 1,
+    "constraint_violations": 2,
     "constraint_violation_items": [
+      {
+        "desig": "J1",
+        "rule": "connector-mouth",
+        "detail": "连接器开口方向 (0, -1) 未朝向最近板边（外法线 (-1, 0)）"
+      },
       {
         "desig": "U5",
         "rule": "power-order",
@@ -38,7 +43,7 @@
     "baseline": {
       "hpwl_mil": 24651.137,
       "crossings": 0,
-      "constraint_violations": 22
+      "constraint_violations": 23
     },
     "improvements": {
       "hpwl_delta_mil": 14836.84,
@@ -205,6 +210,12 @@
       }
     ],
     "failures": []
+  },
+  "netlist": {
+    "file": "board/project/netlist_JLCEDA.json",
+    "bytes": 66394,
+    "sha256": "68294e4b46f10803137be5092b14c4f0d0ae503c2c7d19c9fda12e373e82b98d",
+    "netlistType": "JLCEDA"
   },
   "pcb_primitive_display_fixed": 3
 }

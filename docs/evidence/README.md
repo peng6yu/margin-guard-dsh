@@ -52,7 +52,7 @@
 | `bench/results/20261221-selftest-blocked/` | 多厂商通道自测（非正式横评，提示只回 OK）：DeepSeek/Kimi/GLM/Claude/GPT/MiniMax 6 模型真实请求均被 opendesign 网关 `402 insufficient_balance` 拒绝，blocked、0 通过、网表一致率 n/a | 通道打通；正式横评待充值后重跑 |
 | `tests/imported/` | 4 块公开开源板外部导入（ethbridge GPL-3.0、gps-tracker Apache-2.0+CERN-OHL-S-2.0+CC-BY-4.0、openemg MIT、ra6e2 Apache-2.0；各带 SOURCE.md 来源/commit/许可证/sha256、source/、extract/、workspace/）：网表一致率 4/4=100%（139/35/35/215 器件，476/144/173/800 脚，差异 0），Protel2 跨格式/BOM/重导出 sha256 一致；G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined；G1 因真实悬空脚 fail、G3–G6 undetermined | 已落盘（2026-12-21；review-mode 草稿、非锁定；限制见 `docs/设计/外部导入.md`、`library-gaps.md`） |
 | `plugin/stage-s6/test/`（g1/g2a/g2b/g2c/g3–g6/gates/search/selfprove） | S6 六道闸门 + 规则 A/B/C + 解空间搜索 + S7 自证单测（167 用例：gates 11、g1 22、g2a 11、g2b 12、g2c 24、g3 12、g4 16、g5 15、g6 18、search 5、selfprove 21） | 已落盘（2026-12-21） |
-| 测试输出 | `npm test`（2026-12-26 实测 771 项：765 pass / 6 skip / 0 fail（15.1s；S0–S3 369、S4 104（99 pass/5 skip）、S5 97（96 pass/1 skip）、S6 197、外部导入产物复算 4）；历史记录见 `s5-drc-x-display-run.md`、`fresh-clone-verification.md`（621 项旧口径） | 已实测（771 项；S4 bridge 检查 5 项与 S5 DRC 实跑 1 项在无 X 显示时诚实 skip） |
+| 测试输出 | `npm test`（2026-12-26 实测 781 项：775 pass / 6 skip / 0 fail（S0–S3 369、S4 104（99 pass/5 skip）、S5 107（106 pass/1 skip）、S6 197、外部导入产物复算 4）；历史记录见 `s5-drc-x-display-run.md`、`fresh-clone-verification.md`（621 项旧口径） | 已实测（781 项；S4 bridge 检查 5 项与 S5 DRC 实跑 1 项在无 X 显示时诚实 skip） |
 | `s5-drc-x-display-run.md` | X 显示口径实测记录：Xvfb :97 + lceda-pro 下 `plugin/stage-s5/test/drc.test.js` 1 项实跑通过（干净板 DRC 通过、注入跨网线报违规、重新打开独立复验同批违规），`npm test` 621/616/0/5 exit 0；无 X 显示 621/615/0/6 | 已落盘（2026-12-21 18:54–18:55，HEAD `3b7c176`） |
 | `data/datasheets/curves/` | 4 颗电容 DC-Bias 曲线的原始抓取快照（公开仓库内可复核）：`C15850_samsung_CL21A106KAYNNN_datasheetData.json`（+ `detail.html` 产品页）、`C106858_yageo_plot_CC0603KRX7R8BB105.json`、`C14663_yageo_plot_CC0603KRX7R9BB104.json`、`C100042_yageo_plot_CC0603KRX7R9BB103.json`；`data/parts/<lcsc>.json` 的 `source.snapshot` 指到这些文件 | 已落盘（2026-12-21；快照与 `.scratch/curves/evidence/` 抓取逐字节相同，仅改文件名加 lcsc 前缀） |
 | `fresh-clone-verification.md` | 从 GitHub fresh clone（`8822f57`）实跑：`npm test` 621/615/0/6 exit 0；`gates.mjs tests/cases/c2_sequence` ok=true 六道全 pass；能力对账 33/33；`search.mjs` status=solved survivors=4；`eval/run.mjs` clean 3 板 G2 pass、召回 100%/100%/100%、修复 20/20 回归 0、探针 4/4、真实板 6 注入全检出 | 已落盘（2026-12-21 19:24，HEAD `8822f57`） |
@@ -81,3 +81,11 @@
 - T2 三块中大型板全流程交付（MG 自跑，K14）：`tests/cases/t2_mcu_hmi_6l/`（MCU-HMI-6L v6）、`tests/cases/t2_daq_mix_6l/`（DAQ-MIX-6L v3）、`tests/cases/t2_pwr_dist_6l/`（PWR-DIST-6L v2）；证据文档 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`、`docs/evidence/2026-12-26-t2-daq-mix-6l.md`、`docs/evidence/2026-12-26-t2-pwr-dist-6l.md`；计分卡 `docs/验收/t2-scorecard.md`（3/3）；`scripts/check-t2.mjs` 799 项 PASS。
 - L7/N11 多厂商横评：`bench/results/20261226-l7-bench163a/`（DeepSeek/GLM/Claude/MiniMax 4 家实测通过，网表归一化一致率 100%）。
 - 公开仓库推送（2026-12-26）：逐 commit 推送 22 个 commit 并快进默认分支 `main`；`git ls-remote --heads origin` 显示 `refs/heads/main` 与 `refs/heads/master` 均与本地 HEAD 一致（此后每次提交同样推送并复核）；工作区 `git status` 干净。
+
+## 七、2026-12-26 布线质量升级（S5）
+
+- 记录：`docs/evidence/2026-12-26-route-quality-upgrade.md`（基线指标、机制、六块板 before/after、限制）。
+- 工具：`plugin/stage-s5/lib/router.js`（`0cf08ad` 质量代价 + 事务回滚 + 多网序重试）、`scripts/route-quality.mjs`、`scripts/route-preview.mjs`、`scripts/route-geo.mjs`；单测 `plugin/stage-s5/test/p12–p14`。
+- 六块板（T2×3 + T1×3）由 MG 用同一份已锁 spec 重跑 S4–S9：S5 100% 布通、DRC 0，S6 6/6，Gerber 三件重导出；斜段占比 48–50% → 0–17%。
+- 前后预览：`docs/evidence/2026-12-26-route-quality-{b1,b2,b3,t1p,t1d,t1i}-{before,after}.png`（before=升级前 routes，after=当前交付 routes；`scripts/route-preview.mjs` + inkscape 渲染）。
+- 测试基线：`npm test` 781 tests / 775 pass / 6 skip / 0 fail；`node scripts/check-t1.mjs` 125 项 PASS；`node scripts/check-t2.mjs` 799 项 PASS。

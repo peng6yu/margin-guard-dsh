@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v3",
   "spec_hash": "sha256:8cb96ee762fb462a",
-  "computed_at": "2026-12-23T07:38:32.350Z",
+  "computed_at": "2026-12-26T12:31:37.924Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v3.json",
@@ -3839,15 +3839,15 @@
           "id": "G4.snapshot",
           "check": "价格快照带抓取时间",
           "verdict": "pass",
-          "detail": "价格快照 fetched_at=2026-12-23T04:49:12.226Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
+          "detail": "价格快照 fetched_at=2026-12-25T17:45:43.762Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
           "evidence": [
             {
               "file": "data/prices/cny-latest.json",
-              "quote": "fetched_at=2026-12-23T04:49:12.226Z"
+              "quote": "fetched_at=2026-12-25T17:45:43.762Z"
             }
           ],
           "measured": {
-            "fetched_at": "2026-12-23T04:49:12.226Z"
+            "fetched_at": "2026-12-25T17:45:43.762Z"
           },
           "required": true
         },
@@ -3855,7 +3855,7 @@
           "id": "G4.bom",
           "check": "总成本（BOM + 板面积）≤ 上限",
           "verdict": "pass",
-          "detail": "BOM 共 26 个 lcsc / 52 个器件，按快照 2026-12-23T04:49:12.226Z 阶梯计价合计 50.2449 CNY + 板面积成本 31.50724 cm² × 0.04 CNY/cm² = 1.2603 CNY，总成本 51.5052 CNY ≤ 上限 100",
+          "detail": "BOM 共 26 个 lcsc / 52 个器件，按快照 2026-12-25T17:45:43.762Z 阶梯计价合计 50.2449 CNY + 板面积成本 31.50724 cm² × 0.04 CNY/cm² = 1.2603 CNY，总成本 51.5052 CNY ≤ 上限 100",
           "evidence": [
             {
               "file": "data/fab/pcb-price.json"
@@ -3877,7 +3877,7 @@
             "bom_total_max": 100,
             "unpriced": 0,
             "currency": "CNY",
-            "fetched_at": "2026-12-23T04:49:12.226Z",
+            "fetched_at": "2026-12-25T17:45:43.762Z",
             "area_source": "https://www.jlc.com/"
           },
           "required": true
@@ -3925,7 +3925,7 @@
           ],
           "measured": {
             "spec_version": "v3",
-            "ran_at": "2026-12-23T07:38:14.663Z",
+            "ran_at": "2026-12-26T12:31:32.847Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/gerber.zip",
@@ -3998,10 +3998,15 @@
             "min_width_mil": 15,
             "required_mil": 5.846,
             "external": false,
-            "layer": 2,
+            "layer": 16,
             "k": 0.024,
-            "segments": 16,
-            "failed_segments": 0
+            "segments": 14,
+            "failed_segments": 0,
+            "neck_segments": 0,
+            "neck_min_width_mil": null,
+            "neck_max_len_mil": null,
+            "neck_total_len_mil": null,
+            "neckdown_rule": null
           },
           "required": true
         },
@@ -4030,10 +4035,15 @@
             "min_width_mil": 15,
             "required_mil": 5.846,
             "external": false,
-            "layer": 2,
+            "layer": 16,
             "k": 0.024,
-            "segments": 26,
-            "failed_segments": 0
+            "segments": 31,
+            "failed_segments": 0,
+            "neck_segments": 0,
+            "neck_min_width_mil": null,
+            "neck_max_len_mil": null,
+            "neck_total_len_mil": null,
+            "neckdown_rule": null
           },
           "required": true
         },
@@ -4041,7 +4051,7 @@
           "id": "G5.ipc.5V",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "5V 电流 0.6A（power_tree.net_currents.5V），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 15.207mil，实际最小 15.5mil",
+          "detail": "5V 电流 0.6A（power_tree.net_currents.5V），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 5.846mil，实际最小 15mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4059,13 +4069,18 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
-            "min_width_mil": 15.5,
-            "required_mil": 15.207,
-            "external": false,
-            "layer": 16,
-            "k": 0.024,
-            "segments": 25,
-            "failed_segments": 0
+            "min_width_mil": 15,
+            "required_mil": 5.846,
+            "external": true,
+            "layer": 1,
+            "k": 0.048,
+            "segments": 16,
+            "failed_segments": 0,
+            "neck_segments": 0,
+            "neck_min_width_mil": null,
+            "neck_max_len_mil": null,
+            "neck_total_len_mil": null,
+            "neckdown_rule": null
           },
           "required": true
         },
@@ -4096,8 +4111,13 @@
             "external": false,
             "layer": 15,
             "k": 0.024,
-            "segments": 83,
-            "failed_segments": 0
+            "segments": 62,
+            "failed_segments": 0,
+            "neck_segments": 0,
+            "neck_min_width_mil": null,
+            "neck_max_len_mil": null,
+            "neck_total_len_mil": null,
+            "neckdown_rule": null
           },
           "required": true
         },
@@ -4128,8 +4148,13 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 8,
-            "failed_segments": 0
+            "segments": 10,
+            "failed_segments": 0,
+            "neck_segments": 0,
+            "neck_min_width_mil": null,
+            "neck_max_len_mil": null,
+            "neck_total_len_mil": null,
+            "neckdown_rule": null
           },
           "required": true
         },
@@ -4137,7 +4162,7 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 84962 对，最紧：层 1 上 3V3_CAN_RX/3V3_CAN_TX 间距 0.2629mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=30V 档 16–30V）；板压范围 0–30V",
+          "detail": "共 60497 对，最紧：层 1 上 3V3_RS485_B/3V3 间距 0.1905mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=30V 档 16–30V）；板压范围 0–30V",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4158,43 +4183,43 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 84962,
+            "pairs": 60497,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 82323,
-                "min_spacing_mm": 0.2629,
+                "pairs": 58078,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 515,
-                "min_spacing_mm": 0.7152,
-                "required_mm": 0.1
+                "pairs": 0,
+                "min_spacing_mm": null,
+                "required_mm": null
               },
               {
                 "layer": 15,
                 "column": "B1",
-                "pairs": 803,
-                "min_spacing_mm": 0.381,
+                "pairs": 669,
+                "min_spacing_mm": 0.3175,
                 "required_mm": 0.05
               },
               {
                 "layer": 16,
                 "column": "B1",
-                "pairs": 1321,
-                "min_spacing_mm": 0.3823,
+                "pairs": 1750,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               }
             ],
             "worst": {
               "layer": 1,
-              "a": "3V3_CAN_RX",
-              "b": "3V3_CAN_TX",
-              "spacing_mm": 0.2629,
+              "a": "3V3_RS485_B",
+              "b": "3V3",
+              "spacing_mm": 0.1905,
               "required_mm": 0.1,
               "diff_v": 30,
               "tightened": false,
