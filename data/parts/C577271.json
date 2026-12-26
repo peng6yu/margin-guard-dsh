@@ -116,6 +116,18 @@
         "fetched_at": "2026-12-23T04:49:36.915Z",
         "note": "cap_ratio = 1 + ΔC%/100；曲线 11 点（0~100V），原始数据来自官方页面，按电压升序去重后写入。"
       }
+    },
+    "capacitance": {
+      "value": 0.0000022,
+      "unit": "F",
+      "condition": "1210 X7R 100V, 25°C",
+      "source": {
+        "file": "data/datasheets/C577271.pdf",
+        "page": 8,
+        "table": "Table 6 Sizes from 1210",
+        "quote": "2.2 µF",
+        "note": "料号 CC1210KKX7R0BB225：225 = 22×10^5 pF = 2.2 µF（Table 6 size 1210 100V）"
+      }
     }
   },
   "pins": {

@@ -1,0 +1,123 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-26T01:39:43.335Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:279797b62dee95d4"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "v1 锁定后首次 mg_build_project 返回 PLACEMENT_OVERLAP：D1-D2、D3-D4、D5-U7、D6-U7、U3-U7 的焊盘占位框重叠。需要把 7 个器件移入当前空闲的 row8 网格槽位（y=2200），消除重叠后重跑 S4。"
+  },
+  "scope": [
+    "pcb.placements"
+  ],
+  "changes": [
+    {
+      "desig": "D1",
+      "from": {
+        "x": 3505,
+        "y": 680,
+        "rotation": 0
+      },
+      "to": {
+        "x": 1140,
+        "y": 2200,
+        "rotation": 0
+      }
+    },
+    {
+      "desig": "D2",
+      "from": {
+        "x": 3720,
+        "y": 680,
+        "rotation": 0
+      },
+      "to": {
+        "x": 1570,
+        "y": 2200,
+        "rotation": 0
+      }
+    },
+    {
+      "desig": "D3",
+      "from": {
+        "x": 710,
+        "y": 870,
+        "rotation": 0
+      },
+      "to": {
+        "x": 2000,
+        "y": 2200,
+        "rotation": 0
+      }
+    },
+    {
+      "desig": "D4",
+      "from": {
+        "x": 925,
+        "y": 870,
+        "rotation": 0
+      },
+      "to": {
+        "x": 2430,
+        "y": 2200,
+        "rotation": 0
+      }
+    },
+    {
+      "desig": "D5",
+      "from": {
+        "x": 280,
+        "y": 870,
+        "rotation": 0
+      },
+      "to": {
+        "x": 2860,
+        "y": 2200,
+        "rotation": 0
+      }
+    },
+    {
+      "desig": "D6",
+      "from": {
+        "x": 495,
+        "y": 870,
+        "rotation": 0
+      },
+      "to": {
+        "x": 3290,
+        "y": 2200,
+        "rotation": 0
+      }
+    },
+    {
+      "desig": "U3",
+      "from": {
+        "x": 495,
+        "y": 680,
+        "rotation": 0
+      },
+      "to": {
+        "x": 3720,
+        "y": 2200,
+        "rotation": 0
+      }
+    }
+  ],
+  "invalidated": [
+    "only pcb.placements entries for D1,D2,D3,D4,D5,D6,U3; other 144 placements, nets, parts, power_tree, blocks, rules unchanged"
+  ],
+  "preserved": [
+    "v1 冻结 spec/hash sha256:279797b62dee95d4 不变；用户确认后仅放行 pcb.placements 修改；其余 144 个 placements、网表、器件事实、电源树、规则、验收判据保持不变"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-26T01:41:27.339Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

@@ -3,7 +3,7 @@
   "title": "三块中大型板（6 层、≥100 位号、细间距、≥150 布线边）",
   "updated": "2026-12-23",
   "source": "docs/设计/中大型板清单与规范基线.md",
-  "achieved": 2,
+  "achieved": 3,
   "total": 3,
   "produced_by": "MG session via mg_* tools only (K14) — precondition for all boards, not a criterion number; lead provides tools/specs/data only",
   "evidence_required": [
@@ -1103,13 +1103,844 @@
     {
       "id": "PWR-DIST-6L",
       "name": "中大型 24 V 多轨电源分配板",
-      "status": "pending",
+      "status": "done",
       "workspace": "t2_pwr_dist_6l",
       "board_mm": [
         100,
         70
       ],
-      "theme": "24V 输入保护 → ≥2 级 buck + ≥4 颗 LDO → ≥6 轨；≥1.0A 路径；LQFP-48 MCU 做时序/监控与 RS-485/CAN"
+      "theme": "24V 输入保护 → ≥2 级 buck + ≥4 颗 LDO → ≥6 轨；≥1.0A 路径；LQFP-48 MCU 做时序/监控与 RS-485/CAN",
+      "D7": {
+        "parts": [
+          {
+            "desig": "J1",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "3P 5.08mm 螺钉端子，24V 直流输入",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "F1",
+            "name": "0468002.NRHF",
+            "lcsc": "C187611",
+            "kind": "2A/63V 1206 一次性保险丝，24V 输入过流保护",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D1",
+            "name": "SMBJ33A",
+            "lcsc": "C173526",
+            "kind": "24V TVS 单向保护，VRWM≥30V、钳位<65V",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D2",
+            "name": "SS56",
+            "lcsc": "C65009",
+            "kind": "60V/5A 肖特基二极管，24V 反接保护串联",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C1",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C2",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C3",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C4",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C5",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C6",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C7",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C8",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，24V 输入储能去耦",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP1",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "24V_IN 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "L1",
+            "name": "SRN6045-100M",
+            "lcsc": "C476261",
+            "kind": "10µH/3.5A 功率电感 SRN6045，BUCK1_SW→5V_MAIN",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D3",
+            "name": "SS56",
+            "lcsc": "C65009",
+            "kind": "60V/5A 肖特基续流二极管，BUCK1_SW→GND",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C9",
+            "name": "CC1210KKX7R0BB225",
+            "lcsc": "C577271",
+            "kind": "2.2µF/100V 1210 X7R，BUCK1 自举电容",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "L2",
+            "name": "SRN6045-100M",
+            "lcsc": "C476261",
+            "kind": "10µH/3.5A 功率电感 SRN6045，BUCK2_SW→3V3_SYS",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D4",
+            "name": "SS56",
+            "lcsc": "C65009",
+            "kind": "60V/5A 肖特基续流二极管，BUCK2_SW→GND",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP2",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "5V_MAIN 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP3",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "3V3_SYS 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP4",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "2V5_REF 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP5",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "1V8_SYS 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP6",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "1V2_CORE 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "TP7",
+            "name": "5001",
+            "lcsc": "C238122",
+            "kind": "1V0_PLL 测试点",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U7",
+            "name": "STM32F103C8T6",
+            "lcsc": "C8734",
+            "kind": "STM32F103C8T6 LQFP-48 0.5mm，电源监控与总线控制",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "Y1",
+            "name": "X50328MSB2GI",
+            "lcsc": "C115962",
+            "kind": "8MHz 无源晶振 SMD5032-2P，20pF 负载",
+            "injection": {
+              "abs_max": "N/A",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C45",
+            "name": "CC0603JRNPO9BN200",
+            "lcsc": "C105621",
+            "kind": "20pF/50V C0G 0603，OSC_IN 负载电容",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "C46",
+            "name": "CC0603JRNPO9BN200",
+            "lcsc": "C105621",
+            "kind": "20pF/50V C0G 0603，OSC_OUT 负载电容",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J11",
+            "name": "2.54-1*4",
+            "lcsc": "C5116483",
+            "kind": "1×4 2.54mm 排针 SWD 调试口",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D5",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，PWR_GOOD 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D6",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，BUS_ACT 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D7",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，24V_OK 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D8",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，FAULT 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D9",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，5V_OK 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D10",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，3V3_OK 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D11",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，1V8_OK 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D12",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，2V5_OK 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "D13",
+            "name": "XL-2012SURC",
+            "lcsc": "C965812",
+            "kind": "0805 红色 LED，1V2_OK 指示",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U8",
+            "name": "AT24C02",
+            "lcsc": "C688857",
+            "kind": "I2C EEPROM 2Kbit SOP-8，保存配置与监测记录",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U9",
+            "name": "MAX3485EESA+T",
+            "lcsc": "C9943",
+            "kind": "3.3V 半双工 RS-485 收发器 SOIC-8，12Mbps",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U10",
+            "name": "SM712",
+            "lcsc": "C293966",
+            "kind": "RS-485 专用 TVS 阵列 SOT-23",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J9",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "3P 5.08mm 螺钉端子，RS-485 A/B/GND",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U11",
+            "name": "TCAN332D",
+            "lcsc": "C1544505",
+            "kind": "3.3V CAN FD 收发器 SOIC-8，1Mbps",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "applicable",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "U12",
+            "name": "NUP2105LT1G",
+            "lcsc": "C14486",
+            "kind": "CAN 总线 TVS 阵列 SOT-23",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J10",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "3P 5.08mm 螺钉端子，CANH/CANL/GND",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J2",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "3P 5.08mm 螺钉端子，24V_IN 配电输出",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J3",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "3P 5.08mm 螺钉端子，5V_MAIN 输出",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J4",
+            "name": "WJ500V-5.08-03P-14-00A",
+            "lcsc": "C72334",
+            "kind": "3P 5.08mm 螺钉端子，3V3_SYS 输出",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J5",
+            "name": "2.54-1*4",
+            "lcsc": "C5116483",
+            "kind": "1×4 2.54mm 排针，2V5_REF 输出",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J6",
+            "name": "2.54-1*4",
+            "lcsc": "C5116483",
+            "kind": "1×4 2.54mm 排针，1V8_SYS 输出",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J7",
+            "name": "2.54-1*4",
+            "lcsc": "C5116483",
+            "kind": "1×4 2.54mm 排针，1V2_CORE 输出",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          },
+          {
+            "desig": "J8",
+            "name": "2.54-1*4",
+            "lcsc": "C5116483",
+            "kind": "1×4 2.54mm 排针，1V0_PLL 输出",
+            "injection": {
+              "abs_max": "applicable",
+              "decoupling_missing": "N/A",
+              "en_miswire": "N/A"
+            }
+          }
+        ],
+        "library_out_lcsc": [
+          "C105621",
+          "C115962",
+          "C14486",
+          "C1544505",
+          "C173526",
+          "C187611",
+          "C238122",
+          "C293966",
+          "C476261",
+          "C5116483",
+          "C577271",
+          "C65009",
+          "C688857",
+          "C72334",
+          "C8734",
+          "C965812",
+          "C9943"
+        ],
+        "injection_scope": "board",
+        "injection_report": "eval/results/t2-injection-pwr-dist-6l.json",
+        "injection_cases": [
+          {
+            "id": "abs-max-u8-vcc-5v",
+            "class": "abs_max",
+            "target": "U8 (AT24C02)",
+            "desc": "U8.VCC 改接 5V_MAIN（工作 5.25V > 6.5V×0.6=3.9V）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "U8",
+                "pin": "VCC",
+                "toNet": "5V_MAIN"
+              }
+            ],
+            "expect_rule": "A",
+            "expect_item": "G2.A.U8"
+          },
+          {
+            "id": "decouple-u3-out-2v5-ref",
+            "class": "decoupling_missing",
+            "target": "U3 (2V5_REF LDO)",
+            "desc": "2V5_REF 轨去耦 C27/C28 改接 GND（U3.OUT 对 GND 去耦 0 颗 < 1）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "C27",
+                "pin": "1",
+                "toNet": "GND"
+              },
+              {
+                "op": "movePin",
+                "desig": "C28",
+                "pin": "1",
+                "toNet": "GND"
+              }
+            ],
+            "expect_rule": "B",
+            "expect_item": "G2.B.U3.OUT"
+          },
+          {
+            "id": "en-u3-own-output",
+            "class": "en_miswire",
+            "target": "U3 (2V5_REF LDO)",
+            "desc": "U3.EN 由 3V3_SYS 改接本轨输出 2V5_REF（order 3 ≥ 2）",
+            "patches": [
+              {
+                "op": "movePin",
+                "desig": "U3",
+                "pin": "EN",
+                "toNet": "2V5_REF"
+              }
+            ],
+            "expect_rule": "C",
+            "expect_item": "G2.C.en.2V5_REF"
+          }
+        ]
+      },
+      "D1": {
+        "layers": 6,
+        "stackup": [
+          "L1_signal",
+          "L2_GND",
+          "L3_signal",
+          "L4_PWR",
+          "L5_signal",
+          "L6_signal"
+        ],
+        "reference_planes": [
+          "GND",
+          "PWR"
+        ],
+        "inner_signal_layers": 2
+      },
+      "D2": {
+        "min_parts": 151,
+        "fine_pitch_mm": 0.5,
+        "fine_pitch_pins": 48,
+        "fine_pitch_part": "U7 STM32F103C8T6 LQFP-48(7x7)",
+        "fine_pitch_lcsc": "C8734"
+      },
+      "D3": {
+        "rails": [
+          "24V_IN",
+          "5V_MAIN",
+          "3V3_SYS",
+          "2V5_REF",
+          "1V8_SYS",
+          "1V2_CORE",
+          "1V0_PLL"
+        ],
+        "cascaded_rails": 6,
+        "power_tree": [
+          [
+            "5V_MAIN",
+            "24V_IN"
+          ],
+          [
+            "3V3_SYS",
+            "5V_MAIN"
+          ],
+          [
+            "2V5_REF",
+            "3V3_SYS"
+          ],
+          [
+            "1V8_SYS",
+            "3V3_SYS"
+          ],
+          [
+            "1V2_CORE",
+            "1V8_SYS"
+          ],
+          [
+            "1V0_PLL",
+            "3V3_SYS"
+          ]
+        ]
+      },
+      "D4": {
+        "edges": [
+          {
+            "down": "5V_MAIN",
+            "up": "24V_IN",
+            "via": "C524806",
+            "type": "en"
+          },
+          {
+            "down": "3V3_SYS",
+            "up": "5V_MAIN",
+            "via": "C524806",
+            "type": "en"
+          },
+          {
+            "down": "2V5_REF",
+            "up": "3V3_SYS",
+            "via": "C544744",
+            "type": "en"
+          },
+          {
+            "down": "1V8_SYS",
+            "up": "3V3_SYS",
+            "via": "C2877863",
+            "type": "en"
+          },
+          {
+            "down": "1V2_CORE",
+            "up": "1V8_SYS",
+            "via": "C880336",
+            "type": "en"
+          },
+          {
+            "down": "1V0_PLL",
+            "up": "3V3_SYS",
+            "via": "C2865385",
+            "type": "en"
+          }
+        ],
+        "en_chain_depth": 5,
+        "longest_chain": [
+          "24V_IN",
+          "5V_MAIN",
+          "3V3_SYS",
+          "1V8_SYS",
+          "1V2_CORE"
+        ]
+      },
+      "D5": {
+        "max_path": {
+          "rail": "5V_MAIN",
+          "a": 1.2
+        },
+        "paths": [
+          {
+            "rail": "5V_MAIN",
+            "a": 1.2,
+            "regulator": "C524806",
+            "vin": 26.4,
+            "vout": 5
+          },
+          {
+            "rail": "3V3_SYS",
+            "a": 0.8,
+            "regulator": "C524806",
+            "vin": 5.25,
+            "vout": 3.3
+          },
+          {
+            "rail": "2V5_REF",
+            "a": 0.05,
+            "regulator": "C544744",
+            "vin": 3.4,
+            "vout": 2.5
+          },
+          {
+            "rail": "1V8_SYS",
+            "a": 0.15,
+            "regulator": "C2877863",
+            "vin": 3.4,
+            "vout": 1.8
+          },
+          {
+            "rail": "1V2_CORE",
+            "a": 0.1,
+            "regulator": "C880336",
+            "vin": 1.827,
+            "vout": 1.2
+          },
+          {
+            "rail": "1V0_PLL",
+            "a": 0.05,
+            "regulator": "C2865385",
+            "vin": 3.4,
+            "vout": 1
+          }
+        ]
+      },
+      "D6": {
+        "pages": 4
+      },
+      "D8": {
+        "required": true,
+        "stages": "S0-S9",
+        "gates_ok": true,
+        "drc_zero": true,
+        "gerber_files": 3
+      },
+      "D9": {
+        "board_mm": [
+          100,
+          70
+        ],
+        "nets": 66,
+        "route_edges": 187
+      },
+      "evidence_doc": "docs/evidence/2026-12-26-t2-pwr-dist-6l.md"
     }
   ]
 }

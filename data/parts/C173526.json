@@ -127,6 +127,18 @@
         "table": "Junction Capacitance",
         "excerpt": "-"
       }
+    },
+    "voltage_rating": {
+      "value": 33,
+      "unit": "V",
+      "condition": "Reverse stand-off voltage VRWM, TA=25°C",
+      "source": {
+        "file": "data/datasheets/C173526.pdf",
+        "page": 2,
+        "table": "Electrical Characteristics",
+        "quote": "SMBJ33A SMBJ33CA MM CM 33.0 36.70~40.60 1 53.3 11.3 1",
+        "note": "SMBJ33A 单向 TVS：VRWM=33V，VBR=36.7–40.6V，VC=53.3V@IPP=11.3A"
+      }
     }
   },
   "pins": {
