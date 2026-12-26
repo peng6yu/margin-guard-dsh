@@ -963,9 +963,16 @@ class Grid {
   }
 }
 
+/** 布线质量的层权重（2026-12-26）：≥3 层时外层略贵、内层略便宜，长线自然下沉到内层，
+ *  顶层留给短线和器件扇出；2 层板无内外之分，返回 null（不加权）。rules.layerWeight 可覆盖。 */
+export function defaultLayerWeight(layers) {
+  if (!Array.isArray(layers) || layers.length < 3) return null
+  return layers.map((_, i) => (i === 0 ? 1.25 : i === layers.length - 1 ? 1.1 : 0.95))
+}
+
 /** 同层折线的贪心视线压缩：两点直连不碰障碍（segmentConflicts===0）就跳过去。
  *  把 A* 在 5mil 栅格上的一串短台阶压成长直段（可为任意角度/45°/轴向）。 */
-function simplifyLayerRun(pts, layer, grid, net, widthMil) {
+function simplifyLayerRun(pts, layer, grid, net, widthMil, axisMode = false) {
   if (!pts || pts.length <= 2) return pts
   const out = [pts[0]]
   const octi = (dx, dy) => dx === 0 || dy === 0 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 1e-6
@@ -980,6 +987,16 @@ function simplifyLayerRun(pts, layer, grid, net, widthMil) {
     const dx = b.x - a.x
     const dy = b.y - a.y
     if (dx === 0 && dy === 0) return []
+    if (axisMode) {
+      // 层方向偏好开启时只压成横/竖两段（L 形拐角），不再把台阶合并成斜线——
+      // 否则 A* 好不容易走出的轴向路径会被视线压缩重新拉成 45° 斜穿。
+      if (dx === 0 || dy === 0) return free(a.x, a.y, b.x, b.y) ? [b] : null
+      const corners = [{ x: b.x, y: a.y }, { x: a.x, y: b.y }]
+      for (const c of corners) {
+        if (free(a.x, a.y, c.x, c.y) && free(c.x, c.y, b.x, b.y)) return [c, b]
+      }
+      return null
+    }
     if (octi(dx, dy)) return free(a.x, a.y, b.x, b.y) ? [b] : null
     const sx = Math.sign(dx)
     const sy = Math.sign(dy)
@@ -1015,7 +1032,7 @@ function simplifyLayerRun(pts, layer, grid, net, widthMil) {
 }
 
 /** 按「同层且首尾相接」切成折线，逐条做视线压缩，再展开成线段。 */
-function simplifyPathSegments(segments, net, grids, widthMil) {
+function simplifyPathSegments(segments, net, grids, widthMil, axisMode = false) {
   const widthOf = typeof widthMil === 'function' ? widthMil : () => widthMil
   const out = []
   let pts = null
@@ -1023,7 +1040,7 @@ function simplifyPathSegments(segments, net, grids, widthMil) {
   const flush = () => {
     if (!pts) return
     const g = grids.get(layer)
-    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthOf) : pts
+    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthOf, axisMode) : pts
     for (let i = 1; i < simp.length; i++) {
       const a = simp[i - 1]
       const b = simp[i]
@@ -1150,6 +1167,13 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 加权 A*（T2 2026-12-25）：hWeight>1 时 f=g+w·h，搜索更贪心、展开数大幅下降（最坏路径长度 ≤ w×最优）。
   // 默认 1 = 保持原行为；由 rules.astarWeight 传入。
   const hWeight = Number(opts.hWeight) > 1 ? Number(opts.hWeight) : 1
+  // 2026-12-26 布线质量：层方向偏好（层索引偶=横、奇=竖）+ 斜步惩罚 + 层权重 + 终端逃逸豁免。
+  // axisPenalty>1 时，非本层主方向的轴向步进 × axisPenalty，斜步 × diagPenalty（斜线仍可用，只是更贵）；
+  // 距起点/终点 ≤ axisEscapeMil 的格豁免方向惩罚，让 0.5mm 排脚能沿任意方向扇出。
+  const axisPenalty = Number(opts.axisPenalty) > 1 ? Number(opts.axisPenalty) : 1
+  const diagPenalty = Number(opts.diagPenalty) > 1 ? Number(opts.diagPenalty) : 1
+  const layerWeight = Array.isArray(opts.layerWeight) && opts.layerWeight.length ? opts.layerWeight.map((v) => (Number(v) > 0 ? Number(v) : 1)) : null
+  const axisEscapeMil = Number.isFinite(Number(opts.axisEscapeMil)) ? Number(opts.axisEscapeMil) : 25
   // 墙钟上限（绝对时间戳 ms）：每 ~4096 次展开查一次，超时按"不可达"返回 null。
   const deadline = Number(opts.deadline) > 0 ? Number(opts.deadline) : 0
   // 可选统计：opts.stats.expansions 记录实际展开次数（0 = 预检阶段就返回，没进循环）。
@@ -1411,8 +1435,20 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       }
     }
     const frozenTop = escapedTerminal(curLi, cx, cy)
+    const layerFactor = layerWeight ? (layerWeight[curLi] ?? 1) : 1
+    // 终端逃逸区：距起点/终点 ≤ axisEscapeMil 的格不做方向惩罚（排脚扇出需要任意方向）。
+    let axisOn = axisPenalty > 1
+    if (axisOn && axisEscapeMil > 0) {
+      const gCur = gAt(curLi)
+      const curX = cellX(gCur, cx)
+      const curY = cellY(gCur, cy)
+      if (Math.hypot(curX - a.x, curY - a.y) <= axisEscapeMil || Math.hypot(curX - b.x, curY - b.y) <= axisEscapeMil) axisOn = false
+    }
+    const prefH = curLi % 2 === 0
     if (!frozenTop) for (const [dx, dy] of ORTHO_STEPS) {
-      relax(idx(curLi, cx + dx, cy + dy), curLi, cx + dx, cy + dy, 1)
+      let c = layerFactor
+      if (axisOn && ((dy === 0) !== prefH)) c *= axisPenalty
+      relax(idx(curLi, cx + dx, cy + dy), curLi, cx + dx, cy + dy, c)
     }
     if (diag && !frozenTop) {
       for (const [dx, dy] of DIAG_STEPS) {
@@ -1421,7 +1457,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue
         // 禁止穿角：对角步进要求两个相邻正交点都可用，避免斜穿间距/障碍角。
         if (!isFree(curLi, nx, cy) || !isFree(curLi, cx, ny)) continue
-        relax(idx(curLi, nx, ny), curLi, nx, ny, Math.SQRT2)
+        relax(idx(curLi, nx, ny), curLi, nx, ny, Math.SQRT2 * diagPenalty * layerFactor)
       }
     }
     for (let li = 0; li < layers.length; li++) {
@@ -1637,7 +1673,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   }
   const checked = splitNeckSegments(segments)
   if (!segsFree(checked)) return null
-  const simplified = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt) : segments
+  const simplified = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt, axisPenalty > 1 || diagPenalty > 1) : segments
   const finalSegments = splitNeckSegments(simplified)
   if (!segsFree(finalSegments)) return null
   return { segments: finalSegments, vias }
@@ -1880,21 +1916,89 @@ export function escapeZoneMask(pads, grid, opts = {}) {
  */
 export function chooseRipupTargets({ rounds, res, net, near, corridor, nearSet, netEdges, netNames, netRoutes, activeNets, ripupNets, ripupWallFallback = true }) {
   const usable = (n) => n !== net && !activeNets.has(n)
+  const order = (arr) => arr.slice().sort((a, b) => ((netEdges.get(a) || []).length - (netEdges.get(b) || []).length) || (netNames.indexOf(a) - netNames.indexOf(b)))
   if (rounds === 0) {
-    const order = (arr) => arr.slice().sort((a, b) => ((netEdges.get(a) || []).length - (netEdges.get(b) || []).length) || (netNames.indexOf(a) - netNames.indexOf(b)))
     const blockers = order([...new Set([...near, ...corridor])].filter(usable))
     if (!blockers.length) return []
     return [...blockers.filter((n) => nearSet.has(n)), ...blockers.filter((n) => !nearSet.has(n))].slice(0, Math.min(ripupNets, blockers.length))
   }
-  if (!ripupWallFallback || res?.exhausted !== true || !(res.blockedNets instanceof Map) || !res.blockedNets.size) return []
-  const wall = [...res.blockedNets]
-    .filter(([n]) => usable(n) && (netRoutes.get(n) || []).length)
-    .sort((a, b) => (b[1] - a[1]) || (netNames.indexOf(a[0]) - netNames.indexOf(b[0])))
-    .map(([n]) => n)
-  return wall.slice(0, Math.min(ripupNets, wall.length))
+  if (ripupWallFallback && res?.exhausted === true && res.blockedNets instanceof Map && res.blockedNets.size) {
+    const wall = [...res.blockedNets]
+      .filter(([n]) => usable(n) && (netRoutes.get(n) || []).length)
+      .sort((a, b) => (b[1] - a[1]) || (netNames.indexOf(a[0]) - netNames.indexOf(b[0])))
+      .map(([n]) => n)
+    if (wall.length) return wall.slice(0, Math.min(ripupNets, wall.length))
+  }
+  // 搜索没穷尽（撞展开上限/墙钟）时拿不到墙网：退而用「终端邻近窗口放大后」的占用者，
+  // 选择规则同第 0 轮（邻近优先 + 边数少）——窗口在 routeEdgeWithRipup 里每轮翻倍。
+  const blockers = order([...new Set([...near, ...corridor])].filter(usable))
+  if (!blockers.length) return []
+  return [...blockers.filter((n) => nearSet.has(n)), ...blockers.filter((n) => !nearSet.has(n))].slice(0, Math.min(ripupNets, blockers.length))
+}
+
+/**
+ * 多网序重试（2026-12-26）：质量代价（轴对齐/层方向）下单一网序会在拥挤板上留个别边——
+ * 长度序把宽电源网排到最后（板 1 5V_IN 找不到 39mil 走廊），电源序又把 0.5mm 引脚排的逃逸口先占掉
+ * （板 1 KEY4）。首轮（默认 'length'）没 100% 布通时，按剩余预算换网序再试（默认 'power-dense'），
+ * 取布通边最多的一轮；总墙钟不超过 rules.timeBudgetMs。显式 rules.order、orderRetry:false、
+ * 小预算（<60s）都只跑一轮，行为与改动前一致。
+ */
+/**
+ * 多网序重试的尝试表与总预算（纯函数，便于单测）。
+ * 首轮 = rules.order（默认 'length'，质量代价）；没 100% 布通时再试的默认只有一条：
+ * { order: 'length', relaxed: true } —— 关掉轴对齐/斜步/层权重（旧代价）整板重布，保证不回归布通率。
+ * 显式 rules.order、orderRetry:false、预算 <60s 都只跑首轮。
+ */
+export function routeOrderSequence(rules = {}) {
+  const explicit = typeof rules.order === 'string' && rules.order ? rules.order : ''
+  const attempts = [{ order: explicit || 'length', relaxed: false, promote: false }]
+  // 默认重试阶梯（2026-12-26）：① 同网序质量代价 → ② 把上一轮没布通的网提到最前（难网先占走廊，仍用质量代价）
+  // → ③ 旧代价整板重布（保 100% 布通，质量只退这一步）。任何一轮 100% 布通即停。
+  const retryRaw = rules.orderRetry === false
+    ? []
+    : (Array.isArray(rules.orderRetry) ? rules.orderRetry : (explicit ? [] : [{ order: 'length', relaxed: false, promote: true }, { order: 'length', relaxed: true }]))
+  for (const raw of retryRaw) {
+    const a = typeof raw === 'string' && raw
+      ? { order: raw, relaxed: false, promote: false }
+      : (raw && typeof raw === 'object' && typeof raw.order === 'string' && raw.order ? { order: raw.order, relaxed: raw.relaxed === true, promote: raw.promote === true } : null)
+    if (a && !attempts.some((x) => x.order === a.order && x.relaxed === a.relaxed && x.promote === a.promote)) attempts.push(a)
+  }
+  const totalBudget = Number(rules.timeBudgetMs) > 0 ? Number(rules.timeBudgetMs) : DEFAULT_TIME_BUDGET_MS
+  return { attempts, orders: attempts.map((a) => a.order), totalBudget, multi: attempts.length > 1 && totalBudget >= 60000 }
 }
 
 export function planRoutes(input = {}) {
+  const rules = input.rules && typeof input.rules === 'object' ? input.rules : {}
+  if (rules.legacy === true) return planRoutesLegacy(input)
+  const { attempts, totalBudget, multi } = routeOrderSequence(rules)
+  if (!multi) return planRoutesOnce(input)
+  const nLayers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers.length : 2
+  const startedAt = Date.now()
+  const tried = []
+  let best = null
+  let bestKey = ''
+  for (let i = 0; i < attempts.length; i++) {
+    const left = totalBudget - (Date.now() - startedAt)
+    if (i > 0 && left < 5000) break
+    // 首轮拿 60% 预算（质量代价跑得慢，别被均分卡住），其余留给重试轮。
+    const budget = i === 0 ? Math.max(5000, Math.floor(totalBudget * 0.6)) : Math.max(5000, Math.floor(left / (attempts.length - i)))
+    const a = attempts[i]
+    // 旧代价兜底轮要复现「改动前」的行为：无方向偏好、无层权重，修复轮也回到「2 轮、无进展即停」。
+    const relaxed = a.relaxed ? { axisPenalty: 0, diagPenalty: 0, layerWeight: new Array(nLayers).fill(1), repairProgressPasses: 0 } : {}
+    // 难网提前轮：把当前最优结果里还没布通的网排到网序最前（仍用质量代价）。
+    const failed = a.promote && best ? [...new Set((best.unrouted || []).map((u) => u.net))] : []
+    const promo = a.promote && failed.length ? { promoteNets: failed } : {}
+    const res = planRoutesOnce({ ...input, rules: { ...rules, ...relaxed, ...promo, order: a.order, timeBudgetMs: budget } })
+    const key = a.relaxed ? `${a.order}+relaxed` : (a.promote && failed.length ? `${a.order}+promote` : a.order)
+    tried.push(key)
+    if (!best || res.stats.routedEdges > best.stats.routedEdges) { best = res; bestKey = key }
+    if (res.unrouted.length === 0) break
+  }
+  best.stats = { ...best.stats, timeBudgetMs: totalBudget, elapsedMs: Date.now() - startedAt, order: bestKey, ordersTried: tried }
+  return best
+}
+
+function planRoutesOnce(input = {}) {
   const { pads, outline, rules = {} } = input
   if (rules.legacy === true) return planRoutesLegacy(input)
   const cell = Number(rules.cellMil) > 0 ? Number(rules.cellMil) : DEFAULT_CELL_MIL
@@ -2114,10 +2218,14 @@ export function planRoutes(input = {}) {
   // T2 2026-12-25：细间距扇出优先（order='dense-first'）——先布「焊盘落在细间距器件上」的网。
   // 它们必须从 0.5mm 引脚的窄走廊出线；等别的网把走廊周边占满再布就出不来（run22 的 6 条 U7 边）。
   const denseNets = new Set()
-  if (order === 'dense-first') {
+  if (order === 'dense-first' || order === 'power-dense') {
     const denseDesig = new Set(escapeLanes(list, { clearance, cell }).map((l) => l.desig))
     for (const pad of list) if (pad && denseDesig.has(String(pad.desig ?? ''))) denseNets.add(String(pad.net ?? ''))
   }
+  // 约束优先（2026-12-26）：宽/电源网先占整条走廊，其次细间距焊盘上的网先占窄逃逸口，其余按长度。
+  // 质量代价（层方向/轴对齐）下「宽网最后布」在拥挤板上找不到 39mil 走廊（板 1 5V_IN），
+  // 而「电源网先布」又把 0.5mm 引脚排的逃逸口挤死（板 1 KEY4）——两者都要先。
+  const constraintRank = (n) => (isPowerNet(n) ? 0 : denseNets.has(n) ? 1 : 2)
   let netNames
   if (order === 'length') netNames = baseNames.sort((a, b) => mstLen(a) - mstLen(b) || a.localeCompare(b))
   else if (order === 'signal') netNames = baseNames.sort((a, b) => Number(isPowerNet(a)) - Number(isPowerNet(b)) || a.localeCompare(b))
@@ -2125,8 +2233,15 @@ export function planRoutes(input = {}) {
   // P5：电源网先走（细间距引脚旁的 15mil 走廊先占），信号 10mil 后走可以贴边绕。
   else if (order === 'power') netNames = baseNames.sort((a, b) => Number(isPowerNet(b)) - Number(isPowerNet(a)) || mstLen(a) - mstLen(b))
   else if (order === 'dense-first') netNames = baseNames.sort((a, b) => (denseNets.has(a) ? 0 : 1) - (denseNets.has(b) ? 0 : 1) || mstLen(a) - mstLen(b) || a.localeCompare(b))
+  else if (order === 'power-dense') netNames = baseNames.sort((a, b) => constraintRank(a) - constraintRank(b) || mstLen(a) - mstLen(b) || a.localeCompare(b))
   else if (order === 'desc') netNames = baseNames.sort().reverse()
   else netNames = baseNames.sort()
+  // 难网提前（2026-12-26）：上一轮没布通的网在重试轮里排到最前——它们要穿过的走廊在
+  // 质量代价下已被先布的细线占满（板 1 5V_IN 的长边被 USB_DP/FLASH_CS 堵在 D4.5 出口）。
+  if (Array.isArray(rules.promoteNets) && rules.promoteNets.length) {
+    const promo = new Set(rules.promoteNets.map(String))
+    netNames = [...netNames].sort((a, b) => Number(promo.has(b)) - Number(promo.has(a)))
+  }
 
   const viaSpace = viaSpacingMil(rules, clearance)
   const viaCells = Math.ceil((VIA_DIAMETER_MIL / 2 + clearance) / cell)
@@ -2314,6 +2429,13 @@ export function planRoutes(input = {}) {
     netUnrouted.delete(net)
   }
 
+  // 2026-12-26 布线质量：层方向偏好 / 斜步惩罚 / 层权重（rules 可逐项覆盖，0/false 关掉）。
+  // qualityRelaxed 打开时（仅「质量代价下实在找不到路」的兜底重试）退回旧的无方向偏好代价。
+  const qAxis = rules.axisPenalty === 0 || rules.axisPenalty === false ? 1 : (Number(rules.axisPenalty) > 1 ? Number(rules.axisPenalty) : 1.6)
+  const qDiag = rules.diagPenalty === 0 || rules.diagPenalty === false ? 1 : (Number(rules.diagPenalty) > 1 ? Number(rules.diagPenalty) : 1.35)
+  const qLayerWeight = Array.isArray(rules.layerWeight) && rules.layerWeight.length === layers.length ? rules.layerWeight : defaultLayerWeight(layers)
+  let qualityRelaxed = false
+
   /** 单条边的候选求解（不落盘）：返回 {segs,vias,kind} 或 {reason}。 */
   const solveEdge = (net, edge, width) => {
     // 2026-12-25 性能：wAt 会被 astarPath 的 isFree/spotFreeAt 每格每探针调用，escapeCap 是 O(焊盘数)，
@@ -2403,7 +2525,10 @@ export function planRoutes(input = {}) {
     const sameNetPenalty = rules.sameNetPenalty === 0 || rules.sameNetPenalty === false ? 0 : (Number(rules.sameNetPenalty) > 0 ? Number(rules.sameNetPenalty) : 3)
     // 同网过孔吸附护栏软代价（见 Grid.markVia / viaNear）：默认 30，0/false 关掉。
     const sameNetViaPenalty = rules.sameNetViaPenalty === 0 || rules.sameNetViaPenalty === false ? 0 : (Number(rules.sameNetViaPenalty) > 0 ? Number(rules.sameNetViaPenalty) : 30)
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, holeSpace: viaHoleSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk, fineViaOk: (cx, cy) => fineViaCells.has(cy * 100003 + cx), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}) }
+    const axisPenalty = qualityRelaxed ? 1 : qAxis
+    const diagPenalty = qualityRelaxed ? 1 : qDiag
+    const layerWeight = qualityRelaxed ? null : qLayerWeight
+    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, holeSpace: viaHoleSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk, fineViaOk: (cx, cy) => fineViaCells.has(cy * 100003 + cx), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}), ...(axisPenalty > 1 ? { axisPenalty } : {}), ...(diagPenalty > 1 ? { diagPenalty } : {}), ...(layerWeight ? { layerWeight } : {}), ...(Number.isFinite(Number(rules.axisEscapeMil)) && Number(rules.axisEscapeMil) >= 0 ? { axisEscapeMil: Number(rules.axisEscapeMil) } : {}) }
     if (sameNetPenalty > 1) astarOpts.ownPenalty = sameNetPenalty
     if (sameNetViaPenalty > 1) astarOpts.viaPenalty = sameNetViaPenalty
     const astarStats = { timedOut: false }
@@ -2594,7 +2719,10 @@ export function planRoutes(input = {}) {
     let rounds = 0
     const rippedLog = []
     while (!res.segs && allowRipup && rounds < ripupRounds + 1 && !budgetOver()) {
-      const nearMass = ripupNearMil > 0 ? netsNearTerminals(net, edge, ripupNearMil) : new Map()
+      // 第 0 轮用 ripupNearMil；之后每轮窗口翻倍（40→80→160mil）：被器件/引脚围栏挡住的终端，
+      // 真正围死它的网往往就在窗口外一点（板1 D4.5 的 RS485_TX 在 55mil）。
+      const nearR = ripupNearMil > 0 ? ripupNearMil * Math.pow(2, Math.max(0, rounds - 1)) : 0
+      const nearMass = nearR > 0 ? netsNearTerminals(net, edge, nearR) : new Map()
       const near = [...nearMass.keys()].sort((x, y) => netNames.indexOf(x) - netNames.indexOf(y))
       const corridor = findBlockers(net, edge, ew)
       const nearSet = new Set(near.filter((n) => n !== net && !activeNets.has(n)))
@@ -2605,6 +2733,9 @@ export function planRoutes(input = {}) {
       if (!chosen.length) break
       for (const n of chosen) rippedLog.push(n)
       const snapshot = chosen.map((n) => [n, (netRoutes.get(n) || []).slice()])
+      // 被撤网原本还没布通的边：ripUpNet 会连 netUnrouted 一起删掉，回滚若只恢复已布通的边，
+      // 这些「待布」边就既不在 routed 也不在 unrouted 里（板1 v4 探针 routed 149/edges 151/unrouted 0）。
+      const pendingUnrouted = chosen.map((n) => [n, (netUnrouted.get(n) || []).slice()])
       for (const n of chosen) ripUpNet(n)
       ripupBudget--
       // 先重试当前边
@@ -2650,8 +2781,21 @@ export function planRoutes(input = {}) {
         netUnrouted.set(n, [])
         for (const e of entries) commitRoute(n, e)
       }
+      for (const [n, list] of pendingUnrouted) if (list.length) netUnrouted.set(n, list)
       ripups++
       if (typeof rules.onRipup === 'function') rules.onRipup({ net, edge: edgeIdx, blockers: chosen })
+    }
+    // 质量兜底（2026-12-26）：方向偏好/层权重把代价面改了之后，个别边在拥挤区找不到路。
+    // 这类边最后再按旧的无方向偏好代价试一次（不撤网、不改别人的几何）——保布通率，质量只退这一步。
+    if (!res.segs && qAxis > 1 && !qualityRelaxed && !budgetOver()) {
+      qualityRelaxed = true
+      let r2 = null
+      try { r2 = solveEdge(net, edge, ew) } finally { qualityRelaxed = false }
+      if (r2 && r2.segs) {
+        for (const s of r2.segs) if (s.widthMil === undefined) s.widthMil = ewAt(s.layer)
+        res = r2
+        if (typeof rules.onQualityRelaxed === 'function') rules.onQualityRelaxed({ net, edge: edgeIdx })
+      }
     }
     if (!res.segs && typeof rules.onFail === 'function') {
       const blockers = res.reason === 'blocked-terminal' ? [] : findBlockers(net, edge, ew).filter((n) => n !== net)
@@ -2707,7 +2851,15 @@ export function planRoutes(input = {}) {
   // 收尾修复轮可以一次撤更多挡路网（rules.repairRipupNets）——主循环里撤太多会连锁崩，
   // 到收尾时只剩个别边，大范围让路 + 重布更容易收敛。
   const repairRipupNets = Number(rules.repairRipupNets) > 0 ? Math.max(1, Math.min(24, Math.round(Number(rules.repairRipupNets)))) : 0
-  for (let pass = 0; pass < repairPasses; pass++) {
+  // 质量代价兜底：收尾修复轮若一点进展都没有（个别边在质量代价下确实无路），
+  // 最后一轮放宽为旧代价（方向偏好/层权重关）再试——保布通率，质量只退这一步。
+  let relaxedRepair = false
+  // 修复轮里若某轮有进展（例如撤网后重布成功、腾出了位置）但还剩未布边，多给一轮继续收尾——
+  // 否则会在「刚有进展」的那一轮直接退出，把剩下的边留在未布通里（板 1 KEY2 即此因）。最多 6 轮。
+  // rules.repairProgressPasses=0 关掉续轮（旧代价兜底轮用它复现改动前的修复轮行为：2 轮、无进展即停）。
+  const repairProgressPasses = Number.isFinite(Number(rules.repairProgressPasses)) ? Math.max(0, Math.min(12, Math.round(Number(rules.repairProgressPasses)))) : 6
+  let progressPasses = 0
+  for (let pass = 0; pass < repairPasses + (repairProgressPasses > 0 ? 1 : 0) + Math.min(progressPasses, repairProgressPasses); pass++) {
     if (repairRipupNets) ripupNets = repairRipupNets
     if (budgetOver()) break
     let progress = false
@@ -2725,6 +2877,7 @@ export function planRoutes(input = {}) {
         const r = routeEdgeWithRipup(net, edge, width, i, 0)
         if (r.segs) {
           if (!r.committed) commitRoute(net, { segs: r.segs, vias: r.vias, kind: r.kind })
+          if (relaxedRepair && typeof rules.onQualityRelaxed === 'function') rules.onQualityRelaxed({ net, edge: i, repair: true })
           progress = true
         } else {
           still.push({ ...u, reason: r.reason, timedOut: r.timedOut === true })
@@ -2732,8 +2885,19 @@ export function planRoutes(input = {}) {
       }
       netUnrouted.set(net, still)
     }
-    if (!progress) break
+    if (progress) {
+      const remaining = netNames.some((n) => (netUnrouted.get(n) || []).length > 0)
+      if (remaining && progressPasses < repairProgressPasses) { progressPasses++; continue }
+      break
+    }
+    if (!relaxedRepair && qAxis > 1 && !budgetOver()) {
+      relaxedRepair = true
+      qualityRelaxed = true
+      continue
+    }
+    break
   }
+  qualityRelaxed = false
 
   // 汇总：按网络顺序输出，合并同网共线碎段
   const segments = []
@@ -2870,7 +3034,7 @@ export function planRoutesLegacy({ pads, outline, rules = {} } = {}) {
   const netStats = []
   // 2026-12-17：扫 order × clearance 后，length（按 MST 总长度升序）+ 22mil 间距
   // 稳定 68/68（两次重跑结果一致：2880 段、52 过孔）。
-  // rules.order 可选：length（默认）/ alpha / signal（非电源网先布）/ signal-length / desc
+  // rules.order 可选：length（默认）/ alpha / signal（非电源网先布）/ signal-length / power-dense / desc
   const mstLen = (n) => mstEdges(byNet.get(n)).reduce((acc, e) => acc + e.lengthMil, 0)
   const baseNames = [...byNet.keys()]
   const order = rules.order || 'length'

@@ -30,8 +30,16 @@ test('chooseRipupTargets 第 1 轮：穷尽搜索的边界占用降序撤墙网�
   const res = { exhausted: true, blockedNets: new Map([['N1', 57], ['A', 3410], ['X', 9999], ['B', 5]]) }
   const env = { ...base(), rounds: 1, res, netRoutes: new Map([...base().netRoutes, ['X', []]]) }
   assert.deepEqual(chooseRipupTargets(env), ['A', 'N1'], 'X 无走线不选、B 自身不选；按占用降序')
-  assert.deepEqual(chooseRipupTargets({ ...env, ripupWallFallback: false }), [], '关闭回退时不选')
-  assert.deepEqual(chooseRipupTargets({ ...env, res: { ...res, exhausted: false } }), [], '撞 4M 上限（非穷尽）时 blockedNets 不可用')
-  assert.deepEqual(chooseRipupTargets({ ...env, res: { exhausted: true, blockedNets: new Map() } }), [])
   assert.deepEqual(chooseRipupTargets({ ...env, res: { exhausted: true, blockedNets: new Map([['A', 3410]]) }, ripupNets: 1 }), ['A'])
+})
+
+test('chooseRipupTargets 第 1 轮拿不到墙网时：退回终端邻近窗口放大后的占用者（板1 D4.5 55mil 外的 RS485_TX）', () => {
+  const res = { exhausted: false, blockedNets: new Map([['X', 9999]]) }
+  const env = { ...base(), rounds: 1, res }
+  // 非穷尽（撞 4M 上限/超时）：blockedNets 是可达团边界（含 GND 光环），不可用 → 按邻近网选
+  assert.deepEqual(chooseRipupTargets(env), ['N0', 'N1', 'N2', 'N3', 'N4', 'N5'], '未穷尽时用放大窗口的邻近网')
+  assert.deepEqual(chooseRipupTargets({ ...env, res: { exhausted: true, blockedNets: new Map() } }), ['N0', 'N1', 'N2', 'N3', 'N4', 'N5'], '墙网表为空也退回邻近网')
+  assert.deepEqual(chooseRipupTargets({ ...env, ripupWallFallback: false }), ['N0', 'N1', 'N2', 'N3', 'N4', 'N5'], '关墙网回退仍可撤邻近网')
+  assert.deepEqual(chooseRipupTargets({ ...env, near: ['N0'], nearSet: new Set(['N0']), corridor: ['A'] }), ['N0', 'A'], '邻近网优先，走廊网补位')
+  assert.deepEqual(chooseRipupTargets({ ...env, near: [], nearSet: new Set(), corridor: [] }), [], '没有可撤的网时不撤')
 })

@@ -31,7 +31,9 @@ test('P4(a): 交叉两网络 —— new 段数比 legacy 降 ≥50%、过孔不�
     pad('B_V', 150, 20, { w: 30, h: 60 }), pad('B_V', 150, 280, { w: 30, h: 60 }),
   ]
   const outline = { points: [[0, 0], [300, 0], [300, 300], [0, 300], [0, 0]] }
-  const rules = { layers: [1], order: 'signal' }
+  // 2026-12-26：默认代价已改为轴对齐优先（斜步惩罚 1.35），45° 压缩只在显式关掉方向偏好时出现；
+  // 这条用例测的是「45°+视线简化」那条路径相对 legacy 的压缩效果，所以显式关掉方向偏好。
+  const rules = { layers: [1], order: 'signal', axisPenalty: 0, diagPenalty: 0 }
   const legacy = planRoutes({ pads, outline, rules: { ...rules, legacy: true } })
   const neu = planRoutes({ pads, outline, rules })
 
@@ -63,7 +65,8 @@ test('P4(a2): 4 焊盘 400mil 对角小夹具 —— new 段数接近 legacy（�
   const pads = [pad('N1', 0, 0), pad('N1', 400, 400), pad('N2', 0, 400), pad('N2', 400, 0)]
   const outline = box(600)
   const legacy = planRoutes({ pads, outline, rules: { legacy: true } })
-  const neu = planRoutes({ pads, outline })
+  // 同上：这条测 45° 直连压缩，显式关掉 2026-12-26 起的默认轴对齐偏好。
+  const neu = planRoutes({ pads, outline, rules: { axisPenalty: 0, diagPenalty: 0 } })
   assert.equal(neu.unrouted.length, 0)
   assert.ok(neu.stats.diagonalSegments > 0)
   assert.ok(neu.vias.length <= legacy.vias.length)
