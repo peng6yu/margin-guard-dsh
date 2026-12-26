@@ -75,3 +75,9 @@
 
 - 演示视频：`docs/evidence/video/margin-guard-demo-20261221.mp4`（5:47 / 1280×720 / 25fps / h264 / 15.0 MB / 中文字幕烧录无配音）。镜头说明见 `docs/验收/演示视频脚本.md`；全片为真实终端与真实页面（README → bootstrap/check → 干净 clone `npm test` 581 tests → `scripts/gates.mjs` ui-check2 → `eval/run.mjs` → C1/C2/C3 + `selfprove` → MG Web UI @3099 → 限制卡），多厂商 402 阻塞在片中如实说明。
 - 公开仓库：<https://github.com/peng6yu/margin-guard-dsh>（public）。旧私仓 `peng6yu/margin-guard` 不复用、不公开；`.scratch/`、`.dsh-home/`、`vendor/`、`.tmp-*`、凭据均不入库。
+
+## 六、2026-12-26 发布产物（T2 三块板 + L7 横评）
+
+- T2 三块中大型板全流程交付（MG 自跑，K14）：`tests/cases/t2_mcu_hmi_6l/`（MCU-HMI-6L v6）、`tests/cases/t2_daq_mix_6l/`（DAQ-MIX-6L v3）、`tests/cases/t2_pwr_dist_6l/`（PWR-DIST-6L v2）；证据文档 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`、`docs/evidence/2026-12-26-t2-daq-mix-6l.md`、`docs/evidence/2026-12-26-t2-pwr-dist-6l.md`；计分卡 `docs/验收/t2-scorecard.md`（3/3）；`scripts/check-t2.mjs` 799 项 PASS。
+- L7/N11 多厂商横评：`bench/results/20261226-l7-bench163a/`（DeepSeek/GLM/Claude/MiniMax 4 家实测通过，网表归一化一致率 100%）。
+- 公开仓库推送（2026-12-26）：`origin/main` 与 `origin/master` 均指向 `c56e28bf80174fb810b3b70dc36d31927122dbf6`（逐 commit 推送 22 个 commit；`git ls-remote --heads origin` 核对一致）；工作区 `git status` 干净。
