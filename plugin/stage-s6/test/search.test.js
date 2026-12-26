@@ -104,14 +104,16 @@ test('search 1: 最小成本解 — 候选全部过六道闸门时取 G4.bom 成
   const spec = baseSpec()
   const res = searchSolutions(makeInput(spec))
   assert.equal(res.status, 'solved')
-  // 2026-12-22：K3 入库后库内多了 C2868686（TLV75518PDRVR，1.8V/500mA 带 EN），
-  // U2 槽从 1 个候选变 2 个 → 组合 2→4；C2868686 库记录缺 dropout/绝对最大额定值，
-  // 在 G2 被剪（undetermined），所以幸存解仍为 2 个，成本不变。
-  assert.equal(res.combinations.total, 4)
-  assert.equal(res.combinations.evaluated, 4)
-  assert.equal(res.pruning.total, 2)
-  assert.equal(res.pruning.by_gate.G2, 2)
-  assert.equal(res.solution_count, 2)
+  // 组合数随器件库增长（K3 入库每多一颗同规格件就变）：2026-12-22 多 C2868686（TLV75518PDRVR，
+  // 1.8V/500mA 带 EN）→ U2 槽 2 候选；2026-12-26 多 C22380050（10uF）→ CIN/C2/C3 各 2 候选。
+  // 所以组合数按槽位候选数推导，不钉死总数；被剪/幸存仍与「U2=C2868686 缺额定值在 G2 undetermined」一致。
+  const slotProduct = res.slots.reduce((n, s) => n * s.candidates.length, 1)
+  assert.equal(slotProduct, 32, 'U1 1 × U2 2 × U3 1 × CIN 2 × C1 2 × C2 2 × C3 2')
+  assert.equal(res.combinations.total, slotProduct)
+  assert.equal(res.combinations.evaluated, slotProduct)
+  assert.equal(res.solution_count, slotProduct / 2, 'U2=C2868686 的组合全在 G2 undetermined 被剪')
+  assert.equal(res.pruning.total, slotProduct / 2)
+  assert.equal(res.pruning.by_gate.G2, slotProduct / 2)
   assert.equal(res.solution.assignment.C1, 'C15849')
   assert.equal(res.survivors[0].assignment.C1, 'C15849')
   assert.equal(res.survivors[1].assignment.C1, 'C106858')
@@ -149,13 +151,15 @@ test('search 2: G2 规则 B 剪枝 — 去耦有效容值不足时 G2.B.<DESIG>.
   }
   const res = searchSolutions(makeInput(spec))
   assert.equal(res.status, 'empty')
-  // 2026-12-22：U2 槽多了一个候选 C2868686 → 组合 1→2，两个组合都在 G2 被剪
-  assert.equal(res.combinations.total, 2)
+  // 组合数按槽位候选数推导（库增长会变）：U2 2 候选 × C3 2 候选（C1/C2 固定 20pF 单候选）→ 8，全在 G2 被剪
+  const slotProduct = res.slots.reduce((n, s) => n * s.candidates.length, 1)
+  assert.equal(slotProduct, 8, 'U1 1 × U2 2 × U3 1 × CIN 1 × C1 1 × C2 1 × C3 2')
+  assert.equal(res.combinations.total, slotProduct)
   assert.equal(res.solution, null)
   assert.equal(res.solution_count, 0)
-  assert.equal(res.pruning.total, 2)
+  assert.equal(res.pruning.total, slotProduct)
   assert.equal(res.pruning.by_gate.G1, 0)
-  assert.equal(res.pruning.by_gate.G2, 2)
+  assert.equal(res.pruning.by_gate.G2, slotProduct)
   assert.equal(res.pruning.by_gate.G3, 0)
   const d = res.pruning.details[0]
   assert.equal(d.gate, 'G2')
@@ -177,13 +181,14 @@ test('search 3: G4 超预算剪枝 — G4.bom fail，剪枝发生在 G4 且带�
   const res = searchSolutions(makeInput(spec))
   assert.equal(res.status, 'empty')
   assert.equal(res.solution, null)
-  // 2026-12-22：U2 槽 2 个候选 → 组合 2→4；C2868686 的 2 个组合在 G2 被剪，另 2 个在 G4 被剪
-  assert.equal(res.combinations.total, 4)
-  assert.equal(res.pruning.total, 4)
+  // 组合数按槽位候选数推导（库增长会变）：U2=C2868686 的一半在 G2 被剪，另一半在 G4 超预算被剪
+  const slotProduct = res.slots.reduce((n, s) => n * s.candidates.length, 1)
+  assert.equal(res.combinations.total, slotProduct)
+  assert.equal(res.pruning.total, slotProduct)
   assert.equal(res.pruning.by_gate.G1, 0)
-  assert.equal(res.pruning.by_gate.G2, 2)
+  assert.equal(res.pruning.by_gate.G2, slotProduct / 2)
   assert.equal(res.pruning.by_gate.G3, 0)
-  assert.equal(res.pruning.by_gate.G4, 2)
+  assert.equal(res.pruning.by_gate.G4, slotProduct / 2)
   for (const d of res.pruning.details.filter((x) => x.gate === 'G4')) {
     assert.equal(d.gate, 'G4')
     const bom = d.items.find((it) => it.id === 'G4.bom')
@@ -202,11 +207,12 @@ test('search 4: 全剪空 — 缺 DC-Bias 曲线使 G2 undetermined 全剪；无
   assert.equal(res.status, 'empty')
   assert.equal(res.solution, null)
   assert.equal(res.solution_count, 0)
-  // 2026-12-22：U2 槽 2 个候选 → 组合 2→4，全部在 G2 被剪
-  assert.equal(res.combinations.total, 4)
-  assert.equal(res.pruning.total, 4)
+  // 组合数按槽位候选数推导（库增长会变）：全部组合都在 G2 被剪（电容无 DC-Bias 曲线 → undetermined）
+  const slotProduct = res.slots.reduce((n, s) => n * s.candidates.length, 1)
+  assert.equal(res.combinations.total, slotProduct)
+  assert.equal(res.pruning.total, slotProduct)
   assert.equal(res.pruning.by_gate.G1, 0)
-  assert.equal(res.pruning.by_gate.G2, 4)
+  assert.equal(res.pruning.by_gate.G2, slotProduct)
   const d = res.pruning.details[0]
   assert.equal(d.gate, 'G2')
   const unk = d.items.find((it) => it.id === 'G2.B.U1.VIN')
