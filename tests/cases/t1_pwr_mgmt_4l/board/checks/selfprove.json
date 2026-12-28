@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-26T12:24:59.220Z",
+  "computed_at": "2026-12-28T09:55:10.561Z",
   "ok": true,
   "verdict": "improved",
   "before": {
@@ -21,8 +21,8 @@
   },
   "after": {
     "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l",
-    "spec_version": "v6",
-    "spec_hash": "sha256:f5500bf0fe34a9b1",
+    "spec_version": "v8",
+    "spec_hash": "sha256:7a8279619cbd0728",
     "spec_verified": true,
     "gates_ok": true,
     "gates": {
@@ -66,6 +66,7 @@
     "items": {
       "improved": [
         "G5.drc",
+        "G5.ratlines",
         "G5.s4",
         "G5.s5",
         "G5.unrouted"
@@ -224,6 +225,18 @@
         "change": "unchanged",
         "detail": "功能分区可读性通过：2 页、35 个元件全部落在 7 个分区框内，标题/网络标签齐全且无重叠压字"
       },
+      "A11": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 功能分区框通过：7 个功能块全部落在 7 个不重叠的框内，标题齐全且都在板框内"
+      },
+      "A12": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 丝印通过：35 个位号都不压焊盘、不重叠、不越板框"
+      },
       "A2": {
         "before": "pass",
         "after": "pass",
@@ -234,7 +247,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session fbeb507a-46ed-4282-bd5d-a0643a47fd4c，headless）"
+        "detail": "工程已用真编辑器打开（session 46aa5699-6ba9-454a-a444-a2615e41c8a4，headless）"
       },
       "A4": {
         "before": "pass",
@@ -273,7 +286,10 @@
         "detail": "几何质量通过：35 个符号无 40×40 占位；35 个封装无 60×30 占位且多脚封装非单行；原理图 35 个元件重叠 0、压线 0"
       }
     },
-    "improved": [],
+    "improved": [
+      "A11",
+      "A12"
+    ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
@@ -304,7 +320,7 @@
       "drc_failed_items": 0,
       "ratlines": 0,
       "fabrication_files": 3,
-      "spec_version": "v6"
+      "spec_version": "v8"
     },
     "improved": [],
     "regressed": [],
@@ -393,7 +409,22 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "DRC state=passed，failedItems=0，violations=0，ratlines=0",
+        "detail": "DRC state=passed，failedItems=0，violations=0",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.ratlines",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "飞线 0（EDA getRatlines().total=0）",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
@@ -408,7 +439,7 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "S4 A1–A10 全部 pass（spec_version=v6）",
+        "detail": "S4 A1–A12 全部 pass（spec_version=v8）",
         "evidence": [
           {
             "file": "board/project/s4-report.json"
@@ -438,10 +469,36 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "未布通边 0（nets=10, edges=78, routedEdges=78）",
+        "detail": "未布通边 0（nets=8, edges=34, routedEdges=34）",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A11",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 功能分区框通过：7 个功能块全部落在 7 个不重叠的框内，标题齐全且都在板框内",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A11"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A12",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 丝印通过：35 个位号都不压焊盘、不重叠、不越板框",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A12"
           }
         ]
       }
@@ -500,7 +557,7 @@
     ]
   },
   "summary": {
-    "improved": 5,
+    "improved": 8,
     "regressed": 0,
     "undetermined": 0,
     "unchanged": 6

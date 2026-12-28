@@ -52,7 +52,7 @@ npm start
 | `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
-| `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]` | S7 自证/回归：两侧各跑一遍六道闸门 + S4 A1–A11 + S5 指标 + 连通性/成本/精度对比（不调 LLM；写 `<afterDir>/board/checks/selfprove.json`；退出码 0 仅 `ok===true`（无回归、无新未定且改后六道全过）/ 1 其他 / 2 用法或致命错误） |
+| `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]` | S7 自证/回归：两侧各跑一遍六道闸门 + S4 A1–A12 + S5 指标 + 连通性/成本/精度对比（不调 LLM；写 `<afterDir>/board/checks/selfprove.json`；退出码 0 仅 `ok===true`（无回归、无新未定且改后六道全过）/ 1 其他 / 2 用法或致命错误） |
 | `node scripts/import.mjs <eprj3> <out-workspace> [--name name] [--rails '5V=5.0,3V3=3.3'] [--extract-dir dir] [--recheck] [--force] [--json]` | 外部 .eprj3 导入（lceda-pro 抽取网表/BOM → review-mode 草稿工作区；`--recheck` 往返/跨格式/BOM/重导出核对；证据落 `<out>/board/source/import/`；退出码 0 成功 / 2 用法 / 3 抽取 / 4 核对；4 条复跑命令见 `tests/imported/README.md`） |
 | `node eval/run.mjs` | 缺陷注入评测（`eval/fixtures/build-fixtures.mjs` 重建 2 块合成夹具；注入 20 个合成夹具主注入 A8/B6/C6 + 6 个真实公开板 c2_sequence 注入 + clean baseline 3 块 + golden fix 复算 + 4 跨板探针；结果写入 `eval/results/w4-results.{md,json}`） |
 | `node bench/run.mjs --case tests/cases/<例> --all --run-id <id>` | 多厂商横评（同版本×同案例×同提示；每厂商存 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256） |
@@ -80,14 +80,14 @@ npm start
 | G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout（`vin_min − vout_max − Iout×R_drop ≥ dropout`）与上电时序（EN 链） | 缺手册数值/缺 R_drop 出处 → `undetermined` |
 | G3 精度 | 最坏情况法 + RSS 双口径 vs 输出精度目标 | 缺容差 → `undetermined` |
 | G4 成本 | 阶梯价×数量 + 板面积×单价（`data/fab/pcb-price.json`）≤ 预算；显式 `cost_candidates` 候选比价；跨候选解空间搜索由 `plugin/stage-s6/lib/search.js`（`scripts/search.mjs`，逐闸剪枝取最小成本）提供 | 价格/面积/单价缺失 → `undetermined`；板面积单价为官网起步价 ¥20/5片 ÷ 100cm² 的假设推导（0.04 CNY/cm²，见文件内 `assumptions`），属低置信度估算 |
-| G5 布线规范 | S4 A1–A11 + S5 B1–B8 + DRC 0 + 飞线 0（G5.ratlines）+ IPC-2221 载流线宽 | — |
+| G5 布线规范 | S4 A1–A12 + S5 B1–B8 + DRC 0 + 飞线 0（G5.ratlines）+ IPC-2221 载流线宽 | — |
 | G6 可制造 | 库存/在售 + 工艺能力（最小线宽/线距/钻孔/板厚） | 缺工艺数据 → `undetermined` |
 
 跑法：① MG 会话内由 MG 调 `mg_gates`（`plugin/stage-s0s2/lib/index.js` 注册；返回 `ok` 只有六道全 pass 才为 true，未过项带 `detail/next/evidence`，全量 items 落盘）；② 人或评测用 CLI：`node scripts/gates.mjs <工作区>`。被测工作区需含锁定版本 `vN`、器件库、价格、S4/S5 报告；`data/fab/capability.json` 已入库（JLCPCB 公开工艺能力页，带 URL/引文/fetched_at）；spec 缺板厚/线宽等设计值时对应项报 `undetermined`（缺数据不当通过）。详细字段与规则见 `docs/设计/S6六道闸门实现口径.md`、`docs/设计/流程与阶段.md`、`docs/设计/检查清单.md`（S6 节）。
 
 ## 自证与回归（S7）
 
-`runSelfprove(beforeDir, afterDir)`（`plugin/stage-s6/lib/selfprove.js`；会话内 `mg_selfprove`；CLI `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]`）对比改前快照与改后工作区：两侧各跑一遍六道闸门（`runGates` 单一事实来源，不重算规则），再比 S4 A1–A11、S5 指标（ok/未布通/DRC 失败数/飞线/制造文件数）、网表连通性（只记录，不进 verdict）、BOM 成本与 G3 最坏精度。
+`runSelfprove(beforeDir, afterDir)`（`plugin/stage-s6/lib/selfprove.js`；会话内 `mg_selfprove`；CLI `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]`）对比改前快照与改后工作区：两侧各跑一遍六道闸门（`runGates` 单一事实来源，不重算规则），再比 S4 A1–A12、S5 指标（ok/未布通/DRC 失败数/飞线/制造文件数）、网表连通性（只记录，不进 verdict）、BOM 成本与 G3 最坏精度。
 
 - 分类：`before≠pass → after=pass` = improved；`pass→fail` 或 `undetermined→fail` = regressed；`→undetermined` = undetermined；其余 unchanged。
 - 总判定 `verdict = regressed > undetermined > improved > unchanged`；`ok = 无 regressed && 无 undetermined && 改后六道全过`，`ok=true` 是 CLI 退出 0 的唯一情形。报告写 `<afterDir>/board/checks/selfprove.json`，字段见 `docs/设计/S6六道闸门实现口径.md` §六。
@@ -162,8 +162,10 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 
 - **拐角/碎段**：`router.js` 在正交层方向下关闭斜步（`allowDiag = diag && axisPenalty <= 1`）、启发式改曼哈顿距离（`if (!allowDiag) return dx + dy`）、`simplifyLayerRun` 先试整段终点；细间距终端焊盘豁免（邻盘净空 halo 侵进自家焊盘铜内不判死，异网铜皮重叠仍 `blocked-terminal`）。`scripts/route-quality.mjs` 新增 `corners` 指标（拐角/边、90° 占比、折返、jog/边）。
 - **飞线**：`plugin/stage-s6/lib/gates/g5.js` 把飞线从 `G5.drc` 拆为独立项 `G5.ratlines`（`getRatlines().total` = 0 才 pass；缺字段/版本不符 undetermined），与 `G5.drc`、`G5.unrouted` 三项独立；若还有未连通的连接，飞线数 > 0 且 G5 不通过，流程不会放行。
-- **功能分区**：原理图已有 A10；PCB 新增 `A11`——S4 按 `spec.blocks.instances` 把器件成组布局（块内保留相对位置、块间不重叠、间隙保底），在 `pcbDoc` 的非铜层（TopSilkscreen，`layerId 3`）给每块画分区框 + 标题，产物 `s4-build.pcb_zones`；已锁 spec 改布局只能走 `mg_place_blocks`（提 `pcb.placements` CR → 面板确认 → 新版本锁定）。A1–A11 全 pass 才算 S4 `ok`。
-- **按块重排后的离线探针**（lead 离线验证，非 MG 阶段证据；六板 MG 重跑后以 `docs/evidence/2026-12-27-route-quality-and-zones.md` 交付数字为准）：六板全部 100% 布通——t2_daq 163/163、t2_mcu 151/151、t2_pwr 187/187、t1_pwr 78/78、t1_daq 111/111、t1_ind 108/108；拐角/边 2.59–4.23、jog/边 0.26–0.53、90° 占比 94–97%（对照 2026-12-26 基线：拐角/边 2.73–10.08、jog/边 0.33–1.15）；T2 三块按块重排后总长与过孔更省（t2_mcu 136011 mil / 311 vias vs 170710 / 383）。
+- **功能分区**：原理图已有 A10；PCB 新增 `A11`——S4 按 `spec.blocks.instances` 把器件成组布局（块内成行紧凑、块间 MaxRects 装箱、间隙保底、`fit=true` 且不再做只缩坐标的假缩放），在 `pcbDoc` 的非铜层（TopSilkscreen，`layerId 3`）给每块画分区框 + 标题，产物 `s4-build.pcb_zones` / `pcb_block_layout`；已锁 spec 改布局只能走 `mg_place_blocks`（提 `pcb.placements` CR → 面板确认 → 新版本锁定）。
+- **丝印可读**（2026-12-28，用户反馈元件放置不整齐、丝印重叠）：`plugin/stage-s4/lib/silk.js` 的 `layoutDesignators` 为每个位号在器件四周候选位里按代价选位（避焊盘/其它位号/框标题/框线/板边，字号整板 45→36→30→24→20 回退），`pcbDoc` 写 `ATTR Designator` 的 `x/y/fontSize`；A12 从 `pcb/*.epcb2` 回查（每个器件有可见非空位号、在板内、不压任何焊盘铜盒/不互压/不压框标题与框线）。A1–A12 全 pass 才算 S4 `ok`。
+- **铺铜**（2026-12-28，用户反馈「为什么之前的板子没有铺铜」）：此前 T1 三板 `spec.pcb.planes` 未声明 → GND/电源没有内层平面、按 15mil 普通走线逐边走，`.epcb2` 无 `LAYER_FILL`、Gerber 内层只有走线；T2 三块声明了 `pcb.planes`（GND + 电源内电层）→ 内层 PLANE 铺铜本来就有。本次 T1 经 MG CR 补 `pcb.planes`（t1_pwr v8 `GND@L2/3V3@L3`、t1_daq v14 `GND@L2/3V3_D@L3`、t1_ind v5 `GND@L2/3V3@L3`），六板都有内电层铺铜；S5 新增 `prunePlaneIslands`（按 DRC `No Connection (Plane Zone)` 的岛中心删孤立碎铜，保留主平面与 epcb2 行尾 `|` 语义，`f13d012`）；外层（顶/底）POUR 铺铜受本机 EasyEDA API 限制（`pcb_PrimitivePour.create` 只写区域不填充）未实现，记工具缺口，不伪造。
+- **按块重排后的离线探针**（2026-12-28 `e77eceb` 的 MaxRects 装箱 + A12 丝印；lead 离线验证，非 MG 阶段证据；六板 MG 重跑后以 `docs/evidence/2026-12-27-route-quality-and-zones.md` 交付数字为准）：六板全部 100% 布通——t2_daq 163/163、t2_mcu 151/151、t2_pwr 187/187、t1_pwr 78/78、t1_daq 111/111、t1_ind 108/108；拐角/边 2.73–3.99、jog/边 0.30–0.40、90° 占比 93–96%（对照 2026-12-26 基线：拐角/边 2.73–10.08、jog/边 0.33–1.15）；T2 三块按块重排后总长与过孔更省（t2_mcu 127269 mil / 312 vias vs 170710 / 383，t2_daq 113136 / 314 vs 145958 / 309，t2_pwr 129974 / 319 vs 239539 / 419）；六板离线 A12 丝印 pass（位号 35/43/52/135/131/151 个、0 压焊盘/0 互压），`pcb_block_layout` 全 `fit=true`、`scaled=false`、0 重叠。
 - 条款与基线：`docs/设计/布线质量与功能分区规范.md`（F1–F6 分区、R1–R4 飞线、Q1–Q9 布线质量；§6 前后基线表）；s4-checks A11 口径见 `docs/参考/s4-checks.md`。
 - 离线预览（按块重排 + 新 router 探针 + 分区框，lead 离线渲染，非 EDA 截图）：`docs/evidence/2026-12-28-zones-{t2_mcu_hmi_6l,t2_daq_mix_6l,t2_pwr_dist_6l,t1_pwr_mgmt_4l,t1_daq_mix_4l,t1_ind_24v_4l}.png`。
 ## 目标验收表（摘要）
@@ -221,8 +223,8 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 - **C3『不支持此功能块』拒绝已代码级**：S0 功能域白名单（`plugin/stage-s0s2/lib/domain/function-domain.js`）+ 拒绝码 `UNSUPPORTED_FUNCTION_DOMAIN`，在 patchDraft（写 goal）与 advanceStage（S0→S1）两处拒绝；agent 级对话实测仍被网关 402 阻塞（未验证）。A（参数不足 `INTENT_INCOMPLETE`）/B（24V 直驱 `LOCK_BLOCKED`）同样是代码级。
 - **DC-Bias 曲线**：库内 4 颗 MLCC（C15850/C106858/C14663/C100042）已从厂商官方产品页内嵌 datasheetData / K-SIM 仿真工具补入真实 DC-Bias 曲线数据点（带 URL、抓取时间与引文写入 `data/parts`，非 PDF 页码）；C6119868、C15849 仍无曲线，用到它们的槽位按「容值未知、只增不减」处理或保持 `undetermined`，不编造数据。C2 因此六道全过。
 - **合成夹具不是真实案例**：`plugin/stage-s6/test/helpers/fixture.js` 的六道全过基线仅用于单测；真实案例 C2 六道全过、C1 如实 G3 fail、C4 演示 fail→改→全过。
-- **画板规范基线 = IPC 公开标准族（DJI/华为内部规范未公开）/ T1 已达成（3/3）**：顶层需求 §2.9（2026-12-21）登记了「三块高难度板子 + 通过 DJI/华为级画板规范」。定义已由项目自行确认（用户 m02661）：三块板 `PWR-MGMT-4L` / `DAQ-MIX-4L` / `IND-24V-4L`（均 4 层），基线 = IPC 公开标准族（默认 Class 2、板 3 工业入口段按项目自定 Class 3）+ 嘉立创工艺能力快照 + 器件手册数据；DJI/华为内部规范未公开、不引用。**三块板 3/3**（板 1 `PWR-MGMT-4L` 已由 MG 自跑完成，v6：S4 10/10、S5 78/78、DRC 0、六道 6/6、Gerber 三件，证据 `docs/evidence/2026-12-22-t1-pwr-mgmt-4l.md`；板 2 `DAQ-MIX-4L` 已由 MG 自跑完成，v11：S4 10/10、S5 111/111、DRC 0、六道 6/6、Gerber 三件，证据 `docs/evidence/2026-12-23-t1-daq-mix-4l.md`；板 3 `IND-24V-4L` 已由 MG 自跑完成，v3：S4 10/10、S5 108/108、DRC 0、六道 6/6、Gerber 三件，证据 `docs/evidence/2026-12-23-t1-ind-24v-4l.md`；三块板均 4 层），**T1 已达成**；详见 `docs/设计/高难度板清单与规范基线.md`；判据机读版 `docs/验收/t1-criteria.json`（`node scripts/check-t1.mjs` 校验全部通过，项数以脚本输出为准；D4 依赖边按引脚判 `en`/`power`，D5 含 60% 降额；计分卡 `docs/验收/t1-scorecard.md`）。
-- **T2 中大型板（6 层 / ≥100 位号 / ≥150 布线边）：3/3**：定义见 `docs/设计/中大型板清单与规范基线.md` 与 `docs/验收/t2-criteria.json`（D1–D9）。板 1 `MCU-HMI-6L` 已由 MG 自跑完成（v6：S4 123→135 件 A1–A10 10/10、S5 151/151 边全布通 DRC 0、六道 6/6、Gerber 三件；证据 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-mcu-hmi-6l.json`）；`node scripts/check-t2.mjs` 校验通过（D1–D9 证据块、库外件 K3 取证、注入报告、事件链），计分卡 `docs/验收/t2-scorecard.md`。板 2 `DAQ-MIX-6L` 已由 MG 自跑完成（v3：S4 131 件 A1–A10 10/10、S5 163/163 边全布通 DRC 0、六道 6/6、S7 unchanged、Gerber 三件；证据 `docs/evidence/2026-12-26-t2-daq-mix-6l.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-daq-mix-6l.json`）；板 3 `PWR-DIST-6L` 已由 MG 自跑完成（v2：S4 151 件 A1–A10 10/10、S5 187/187 边全布通 DRC 0、六道 6/6、S7 improved（修复 S5 工具后由失败转通过）、Gerber 三件；证据 `docs/evidence/2026-12-26-t2-pwr-dist-6l.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-pwr-dist-6l.json`）。三块板 3/3 达成，`node scripts/check-t2.mjs` 799 项全过。
+- **画板规范基线 = IPC 公开标准族（DJI/华为内部规范未公开）/ T1 已达成（3/3）**：顶层需求 §2.9（2026-12-21）登记了「三块高难度板子 + 通过 DJI/华为级画板规范」。定义已由项目自行确认（用户 m02661）：三块板 `PWR-MGMT-4L` / `DAQ-MIX-4L` / `IND-24V-4L`（均 4 层），基线 = IPC 公开标准族（默认 Class 2、板 3 工业入口段按项目自定 Class 3）+ 嘉立创工艺能力快照 + 器件手册数据；DJI/华为内部规范未公开、不引用。**三块板 3/3**（2026-12-28 收尾重跑当前交付态：板 1 `PWR-MGMT-4L` v8（`sha256:7a8279619cbd0728`）、板 2 `DAQ-MIX-4L` v14（`sha256:e10d4f5254284174`）、板 3 `IND-24V-4L` v5（`sha256:696b8184c40c4a07`），三块均 S4 A1–A12 12/12（含 A11 功能分区框、A12 位号丝印）、S5 34/34·59/59·54/54 布通、DRC 0、飞线 0、六道闸门 6/6、内层平面铺铜、Gerber 三件；S7 自证板 1/2 improved、板 3 regressed 仅因 BOM 成本相对 v1 快照 47.91→51.51 CNY（新增去耦电容，G4 仍 pass）；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md` 与各板原交付证据 `docs/evidence/2026-12-22-t1-pwr-mgmt-4l.md` / `2026-12-23-t1-daq-mix-4l.md` / `2026-12-23-t1-ind-24v-4l.md`），**T1 已达成**；详见 `docs/设计/高难度板清单与规范基线.md`；判据机读版 `docs/验收/t1-criteria.json`（`node scripts/check-t1.mjs` 校验全部通过，项数以脚本输出为准；D4 依赖边按引脚判 `en`/`power`，D5 含 60% 降额；计分卡 `docs/验收/t1-scorecard.md`）。
+- **T2 中大型板（6 层 / ≥100 位号 / ≥150 布线边）：3/3**：定义见 `docs/设计/中大型板清单与规范基线.md` 与 `docs/验收/t2-criteria.json`（D1–D9）。板 1 `MCU-HMI-6L` 已由 MG 自跑完成（v7：`sha256:e184113ff48da415`，S4 135 件 A1–A12 12/12（A11 20 框、A12 135 位号）、S5 151/151 边全布通、DRC 0、飞线 0、六道 6/6、Gerber 三件；S7 regressed 仅 BOM 成本 99.197→100.2758 CNY（v2 快照→新增去耦电容，G4 pass）与 1 条 3V3_SYS 精度 undetermined（v2 无精度模型），其余 61 项改善；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md` 与原证据 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-mcu-hmi-6l.json`）；`node scripts/check-t2.mjs` 校验通过（D1–D9 证据块、库外件 K3 取证、注入报告、事件链），计分卡 `docs/验收/t2-scorecard.md`。板 2 `DAQ-MIX-6L` 已由 MG 自跑完成（v4：`sha256:701edf2981f6b96b`，S4 131 件 A1–A12 12/12（A11 18 框、A12 131 位号）、S5 163/163 边全布通、DRC 0、飞线 0、六道 6/6、S7 improved、Gerber 三件；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-daq-mix-6l.json`）；板 3 `PWR-DIST-6L` 已由 MG 自跑完成（v3：`sha256:ef46851e60e3a621`，S4 151 件 A1–A12 12/12（A11 13 框、A12 151 位号）、S5 187/187 边全布通、DRC 0、飞线 0、六道 6/6、S7 improved、Gerber 三件；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-pwr-dist-6l.json`）。三块板 3/3 达成，`node scripts/check-t2.mjs` 799 项全过。
 - 已知：12 项检查中的 `12.risks_reverse_check` 在离线复算时间戳路径尚未通过（不影响已锁版本完整性）；详见 `docs/evidence/2026-12-17-M级项目全流程-案例说明.md`。
 
 ## 方法论声明
@@ -247,7 +249,7 @@ margin-guard-dsh/
 │   │   ├── lib/index.js       宿主：mg_* 工具 + /marginguard 接口
 │   │   ├── lib/domain/        schema / 锁定校验（S2 24 项、S3 27 项）/ 哈希 / 事件归属 / 规则 A
 │   │   └── test/              node:test 单测
-│   ├── stage-s4/              S4 出图：.eprj3 生成与 A1–A11 校验（A11 功能分区框）
+│   ├── stage-s4/              S4 出图：.eprj3 生成与 A1–A12 校验（A11 功能分区框、A12 丝印可读性）
 │   ├── stage-s5/              S5 布线 + DRC + BOM/坐标/Gerber
 │   └── stage-s6/              S6 六道闸门 G1–G6、规则 A/B/C 引擎、S7 自证
 ├── scripts/                   bootstrap/check/start、gates.mjs、import.mjs、fetch-dsh.sh 等
@@ -268,7 +270,7 @@ margin-guard-dsh/
 
 - 当前口径一页纸：[`docs/设计/方案总览.md`](docs/设计/方案总览.md)
 - 验收：[`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)、[`docs/验收/演示视频脚本.md`](docs/验收/演示视频脚本.md)
-- 证据索引：[`docs/evidence/README.md`](docs/evidence/README.md)（最新完整端到端：2026-12-18 `2026-12-18-p5-route-fix.md`，S4 10/10、S5 74/74、DRC 0、Gerber 三件，MG 自跑 seq269–276）
+- 证据索引：[`docs/evidence/README.md`](docs/evidence/README.md)（最新完整端到端：2026-12-28 `2026-12-27-route-quality-and-zones.md`，六板 S4 A1–A12 12/12、S5 100% 布通、DRC 0、飞线 0、S6 6/6、内层铺铜、Gerber 三件；历史端到端：2026-12-18 `2026-12-18-p5-route-fix.md`）
 - 六道闸门实现口径：[`docs/设计/S6六道闸门实现口径.md`](docs/设计/S6六道闸门实现口径.md)
 - **路径说明**：历史证据/评测记录里的本机绝对路径已统一脱敏为 `$REPO/…`（仓库根）与 `~/…`（用户主目录）；只替换路径前缀，内容与结论未改。
 

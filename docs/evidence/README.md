@@ -29,7 +29,7 @@
 | `board-agnostic.md` | 12-13 | 板型无关性核查 | — | 核查记录 |
 | `s0-s2-*.md`（audit/impl/completion/acceptance/doc-consistency/top-level） | 12-13–12-14 | S0–S2 审计/实现/完成/验收/文档一致性 | S0–S2 完成 | 历史验收记录 |
 | `s3-impl.md`、`s3-doc-consistency.md` | 12-14 | S3 选型与锁定实现/文档一致性 | 27 项锁定 | 历史验收记录 |
-| `s4-impl.md` | 12-15 | S4 出图实现与首轮实测 | A1–A7 时期的实现记录（现行判据 A1–A10，见检查清单 §十） | 历史记录 |
+| `s4-impl.md` | 12-15 | S4 出图实现与首轮实测 | A1–A7 时期的实现记录（现行判据 A1–A12，见检查清单 §十） | 历史记录 |
 | `s4-live-view.md` + png/svg、`s4-panel.png`、`s4-viewer-*.png` | 12-15 | 面板实时预览/官方 viewer 渲染 | 出图可看 | 历史记录 |
 | `s5-route-fab.md` | 12-16 | S5 布线 + DRC + 导出首次实测 | 布通、DRC、三件导出 | 历史记录（12-16 事件无 tool/session，不算 K14） |
 | `2026-12-16-M级项目全流程-观察记录.md` | 12-16 | 31 器件板（ui-check2）全流程观察 O-13…O-22：拉取通道、字段修复、间距根因、27 项全绿等 | 教训与根因记录 | 观察记录，非阶段验收 |
@@ -89,3 +89,12 @@
 - 六块板（T2×3 + T1×3）由 MG 用同一份已锁 spec 重跑 S4–S9：S5 100% 布通、DRC 0，S6 6/6，Gerber 三件重导出；斜段占比 48–50% → 0–17%。
 - 前后预览：`docs/evidence/2026-12-26-route-quality-{b1,b2,b3,t1p,t1d,t1i}-{before,after}.png`（before=升级前 routes，after=当前交付 routes；`scripts/route-preview.mjs` + inkscape 渲染）。
 - 测试基线：`npm test` 781 tests / 775 pass / 6 skip / 0 fail；`node scripts/check-t1.mjs` 125 项 PASS；`node scripts/check-t2.mjs` 799 项 PASS。
+
+## 八、2026-12-28 布线拐角 / 飞线 / 功能分区框 / 摆放丝印 / 铺铜收尾重跑（六板 MG 自跑）
+
+- 记录：`docs/evidence/2026-12-27-route-quality-and-zones.md`（版本链、事件 seq、六板最终数字、工具改动、铺铜结果、验收判据）。
+- 六板当前交付态（MG 自跑，K14）：T1 `t1_pwr_mgmt_4l` v8（`sha256:7a8279619cbd0728`）、`t1_daq_mix_4l` v14（`sha256:e10d4f5254284174`）、`t1_ind_24v_4l` v5（`sha256:696b8184c40c4a07`）；T2 `t2_mcu_hmi_6l` v7（`sha256:e184113ff48da415`）、`t2_daq_mix_6l` v4（`sha256:701edf2981f6b96b`）、`t2_pwr_dist_6l` v3（`sha256:ef46851e60e3a621`）。
+- 六板均 S4 A1–A12 **12/12**（A11 功能分区框 7/10/8/20/18/13 个、A12 位号 35/43/52/135/131/151 个 problems 0）、S5 100% 布通（34/34、59/59、54/54、151/151、163/163、187/187）、DRC 0、飞线 0、S6 6/6、Gerber 三件、内层平面铺铜（`LAYER_FILL` + 内层 Gerber G36 > 0；外层 POUR 记本机 API 工具缺口，如实记录）。
+- S7 自证：t1_pwr/t1_daq/t2_daq/t2_pwr improved；t1_ind 与 t2_mcu regressed（仅 BOM 成本相对旧快照 v1/v2 上升 +3.5952 / +1.0788 CNY，均为新增去耦/储能电容且 G4 pass；t2_mcu 另有 1 条 3V3_SYS 精度 undetermined），快照未改、按原样记录。
+- 工具提交：`db1d0ed`、`4e7ed0c`、`d7da50e`/`0f48a53`、`8537e89`、`d950d23`、`e77eceb`、`f13d012`；`TMPDIR=/tmp npm test` 815/809/6；`check-t1.mjs`、`check-t2.mjs` 全过。
+- 预览：`docs/evidence/2026-12-28-zones-*.png`（六板分区框离线预览，由 `scripts/route-preview.mjs` + epcb2 框叠加渲染；非 MG 阶段证据）。

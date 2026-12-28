@@ -1,28 +1,28 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-26T12:20:58.844Z",
+  "computed_at": "2026-12-28T09:14:14.528Z",
   "ok": true,
-  "verdict": "unchanged",
+  "verdict": "improved",
   "before": {
     "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_daq_mix_6l/.selfprove-before",
     "spec_version": "v3",
     "spec_hash": "sha256:933dde30ef226cbc",
     "spec_verified": true,
-    "gates_ok": true,
+    "gates_ok": false,
     "gates": {
       "G1": "pass",
       "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "pass",
+      "G5": "undetermined",
       "G6": "pass"
     }
   },
   "after": {
     "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_daq_mix_6l",
-    "spec_version": "v3",
-    "spec_hash": "sha256:933dde30ef226cbc",
+    "spec_version": "v4",
+    "spec_hash": "sha256:701edf2981f6b96b",
     "spec_verified": true,
     "gates_ok": true,
     "gates": {
@@ -40,7 +40,7 @@
       "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "pass",
+      "G5": "undetermined",
       "G6": "pass"
     },
     "after": {
@@ -51,7 +51,9 @@
       "G5": "pass",
       "G6": "pass"
     },
-    "improved": [],
+    "improved": [
+      "G5"
+    ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
@@ -59,11 +61,12 @@
       "G2",
       "G3",
       "G4",
-      "G5",
       "G6"
     ],
     "items": {
-      "improved": [],
+      "improved": [
+        "G5.s4"
+      ],
       "regressed": [],
       "undetermined": [],
       "unchanged": [
@@ -342,7 +345,7 @@
         "G5.ipc.3V3_D",
         "G5.ipc.5V_IN",
         "G5.ipc.VBUS_RAW",
-        "G5.s4",
+        "G5.ratlines",
         "G5.s5",
         "G5.spacing",
         "G5.unrouted",
@@ -412,6 +415,18 @@
         "change": "unchanged",
         "detail": "功能分区可读性通过：4 页、131 个元件全部落在 18 个分区框内，标题/网络标签齐全且无重叠压字"
       },
+      "A11": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 功能分区框通过：18 个功能块全部落在 18 个不重叠的框内，标题齐全且都在板框内"
+      },
+      "A12": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 丝印通过：131 个位号都不压焊盘、不重叠、不越板框"
+      },
       "A2": {
         "before": "pass",
         "after": "pass",
@@ -422,7 +437,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session a87d0905-8dfb-4f45-8f4c-31a19e46ad13，headless）"
+        "detail": "工程已用真编辑器打开（session 9570dc8e-d96a-4549-9506-282b249ff750，headless）"
       },
       "A4": {
         "before": "pass",
@@ -461,7 +476,10 @@
         "detail": "几何质量通过：131 个符号无 40×40 占位；131 个封装无 60×30 占位且多脚封装非单行；原理图 131 个元件重叠 0、压线 0"
       }
     },
-    "improved": [],
+    "improved": [
+      "A11",
+      "A12"
+    ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
@@ -492,7 +510,7 @@
       "drc_failed_items": 0,
       "ratlines": 0,
       "fabrication_files": 3,
-      "spec_version": "v3"
+      "spec_version": "v4"
     },
     "improved": [],
     "regressed": [],
@@ -564,7 +582,57 @@
     }
   },
   "lists": {
-    "improved": [],
+    "improved": [
+      {
+        "area": "gate",
+        "id": "G5",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "G5 由 undetermined 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "item",
+        "id": "G5.s4",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "S4 A1–A12 全部 pass（spec_version=v4）",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A11",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 功能分区框通过：18 个功能块全部落在 18 个不重叠的框内，标题齐全且都在板框内",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A11"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A12",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 丝印通过：131 个位号都不压焊盘、不重叠、不越板框",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A12"
+          }
+        ]
+      }
+    ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
@@ -619,7 +687,7 @@
     ]
   },
   "summary": {
-    "improved": 0,
+    "improved": 4,
     "regressed": 0,
     "undetermined": 0,
     "unchanged": 6

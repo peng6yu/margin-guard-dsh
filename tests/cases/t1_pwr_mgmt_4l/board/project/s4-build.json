@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-26T12:22:35.845Z",
-  "spec_version": "v6",
-  "spec_hash": "sha256:f5500bf0fe34a9b1",
+  "built_at": "2026-12-28T09:52:09.664Z",
+  "spec_version": "v8",
+  "spec_hash": "sha256:7a8279619cbd0728",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -25,33 +25,176 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 9814.297,
+    "hpwl_mil": 15541.504,
     "crossings": 0,
-    "constraint_violations": 2,
+    "constraint_violations": 3,
     "constraint_violation_items": [
       {
         "desig": "J1",
         "rule": "connector-mouth",
-        "detail": "连接器开口方向 (0, -1) 未朝向最近板边（外法线 (-1, 0)）"
+        "detail": "连接器开口面距板边 131.6mil > 容差 30mil（负值为外伸）"
       },
       {
-        "desig": "U5",
+        "desig": "C3",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U1 中心 950.5mil > 阈值 600mil（网络 5V_IN）"
+      },
+      {
+        "desig": "U2",
         "rule": "power-order",
-        "detail": "电源链路第 5 级（regulator）中心 x=641.9 比第 4 级起点 x=1647.8 左移超过容差 300mil"
+        "detail": "电源链路第 4 级（regulator）中心 x=347.7 比第 3 级起点 x=973.9 左移超过容差 300mil"
       }
     ],
     "baseline": {
-      "hpwl_mil": 24651.137,
+      "hpwl_mil": 15541.504,
       "crossings": 0,
-      "constraint_violations": 23
+      "constraint_violations": 3
     },
     "improvements": {
-      "hpwl_delta_mil": 14836.84,
-      "hpwl_pct": 60.19,
+      "hpwl_delta_mil": 0,
+      "hpwl_pct": 0,
       "crossings_delta": 0,
-      "violations_delta": 21
+      "violations_delta": 0
     },
-    "improvement_pct": 60.19
+    "improvement_pct": 0
+  },
+  "pcb_zones": [
+    {
+      "key": "IN1",
+      "block": "INPUT",
+      "title": "INPUT",
+      "members": [
+        "C1",
+        "C2",
+        "C3",
+        "D1",
+        "F1",
+        "J1",
+        "R1",
+        "R2"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 75,
+        "maxX": 798.74,
+        "maxY": 729.41
+      }
+    },
+    {
+      "key": "OUT1",
+      "block": "OUT",
+      "title": "OUT",
+      "members": [
+        "J2",
+        "TP1",
+        "TP2",
+        "TP3",
+        "TP4",
+        "TP5",
+        "TP6"
+      ],
+      "frame": {
+        "minX": 873.74,
+        "minY": 75,
+        "maxX": 1534.61,
+        "maxY": 587.97
+      }
+    },
+    {
+      "key": "PWR3V3",
+      "block": "REG_3V3",
+      "title": "REG_3V3",
+      "members": [
+        "C4",
+        "C5",
+        "C6",
+        "U1"
+      ],
+      "frame": {
+        "minX": 1609.61,
+        "minY": 75,
+        "maxX": 2175.35,
+        "maxY": 585.06
+      }
+    },
+    {
+      "key": "PWR1V0",
+      "block": "REG_1V0",
+      "title": "REG_1V0",
+      "members": [
+        "C16",
+        "C17",
+        "C18",
+        "U5"
+      ],
+      "frame": {
+        "minX": 1609.61,
+        "minY": 660.06,
+        "maxX": 1992.28,
+        "maxY": 1053.98
+      }
+    },
+    {
+      "key": "PWR1V8",
+      "block": "REG_1V8",
+      "title": "REG_1V8",
+      "members": [
+        "C10",
+        "C11",
+        "C12",
+        "U3"
+      ],
+      "frame": {
+        "minX": 873.74,
+        "minY": 662.97,
+        "maxX": 1268.23,
+        "maxY": 1045.09
+      }
+    },
+    {
+      "key": "PWR2V5",
+      "block": "REG_2V5",
+      "title": "REG_2V5",
+      "members": [
+        "C7",
+        "C8",
+        "C9",
+        "U2"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 804.41,
+        "maxX": 426.18,
+        "maxY": 1166.84
+      }
+    },
+    {
+      "key": "PWR1V2",
+      "block": "REG_1V2",
+      "title": "REG_1V2",
+      "members": [
+        "C13",
+        "C14",
+        "C15",
+        "U4"
+      ],
+      "frame": {
+        "minX": 501.18,
+        "minY": 1120.09,
+        "maxX": 833.47,
+        "maxY": 1441.17
+      }
+    }
+  ],
+  "pcb_block_layout": {
+    "method": "blocks",
+    "zones": 7,
+    "overlaps": 0,
+    "fit": true,
+    "gap": 75,
+    "margin": 75,
+    "attempts": 2,
+    "scaled": false
   },
   "files": 5,
   "nets": {

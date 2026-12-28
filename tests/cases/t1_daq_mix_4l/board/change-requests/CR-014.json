@@ -1,0 +1,41 @@
+{
+  "id": "CR-014",
+  "at": "2026-12-28T09:04:26.736Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v13",
+    "hash": "sha256:660232bf335231fd"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "对齐 architecture pcb.stackup 已决定的内层平面（L2 完整 GND 平面；L3 电源平面承载主电源轨 3V3_D（0.3A，12 个焊盘）），修复 T1 板无内层铺铜的缺口"
+  },
+  "scope": [
+    "pcb.planes"
+  ],
+  "changes": [
+    {
+      "path": "pcb.planes",
+      "value": [
+        {
+          "net": "GND",
+          "layer": 2
+        },
+        {
+          "net": "3V3_D",
+          "layer": 3
+        }
+      ]
+    }
+  ],
+  "invalidated": [],
+  "preserved": [],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-28T09:11:18.683Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

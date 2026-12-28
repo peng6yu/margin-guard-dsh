@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-26T12:26:44.949Z",
-  "spec_version": "v3",
+  "checked_at": "2026-12-28T09:57:14.064Z",
+  "spec_version": "v5",
   "ok": true,
   "checks": [
     {
@@ -77,10 +77,10 @@
     {
       "id": "A3",
       "verdict": "pass",
-      "detail": "工程已用真编辑器打开（session ef7bb6b0-283b-425d-bbcd-c41e471a2541，headless）",
+      "detail": "工程已用真编辑器打开（session 19717010-ae8e-4697-85b3-d6b5b6c34350，headless）",
       "data": {
         "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/Board.eprj3",
-        "sessionId": "ef7bb6b0-283b-425d-bbcd-c41e471a2541",
+        "sessionId": "19717010-ae8e-4697-85b3-d6b5b6c34350",
         "headless": true,
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/Board.eprj3"
       }
@@ -239,13 +239,13 @@
         "pages": [
           {
             "index": 1,
-            "name": "SCH_Schematic1_1-input-power_2026-12-26.png",
+            "name": "SCH_Schematic1_1-input-power_2026-12-28.png",
             "bytes": 620293,
             "file": "schematic.png"
           },
           {
             "index": 2,
-            "name": "SCH_Schematic1_2-mcu-iface_2026-12-26.png",
+            "name": "SCH_Schematic1_2-mcu-iface_2026-12-28.png",
             "bytes": 240101,
             "file": "preview-2.png"
           }
@@ -348,10 +348,85 @@
           "pages": 2
         }
       }
+    },
+    {
+      "id": "A11",
+      "verdict": "pass",
+      "detail": "PCB 功能分区框通过：8 个功能块全部落在 8 个不重叠的框内，标题齐全且都在板框内",
+      "data": {
+        "na": false,
+        "blocks": 8,
+        "frames": 8,
+        "rects": 8,
+        "strings": 8,
+        "components": 52,
+        "overlaps": 0,
+        "outOfBoard": 0,
+        "board": {
+          "minX": 0,
+          "minY": 0,
+          "maxX": 2756,
+          "maxY": 1772,
+          "source": "outline"
+        },
+        "members": [
+          {
+            "key": "IN1",
+            "title": "INPUT",
+            "members": 10
+          },
+          {
+            "key": "BUCK5V",
+            "title": "BUCK_5V",
+            "members": 15
+          },
+          {
+            "key": "PWR3V3",
+            "title": "REG_3V3",
+            "members": 4
+          },
+          {
+            "key": "PWR1V8",
+            "title": "REG_1V8",
+            "members": 4
+          },
+          {
+            "key": "MCU1",
+            "title": "MCU",
+            "members": 6
+          },
+          {
+            "key": "RS485_1",
+            "title": "RS485",
+            "members": 5
+          },
+          {
+            "key": "CAN1",
+            "title": "CAN",
+            "members": 5
+          },
+          {
+            "key": "CONN1",
+            "title": "CONN",
+            "members": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "A12",
+      "verdict": "pass",
+      "detail": "PCB 丝印通过：52 个位号都不压焊盘、不重叠、不越板框",
+      "data": {
+        "components": 52,
+        "designators": 52,
+        "problems": 0,
+        "samples": []
+      }
     }
   ],
   "summary": {
-    "pass": 10,
+    "pass": 12,
     "fail": 0,
     "skipped": 0,
     "undetermined": 0

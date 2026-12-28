@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-26T01:42:37.848Z",
+  "checked_at": "2026-12-28T07:35:26.178Z",
   "checked_by": "model",
   "questions": {
     "failure_mode": {
-      "answer": "24V 输入最可能的失效路径是反接/TVS 钳位与 buck 输入过压、两级 buck 反馈分压偏差或电感饱和、LDO 压差/结温超限、以及 0.5mm MCU 细间距扇出短路；保护与降额按 2A 保险丝 + SMBJ33A（VRWM 33V，VC 53.3V<65V）+ SS56 反接保护设计，buck 65V/3.5A 额定、LDO 均按 ≤60% 额定与 Tj≤125°C 核算。v2 仅移动 D1-D6/U3 7 个 placements 到 y=2200 空闲槽位消除焊盘重叠，不改变电气拓扑与器件事实。",
-      "basis": "C173526/C524806/C544744/C2877863/C880336/C2865385 数据手册参数与 power_tree 电压/电流/热核算；CR-001 仅改 pcb.placements"
+      "answer": "CR-002 按功能块重排后的分区框若超出板框、块间交错或器件焊盘重叠，会导致 S4 的 A11/A10 失败；此外 24V_IN 输入电容 DC-Bias 有效容值接近 BUCK 阈值，若曲线偏差或换料可能使 G2.B 余量不足。",
+      "basis": "mg_place_blocks 本次返回 blocks=13、parts=151、overlapPairs=0、fit=true、scaled=false；R3 记录 C1–C8 在 26.4V 下有效容值约 12µF 接近 1e-5F；后续由 mg_build_project/mg_check_project 与 S6 G2.B 实测复核。"
     },
     "unverified_assumptions": {
-      "answer": "尚未实测 24V→5V→3V3 纹波/效率、LDO 实际结温、0.5mm LQFP-48 在 100×70mm 6 层板上的可布通性与 DRC，以及 24V_IN 1.2A 与 5V_MAIN 1.2A 走线在 neckdown 规则下是否被 S5 完整布通；这些依赖 S4/S5/S6 工具实测。v2 placement 移动后的占位框无重叠仍待 mg_build_project 实测确认。",
-      "basis": "当前为 CR-001 确认后的 v2 草案，S4 A1–A10、S5 B1–B8/DRC、S6 G1–G6 尚未运行"
+      "answer": "假设计算分区框对应的器件占位框（含 LQFP-48 0.5mm、SMBJ33A、端子与保险丝）在真实封装几何下无重叠；5V_MAIN 反馈标称 5.088V(+1.76%) 的精度模型仍待 S7 实测；TCAN332D/STM32 库存与价格按当前快照假设。",
+      "basis": "mg_place_blocks 使用当前 placements 与间隔 gap=75/margin=75 计算，尚无工程级 DRC/丝印/焊盘几何实测；R1/R7/R8 已披露这些未验证假设；S4 A10/A11/A12 与 S6 将逐项核验。"
     },
     "tradeoffs": {
-      "answer": "选择了低成本的 TPS54360B 双级 buck 与 4 颗固定 LDO，牺牲部分效率与占板面积换取 24V 输入降额裕量和 7 轨/链深 5；L4 铺 5V_MAIN 平面优先保证 1.2A 主母线，3V3_SYS 作为走线网以提供 D9 边数；TVS/3.3V MCU/TCAN332D 使用 electrical_exempt 以推荐工作上限校核。CR-001 将 7 个器件移到 row8 降低核心区密度，换取可制造性与无重叠。",
-      "basis": "architecture power.topology/pcb.stackup/parts.substitution_and_exemptions；CR-001 scope pcb.placements"
+      "answer": "为满足 60% 降额与 6 层/151 位号/100×70mm 约束，采用了 electrical_exempt 豁免个别器件、5V_MAIN 平面化与按功能块分区布局；24V_IN/5V_MAIN 按 1.2A 设计并与外部负载共享输入预算，4 颗 LDO 由上游轨级联供电。代价是审核对豁免的认可度、S5 布线难度与 LDO 温升余量有限。",
+      "basis": "architecture 中 power.rating_derating 与 parts.substitution_and_exemptions 已决定；R2/R4/R5/R6 记录取舍与缓解措施；当前草案保持这些结构不变。"
     },
     "boundary": {
-      "answer": "边界为 24V±10%（21.6–26.4V）、25°C 台架、5V_MAIN≤1.2A、3V3_SYS≤0.8A、2V5_REF≤0.05A、1V8_SYS≤0.15A、1V2_CORE≤0.10A、1V0_PLL≤0.05A、输出排座负载不超预算；超出上述负载/温度或输入瞬态超过 TVS 能力不在本设计保证范围。",
-      "basis": "constraints.environment、power_tree.rails 与 interfaces 负载预算"
+      "answer": "适用边界为台架 25°C、24V±10%（21.6–26.4V）、板内负载按 5V_MAIN≤1.2A/3V3_SYS≤0.8A/其余 LDO 按额定降额、外部 24V 负载≤1.0A；超出输入瞬态或环境温度/负载上限时 TVS、保险丝与 LDO Tj 边界需重新校核。",
+      "basis": "goal 与 power_tree.rails 定义 24V_IN ±10%、各轨 iout_max 与 vmin/vmax；R5/R6 记录外部输入预算与 1V8_SYS LDO 温升边界；interfaces J2 写明外部负载预算。"
     }
   },
   "risks": [
@@ -66,9 +66,9 @@
     {
       "id": "R7",
       "kind": "未验证假设",
-      "risk": "CR-001 将 7 个器件移到 row8 y=2200，需确认与底部连接器及相邻 0603/0805 器件焊盘外沿均无重叠；D2 SMBJ33A 与 F1 2A 保险丝在 24V 输入 1.2A 下接近 60% 降额边界",
-      "impact": "若仍有重叠则 S4 失败；现场大能量瞬态可能超出 TVS 能力",
-      "mitigation": "mg_build_project 实测占位框；S6 G2.A/G5 复核"
+      "risk": "CR-002 按 13 个功能块重排 placements 并生成分区框，需确认真实封装焊盘占位框在工程中无重叠且都在板框内；D2 SMBJ33A 与 F1 2A 保险丝在 24V 输入 1.2A 下接近 60% 降额边界",
+      "impact": "若仍有重叠或越界则 S4 失败；现场大能量瞬态可能超出 TVS 能力",
+      "mitigation": "mg_build_project/mg_check_project 实测占位框与 A10–A12；S6 G2.A/G5 复核"
     },
     {
       "id": "R8",

@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-25T16:07:30.866Z",
+  "checked_at": "2026-12-28T07:35:20.677Z",
   "checked_by": "model",
   "questions": {
-    "boundary": {
-      "answer": "边界：25°C 非凝露台架；5V 输入 ≤5.5V（D1 SMBJ6.5A standoff 6.5V）；3V3_SYS 负载 1.12A；VBUS_RAW 1.8A；非平面网 MST 边数目标 151（≥150）；布线 3600s 预算，neckdown 仅颈区 ≤60mil；USB 仅 FS（≤1m）；不适用隔离总线/USB HS/EMC 认证。",
-      "basis": "constraints.environment；acceptance G1/G2/G4；exclusions；CR-006"
-    },
     "failure_mode": {
-      "answer": "失效路径：①1V0_PLL 由 3V3_SYS 直降 Tj≈107°C（余量 18°C）；②3V3_ADC 与 3V3_SYS 双源同压差 ~100mV；③USB FS 无阻抗控制；④5V_IN/VBUS_RAW 焊盘颈部降宽（5V_IN 11 段 min19.5/max32.7；VBUS_RAW 9 段 min22/max43.65）；⑤新增 12 颗电容在 5V_IN/VBUS_RAW 上新增走线与过孔，可能与密集区原走线冲突导致 DRC 或未布通（需 v6 重布实测）；⑥edges 刚好 151，距 150 仅 1 边；若后续删减任何非平面网焊盘会跌破 D9。",
-      "basis": "S5 v5 实测（139/139、DRC 0）；D9 口径 plan.stats.edges；CR-006 变更"
-    },
-    "tradeoffs": {
-      "answer": "取舍：非隔离 485/CAN；按键软件消抖；L2 单地+L4 电源平面；GND/3V3_SYS 平面化；5V_IN/VBUS_RAW 颈部降宽换可布通；新增 12 颗去耦/储能电容（4×C15850 + 8×C14663）换 12 条非平面 MST 边（139→151），代价是 BOM ≈+0.79 CNY（≈100.38 CNY，G4≤500 仍 pass）与密区多 12 处焊盘/过孔；D1 6.5V standoff 与 LS1 豁免维持不变。",
-      "basis": "architecture；CR-004/CR-005/CR-006"
+      "answer": "按功能块重排 pcb.placements 后，S4 的 A11 功能分区框应可从 placements 生成；若块内/块间器件仍重叠或出界（overlapPairs>0 / fit=false）则 A11 或布局检查退化；布线仍可能在细间距脚或拥挤边未全通，需看 S5 报告与 DRC。",
+      "basis": "mg_place_blocks 返回 ok=true, status=applied (CR-007), 20 个 zones, overlapPairs=0, fit=true, scaled=false; 135 件全部落位。后续需重跑 mg_build_project/mg_check_project/mg_route_board/mg_gates 验证。"
     },
     "unverified_assumptions": {
-      "answer": "未验证：①v6 重布后 151 边能否在 3600s 内全通且 DRC 0（新增 12 个焊盘可能在 5V_IN/VBUS_RAW 密集输入区增加拥塞）；②G2.B 有效容值/去耦计数重算后仍 pass；③G3 3V3_SYS 精度仍 3%（未受新增电容影响）；④新增电容摆位距对应引脚 70–690mil 的局部去耦效果（SI/PI 不在范围）；⑤ RT/CLK 悬空默认频率；⑥按键软件消抖。",
-      "basis": "T2 exclusions；v6 尚未重跑 S4/S5/S6"
+      "answer": "假设按块分区后的新坐标不会破坏原有网络/器件连接与可制造性，并假设 S4 A1–A12、S5 133→151 边布通与 DRC、S6 G1–G6 在新 placement 下仍能通过；这些尚未在本轮重跑确认。",
+      "basis": "本轮只执行分区重排与反向检查/锁定检查；S4/S5/S6 需在新锁定版本生成后按工具链重跑（K14 全流程自跑，不回退到旧结果）。"
+    },
+    "tradeoffs": {
+      "answer": "代价是相比 v6 手工布局（器件按就近原则）改为按功能块收拢成框，部分去耦电容可能距其 IC 中心略远；换来 A11 功能分区可读性和块边界清晰。PCB 面积 120×80mm 未变，板框利用率与走线长度可能略变。",
+      "basis": "mg_place_blocks 在板框内按 blocks.instances[].slots 分组排布，stats.gap=75/margin=75、attempts=2、scaled=false，说明未缩放即适配板框；具体走线影响留待 S5 实测。"
+    },
+    "boundary": {
+      "answer": "边界条件：板框 120×80mm（4724×3150 mil）、6 层堆叠、pcb.planes（GND→L2、3V3_SYS→L4）、pcb.rules（3600s/neckdown/6mil/cell2.5）与 135 件器件/74 网/19 块定义均不变；仅 pcb.placements 及簿记项相对 v6 变化。若新摆位导致 S4/S5/S6 失败，须按 CR scope 约束再处理，不能越界改其他字段。",
+      "basis": "CR-007 scope=[pcb.placements]，base=v6 sha256:be63a3005270e166；mg_place_blocks 仅返回 placements/zones/stats 并 applied。"
     }
   },
   "risks": [
@@ -47,9 +47,9 @@
     },
     {
       "id": "R5",
-      "risk": "新增 12 颗电容后重布可能增拥塞（5V_IN/VBUS_RAW 输入区）或局部 DRC 回归",
+      "risk": "按功能块重排后 S5 可能增拥塞或局部 DRC 回归",
       "impact": "S5 可能未全通或 DRC 非 0，需再调摆位/重跑",
-      "mitigation": "v6 重布后看 plan.stats 与 after.drc；必要时 CR 调 placements"
+      "mitigation": "新版本生成后重跑 mg_build_project/mg_route_board/mg_gates 并看 plan.stats 与 DRC；必要时按 CR 约束再调 placements"
     },
     {
       "id": "R6",
@@ -67,7 +67,7 @@
       "id": "R8",
       "risk": "5V_IN/VBUS_RAW 颈部段载流下降",
       "impact": "颈区局部温升/压降上升；越界则 G5 fail",
-      "mitigation": "S6 G5 按 measured.neck_* 复核（v5 pass）；v6 重测"
+      "mitigation": "S6 G5 按 measured.neck_* 复核；新版本重测"
     },
     {
       "id": "R9",
@@ -77,7 +77,7 @@
     },
     {
       "id": "R10",
-      "risk": "C37–C39、C49（3V3_ADC 去耦）距 U7 中心约 320–800mil",
+      "risk": "按块分区后部分去耦电容距其 IC 中心可能略远",
       "impact": "局部去耦效果弱（SI/PI 不在范围）",
       "mitigation": "G2.B 计数已满足；如需要可后续 CR 调近"
     },
@@ -85,13 +85,13 @@
       "id": "R11",
       "risk": "edges 估算 139+12=151 仅高出 D9 阀值 1 条",
       "impact": "若任意非平面焊盘被删/合并会跌破 150",
-      "mitigation": "v6 重跑 S5 后核对 plan.stats.edges=151；后续不再删减非平面焊盘"
+      "mitigation": "重跑 S5 后核对 plan.stats.edges=151；后续不再删减非平面焊盘"
     },
     {
       "id": "R12",
       "risk": "BOM 成本因新增 12 颗电容 ≈+0.79 CNY（≈100.38 CNY）",
       "impact": "S7 selfprove 仍可能将 cost 记为 regressed（G4 仍 pass≤500）",
-      "mitigation": "如实记录；用户已接受 CR-005 成本口径，v6 变更后如实报告"
+      "mitigation": "如实记录；用户已接受 CR-005 成本口径，变更后如实报告"
     }
   ]
 }

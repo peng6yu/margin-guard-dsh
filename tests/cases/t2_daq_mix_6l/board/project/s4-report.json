@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-26T12:13:31.734Z",
-  "spec_version": "v3",
+  "checked_at": "2026-12-28T09:10:50.232Z",
+  "spec_version": "v4",
   "ok": true,
   "checks": [
     {
@@ -105,10 +105,10 @@
     {
       "id": "A3",
       "verdict": "pass",
-      "detail": "工程已用真编辑器打开（session a87d0905-8dfb-4f45-8f4c-31a19e46ad13，headless）",
+      "detail": "工程已用真编辑器打开（session 9570dc8e-d96a-4549-9506-282b249ff750，headless）",
       "data": {
         "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_daq_mix_6l/board/project/Board/Board.eprj3",
-        "sessionId": "a87d0905-8dfb-4f45-8f4c-31a19e46ad13",
+        "sessionId": "9570dc8e-d96a-4549-9506-282b249ff750",
         "headless": true,
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_daq_mix_6l/board/project/Board/Board.eprj3"
       }
@@ -425,25 +425,25 @@
         "pages": [
           {
             "index": 1,
-            "name": "SCH_Schematic1_1-analog_2026-12-26.png",
+            "name": "SCH_Schematic1_1-analog_2026-12-28.png",
             "bytes": 445214,
             "file": "schematic.png"
           },
           {
             "index": 2,
-            "name": "SCH_Schematic1_2-io_2026-12-26.png",
+            "name": "SCH_Schematic1_2-io_2026-12-28.png",
             "bytes": 372286,
             "file": "preview-2.png"
           },
           {
             "index": 3,
-            "name": "SCH_Schematic1_3-mcu_2026-12-26.png",
+            "name": "SCH_Schematic1_3-mcu_2026-12-28.png",
             "bytes": 966276,
             "file": "preview-3.png"
           },
           {
             "index": 4,
-            "name": "SCH_Schematic1_4-power_2026-12-26.png",
+            "name": "SCH_Schematic1_4-power_2026-12-28.png",
             "bytes": 405363,
             "file": "preview-4.png"
           }
@@ -594,10 +594,135 @@
           "pages": 4
         }
       }
+    },
+    {
+      "id": "A11",
+      "verdict": "pass",
+      "detail": "PCB 功能分区框通过：18 个功能块全部落在 18 个不重叠的框内，标题齐全且都在板框内",
+      "data": {
+        "na": false,
+        "blocks": 18,
+        "frames": 18,
+        "rects": 18,
+        "strings": 18,
+        "components": 131,
+        "overlaps": 0,
+        "outOfBoard": 0,
+        "board": {
+          "minX": 0,
+          "minY": 0,
+          "maxX": 4724,
+          "maxY": 3150,
+          "source": "outline"
+        },
+        "members": [
+          {
+            "key": "B1",
+            "title": "INPUT",
+            "members": 9
+          },
+          {
+            "key": "B2",
+            "title": "BUCK",
+            "members": 13
+          },
+          {
+            "key": "B3",
+            "title": "LDO33A",
+            "members": 6
+          },
+          {
+            "key": "B4",
+            "title": "LDO25",
+            "members": 6
+          },
+          {
+            "key": "B5",
+            "title": "LDO18",
+            "members": 6
+          },
+          {
+            "key": "B6",
+            "title": "LDO12",
+            "members": 5
+          },
+          {
+            "key": "B7",
+            "title": "RAILTP",
+            "members": 7
+          },
+          {
+            "key": "B8",
+            "title": "AFE",
+            "members": 20
+          },
+          {
+            "key": "B9",
+            "title": "ADC",
+            "members": 3
+          },
+          {
+            "key": "B10",
+            "title": "VREF",
+            "members": 8
+          },
+          {
+            "key": "B11",
+            "title": "MCU",
+            "members": 14
+          },
+          {
+            "key": "B12",
+            "title": "USBESD",
+            "members": 1
+          },
+          {
+            "key": "B13",
+            "title": "EEPROM",
+            "members": 4
+          },
+          {
+            "key": "B14",
+            "title": "FLASH",
+            "members": 2
+          },
+          {
+            "key": "B15",
+            "title": "RS485",
+            "members": 8
+          },
+          {
+            "key": "B16",
+            "title": "CAN",
+            "members": 5
+          },
+          {
+            "key": "B17",
+            "title": "USERIO",
+            "members": 12
+          },
+          {
+            "key": "B18",
+            "title": "HEADERS",
+            "members": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "A12",
+      "verdict": "pass",
+      "detail": "PCB 丝印通过：131 个位号都不压焊盘、不重叠、不越板框",
+      "data": {
+        "components": 131,
+        "designators": 131,
+        "problems": 0,
+        "samples": []
+      }
     }
   ],
   "summary": {
-    "pass": 10,
+    "pass": 12,
     "fail": 0,
     "skipped": 0,
     "undetermined": 0

@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-23T06:49:44.275Z",
+  "checked_at": "2026-12-28T09:12:34.623Z",
   "checked_by": "model",
   "questions": {
-    "boundary": {
-      "answer": "只按 18–30V 输入、25°C 环境、5V/0.6A、3V3/0.25A、1V8/0.2A 负载设计；不做 SI/PI、EMI、热仿真、SPICE、阻抗控制；RS-485/CAN 无隔离与总线 TVS；Class 3 仅指入口保护段的项目自定加严，其余 Class 2。",
-      "basis": "用户给定的 exclusions 与约束；docs/设计/高难度板清单与规范基线.md §3.2。"
-    },
     "failure_mode": {
-      "answer": "入口保护段：TVS SMBJ40A 钳位 64.5V 只比 buck VIN 绝对最大 65V 低 0.5V，大能量浪涌下若保险丝来不及熔断，buck 可能被过压击穿；5V buck 满载 0.6A 时若补偿网络相位裕度不足会振荡；反接 MOSFET 栅极 10k/10k 分压在 30V 输入时 Vgs=−15V（上限 ±25V）。",
-      "basis": "TPS54360B p4 绝对最大 VIN 65V；SMBJ40A p2 钳位 64.5V@9.3A；Littelfuse 466 p1 I2t=0.0423A²s；DMP4015SK3 p2 VGSS ±25V。"
-    },
-    "tradeoffs": {
-      "answer": "TVS 选 SMBJ40A 而非 SMBJ33A：30V/40V=75% 才过 G2.A 80% 降额，代价是钳位 64.5V 贴近 buck 65V 上限；24V_IN 用 3×2.2µF/100V（Yageo K-SIM 有官方曲线）而不是 2×4.7µF（同尺寸无官方曲线），代价是多一颗、板面稍大；路由用 order=power/ripup 参数而不是改摆放，代价是重布时间更长（预算 1800s），换来不动器件位置。",
-      "basis": "data/parts/C114003.json；data/parts/C577271.json；TPS54360B 8.2.2.6；板 2 v6 已验证的 order/ripup 参数（CR-006）。"
+      "answer": "入口保护段：TVS SMBJ40A 钳位 64.5V 只比 buck VIN 绝对最大 65V 低 0.5V，大能量浪涌下若保险丝来不及熔断，buck 可能被过压击穿；5V buck 满载 0.6A 时若补偿网络相位裕度不足会振荡；反接 MOSFET 栅极 10k/10k 分压在 30V 输入时 Vgs=−15V（上限 ±25V）。本轮新增 L2 GND 平面与 L3 3V3 平面（GND 0.3A 内、3V3 0.25A），只走平面铺铜+via-in-pad，不新增电源路径或器件，未发现新的失效路径。",
+      "basis": "TPS54360B p4 绝对最大 VIN 65V；SMBJ40A p2 钳位 64.5V@9.3A；Littelfuse 466 p1 I2t=0.0423A²s；DMP4015SK3 p2 VGSS ±25V；v4 spec 网络电流表 24V_IN 0.3A、3V3 0.25A、GND 回流 ≤0.6A。"
     },
     "unverified_assumptions": {
-      "answer": "① C404027 的 θJA 取 EVM 100.8°C/W（同手册 JEDEC 2s2p 为 231.1，按后者 Tj=137.7°C 超限），散热依赖 4 层铺铜；② buck 效率 0.88 读自 Figure 43 图（24Vin/0.6A）；③ 24V_IN 的 3×2.2µF/100V 有用 Yageo K-SIM 官方曲线（30V 下 0.629935），但实板温度/老化后的容值与纹波未实测；④ STM32G030F6P6 无 CAN 外设，CAN TXD/RXD 接 PA6/PA7 只能软 CAN/外接控制器；⑤ U6.VREF 按 §10.3.1 悬空（kind=nc）。",
-      "basis": "C404027 p5 热阻表；C524806 p32 Figure 43；C577271 K-SIM 曲线；STM32G030 DS12991；SN65HVD230 SLOS346O §10.3.1。"
+      "answer": "① C404027 的 θJA 取 EVM 100.8°C/W（同手册 JEDEC 2s2p 为 231.1，按后者 Tj=137.7°C 超限），散热依赖 4 层铺铜；② buck 效率 0.88 读自 Figure 43 图（24Vin/0.6A）；③ 24V_IN 的 3×2.2µF/100V 有用 Yageo K-SIM 官方曲线（30V 下 0.629935），但实板温度/老化后的容值与纹波未实测；④ STM32G030F6P6 无 CAN 外设，CAN TXD/RXD 接 PA6/PA7 只能软 CAN/外接控制器；⑤ U6.VREF 按 §10.3.1 悬空（kind=nc）。L2/L3 平面按 stackup 已声明的 L2_GND/L3_PWR 铺铜，铜厚/载流按 1oz 外层的既有假设，未做热/压降仿真，仍属未实测项。",
+      "basis": "C404027 p5 热阻表；C524806 p32 Figure 43；C577271 K-SIM 曲线；STM32G030 DS12991；SN65HVD230 SLOS346O §10.3.1；v4 pcb.board.stackup 与 power_tree.net_currents。"
+    },
+    "tradeoffs": {
+      "answer": "TVS 选 SMBJ40A 而非 SMBJ33A：30V/40V=75% 才过 G2.A 80% 降额，代价是钳位 64.5V 贴近 buck 65V 上限；24V_IN 用 3×2.2µF/100V（Yageo K-SIM 有官方曲线）而不是 2×4.7µF（同尺寸无官方曲线），代价是多一颗、板面稍大；路由用 order=power/ripup 参数而不是改摆放，代价是重布时间更长（预算 1800s）；本轮按 8 个功能块分区框重排摆放（CR-005，MaxRects 装箱、按 specFromLocked 真实封装几何、未缩放：blocks 8、parts 52、overlapPairs 0、fit true、gap 60、margin 50、attempts 3、scaled false），代价是重布后走线长度可能增加，且 overlapPairs 只核对分区框互不交错、不保证器件占用框互不重叠（需由 S4 的 PLACEMENT_OVERLAP 复核）；新增 L2 GND / L3 3V3 平面（CR-006）后 L3 不再空闲作信号布线，且 GND/3V3 改走平面+via-in-pad，代价是布线层资源减少、3V3 平面非完整 GND 参考（L4 信号参考 L3 3V3 平面），换取 16 个 3V3 焊盘与 GND 回流低阻连接，无 SI/PI 仿真验证。",
+      "basis": "data/parts/C114003.json；data/parts/C577271.json；TPS54360B 8.2.2.6；板 2 v6 已验证的 order/ripup 参数（CR-006 前身）；CR-005 的 8 个分区框；mg_place_blocks 本轮返回的 stats；CR-006 confirmed 的 pcb.planes。"
+    },
+    "boundary": {
+      "answer": "只按 18–30V 输入、25°C 环境、5V/0.6A、3V3/0.25A、1V8/0.2A 负载设计；不做 SI/PI、EMI、热仿真、SPICE、阻抗控制；RS-485/CAN 无隔离与总线 TVS；Class 3 仅指入口保护段的项目自定加严，其余 Class 2。L2 GND / L3 3V3 平面只按既有 4 层 1.6mm、外层 1oz 工艺快照设计。",
+      "basis": "用户给定的 exclusions 与约束；docs/设计/高难度板清单与规范基线.md §3.2；v4 pcb.board。"
     }
   },
   "risks": [
@@ -70,6 +70,11 @@
       "id": "R10",
       "kind": "未验证假设",
       "risk": "v3 首次启用 order=power / ripup_rounds=2 / ripup_depth=3 / max_ripups=250：power 优先可能让信号被迫绕远或出现新的 Safe Spacing，实际效果以 v3 重布结果为准"
+    },
+    {
+      "id": "R11",
+      "kind": "取舍代价",
+      "risk": "按 CR-005 的 8 个功能分区框重排摆放（MaxRects 装箱、按锁定 spec 解析的真实 libgeo 封装几何、gap 60、margin 50、未缩放）：从「输入保护→buck→LDO→MCU/总线」按块收拢，代价是跨块长线（如 24V_IN、5V、3V3、GND）可能变长、过孔与走线长度可能上升；需在下一阶段重布后看 DRC 与载流线宽"
     }
   ]
 }

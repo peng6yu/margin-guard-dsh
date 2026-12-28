@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-26T11:08:19.465Z",
-  "spec_version": "v2",
+  "checked_at": "2026-12-28T09:05:07.932Z",
+  "spec_version": "v3",
   "ok": true,
   "checks": [
     {
@@ -105,10 +105,10 @@
     {
       "id": "A3",
       "verdict": "pass",
-      "detail": "工程已用真编辑器打开（session da367518-1275-493a-acfd-d4ffee4ee5fd，headless）",
+      "detail": "工程已用真编辑器打开（session c832a3f2-b9e0-445b-8c3f-a230366e5fc4，headless）",
       "data": {
         "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/project/Board/Board.eprj3",
-        "sessionId": "da367518-1275-493a-acfd-d4ffee4ee5fd",
+        "sessionId": "c832a3f2-b9e0-445b-8c3f-a230366e5fc4",
         "headless": true,
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/project/Board/Board.eprj3"
       }
@@ -465,25 +465,25 @@
         "pages": [
           {
             "index": 1,
-            "name": "SCH_Schematic1_1-comm_2026-12-26.png",
+            "name": "SCH_Schematic1_1-comm_2026-12-28.png",
             "bytes": 407748,
             "file": "schematic.png"
           },
           {
             "index": 2,
-            "name": "SCH_Schematic1_2-io_2026-12-26.png",
+            "name": "SCH_Schematic1_2-io_2026-12-28.png",
             "bytes": 474556,
             "file": "preview-2.png"
           },
           {
             "index": 3,
-            "name": "SCH_Schematic1_3-mcu_2026-12-26.png",
+            "name": "SCH_Schematic1_3-mcu_2026-12-28.png",
             "bytes": 903648,
             "file": "preview-3.png"
           },
           {
             "index": 4,
-            "name": "SCH_Schematic1_4-power_2026-12-26.png",
+            "name": "SCH_Schematic1_4-power_2026-12-28.png",
             "bytes": 845569,
             "file": "preview-4.png"
           }
@@ -626,10 +626,110 @@
           "pages": 4
         }
       }
+    },
+    {
+      "id": "A11",
+      "verdict": "pass",
+      "detail": "PCB 功能分区框通过：13 个功能块全部落在 13 个不重叠的框内，标题齐全且都在板框内",
+      "data": {
+        "na": false,
+        "blocks": 13,
+        "frames": 13,
+        "rects": 13,
+        "strings": 13,
+        "components": 151,
+        "overlaps": 0,
+        "outOfBoard": 0,
+        "board": {
+          "minX": 0,
+          "minY": 0,
+          "maxX": 3937,
+          "maxY": 2756,
+          "source": "outline"
+        },
+        "members": [
+          {
+            "key": "B1",
+            "title": "INPUT",
+            "members": 13
+          },
+          {
+            "key": "B2",
+            "title": "BUCKS",
+            "members": 34
+          },
+          {
+            "key": "B3",
+            "title": "LDO25",
+            "members": 5
+          },
+          {
+            "key": "B4",
+            "title": "LDO18",
+            "members": 5
+          },
+          {
+            "key": "B5",
+            "title": "LDO12",
+            "members": 5
+          },
+          {
+            "key": "B6",
+            "title": "LDO10",
+            "members": 5
+          },
+          {
+            "key": "B7",
+            "title": "OUTPUTS",
+            "members": 13
+          },
+          {
+            "key": "B8",
+            "title": "MCU",
+            "members": 13
+          },
+          {
+            "key": "B9",
+            "title": "ADC_SENSE",
+            "members": 21
+          },
+          {
+            "key": "B10",
+            "title": "LEDS",
+            "members": 18
+          },
+          {
+            "key": "B11",
+            "title": "EEPROM",
+            "members": 4
+          },
+          {
+            "key": "B12",
+            "title": "RS485",
+            "members": 9
+          },
+          {
+            "key": "B13",
+            "title": "CAN",
+            "members": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "A12",
+      "verdict": "pass",
+      "detail": "PCB 丝印通过：151 个位号都不压焊盘、不重叠、不越板框",
+      "data": {
+        "components": 151,
+        "designators": 151,
+        "problems": 0,
+        "samples": []
+      }
     }
   ],
   "summary": {
-    "pass": 10,
+    "pass": 12,
     "fail": 0,
     "skipped": 0,
     "undetermined": 0

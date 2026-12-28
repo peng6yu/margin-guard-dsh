@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-26T12:26:00.671Z",
-  "spec_version": "v3",
-  "spec_hash": "sha256:8cb96ee762fb462a",
+  "built_at": "2026-12-28T09:56:20.896Z",
+  "spec_version": "v5",
+  "spec_hash": "sha256:696b8184c40c4a07",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -25,22 +25,216 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 20338.003,
+    "hpwl_mil": 31773.08,
     "crossings": 0,
-    "constraint_violations": 0,
-    "constraint_violation_items": [],
+    "constraint_violations": 8,
+    "constraint_violation_items": [
+      {
+        "desig": "J3",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 848.2mil > 边缘带 400mil"
+      },
+      {
+        "desig": "C1",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U1 中心 1211.7mil > 阈值 600mil（网络 24V_IN）"
+      },
+      {
+        "desig": "C2",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U1 中心 992.1mil > 阈值 600mil（网络 24V_IN）"
+      },
+      {
+        "desig": "C21",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U1 中心 775.2mil > 阈值 600mil（网络 24V_IN）"
+      },
+      {
+        "desig": "C5",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U2 中心 1193.3mil > 阈值 600mil（网络 5V）"
+      }
+    ],
     "baseline": {
-      "hpwl_mil": 67269.387,
+      "hpwl_mil": 31773.08,
       "crossings": 0,
-      "constraint_violations": 43
+      "constraint_violations": 8
     },
     "improvements": {
-      "hpwl_delta_mil": 46931.384,
-      "hpwl_pct": 69.77,
+      "hpwl_delta_mil": 0,
+      "hpwl_pct": 0,
       "crossings_delta": 0,
-      "violations_delta": 43
+      "violations_delta": 0
     },
-    "improvement_pct": 69.77
+    "improvement_pct": 0
+  },
+  "pcb_zones": [
+    {
+      "key": "IN1",
+      "block": "INPUT",
+      "title": "INPUT",
+      "members": [
+        "C1",
+        "C2",
+        "C21",
+        "D1",
+        "F1",
+        "J1",
+        "Q1",
+        "R1",
+        "R2",
+        "TP1"
+      ],
+      "frame": {
+        "minX": 50,
+        "minY": 50,
+        "maxX": 741.55,
+        "maxY": 807.94
+      }
+    },
+    {
+      "key": "BUCK5V",
+      "block": "BUCK_5V",
+      "title": "BUCK_5V",
+      "members": [
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "D2",
+        "L1",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "TP2",
+        "U1"
+      ],
+      "frame": {
+        "minX": 801.55,
+        "minY": 50,
+        "maxX": 1463.54,
+        "maxY": 748.47
+      }
+    },
+    {
+      "key": "RS485_1",
+      "block": "RS485",
+      "title": "RS485",
+      "members": [
+        "C18",
+        "J2",
+        "R10",
+        "R11",
+        "U5"
+      ],
+      "frame": {
+        "minX": 1523.54,
+        "minY": 50,
+        "maxX": 2068.01,
+        "maxY": 652.72
+      }
+    },
+    {
+      "key": "CAN1",
+      "block": "CAN",
+      "title": "CAN",
+      "members": [
+        "C19",
+        "J3",
+        "R12",
+        "R13",
+        "U6"
+      ],
+      "frame": {
+        "minX": 2128.01,
+        "minY": 50,
+        "maxX": 2666.56,
+        "maxY": 638.53
+      }
+    },
+    {
+      "key": "MCU1",
+      "block": "MCU",
+      "title": "MCU",
+      "members": [
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "R9",
+        "U4"
+      ],
+      "frame": {
+        "minX": 2128.01,
+        "minY": 698.53,
+        "maxX": 2658.93,
+        "maxY": 1200.61
+      }
+    },
+    {
+      "key": "PWR3V3",
+      "block": "REG_3V3",
+      "title": "REG_3V3",
+      "members": [
+        "C10",
+        "C8",
+        "C9",
+        "U2"
+      ],
+      "frame": {
+        "minX": 1523.54,
+        "minY": 712.72,
+        "maxX": 1855.83,
+        "maxY": 1036.3
+      }
+    },
+    {
+      "key": "PWR1V8",
+      "block": "REG_1V8",
+      "title": "REG_1V8",
+      "members": [
+        "C11",
+        "C12",
+        "C13",
+        "U3"
+      ],
+      "frame": {
+        "minX": 801.55,
+        "minY": 808.47,
+        "maxX": 1146.04,
+        "maxY": 1130.08
+      }
+    },
+    {
+      "key": "CONN1",
+      "block": "CONN",
+      "title": "CONN",
+      "members": [
+        "J4",
+        "TP3",
+        "TP4"
+      ],
+      "frame": {
+        "minX": 50,
+        "minY": 867.94,
+        "maxX": 476.93,
+        "maxY": 1181.67
+      }
+    }
+  ],
+  "pcb_block_layout": {
+    "method": "blocks",
+    "zones": 8,
+    "overlaps": 0,
+    "fit": true,
+    "gap": 60,
+    "margin": 50,
+    "attempts": 3,
+    "scaled": false
   },
   "files": 5,
   "nets": {

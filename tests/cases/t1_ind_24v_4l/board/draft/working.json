@@ -1,15 +1,15 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v3",
-    "spec_hash": "sha256:8cb96ee762fb462a",
+    "spec_version": "v5",
+    "spec_hash": "sha256:696b8184c40c4a07",
     "lock": {
       "status": "locked",
-      "version": "v3",
-      "hash": "sha256:8cb96ee762fb462a",
-      "base_version": "v2",
-      "base_hash": "sha256:d49934f7c0776d1c",
-      "locked_at": "2026-12-23T06:59:50.766Z",
+      "version": "v5",
+      "hash": "sha256:696b8184c40c4a07",
+      "base_version": "v4",
+      "base_hash": "sha256:95cf6e443e399ae2",
+      "locked_at": "2026-12-28T09:14:04.588Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
@@ -1243,6 +1243,238 @@
         "source": null,
         "before": null,
         "after": "2026-12-23T06:49:44.275Z"
+      },
+      {
+        "seq": 91,
+        "at": "2026-12-28T06:15:01.425Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":376,\"y\":1502,\"rotation\":0},{\"desig\":\"F1\",\"x\":216,\"y\":1502,\"rotation\":0},{\"desig\":\"D1\",\"x\":56,\"y\":1502,\"rotation\":0},{\"desig\":\"Q1\",\"x\":56,\"y\":1622,\"rotation\":0},{\"desig\":\"R1\",\"x\":376"
+        }
+      },
+      {
+        "seq": 92,
+        "at": "2026-12-28T06:15:23.573Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        }
+      },
+      {
+        "seq": 93,
+        "at": "2026-12-28T06:15:23.610Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G5.s4 / G1.blocks\",\"owner\":\"model\",\"stage\":\"S4\",\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\"},{\"affects\":\"G5.s5 / G1.protect\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"v3 布线后核"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G5.s4 / G1.blocks\",\"owner\":\"model\",\"stage\":\"S4\",\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\"},{\"affects\":\"G5.s5 / G1.protect\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"v3 布线后核"
+        }
+      },
+      {
+        "seq": 94,
+        "at": "2026-12-28T06:15:23.645Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T06:15:23.547Z"
+      },
+      {
+        "seq": 95,
+        "at": "2026-12-28T07:05:30.641Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":376,\"y\":1502,\"rotation\":0},{\"desig\":\"F1\",\"x\":216,\"y\":1502,\"rotation\":0},{\"desig\":\"D1\",\"x\":56,\"y\":1502,\"rotation\":0},{\"desig\":\"Q1\",\"x\":56,\"y\":1622,\"rotation\":0},{\"desig\":\"R1\",\"x\":376"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":2070,\"y\":342.5,\"rotation\":0},{\"desig\":\"F1\",\"x\":1890,\"y\":342.5,\"rotation\":0},{\"desig\":\"D1\",\"x\":1710,\"y\":342.5,\"rotation\":0},{\"desig\":\"Q1\",\"x\":1710,\"y\":482.5,\"rotation\":0},{\"desig\":\"R"
+        }
+      },
+      {
+        "seq": 96,
+        "at": "2026-12-28T07:05:46.384Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        }
+      },
+      {
+        "seq": 97,
+        "at": "2026-12-28T07:05:46.406Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G5.s4 / G1.blocks\",\"owner\":\"model\",\"stage\":\"S4\",\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\"},{\"affects\":\"G5.s5 / G1.protect\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"v3 布线后核"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"G5.s4 / G1.blocks\"},{\"what\":\"v3 布线后核对 108/108 布通、DRC 0，并抽查入口保护段 Class 3 加严间距\",\"stage\":\"S5\",\"owne"
+        }
+      },
+      {
+        "seq": 98,
+        "at": "2026-12-28T07:05:46.424Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T07:05:46.367Z"
+      },
+      {
+        "seq": 99,
+        "at": "2026-12-28T07:18:03.160Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":2070,\"y\":342.5,\"rotation\":0},{\"desig\":\"F1\",\"x\":1890,\"y\":342.5,\"rotation\":0},{\"desig\":\"D1\",\"x\":1710,\"y\":342.5,\"rotation\":0},{\"desig\":\"Q1\",\"x\":1710,\"y\":482.5,\"rotation\":0},{\"desig\":\"R"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":227.2,\"y\":471.9,\"rotation\":0},{\"desig\":\"F1\",\"x\":466.8,\"y\":332.3,\"rotation\":0},{\"desig\":\"D1\",\"x\":213.2,\"y\":341.5,\"rotation\":0},{\"desig\":\"Q1\",\"x\":262.2,\"y\":668.5,\"rotation\":0},{\"desig"
+        }
+      },
+      {
+        "seq": 100,
+        "at": "2026-12-28T07:18:16.425Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        }
+      },
+      {
+        "seq": 101,
+        "at": "2026-12-28T07:18:16.443Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"G5.s4 / G1.blocks\"},{\"what\":\"v3 布线后核对 108/108 布通、DRC 0，并抽查入口保护段 Class 3 加严间距\",\"stage\":\"S5\",\"owne"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"G5.s4 / G1.blocks\"},{\"what\":\"v3 布线后核对 108/108 布通、DRC 0，并抽查入口保护段 Class 3 加严间距\",\"stage\":\"S5\",\"owne"
+        }
+      },
+      {
+        "seq": 102,
+        "at": "2026-12-28T07:18:16.460Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T07:18:16.411Z"
+      },
+      {
+        "seq": 103,
+        "at": "2026-12-28T09:12:06.762Z",
+        "path": "pcb.planes",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": [
+          {
+            "net": "GND",
+            "layer": 2
+          },
+          {
+            "net": "3V3",
+            "layer": 3
+          }
+        ]
+      },
+      {
+        "seq": 104,
+        "at": "2026-12-28T09:12:34.638Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"TVS SMBJ40A 钳位 64.5V 与 TPS54360B VIN 绝对最大 65V 仅差 0.5V：大能量浪涌时依赖 1A 保险丝（I2t 0.0423A²s）先熔断，否则 buck 可能过压损坏\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"3V3 LDO（C404027）θJA 取 EVM 1"
+        }
+      },
+      {
+        "seq": 105,
+        "at": "2026-12-28T09:12:34.655Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"G5.s4 / G1.blocks\"},{\"what\":\"v3 布线后核对 108/108 布通、DRC 0，并抽查入口保护段 Class 3 加严间距\",\"stage\":\"S5\",\"owne"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"what\":\"v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"G5.s4 / G1.blocks\"},{\"what\":\"v3 布线后核对 108/108 布通、DRC 0，并抽查入口保护段 Class 3 加严间距\",\"stage\":\"S5\",\"owne"
+        }
+      },
+      {
+        "seq": 106,
+        "at": "2026-12-28T09:12:34.690Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T09:12:34.623Z"
       }
     ],
     "asking": {
@@ -1254,7 +1486,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-22T10:45:27.659Z",
-    "locked_at": "2026-12-23T06:59:50.766Z"
+    "locked_at": "2026-12-28T09:14:04.588Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -6568,7 +6800,331 @@
       "layout": {
         "boardMargin": 100,
         "clearance": 30
-      }
+      },
+      "placements": [
+        {
+          "desig": "J1",
+          "x": 227.2,
+          "y": 471.9,
+          "rotation": 0
+        },
+        {
+          "desig": "F1",
+          "x": 466.8,
+          "y": 332.3,
+          "rotation": 0
+        },
+        {
+          "desig": "D1",
+          "x": 213.2,
+          "y": 341.5,
+          "rotation": 0
+        },
+        {
+          "desig": "Q1",
+          "x": 262.2,
+          "y": 668.5,
+          "rotation": 0
+        },
+        {
+          "desig": "R1",
+          "x": 709.8,
+          "y": 576.1,
+          "rotation": 0
+        },
+        {
+          "desig": "R2",
+          "x": 125.5,
+          "y": 834.9,
+          "rotation": 0
+        },
+        {
+          "desig": "C1",
+          "x": 171.9,
+          "y": 205.1,
+          "rotation": 0
+        },
+        {
+          "desig": "C2",
+          "x": 395.8,
+          "y": 205.1,
+          "rotation": 0
+        },
+        {
+          "desig": "TP1",
+          "x": 586.8,
+          "y": 596.5,
+          "rotation": 0
+        },
+        {
+          "desig": "U1",
+          "x": 1364.4,
+          "y": 419.9,
+          "rotation": 0
+        },
+        {
+          "desig": "L1",
+          "x": 999.3,
+          "y": 388.9,
+          "rotation": 0
+        },
+        {
+          "desig": "D2",
+          "x": 1001.3,
+          "y": 191.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C3",
+          "x": 918.6,
+          "y": 626.7,
+          "rotation": 0
+        },
+        {
+          "desig": "R3",
+          "x": 1300.7,
+          "y": 626,
+          "rotation": 0
+        },
+        {
+          "desig": "R4",
+          "x": 1431.8,
+          "y": 626,
+          "rotation": 0
+        },
+        {
+          "desig": "R5",
+          "x": 920.8,
+          "y": 701.5,
+          "rotation": 0
+        },
+        {
+          "desig": "R6",
+          "x": 1051.9,
+          "y": 701.5,
+          "rotation": 0
+        },
+        {
+          "desig": "R7",
+          "x": 1183,
+          "y": 701.5,
+          "rotation": 0
+        },
+        {
+          "desig": "R8",
+          "x": 1314.1,
+          "y": 701.5,
+          "rotation": 0
+        },
+        {
+          "desig": "C4",
+          "x": 1045.2,
+          "y": 626.7,
+          "rotation": 0
+        },
+        {
+          "desig": "C5",
+          "x": 1234.4,
+          "y": 178.6,
+          "rotation": 0
+        },
+        {
+          "desig": "C6",
+          "x": 1408.6,
+          "y": 178.6,
+          "rotation": 0
+        },
+        {
+          "desig": "C7",
+          "x": 1171.8,
+          "y": 626.7,
+          "rotation": 0
+        },
+        {
+          "desig": "TP2",
+          "x": 1200.7,
+          "y": 308.1,
+          "rotation": 0
+        },
+        {
+          "desig": "U2",
+          "x": 2274.6,
+          "y": 763.3,
+          "rotation": 0
+        },
+        {
+          "desig": "C8",
+          "x": 2268.9,
+          "y": 879.1,
+          "rotation": 0
+        },
+        {
+          "desig": "C9",
+          "x": 2245.1,
+          "y": 963.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C10",
+          "x": 2419.3,
+          "y": 870.2,
+          "rotation": 0
+        },
+        {
+          "desig": "U3",
+          "x": 930.4,
+          "y": 967.6,
+          "rotation": 0
+        },
+        {
+          "desig": "C11",
+          "x": 1092.7,
+          "y": 937,
+          "rotation": 0
+        },
+        {
+          "desig": "C12",
+          "x": 918.6,
+          "y": 1082.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C13",
+          "x": 1045.2,
+          "y": 1082.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C14",
+          "x": 2553.5,
+          "y": 178.6,
+          "rotation": 0
+        },
+        {
+          "desig": "C15",
+          "x": 2245.1,
+          "y": 504.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C16",
+          "x": 2371.7,
+          "y": 504.4,
+          "rotation": 0
+        },
+        {
+          "desig": "R9",
+          "x": 2627.1,
+          "y": 503.7,
+          "rotation": 0
+        },
+        {
+          "desig": "C17",
+          "x": 2498.3,
+          "y": 504.4,
+          "rotation": 0
+        },
+        {
+          "desig": "U4",
+          "x": 2324.1,
+          "y": 299.3,
+          "rotation": 0
+        },
+        {
+          "desig": "U5",
+          "x": 1710.7,
+          "y": 403.8,
+          "rotation": 0
+        },
+        {
+          "desig": "C18",
+          "x": 1907.4,
+          "y": 276.6,
+          "rotation": 0
+        },
+        {
+          "desig": "R10",
+          "x": 2036.2,
+          "y": 275.9,
+          "rotation": 0
+        },
+        {
+          "desig": "R11",
+          "x": 1642.8,
+          "y": 605.7,
+          "rotation": 0
+        },
+        {
+          "desig": "U6",
+          "x": 1707.7,
+          "y": 1059.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C19",
+          "x": 1901.5,
+          "y": 939.4,
+          "rotation": 0
+        },
+        {
+          "desig": "R12",
+          "x": 2030.3,
+          "y": 938.7,
+          "rotation": 0
+        },
+        {
+          "desig": "R13",
+          "x": 1642.8,
+          "y": 1254.2,
+          "rotation": 0
+        },
+        {
+          "desig": "J2",
+          "x": 1780.8,
+          "y": 185.5,
+          "rotation": 0
+        },
+        {
+          "desig": "J3",
+          "x": 1780.8,
+          "y": 848.2,
+          "rotation": 0
+        },
+        {
+          "desig": "J4",
+          "x": 263.5,
+          "y": 1077.4,
+          "rotation": 0
+        },
+        {
+          "desig": "TP3",
+          "x": 117.4,
+          "y": 1188.3,
+          "rotation": 0
+        },
+        {
+          "desig": "TP4",
+          "x": 232.2,
+          "y": 1188.3,
+          "rotation": 0
+        },
+        {
+          "desig": "C21",
+          "x": 619.6,
+          "y": 205.1,
+          "rotation": 0
+        }
+      ],
+      "planes": [
+        {
+          "net": "GND",
+          "layer": 2
+        },
+        {
+          "net": "3V3",
+          "layer": 3
+        }
+      ]
     },
     "acceptance": {
       "G1": {
@@ -6763,29 +7319,34 @@
         "id": "R10",
         "kind": "未验证假设",
         "risk": "v3 首次启用 order=power / ripup_rounds=2 / ripup_depth=3 / max_ripups=250：power 优先可能让信号被迫绕远或出现新的 Safe Spacing，实际效果以 v3 重布结果为准"
+      },
+      {
+        "id": "R11",
+        "kind": "取舍代价",
+        "risk": "按 CR-005 的 8 个功能分区框重排摆放（MaxRects 装箱、按锁定 spec 解析的真实 libgeo 封装几何、gap 60、margin 50、未缩放）：从「输入保护→buck→LDO→MCU/总线」按块收拢，代价是跨块长线（如 24V_IN、5V、3V3、GND）可能变长、过孔与走线长度可能上升；需在下一阶段重布后看 DRC 与载流线宽"
       }
     ],
     "followups": [
       {
-        "affects": "G5.s4 / G1.blocks",
-        "owner": "model",
+        "what": "v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性",
         "stage": "S4",
-        "what": "v3 出图后按 A10 复核两页可读性（页 1 25 个位号、页 2 27 个位号）与 A5 网表一致性"
-      },
-      {
-        "affects": "G5.s5 / G1.protect",
         "owner": "model",
-        "stage": "S5",
-        "what": "v3 布线后核对 108/108 布通、DRC 0，并抽查入口保护段 Class 3 加严间距"
+        "affects": "G5.s4 / G1.blocks"
       },
       {
-        "affects": "G1.seq 人工判据、G2.D 与 R2/R3/R4",
-        "owner": "user（板子主人）",
-        "stage": "S7",
-        "what": "台架实测：上电次序 24V_IN→5V→3V3→1V8、5V 纹波、3V3 结温、24V_IN 三颗 2.2µF 的有效容值与纹波、RS-485/CAN 通信"
+        "what": "v3 布线后核对 108/108 布通、DRC 0，并抽查入口保护段 Class 3 加严间距",
+        "stage": "S5",
+        "owner": "model",
+        "affects": "G5.s5 / G1.protect"
+      },
+      {
+        "what": "台架实测：上电次序 24V_IN→5V→3V3→1V8、5V 纹波、3V3 结温、24V_IN 三颗 2.2µF 的有效容值与纹波、RS-485/CAN 通信",
+        "stage": "S6",
+        "owner": "user",
+        "affects": "G2 / G1"
       }
     ],
-    "reverse_checked_at": "2026-12-23T06:49:44.275Z",
+    "reverse_checked_at": "2026-12-28T09:12:34.623Z",
     "revisions": [],
     "quality": {
       "completeness": null,

@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-26T12:33:02.864Z",
-  "spec_version": "v11",
-  "spec_hash": "sha256:d1bb855009a1397b",
+  "built_at": "2026-12-28T09:52:14.976Z",
+  "spec_version": "v14",
+  "spec_hash": "sha256:e10d4f5254284174",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -25,30 +25,40 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 22850.66,
+    "hpwl_mil": 28264.343,
     "crossings": 0,
-    "constraint_violations": 3,
+    "constraint_violations": 8,
     "constraint_violation_items": [
       {
-        "desig": "D2",
-        "rule": "power-order",
-        "detail": "电源链路第 1 级（protection）中心 x=1000 比第 0 级起点 x=1650 左移超过容差 300mil"
+        "desig": "J1",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 534.6mil > 边缘带 400mil"
       },
       {
-        "desig": "F1",
-        "rule": "power-order",
-        "detail": "电源链路第 1 级（protection）中心 x=980 比第 0 级起点 x=1650 左移超过容差 300mil"
+        "desig": "J2",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 458.4mil > 边缘带 400mil"
       },
       {
-        "desig": "U1",
-        "rule": "power-order",
-        "detail": "电源链路第 6 级（load）中心 x=250 比第 5 级起点 x=801.6 左移超过容差 300mil"
+        "desig": "J2",
+        "rule": "connector-mouth",
+        "detail": "连接器开口方向 (0, 1) 未朝向最近板边（外法线 (0, -1)）"
+      },
+      {
+        "desig": "C15",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U3 中心 980.6mil > 阈值 600mil（网络 5V_IN）"
+      },
+      {
+        "desig": "C16",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U3 中心 990.5mil > 阈值 600mil（网络 5V_IN）"
       }
     ],
     "baseline": {
-      "hpwl_mil": 22850.66,
+      "hpwl_mil": 28264.343,
       "crossings": 0,
-      "constraint_violations": 3
+      "constraint_violations": 8
     },
     "improvements": {
       "hpwl_delta_mil": 0,
@@ -57,6 +67,191 @@
       "violations_delta": 0
     },
     "improvement_pct": 0
+  },
+  "pcb_zones": [
+    {
+      "key": "AFE1",
+      "block": "AFE",
+      "title": "AFE",
+      "members": [
+        "C2",
+        "C3",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "U1",
+        "U2"
+      ],
+      "frame": {
+        "minX": 20,
+        "minY": 20,
+        "maxX": 471.27,
+        "maxY": 696.95
+      }
+    },
+    {
+      "key": "IN1",
+      "block": "INPUT5V",
+      "title": "INPUT5V",
+      "members": [
+        "C15",
+        "C16",
+        "D2",
+        "F1",
+        "J2",
+        "R11",
+        "R12"
+      ],
+      "frame": {
+        "minX": 531.27,
+        "minY": 20,
+        "maxX": 1044.72,
+        "maxY": 590.51
+      }
+    },
+    {
+      "key": "MCU1",
+      "block": "MCU",
+      "title": "MCU",
+      "members": [
+        "R10",
+        "R9",
+        "U7"
+      ],
+      "frame": {
+        "minX": 1104.72,
+        "minY": 20,
+        "maxX": 1504.45,
+        "maxY": 484.66
+      }
+    },
+    {
+      "key": "USB1",
+      "block": "USBUART",
+      "title": "USBUART",
+      "members": [
+        "C17",
+        "U8"
+      ],
+      "frame": {
+        "minX": 1564.45,
+        "minY": 20,
+        "maxX": 1889.87,
+        "maxY": 400.65
+      }
+    },
+    {
+      "key": "PWR3V3A",
+      "block": "REG3V3A",
+      "title": "REG3V3A",
+      "members": [
+        "C4",
+        "C5",
+        "U3"
+      ],
+      "frame": {
+        "minX": 1576.21,
+        "minY": 460.65,
+        "maxX": 1734.46,
+        "maxY": 800.31
+      }
+    },
+    {
+      "key": "PWR2V5",
+      "block": "REF2V5",
+      "title": "REF2V5",
+      "members": [
+        "C7",
+        "C8",
+        "C9",
+        "U4"
+      ],
+      "frame": {
+        "minX": 1104.72,
+        "minY": 544.66,
+        "maxX": 1516.21,
+        "maxY": 958.22
+      }
+    },
+    {
+      "key": "A1",
+      "block": "AIN",
+      "title": "AIN",
+      "members": [
+        "C1",
+        "D1",
+        "J1",
+        "R1",
+        "R2"
+      ],
+      "frame": {
+        "minX": 531.27,
+        "minY": 650.51,
+        "maxX": 922.2,
+        "maxY": 1027.29
+      }
+    },
+    {
+      "key": "PWR1V8D",
+      "block": "REG1V8D",
+      "title": "REG1V8D",
+      "members": [
+        "C13",
+        "C14",
+        "U6"
+      ],
+      "frame": {
+        "minX": 20,
+        "minY": 756.95,
+        "maxX": 280.86,
+        "maxY": 1060.28
+      }
+    },
+    {
+      "key": "PWR3V3D",
+      "block": "REG3V3D",
+      "title": "REG3V3D",
+      "members": [
+        "C10",
+        "C11",
+        "C12",
+        "U5"
+      ],
+      "frame": {
+        "minX": 1576.21,
+        "minY": 860.31,
+        "maxX": 1869.77,
+        "maxY": 1106.82
+      }
+    },
+    {
+      "key": "IO1",
+      "block": "TPIO",
+      "title": "TPIO",
+      "members": [
+        "J3",
+        "J4"
+      ],
+      "frame": {
+        "minX": 982.2,
+        "minY": 1018.22,
+        "maxX": 1373.13,
+        "maxY": 1288.07
+      }
+    }
+  ],
+  "pcb_block_layout": {
+    "method": "blocks",
+    "zones": 10,
+    "overlaps": 0,
+    "fit": true,
+    "gap": 60,
+    "margin": 20,
+    "attempts": 5,
+    "scaled": false
   },
   "files": 5,
   "nets": {

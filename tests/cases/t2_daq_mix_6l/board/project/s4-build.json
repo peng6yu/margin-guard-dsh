@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-26T12:11:58.012Z",
-  "spec_version": "v3",
-  "spec_hash": "sha256:933dde30ef226cbc",
+  "built_at": "2026-12-28T09:09:18.758Z",
+  "spec_version": "v4",
+  "spec_hash": "sha256:701edf2981f6b96b",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -39,40 +39,40 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 138360.717,
+    "hpwl_mil": 100467.399,
     "crossings": 0,
-    "constraint_violations": 23,
+    "constraint_violations": 20,
     "constraint_violation_items": [
       {
-        "desig": "J1",
+        "desig": "J2",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 420mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 679.8mil > 边缘带 400mil"
       },
       {
-        "desig": "J3",
+        "desig": "J5",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 520mil > 边缘带 400mil"
-      },
-      {
-        "desig": "J4",
-        "rule": "connector-edge",
-        "detail": "连接器中心距板边 880mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 1463mil > 边缘带 400mil"
       },
       {
         "desig": "J6",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 840mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 628.9mil > 边缘带 400mil"
       },
       {
         "desig": "J7",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 1044mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 541mil > 边缘带 400mil"
+      },
+      {
+        "desig": "J8",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 541mil > 边缘带 400mil"
       }
     ],
     "baseline": {
-      "hpwl_mil": 138360.717,
+      "hpwl_mil": 100467.399,
       "crossings": 0,
-      "constraint_violations": 23
+      "constraint_violations": 20
     },
     "improvements": {
       "hpwl_delta_mil": 0,
@@ -81,6 +81,383 @@
       "violations_delta": 0
     },
     "improvement_pct": 0
+  },
+  "pcb_zones": [
+    {
+      "key": "B17",
+      "block": "USERIO",
+      "title": "USERIO",
+      "members": [
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "SW1",
+        "SW2"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 75,
+        "maxX": 914.43,
+        "maxY": 1065.84
+      }
+    },
+    {
+      "key": "B2",
+      "block": "BUCK",
+      "title": "BUCK",
+      "members": [
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "D2",
+        "L1",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "U1"
+      ],
+      "frame": {
+        "minX": 989.43,
+        "minY": 75,
+        "maxX": 1765.88,
+        "maxY": 1031.45
+      }
+    },
+    {
+      "key": "B11",
+      "block": "MCU",
+      "title": "MCU",
+      "members": [
+        "C45",
+        "C46",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C51",
+        "C52",
+        "C53",
+        "J4",
+        "R20",
+        "R21",
+        "U7",
+        "Y1"
+      ],
+      "frame": {
+        "minX": 1840.88,
+        "minY": 75,
+        "maxX": 2750.57,
+        "maxY": 1018.05
+      }
+    },
+    {
+      "key": "B8",
+      "block": "AFE",
+      "title": "AFE",
+      "members": [
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38",
+        "C39",
+        "J2",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "U2"
+      ],
+      "frame": {
+        "minX": 2825.57,
+        "minY": 75,
+        "maxX": 3748.64,
+        "maxY": 951.12
+      }
+    },
+    {
+      "key": "B16",
+      "block": "CAN",
+      "title": "CAN",
+      "members": [
+        "C57",
+        "J6",
+        "R28",
+        "U11",
+        "U12"
+      ],
+      "frame": {
+        "minX": 3823.64,
+        "minY": 75,
+        "maxX": 4392.38,
+        "maxY": 828.13
+      }
+    },
+    {
+      "key": "B15",
+      "block": "RS485",
+      "title": "RS485",
+      "members": [
+        "C56",
+        "J5",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "U10",
+        "U9"
+      ],
+      "frame": {
+        "minX": 3823.64,
+        "minY": 903.13,
+        "maxX": 4492.31,
+        "maxY": 1648.37
+      }
+    },
+    {
+      "key": "B1",
+      "block": "INPUT",
+      "title": "INPUT",
+      "members": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "D1",
+        "F1",
+        "J1",
+        "R_CC1",
+        "R_CC2"
+      ],
+      "frame": {
+        "minX": 2825.57,
+        "minY": 1026.12,
+        "maxX": 3525.18,
+        "maxY": 1698.25
+      }
+    },
+    {
+      "key": "B13",
+      "block": "EEPROM",
+      "title": "EEPROM",
+      "members": [
+        "C55",
+        "R22",
+        "R23",
+        "U5"
+      ],
+      "frame": {
+        "minX": 1840.88,
+        "minY": 1093.05,
+        "maxX": 2319.64,
+        "maxY": 1636.56
+      }
+    },
+    {
+      "key": "B9",
+      "block": "ADC",
+      "title": "ADC",
+      "members": [
+        "C40",
+        "C41",
+        "U3"
+      ],
+      "frame": {
+        "minX": 2394.64,
+        "minY": 1093.05,
+        "maxX": 2721.81,
+        "maxY": 1597.2
+      }
+    },
+    {
+      "key": "B14",
+      "block": "FLASH",
+      "title": "FLASH",
+      "members": [
+        "C54",
+        "U4"
+      ],
+      "frame": {
+        "minX": 989.43,
+        "minY": 1106.45,
+        "maxX": 1400.85,
+        "maxY": 1645.49
+      }
+    },
+    {
+      "key": "B12",
+      "block": "USBESD",
+      "title": "USBESD",
+      "members": [
+        "U8"
+      ],
+      "frame": {
+        "minX": 1475.85,
+        "minY": 1106.45,
+        "maxX": 1661.6,
+        "maxY": 1411.63
+      }
+    },
+    {
+      "key": "B7",
+      "block": "RAILTP",
+      "title": "RAILTP",
+      "members": [
+        "J3",
+        "TP1",
+        "TP2",
+        "TP3",
+        "TP4",
+        "TP5",
+        "TP6"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 1140.84,
+        "maxX": 644.21,
+        "maxY": 1649.87
+      }
+    },
+    {
+      "key": "B5",
+      "block": "LDO18",
+      "title": "LDO18",
+      "members": [
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "U15"
+      ],
+      "frame": {
+        "minX": 1475.85,
+        "minY": 1711.56,
+        "maxX": 1945.7,
+        "maxY": 2189.11
+      }
+    },
+    {
+      "key": "B10",
+      "block": "VREF",
+      "title": "VREF",
+      "members": [
+        "C42",
+        "C43",
+        "C44",
+        "R18",
+        "R19",
+        "TP7",
+        "TP8",
+        "U6"
+      ],
+      "frame": {
+        "minX": 2020.7,
+        "minY": 1711.56,
+        "maxX": 2519.68,
+        "maxY": 2171.94
+      }
+    },
+    {
+      "key": "B4",
+      "block": "LDO25",
+      "title": "LDO25",
+      "members": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "U14"
+      ],
+      "frame": {
+        "minX": 719.21,
+        "minY": 1720.49,
+        "maxX": 1189.06,
+        "maxY": 2178.35
+      }
+    },
+    {
+      "key": "B3",
+      "block": "LDO33A",
+      "title": "LDO33A",
+      "members": [
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "U13"
+      ],
+      "frame": {
+        "minX": 3600.18,
+        "minY": 1723.37,
+        "maxX": 4070.03,
+        "maxY": 2161.82
+      }
+    },
+    {
+      "key": "B6",
+      "block": "LDO12",
+      "title": "LDO12",
+      "members": [
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "U16"
+      ],
+      "frame": {
+        "minX": 4145.03,
+        "minY": 1723.37,
+        "maxX": 4468.26,
+        "maxY": 2122.17
+      }
+    },
+    {
+      "key": "B18",
+      "block": "HEADERS",
+      "title": "HEADERS",
+      "members": [
+        "J7",
+        "J8"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 1724.87,
+        "maxX": 531.93,
+        "maxY": 2091.23
+      }
+    }
+  ],
+  "pcb_block_layout": {
+    "method": "blocks",
+    "zones": 18,
+    "overlaps": 0,
+    "fit": true,
+    "gap": 75,
+    "margin": 75,
+    "attempts": 2,
+    "scaled": false
   },
   "files": 7,
   "nets": {
@@ -262,8 +639,8 @@
   },
   "netlist": {
     "file": "board/project/netlist_JLCEDA.json",
-    "bytes": 258360,
-    "sha256": "7c2496c30fabe00020c09f566270441ff454a380c44024c0ffb6d30e17fae63a",
+    "bytes": 261723,
+    "sha256": "a19c3e4ad4581362c8e3288619ca92d3d7251e410bcd269357da7761439876fb",
     "netlistType": "JLCEDA"
   },
   "pcb_primitive_display_fixed": 3

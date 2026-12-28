@@ -1,16 +1,16 @@
 {
   "ok": true,
-  "spec_version": "v2",
-  "spec_hash": "sha256:4a64d3e5e6ca8f4b",
-  "computed_at": "2026-12-26T11:27:42.067Z",
+  "spec_version": "v3",
+  "spec_hash": "sha256:ef46851e60e3a621",
+  "computed_at": "2026-12-28T09:08:16.853Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
-  "spec_path": "board/spec/v2.json",
+  "spec_path": "board/spec/v3.json",
   "spec_selection": {
     "verified": true,
     "manifest": {
-      "spec": "v2",
-      "hash": "sha256:4a64d3e5e6ca8f4b",
+      "spec": "v3",
+      "hash": "sha256:ef46851e60e3a621",
       "pinned": {
         "snapshots": [
           "parts/C100042",
@@ -268,7 +268,7 @@
           "datasheets/C9943@2026-12-25"
         ]
       },
-      "locked_at": "2026-12-26T01:44:22.132Z",
+      "locked_at": "2026-12-28T07:38:21.723Z",
       "locked_by": "user",
       "confirmed_by": "user",
       "confirmation": {
@@ -278,29 +278,29 @@
         "soft_accepted": false
       },
       "based_on": {
-        "spec": "v1",
-        "hash": "sha256:279797b62dee95d4"
+        "spec": "v2",
+        "hash": "sha256:4a64d3e5e6ca8f4b"
       },
       "reverse_check": {
         "schema": 1,
-        "checked_at": "2026-12-26T01:42:37.848Z",
+        "checked_at": "2026-12-28T07:35:26.178Z",
         "checked_by": "model",
         "questions": {
           "failure_mode": {
-            "answer": "24V 输入最可能的失效路径是反接/TVS 钳位与 buck 输入过压、两级 buck 反馈分压偏差或电感饱和、LDO 压差/结温超限、以及 0.5mm MCU 细间距扇出短路；保护与降额按 2A 保险丝 + SMBJ33A（VRWM 33V，VC 53.3V<65V）+ SS56 反接保护设计，buck 65V/3.5A 额定、LDO 均按 ≤60% 额定与 Tj≤125°C 核算。v2 仅移动 D1-D6/U3 7 个 placements 到 y=2200 空闲槽位消除焊盘重叠，不改变电气拓扑与器件事实。",
-            "basis": "C173526/C524806/C544744/C2877863/C880336/C2865385 数据手册参数与 power_tree 电压/电流/热核算；CR-001 仅改 pcb.placements"
+            "answer": "CR-002 按功能块重排后的分区框若超出板框、块间交错或器件焊盘重叠，会导致 S4 的 A11/A10 失败；此外 24V_IN 输入电容 DC-Bias 有效容值接近 BUCK 阈值，若曲线偏差或换料可能使 G2.B 余量不足。",
+            "basis": "mg_place_blocks 本次返回 blocks=13、parts=151、overlapPairs=0、fit=true、scaled=false；R3 记录 C1–C8 在 26.4V 下有效容值约 12µF 接近 1e-5F；后续由 mg_build_project/mg_check_project 与 S6 G2.B 实测复核。"
           },
           "unverified_assumptions": {
-            "answer": "尚未实测 24V→5V→3V3 纹波/效率、LDO 实际结温、0.5mm LQFP-48 在 100×70mm 6 层板上的可布通性与 DRC，以及 24V_IN 1.2A 与 5V_MAIN 1.2A 走线在 neckdown 规则下是否被 S5 完整布通；这些依赖 S4/S5/S6 工具实测。v2 placement 移动后的占位框无重叠仍待 mg_build_project 实测确认。",
-            "basis": "当前为 CR-001 确认后的 v2 草案，S4 A1–A10、S5 B1–B8/DRC、S6 G1–G6 尚未运行"
+            "answer": "假设计算分区框对应的器件占位框（含 LQFP-48 0.5mm、SMBJ33A、端子与保险丝）在真实封装几何下无重叠；5V_MAIN 反馈标称 5.088V(+1.76%) 的精度模型仍待 S7 实测；TCAN332D/STM32 库存与价格按当前快照假设。",
+            "basis": "mg_place_blocks 使用当前 placements 与间隔 gap=75/margin=75 计算，尚无工程级 DRC/丝印/焊盘几何实测；R1/R7/R8 已披露这些未验证假设；S4 A10/A11/A12 与 S6 将逐项核验。"
           },
           "tradeoffs": {
-            "answer": "选择了低成本的 TPS54360B 双级 buck 与 4 颗固定 LDO，牺牲部分效率与占板面积换取 24V 输入降额裕量和 7 轨/链深 5；L4 铺 5V_MAIN 平面优先保证 1.2A 主母线，3V3_SYS 作为走线网以提供 D9 边数；TVS/3.3V MCU/TCAN332D 使用 electrical_exempt 以推荐工作上限校核。CR-001 将 7 个器件移到 row8 降低核心区密度，换取可制造性与无重叠。",
-            "basis": "architecture power.topology/pcb.stackup/parts.substitution_and_exemptions；CR-001 scope pcb.placements"
+            "answer": "为满足 60% 降额与 6 层/151 位号/100×70mm 约束，采用了 electrical_exempt 豁免个别器件、5V_MAIN 平面化与按功能块分区布局；24V_IN/5V_MAIN 按 1.2A 设计并与外部负载共享输入预算，4 颗 LDO 由上游轨级联供电。代价是审核对豁免的认可度、S5 布线难度与 LDO 温升余量有限。",
+            "basis": "architecture 中 power.rating_derating 与 parts.substitution_and_exemptions 已决定；R2/R4/R5/R6 记录取舍与缓解措施；当前草案保持这些结构不变。"
           },
           "boundary": {
-            "answer": "边界为 24V±10%（21.6–26.4V）、25°C 台架、5V_MAIN≤1.2A、3V3_SYS≤0.8A、2V5_REF≤0.05A、1V8_SYS≤0.15A、1V2_CORE≤0.10A、1V0_PLL≤0.05A、输出排座负载不超预算；超出上述负载/温度或输入瞬态超过 TVS 能力不在本设计保证范围。",
-            "basis": "constraints.environment、power_tree.rails 与 interfaces 负载预算"
+            "answer": "适用边界为台架 25°C、24V±10%（21.6–26.4V）、板内负载按 5V_MAIN≤1.2A/3V3_SYS≤0.8A/其余 LDO 按额定降额、外部 24V 负载≤1.0A；超出输入瞬态或环境温度/负载上限时 TVS、保险丝与 LDO Tj 边界需重新校核。",
+            "basis": "goal 与 power_tree.rails 定义 24V_IN ±10%、各轨 iout_max 与 vmin/vmax；R5/R6 记录外部输入预算与 1V8_SYS LDO 温升边界；interfaces J2 写明外部负载预算。"
           }
         },
         "risks": [
@@ -349,9 +349,9 @@
           {
             "id": "R7",
             "kind": "未验证假设",
-            "risk": "CR-001 将 7 个器件移到 row8 y=2200，需确认与底部连接器及相邻 0603/0805 器件焊盘外沿均无重叠；D2 SMBJ33A 与 F1 2A 保险丝在 24V 输入 1.2A 下接近 60% 降额边界",
-            "impact": "若仍有重叠则 S4 失败；现场大能量瞬态可能超出 TVS 能力",
-            "mitigation": "mg_build_project 实测占位框；S6 G2.A/G5 复核"
+            "risk": "CR-002 按 13 个功能块重排 placements 并生成分区框，需确认真实封装焊盘占位框在工程中无重叠且都在板框内；D2 SMBJ33A 与 F1 2A 保险丝在 24V 输入 1.2A 下接近 60% 降额边界",
+            "impact": "若仍有重叠或越界则 S4 失败；现场大能量瞬态可能超出 TVS 能力",
+            "mitigation": "mg_build_project/mg_check_project 实测占位框与 A10–A12；S6 G2.A/G5 复核"
           },
           {
             "id": "R8",
@@ -362,7 +362,7 @@
           }
         ]
       },
-      "manifest_hash": "7547d5fe3458283c8038ed08fc6c4d60be7ce9738514e0b2f94c24964cffaa39"
+      "manifest_hash": "bf6670823e7f15a28588e3383fdaa22fdb98f92dc17d9aca3e4f4811d8c3190d"
     },
     "note": null
   },
@@ -394,7 +394,7 @@
           "detail": "已核对 389 个非 NC 引脚，全部接入且仅接入一个网表",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "measured": {
@@ -410,7 +410,7 @@
           "detail": "已核对 151 个器件归属 4 页，15 条跨页网络均标 global",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "measured": {
@@ -428,10 +428,10 @@
           "detail": "通过 8 条（IN.R1,IN.R2,IN.R3,IN.R4,IN.R5,IN.R6,IN.R7,IN.R8）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: 块典型应用需求按器件手册与数据手册基线定义（见各器件参数出处） | datasheet"
             }
           ],
@@ -452,10 +452,10 @@
           "detail": "通过 9 条（BK.R1,BK.R2,BK.R3,BK.R4,BK.R5,BK.R6,BK.R7,BK.R8,BK.R9）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: TPS54360B 数据手册典型应用（data/datasheets/C524806.pdf） | datasheet"
             }
           ],
@@ -476,10 +476,10 @@
           "detail": "通过 3 条（L25.R1,L25.R2,L25.R3）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: TLV75525 数据手册典型应用（data/datasheets/C544744.pdf） | datasheet"
             }
           ],
@@ -500,10 +500,10 @@
           "detail": "通过 3 条（L18.R1,L18.R2,L18.R3）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: TLV75518 数据手册典型应用（data/datasheets/C2877863.pdf） | datasheet"
             }
           ],
@@ -524,10 +524,10 @@
           "detail": "通过 3 条（L12.R1,L12.R2,L12.R3）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: TPS7A2012 数据手册典型应用（data/datasheets/C880336.pdf） | datasheet"
             }
           ],
@@ -548,10 +548,10 @@
           "detail": "通过 3 条（L10.R1,L10.R2,L10.R3）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: TLV75710 数据手册典型应用（data/datasheets/C2865385.pdf） | datasheet"
             }
           ],
@@ -572,10 +572,10 @@
           "detail": "通过 7 条（OUT.R1,OUT.R2,OUT.R3,OUT.R4,OUT.R5,OUT.R6,OUT.R7）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: 输出连接器按电源分配板接口定义 | datasheet"
             }
           ],
@@ -596,10 +596,10 @@
           "detail": "通过 5 条（MCU.R1,MCU.R2,MCU.R3,MCU.R4,MCU.R5）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: STM32F103C8T6 数据手册（data/datasheets/C8734.pdf） | datasheet"
             }
           ],
@@ -620,10 +620,10 @@
           "detail": "通过 8 条（AD.R1,AD.R2,AD.R3,AD.R4,AD.R5,AD.R6,AD.R7,AD.R8）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: ADC 分压监测网络按 STM32F103 ADC 输入范围 0–3.3V 设计 | datasheet"
             }
           ],
@@ -644,10 +644,10 @@
           "detail": "通过 2 条（LED.R1,LED.R2）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: LED 状态指示按 3.3V GPIO 限流 1kΩ 设计 | datasheet"
             }
           ],
@@ -668,10 +668,10 @@
           "detail": "通过 4 条（EE.R1,EE.R2,EE.R3,EE.R4）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: AT24C02 数据手册典型应用（data/datasheets/C688857.pdf） | datasheet"
             }
           ],
@@ -692,10 +692,10 @@
           "detail": "通过 6 条（RS.R1,RS.R2,RS.R3,RS.R4,RS.R5,RS.R6）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: MAX3485E 数据手册典型应用（data/datasheets/C9943.pdf） | datasheet"
             }
           ],
@@ -716,10 +716,10 @@
           "detail": "通过 6 条（CN.R1,CN.R2,CN.R3,CN.R4,CN.R5,CN.R6）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "doc: TCAN332D 数据手册典型应用（data/datasheets/C1544505.pdf） | datasheet"
             }
           ],
@@ -753,11 +753,11 @@
               "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.24V_RAW=26.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -782,7 +782,7 @@
           "detail": "F1 声明电气豁免：保险丝无源保护件；按 2A/63V 额定校核（1.2A 工作电流 60% 降额）（依据：C187611.pdf p1 Agency 0.5A - 3A）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 保险丝无源保护件；按 2A/63V 额定校核（1.2A 工作电流 60% 降额）"
             }
           ],
@@ -800,7 +800,7 @@
           "detail": "D1 声明电气豁免：TVS 无源保护件；按 VRWM 33V>26.4V、钳位 53.3V<65V 校核（依据：C173526.pdf p2 SMBJ33A VRWM=33V VC=53.3V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: TVS 无源保护件；按 VRWM 33V>26.4V、钳位 53.3V<65V 校核"
             }
           ],
@@ -823,7 +823,7 @@
               "quote": "Maximum repetitive peak reverse voltage             VRRM     20      30        40      50           60 | table: Maximum Ratings — VRRM 列（SS56）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -853,7 +853,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -883,7 +883,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -913,7 +913,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -943,7 +943,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -973,7 +973,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1003,7 +1003,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1033,7 +1033,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1063,7 +1063,7 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1088,7 +1088,7 @@
           "detail": "TP1 声明电气豁免：测试点机械接口件，无绝对最大电压额定；按 24V_IN 工作电压校核（依据：C238122.pdf p1 SPECIFICATIONS）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 测试点机械接口件，无绝对最大电压额定；按 24V_IN 工作电压校核"
             }
           ],
@@ -1111,7 +1111,7 @@
               "quote": "VIN –0.3 65 | table: 6.1 Absolute Maximum Ratings — Input voltage"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1136,7 +1136,7 @@
           "detail": "L1 声明电气豁免：功率电感无源件，无绝对最大电压额定；按 3.5A 额定与饱和电流校核（依据：C476261.pdf p1 SRN6045-100M 10µH/3.5A）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 功率电感无源件，无绝对最大电压额定；按 3.5A 额定与饱和电流校核"
             }
           ],
@@ -1159,11 +1159,11 @@
               "quote": "Maximum repetitive peak reverse voltage             VRRM     20      30        40      50           60 | table: Maximum Ratings — VRRM 列（SS56）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_SW=26.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1193,11 +1193,11 @@
               "quote": "0 = 100 V | table: ORDERING INFORMATION — (4) RATED VOLTAGE | 料号 CC1210KKX7R0BB225 的电压段为 0 → 100 V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_BOOT=31.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1227,11 +1227,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_COMP=1.5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1261,11 +1261,11 @@
               "quote": "RATED VOLTAGE 9 = 50V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_COMP2=1.5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1295,7 +1295,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1325,11 +1325,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_EN=2V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1359,7 +1359,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1389,11 +1389,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_FB=0.85V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1423,11 +1423,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_RT=1.2V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1457,7 +1457,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1487,7 +1487,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1517,7 +1517,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1547,7 +1547,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1577,7 +1577,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1607,7 +1607,7 @@
               "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1637,7 +1637,7 @@
               "quote": "VIN –0.3 65 | table: 6.1 Absolute Maximum Ratings — Input voltage"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1662,7 +1662,7 @@
           "detail": "L2 声明电气豁免：功率电感无源件，无绝对最大电压额定；按 3.5A 额定与饱和电流校核（依据：C476261.pdf p1 SRN6045-100M 10µH/3.5A）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 功率电感无源件，无绝对最大电压额定；按 3.5A 额定与饱和电流校核"
             }
           ],
@@ -1685,11 +1685,11 @@
               "quote": "Maximum repetitive peak reverse voltage             VRRM     20      30        40      50           60 | table: Maximum Ratings — VRRM 列（SS56）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_SW=5.5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1719,11 +1719,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_BOOT=5.5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1753,11 +1753,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_COMP=1.5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1787,11 +1787,11 @@
               "quote": "RATED VOLTAGE 9 = 50V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_COMP2=1.5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1821,7 +1821,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1851,11 +1851,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_EN=1.8V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1885,7 +1885,7 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1910,7 +1910,7 @@
           "detail": "R11 声明电气豁免：0603 电阻无源件，无绝对最大电压字段；按 1/10W、<75V 校核（依据：C22994.pdf p2/p4 0603 1/10W 75V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 0603 电阻无源件，无绝对最大电压字段；按 1/10W、<75V 校核"
             }
           ],
@@ -1933,11 +1933,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_RT=1.2V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1967,7 +1967,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -1997,7 +1997,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2027,7 +2027,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2057,7 +2057,7 @@
               "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2087,7 +2087,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2117,7 +2117,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2147,7 +2147,7 @@
               "quote": "Supply voltage, VIN  −0.3 … 6.0 V | table: 5.1 Absolute Maximum Ratings"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2177,7 +2177,7 @@
               "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2207,7 +2207,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2237,7 +2237,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2267,7 +2267,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2297,7 +2297,7 @@
               "quote": "Supply voltage, VIN −0.3 … 6.0 V | table: 5.1 Absolute Maximum Ratings"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2327,7 +2327,7 @@
               "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2357,7 +2357,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2387,7 +2387,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2417,7 +2417,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2447,7 +2447,7 @@
               "quote": "VIN –0.3 … 6.5 V | table: 5.1 Absolute Maximum Ratings"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2477,7 +2477,7 @@
               "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2507,7 +2507,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2537,7 +2537,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2567,7 +2567,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2597,7 +2597,7 @@
               "quote": "Supply voltage, VIN –0.3 … 6.0 V | table: 5.1 Absolute Maximum Ratings"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2627,7 +2627,7 @@
               "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2657,7 +2657,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2687,7 +2687,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2717,7 +2717,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2742,7 +2742,7 @@
           "detail": "TP2 声明电气豁免：测试点机械接口件，无绝对最大电压额定；按 5V_MAIN 工作电压校核（依据：C238122.pdf p1 SPECIFICATIONS）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 测试点机械接口件，无绝对最大电压额定；按 5V_MAIN 工作电压校核"
             }
           ],
@@ -2760,7 +2760,7 @@
           "detail": "TP3 声明电气豁免：测试点机械接口件，无绝对最大电压额定；按 3V3_SYS 工作电压校核（依据：C238122.pdf p1 SPECIFICATIONS）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 测试点机械接口件，无绝对最大电压额定；按 3V3_SYS 工作电压校核"
             }
           ],
@@ -2778,7 +2778,7 @@
           "detail": "TP4 声明电气豁免：测试点机械接口件，无绝对最大电压额定；按 2V5_REF 工作电压校核（依据：C238122.pdf p1 SPECIFICATIONS）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 测试点机械接口件，无绝对最大电压额定；按 2V5_REF 工作电压校核"
             }
           ],
@@ -2796,7 +2796,7 @@
           "detail": "TP5 声明电气豁免：测试点机械接口件，无绝对最大电压额定；按 1V8_SYS 工作电压校核（依据：C238122.pdf p1 SPECIFICATIONS）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 测试点机械接口件，无绝对最大电压额定；按 1V8_SYS 工作电压校核"
             }
           ],
@@ -2814,7 +2814,7 @@
           "detail": "TP6 声明电气豁免：测试点机械接口件，无绝对最大电压额定；按 1V2_CORE 工作电压校核（依据：C238122.pdf p1 SPECIFICATIONS）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 测试点机械接口件，无绝对最大电压额定；按 1V2_CORE 工作电压校核"
             }
           ],
@@ -2832,7 +2832,7 @@
           "detail": "TP7 声明电气豁免：测试点机械接口件，无绝对最大电压额定；按 1V0_PLL 工作电压校核（依据：C238122.pdf p1 SPECIFICATIONS）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 测试点机械接口件，无绝对最大电压额定；按 1V0_PLL 工作电压校核"
             }
           ],
@@ -2850,7 +2850,7 @@
           "detail": "U7 声明电气豁免：3.3V MCU 绝对最大 4.0V，按推荐工作上限 3.6V 校核；3V3_SYS vmax 3.4V<3.6V（依据：C8734.pdf p38 VDD 2–3.6V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 3.3V MCU 绝对最大 4.0V，按推荐工作上限 3.6V 校核；3V3_SYS vmax 3.4V<3.6V"
             }
           ],
@@ -2868,7 +2868,7 @@
           "detail": "Y1 声明电气豁免：无源晶振无绝对最大供电电压；按 8MHz/20pF 使用（依据：C115962.pdf p1 + 快照 C115962）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: 无源晶振无绝对最大供电电压；按 8MHz/20pF 使用"
             }
           ],
@@ -2891,11 +2891,11 @@
               "quote": "16 V TO 50 V | table: General purpose Class 1, NP0"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.XTAL_IN=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2925,11 +2925,11 @@
               "quote": "16 V TO 50 V | table: General purpose Class 1, NP0"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.XTAL_OUT=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2959,7 +2959,7 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -2989,11 +2989,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.NRST=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3023,11 +3023,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BOOT0=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3057,7 +3057,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3087,7 +3087,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3117,7 +3117,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3147,7 +3147,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3177,7 +3177,7 @@
               "quote": "RATED VOLTAGE 8 = 25V | doc: YAGEO CC0603 规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3207,7 +3207,7 @@
               "quote": "Dielectric Withstanding Voltage: 500v Ac Min | doc: 2.54-1*4 承认书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3237,7 +3237,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3267,11 +3267,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_24V=2V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3301,11 +3301,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_24V=2V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3335,7 +3335,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3365,11 +3365,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_5V=2V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3399,11 +3399,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_5V=2V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3433,7 +3433,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3463,11 +3463,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_3V3=1.7V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3497,11 +3497,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_3V3=1.7V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3531,7 +3531,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3561,11 +3561,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_2V5=1.3V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3595,11 +3595,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_2V5=1.3V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3629,7 +3629,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3659,11 +3659,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V8=0.95V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3693,11 +3693,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V8=0.95V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3727,7 +3727,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3757,11 +3757,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V2=0.65V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3791,11 +3791,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V2=0.65V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3825,7 +3825,7 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3855,11 +3855,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V0=0.55V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3889,11 +3889,11 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V0=0.55V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3918,7 +3918,7 @@
           "detail": "D5 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -3941,11 +3941,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED1_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -3970,7 +3970,7 @@
           "detail": "D6 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -3993,11 +3993,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED2_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4022,7 +4022,7 @@
           "detail": "D7 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -4045,11 +4045,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED3_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4074,7 +4074,7 @@
           "detail": "D8 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -4097,11 +4097,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED4_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4126,7 +4126,7 @@
           "detail": "D9 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -4149,11 +4149,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED5_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4178,7 +4178,7 @@
           "detail": "D10 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -4201,11 +4201,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED6_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4230,7 +4230,7 @@
           "detail": "D11 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -4253,11 +4253,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED7_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4282,7 +4282,7 @@
           "detail": "D12 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -4305,11 +4305,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED8_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4334,7 +4334,7 @@
           "detail": "D13 声明电气豁免：LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核（依据：C965812.pdf p3 IF 20mA / VF 2.2V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: LED 无源光电器件，无绝对最大电压字段；按 IF≤20mA、VF≤2.2V 校核"
             }
           ],
@@ -4357,11 +4357,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.LED9_GPIO=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4391,7 +4391,7 @@
               "quote": "VCC -0.3 ~ +6.5 V | table: 6. 极限额定参数"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4421,7 +4421,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4451,7 +4451,7 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4481,7 +4481,7 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4511,7 +4511,7 @@
               "quote": "Supply Voltage (VCC).............................................................+7V | table: ABSOLUTE MAXIMUM RATINGS"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4541,11 +4541,11 @@
               "quote": "Protects two -7V to 12V lines | table: Features"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.RS485_A=7V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4575,7 +4575,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4605,7 +4605,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4635,11 +4635,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.RS485_A=7V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4669,7 +4669,7 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4699,11 +4699,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.RS485_B=7V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4733,11 +4733,11 @@
               "quote": "0603 额定电压表（Rated Voltage） | doc: UNI-ROYAL 厚膜电阻规格书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.RS485_DE=3.4V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4767,11 +4767,11 @@
               "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.RS485_A=7V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4796,7 +4796,7 @@
           "detail": "U11 声明电气豁免：TCAN332D VCC 绝对最大 5V，按推荐工作上限 3.6V 校核；3V3_SYS vmax 3.4V<3.6V（依据：C1544505.pdf p5 + 推荐 3V~3.6V）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "electrical_exempt: TCAN332D VCC 绝对最大 5V，按推荐工作上限 3.6V 校核；3V3_SYS vmax 3.4V<3.6V"
             }
           ],
@@ -4819,11 +4819,11 @@
               "quote": "Reverse Working Voltage | table: ELECTRICAL CHARACTERISTICS"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.CAN_H=5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4853,7 +4853,7 @@
               "quote": "9 = 50 V；料号 CC0603KRX7R9BB104 在该位为 9 | table: ORDERING INFORMATION - (4) RATED VOLTAGE | doc: YAGEO Surface-Mount Ceramic Multilayer Capacitors X7R 6.3V to 250V (V.26, 2024-11-19)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4883,7 +4883,7 @@
               "quote": "CL21A106KAYNNN 额定电压列 = 25 (Vdc) | table: Product Lineup (Standard & High Capacitors-X5R) - Rated Voltage (Vdc) 列 | doc: SAMSUNG MLCC Catalog, November 2015"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4913,11 +4913,11 @@
               "quote": "0603          75V            150V              300V | table: Rated Voltage 表（0603 行）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.CAN_H=5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4947,11 +4947,11 @@
               "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.CAN_H=5V"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -4981,7 +4981,7 @@
               "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -5011,7 +5011,7 @@
               "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -5041,7 +5041,7 @@
               "quote": "额定电压 Rated voltage 300V 400V | table: 电气性能 ELECTRICAL"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -5071,7 +5071,7 @@
               "quote": "Dielectric Withstanding Voltage: 500v Ac Min | doc: 2.54-1*4 承认书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -5101,7 +5101,7 @@
               "quote": "Dielectric Withstanding Voltage: 500v Ac Min | doc: 2.54-1*4 承认书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -5131,7 +5131,7 @@
               "quote": "Dielectric Withstanding Voltage: 500v Ac Min | doc: 2.54-1*4 承认书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -5161,7 +5161,7 @@
               "quote": "Dielectric Withstanding Voltage: 500v Ac Min | doc: 2.54-1*4 承认书"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -5186,10 +5186,10 @@
           "detail": "U1:VIN（网 24V_IN，轨电压 26.4V） 去耦电容 8 颗（C1,C2,C3,C4,C5,C6,C7,C8），有效容值下界 0.0000122479F ≥ 要求 0.00001F（阈值来源 blocks.definitions.BUCKS.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 24V_IN vmax=26.4"
             },
             {
@@ -5283,7 +5283,7 @@
           "detail": "U1:PAD（网 GND，轨电压 0V） 去耦电容 58 颗（C1,C2,C3,C4,C5,C6,C7,C8,C10,C11,C12,C13,C14,C15,C16,C18,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28,C30,C31,C32,C33,C35,C36,C37,C38,C40,C41,C42,C43,C45,C46,C47,C48,C49,C50,C51,C52,C53,C54,C55,C56,C57,C58,C59,C60,C61,C62,C63,C64），有效容值下界 0.00015722F ≥ 要求 0.00001F（阈值来源 blocks.definitions.BUCKS.decoupling；另有 2 颗容值未知但只会增加总容值）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C577271.json",
@@ -5790,10 +5790,10 @@
           "detail": "U2:VIN（网 5V_MAIN，轨电压 5.25V） 去耦电容 6 颗（C11,C12,C13,C14,C15,C16），有效容值下界 0.0000152487F ≥ 要求 0.00001F（阈值来源 blocks.definitions.BUCKS.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 5V_MAIN vmax=5.25"
             },
             {
@@ -5879,7 +5879,7 @@
           "detail": "U2:PAD（网 GND，轨电压 0V） 去耦电容 58 颗（C1,C2,C3,C4,C5,C6,C7,C8,C10,C11,C12,C13,C14,C15,C16,C18,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28,C30,C31,C32,C33,C35,C36,C37,C38,C40,C41,C42,C43,C45,C46,C47,C48,C49,C50,C51,C52,C53,C54,C55,C56,C57,C58,C59,C60,C61,C62,C63,C64），有效容值下界 0.00015722F ≥ 要求 0.00001F（阈值来源 blocks.definitions.BUCKS.decoupling；另有 2 颗容值未知但只会增加总容值）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C577271.json",
@@ -6386,10 +6386,10 @@
           "detail": "U3:OUT（网 2V5_REF，轨电压 2.5375V） 去耦电容 2 颗（C27,C28），有效容值下界 0.000008114F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO25.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 2V5_REF vmax=2.5375"
             },
             {
@@ -6439,10 +6439,10 @@
           "detail": "U3:IN（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO25.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -6656,7 +6656,7 @@
           "detail": "U3:Pad（网 GND，轨电压 0V） 去耦电容 58 颗（C1,C2,C3,C4,C5,C6,C7,C8,C10,C11,C12,C13,C14,C15,C16,C18,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28,C30,C31,C32,C33,C35,C36,C37,C38,C40,C41,C42,C43,C45,C46,C47,C48,C49,C50,C51,C52,C53,C54,C55,C56,C57,C58,C59,C60,C61,C62,C63,C64），有效容值下界 0.00015722F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO25.decoupling；另有 2 颗容值未知但只会增加总容值）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C577271.json",
@@ -7163,10 +7163,10 @@
           "detail": "U4:IN（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO18.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -7380,10 +7380,10 @@
           "detail": "U4:OUT（网 1V8_SYS，轨电压 1.827V） 去耦电容 4 颗（C32,C33,C35,C36），有效容值下界 0.0000101273F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO18.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V8_SYS vmax=1.827"
             },
             {
@@ -7453,10 +7453,10 @@
           "detail": "U5:OUT（网 1V2_CORE，轨电压 1.23V） 去耦电容 2 颗（C37,C38），有效容值下界 0.000009633F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO12.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V2_CORE vmax=1.23"
             },
             {
@@ -7506,10 +7506,10 @@
           "detail": "U5:IN（网 1V8_SYS，轨电压 1.827V） 去耦电容 4 颗（C32,C33,C35,C36），有效容值下界 0.0000101273F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO12.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V8_SYS vmax=1.827"
             },
             {
@@ -7579,10 +7579,10 @@
           "detail": "U6:OUT（网 1V0_PLL，轨电压 1.015V） 去耦电容 2 颗（C42,C43），有效容值下界 0.0000098199F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO10.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V0_PLL vmax=1.015"
             },
             {
@@ -7632,10 +7632,10 @@
           "detail": "U6:IN（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.LDO10.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -7849,10 +7849,10 @@
           "detail": "U7:VBAT（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.MCU.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -8066,10 +8066,10 @@
           "detail": "U7:VDDA（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.MCU.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -8283,10 +8283,10 @@
           "detail": "U7:VDD_1（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.MCU.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -8500,10 +8500,10 @@
           "detail": "U7:VDD_2（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.MCU.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -8717,10 +8717,10 @@
           "detail": "U7:VDD_3（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.MCU.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -8934,10 +8934,10 @@
           "detail": "U8:VCC（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.EEPROM.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -9151,10 +9151,10 @@
           "detail": "U9:VCC（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.RS485.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -9368,10 +9368,10 @@
           "detail": "U11:VCC（网 3V3_SYS，轨电压 3.4V） 去耦电容 22 颗（C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C40,C41,C48,C49,C50,C51,C52,C60,C61,C62,C63,C64），有效容值下界 0.0000467441F ≥ 要求 1e-7F（阈值来源 blocks.definitions.CAN.decoupling）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS vmax=3.4"
             },
             {
@@ -9589,7 +9589,7 @@
               "quote": "rated 100V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9616,7 +9616,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9643,7 +9643,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9670,7 +9670,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9697,7 +9697,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9724,7 +9724,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9751,7 +9751,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9778,7 +9778,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9805,7 +9805,7 @@
               "quote": "rated 100V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_BOOT = 31.4"
             }
           ],
@@ -9832,7 +9832,7 @@
               "quote": "rated 50V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK1_COMP2 = 1.5"
             }
           ],
@@ -9859,7 +9859,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9886,7 +9886,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9913,7 +9913,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9940,7 +9940,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9967,7 +9967,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -9994,7 +9994,7 @@
               "quote": "rated 25V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10021,7 +10021,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_BOOT = 5.5"
             }
           ],
@@ -10048,7 +10048,7 @@
               "quote": "rated 50V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.BUCK2_COMP2 = 1.5"
             }
           ],
@@ -10075,7 +10075,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10102,7 +10102,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10129,7 +10129,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10156,7 +10156,7 @@
               "quote": "rated 25V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10183,7 +10183,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10210,7 +10210,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10237,7 +10237,7 @@
               "quote": "rated 25V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10264,7 +10264,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10291,7 +10291,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10318,7 +10318,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10345,7 +10345,7 @@
               "quote": "rated 25V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10372,7 +10372,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10399,7 +10399,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10426,7 +10426,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10453,7 +10453,7 @@
               "quote": "rated 25V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10480,7 +10480,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10507,7 +10507,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10534,7 +10534,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10561,7 +10561,7 @@
               "quote": "rated 25V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10588,7 +10588,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10615,7 +10615,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10642,7 +10642,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10669,7 +10669,7 @@
               "quote": "rated 50V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.XTAL_IN = 3.4"
             }
           ],
@@ -10696,7 +10696,7 @@
               "quote": "rated 50V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.XTAL_OUT = 3.4"
             }
           ],
@@ -10723,7 +10723,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.NRST = 3.4"
             }
           ],
@@ -10750,7 +10750,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10777,7 +10777,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10804,7 +10804,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10831,7 +10831,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10858,7 +10858,7 @@
               "quote": "rated 25V (spec voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -10885,7 +10885,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_24V = 2"
             }
           ],
@@ -10912,7 +10912,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_5V = 2"
             }
           ],
@@ -10939,7 +10939,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_3V3 = 1.7"
             }
           ],
@@ -10966,7 +10966,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_2V5 = 1.3"
             }
           ],
@@ -10993,7 +10993,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V8 = 0.95"
             }
           ],
@@ -11020,7 +11020,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V2 = 0.65"
             }
           ],
@@ -11047,7 +11047,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree.net_voltages.ADC_1V0 = 0.55"
             }
           ],
@@ -11074,7 +11074,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -11101,7 +11101,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -11128,7 +11128,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -11155,7 +11155,7 @@
               "quote": "rated 50V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -11182,7 +11182,7 @@
               "quote": "rated 25V (lib voltage_rating)"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -11205,7 +11205,7 @@
           "detail": "5V_MAIN order 1 > 输入轨 24V_IN order 0",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "rule": "C",
@@ -11224,7 +11224,7 @@
           "detail": "3V3_SYS order 2 > 输入轨 5V_MAIN order 1",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "rule": "C",
@@ -11243,7 +11243,7 @@
           "detail": "2V5_REF order 3 > 输入轨 3V3_SYS order 2",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "rule": "C",
@@ -11262,7 +11262,7 @@
           "detail": "1V8_SYS order 3 > 输入轨 3V3_SYS order 2",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "rule": "C",
@@ -11281,7 +11281,7 @@
           "detail": "1V2_CORE order 4 > 输入轨 1V8_SYS order 3",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "rule": "C",
@@ -11300,7 +11300,7 @@
           "detail": "1V0_PLL order 3 > 输入轨 3V3_SYS order 2",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "rule": "C",
@@ -11319,7 +11319,7 @@
           "detail": "电源树输入关系无环（5V_MAIN, 3V3_SYS, 2V5_REF, 1V8_SYS, 1V2_CORE, 1V0_PLL）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "rule": "C",
@@ -11336,7 +11336,7 @@
           "detail": "U1.EN → BUCK1_EN：EN 经无源网络门控于低阶轨（R2→24V_IN: EN 直接由低阶轨 24V_IN（order 0 < 1）驱动；R3 仅接 GND）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 5V_MAIN regulator=U1 (rail.regulator=U1)"
             }
           ],
@@ -11357,7 +11357,7 @@
           "detail": "U2.EN → BUCK2_EN：EN 经无源网络门控于低阶轨（R8→5V_MAIN: EN 直接由低阶轨 5V_MAIN（order 1 < 2）驱动；R9 仅接 GND）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS regulator=U2 (rail.regulator=U2)"
             }
           ],
@@ -11378,7 +11378,7 @@
           "detail": "U3.EN → 3V3_SYS：EN 直接由低阶轨 3V3_SYS（order 2 < 3）驱动",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 2V5_REF regulator=U3 (rail.regulator=U3)"
             }
           ],
@@ -11399,7 +11399,7 @@
           "detail": "U4.EN → 3V3_SYS：EN 直接由低阶轨 3V3_SYS（order 2 < 3）驱动",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V8_SYS regulator=U4 (rail.regulator=U4)"
             }
           ],
@@ -11420,7 +11420,7 @@
           "detail": "U5.EN → 1V8_SYS：EN 直接由低阶轨 1V8_SYS（order 3 < 4）驱动",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V2_CORE regulator=U5 (rail.regulator=U5)"
             }
           ],
@@ -11441,7 +11441,7 @@
           "detail": "U6.EN → 3V3_SYS：EN 直接由低阶轨 3V3_SYS（order 2 < 3）驱动",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V0_PLL regulator=U6 (rail.regulator=U6)"
             }
           ],
@@ -11472,7 +11472,7 @@
               "quote": "switch resistance of 92 mΩ | table: 8.2.2.2 Selecting the Switching Frequency | 串联通路电阻取高边 MOSFET RDS(on)=92mΩ（不含电感 DCR/保险丝，保守用于压差裕量）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree: 24V_IN.vmin=21.6, 5V_MAIN.vmax=5.25"
             }
           ],
@@ -11515,7 +11515,7 @@
               "quote": "switch resistance of 92 mΩ | table: 8.2.2.2 Selecting the Switching Frequency | 串联通路电阻取高边 MOSFET RDS(on)=92mΩ（不含电感 DCR/保险丝，保守用于压差裕量）"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree: 5V_MAIN.vmin=4.75, 3V3_SYS.vmax=3.4"
             }
           ],
@@ -11558,7 +11558,7 @@
               "quote": "Load regulation DRV package: 0.044 V/A | table: 5.5 Electrical Characteristics — Load regulation"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree: 3V3_SYS.vmin=3.2, 2V5_REF.vmax=2.5375"
             }
           ],
@@ -11600,7 +11600,7 @@
               "quote": "Load regulation DBV and DYD packages: 0.060 V/A | table: 5.5 Electrical Characteristics - Load regulation"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree: 3V3_SYS.vmin=3.2, 1V8_SYS.vmax=1.827"
             }
           ],
@@ -11642,7 +11642,7 @@
               "quote": "Load regulation IOUT = 1 mA to 300 mA (DQN, YCJ, YCK packages): 13 mV → 13 mV / 0.3 A = 0.04333 V/A | table: 5.5 Electrical Characteristics — Load regulation"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree: 1V8_SYS.vmin=1.773, 1V2_CORE.vmax=1.23"
             }
           ],
@@ -11684,7 +11684,7 @@
               "quote": "Load regulation DBV package: 0.060 V/A | table: 5.5 Electrical Characteristics — Load regulation"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "power_tree: 3V3_SYS.vmin=3.2, 1V0_PLL.vmax=1.015"
             }
           ],
@@ -11717,7 +11717,7 @@
           "detail": "U1：P = Vout 5V × 1.2A × (1/η 0.88 − 1) = 0.8182W；θJA 42°C/W；Ta 25°C（default (25 °C)）→ Tj = 59.36°C ≤ 150°C（part.tj_max）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C524806.json"
@@ -11748,7 +11748,7 @@
           "detail": "U2：P = Vout 3.3V × 0.8A × (1/η 0.88 − 1) = 0.36W；θJA 42°C/W；Ta 25°C（default (25 °C)）→ Tj = 40.12°C ≤ 150°C（part.tj_max）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C524806.json"
@@ -11779,7 +11779,7 @@
           "detail": "U3：P = (Vin_max 3.4V − Vout 2.5V) × 0.05A = 0.045W；θJA 100.2°C/W；Ta 25°C（default (25 °C)）→ Tj = 29.51°C ≤ 125°C（part.tj_max）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C544744.json"
@@ -11809,7 +11809,7 @@
           "detail": "U4：P = (Vin_max 3.4V − Vout 1.8V) × 0.15A = 0.24W；θJA 231.1°C/W；Ta 25°C（default (25 °C)）→ Tj = 80.46°C ≤ 125°C（part.tj_max）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C2877863.json"
@@ -11839,7 +11839,7 @@
           "detail": "U5：P = (Vin_max 1.827V − Vout 1.2V) × 0.1A = 0.0627W；θJA 166.1°C/W；Ta 25°C（default (25 °C)）→ Tj = 35.41°C ≤ 125°C（part.tj_max）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C880336.json"
@@ -11869,7 +11869,7 @@
           "detail": "U6：P = (Vin_max 3.4V − Vout 1V) × 0.05A = 0.12W；θJA 231.1°C/W；Ta 25°C（default (25 °C)）→ Tj = 52.73°C ≤ 125°C（part.tj_max）",
           "evidence": [
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             },
             {
               "file": "data/parts/C2865385.json"
@@ -11915,7 +11915,7 @@
           "detail": "容差 5%（来源 acceptance.G3.vout_tolerance_pct）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "acceptance.G3.vout_tolerance_pct=5"
             }
           ],
@@ -11931,20 +11931,20 @@
           "detail": "U1 最坏情况 2% ≤ 容差 5%（RSS 1.2247%）；initial=1%（{\"type\":\"datasheet\",\"doc\":\"TI TPS54360B datasheet（data/datasheets/C524806.pdf）\",\"page\":5,\"quote\":\"Voltage reference 0.792 0.8 0.808 V\"}）；line=0.5%（{\"type\":\"model_derived\",\"derivation\":\"datasheet 无 line regulation 表；闭环 buck 在 21.6–26.4V 输入 ±10% 变化下输出变化按 ≤0.5% 计\",\"confirmed_at\":\"2026-12-25T17:55:00.000Z\"}）；load=0.5%（{\"type\":\"model_derived\",\"derivation\":\"datasheet 无 load regulation 表；闭环 buck 0–1.2A 负载变化输出变化按 ≤0.5% 计（含电感 DCR 与反馈分压 1% 裕量）\",\"confirmed_at\":\"2026-12-25T17:55:00.000Z\"}）；temp=0%（{\"type\":\"model_derived\",\"derivation\":\"基准 0.792–0.808V 已按 TJ=–40…150°C 给出（±1%），温度项不重复计入\",\"confirmed_at\":\"2026-12-25T17:55:00.000Z\"}）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 5V_MAIN tolerance=5%"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "spec.power_tree.rails.5V_MAIN.accuracy_model"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "page": 5,
               "quote": "Voltage reference 0.792 0.8 0.808 V | doc: TI TPS54360B datasheet（data/datasheets/C524806.pdf） | datasheet"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -11972,20 +11972,20 @@
           "detail": "U2 最坏情况 2% ≤ 容差 5%（RSS 1.2247%）；initial=1%（{\"type\":\"datasheet\",\"doc\":\"TI TPS54360B datasheet（data/datasheets/C524806.pdf）\",\"page\":5,\"quote\":\"Voltage reference 0.792 0.8 0.808 V\"}）；line=0.5%（{\"type\":\"model_derived\",\"derivation\":\"datasheet 无 line regulation 表；闭环 buck 在 5V_MAIN 4.75–5.25V 变化下输出变化按 ≤0.5% 计\",\"confirmed_at\":\"2026-12-25T17:55:00.000Z\"}）；load=0.5%（{\"type\":\"model_derived\",\"derivation\":\"datasheet 无 load regulation 表；闭环 buck 0–0.8A 负载变化输出变化按 ≤0.5% 计\",\"confirmed_at\":\"2026-12-25T17:55:00.000Z\"}）；temp=0%（{\"type\":\"model_derived\",\"derivation\":\"基准 0.792–0.808V 已按 TJ=–40…150°C 给出（±1%），温度项不重复计入\",\"confirmed_at\":\"2026-12-25T17:55:00.000Z\"}）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 3V3_SYS tolerance=5%"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "spec.power_tree.rails.3V3_SYS.accuracy_model"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "page": 5,
               "quote": "Voltage reference 0.792 0.8 0.808 V | doc: TI TPS54360B datasheet（data/datasheets/C524806.pdf） | datasheet"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "model_derived"
             }
           ],
@@ -12013,7 +12013,7 @@
           "detail": "U3 最坏情况 1.668% ≤ 容差 5%（RSS 1.5047%）；over_temp=1.5%（vout_accuracy_over_temp_pct/lib）；initial=1%（vout_initial_accuracy_pct/lib）；线性调整率 0.08%（line_reg_pct/lib）；负载调整率 0.044V/A × Iout 0.05A ÷ vout 2.5V = 0.088%（load_regulation_v_per_a/lib，电流来源 power_tree.rails.iout_max）；未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 2V5_REF tolerance=5%"
             },
             {
@@ -12062,7 +12062,7 @@
           "detail": "U4 最坏情况 2.111% ≤ 容差 5%（RSS 1.585%）；over_temp=1.5%（vout_accuracy_over_temp_pct/lib）；initial=1%（vout_initial_accuracy_pct/lib）；线性调整率 0.111%（line_reg_pct/lib）；负载调整率 0.06V/A × Iout 0.15A ÷ vout 1.8V = 0.5%（load_regulation_v_per_a/lib，电流来源 power_tree.rails.iout_max）；未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V8_SYS tolerance=5%"
             },
             {
@@ -12111,7 +12111,7 @@
           "detail": "U5 最坏情况 2.8911% ≤ 容差 5%（RSS 2.5261%）；over_temp=2.5%（vout_accuracy_over_temp_pct/lib）；线性调整率 0.03%（line_reg_pct/lib）；负载调整率 0.04333V/A × Iout 0.1A ÷ vout 1.2V = 0.3611%（load_regulation_v_per_a/lib，电流来源 power_tree.rails.iout_max）；未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V2_CORE tolerance=5%"
             },
             {
@@ -12155,7 +12155,7 @@
           "detail": "U6 最坏情况 2% ≤ 容差 5%（RSS 1.5427%）；over_temp=1.5%（vout_accuracy_over_temp_pct/lib）；线性调整率 0.2%（line_reg_pct/lib）；负载调整率 0.06V/A × Iout 0.05A ÷ vout 1V = 0.3%（load_regulation_v_per_a/lib，电流来源 power_tree.rails.iout_max）；未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "rail 1V0_PLL tolerance=5%"
             },
             {
@@ -12210,7 +12210,7 @@
           "detail": "BOM 成本上限 500（currency=CNY）",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "acceptance.G4.bom_total_max=500"
             }
           ],
@@ -12226,7 +12226,7 @@
           "detail": "板面 3937×2756 mil = 99.9998×70.0024 mm = 70.00226 cm²",
           "evidence": [
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "pcb.board={\"width\":3937,\"height\":2756,\"unit\":\"mil\",\"layers\":6,\"thickness_mm\":1.6,\"outer_copper_oz\":1,\"stackup\":[\"L1_signal\",\"L2_GND\",\"L3_signal\",\"L4_PWR\",\"L5_signal\",\"L6_signal\"]}"
             }
           ],
@@ -12290,7 +12290,7 @@
               "file": "data/prices/cny-latest.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "measured": {
@@ -12321,18 +12321,18 @@
       "items": [
         {
           "id": "G5.s4",
-          "check": "S4 布局检查 A1–A10 全过",
+          "check": "S4 布局检查 A1–A12 全过",
           "verdict": "pass",
-          "detail": "S4 A1–A10 全部 pass（spec_version=v2）",
+          "detail": "S4 A1–A12 全部 pass（spec_version=v3）",
           "evidence": [
             {
               "file": "board/project/s4-report.json"
             }
           ],
           "measured": {
-            "spec_version": "v2",
-            "expected_spec_version": "v2",
-            "passed": 10,
+            "spec_version": "v3",
+            "expected_spec_version": "v3",
+            "passed": 12,
             "failed": [],
             "skipped": [],
             "missing": []
@@ -12350,8 +12350,8 @@
             }
           ],
           "measured": {
-            "spec_version": "v2",
-            "ran_at": "2026-12-26T11:27:36.437Z",
+            "spec_version": "v3",
+            "ran_at": "2026-12-28T09:08:10.708Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/route/gerber/gerber.zip",
@@ -12364,9 +12364,9 @@
         },
         {
           "id": "G5.drc",
-          "check": "DRC 0 违例且无未布通飞线",
+          "check": "DRC 0 违例",
           "verdict": "pass",
-          "detail": "DRC state=passed，failedItems=0，violations=0，ratlines=0",
+          "detail": "DRC state=passed，failedItems=0，violations=0",
           "evidence": [
             {
               "file": "board/route/s5-report.json"
@@ -12376,7 +12376,21 @@
             "state": "passed",
             "failedItems": 0,
             "totalCount": 0,
-            "violations": 0,
+            "violations": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G5.ratlines",
+          "check": "无未布通飞线（ratlines=0）",
+          "verdict": "pass",
+          "detail": "飞线 0（EDA getRatlines().total=0）",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "measured": {
             "ratlines": 0
           },
           "required": true
@@ -12409,7 +12423,7 @@
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "target": "5V_MAIN",
@@ -12440,7 +12454,7 @@
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "target": "24V_IN",
@@ -12455,9 +12469,9 @@
             "min_width_mil": 15.5,
             "required_mil": 39.56,
             "external": false,
-            "layer": 16,
+            "layer": 18,
             "k": 0.024,
-            "segments": 93,
+            "segments": 64,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12481,7 +12495,7 @@
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "target": "3V3_SYS",
@@ -12496,9 +12510,9 @@
             "min_width_mil": 11.5,
             "required_mil": 22.614,
             "external": false,
-            "layer": 18,
+            "layer": 16,
             "k": 0.024,
-            "segments": 298,
+            "segments": 178,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12522,7 +12536,7 @@
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "target": "2V5_REF",
@@ -12539,7 +12553,7 @@
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 54,
+            "segments": 27,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12563,7 +12577,7 @@
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "target": "1V8_SYS",
@@ -12578,9 +12592,9 @@
             "min_width_mil": 5,
             "required_mil": 2.247,
             "external": false,
-            "layer": 18,
+            "layer": 16,
             "k": 0.024,
-            "segments": 87,
+            "segments": 51,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12604,7 +12618,7 @@
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "target": "1V2_CORE",
@@ -12621,7 +12635,7 @@
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 48,
+            "segments": 31,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12645,7 +12659,7 @@
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "target": "1V0_PLL",
@@ -12660,9 +12674,9 @@
             "min_width_mil": 15,
             "required_mil": 0.494,
             "external": false,
-            "layer": 18,
+            "layer": 16,
             "k": 0.024,
-            "segments": 49,
+            "segments": 19,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12680,13 +12694,13 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 772574 对，最紧：层 2 上 ADC_24V/3V3_SYS 间距 0.1714mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=26.4V 档 16–30V）；板压范围 0–26.4V",
+          "detail": "共 217412 对，最紧：层 1 上 BUCK2_COMP2/BUCK1_EN 间距 0.1905mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=26.4V 档 16–30V）；板压范围 0–26.4V",
           "evidence": [
             {
               "file": "board/route/routes.json"
             },
             {
-              "file": "board/spec/v2.json"
+              "file": "board/spec/v3.json"
             }
           ],
           "measured": {
@@ -12703,43 +12717,43 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 772574,
+            "pairs": 217412,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 508335,
-                "min_spacing_mm": 0.1829,
+                "pairs": 188993,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 59030,
-                "min_spacing_mm": 0.1714,
+                "pairs": 5799,
+                "min_spacing_mm": 0.1905,
                 "required_mm": 0.1
               },
               {
                 "layer": 16,
                 "column": "B1",
-                "pairs": 102041,
+                "pairs": 17162,
                 "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               },
               {
                 "layer": 18,
                 "column": "B1",
-                "pairs": 103168,
+                "pairs": 5458,
                 "min_spacing_mm": 0.1905,
                 "required_mm": 0.05
               }
             ],
             "worst": {
-              "layer": 2,
-              "a": "ADC_24V",
-              "b": "3V3_SYS",
-              "spacing_mm": 0.1714,
+              "layer": 1,
+              "a": "BUCK2_COMP2",
+              "b": "BUCK1_EN",
+              "spacing_mm": 0.1905,
               "required_mm": 0.1,
               "diff_v": 26.4,
               "tightened": false,
@@ -12769,7 +12783,9 @@
           "A7",
           "A8",
           "A9",
-          "A10"
+          "A10",
+          "A11",
+          "A12"
         ]
       }
     },
@@ -13834,7 +13850,7 @@
               "quote": "min_trace_spacing_mil=4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)\"}"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "spec.pcb.rules.min_spacing_mil"
             }
           ],
@@ -13886,7 +13902,7 @@
               "quote": "min_board_thickness_mm=0.4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm.\"}"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "spec.pcb.board.thickness_mm"
             }
           ],
@@ -13912,7 +13928,7 @@
               "quote": "max_layers=32 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Layer count 1-32 Layers\"}"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "spec.pcb.board.layers"
             }
           ],
@@ -13938,7 +13954,7 @@
               "quote": "max_board_thickness_mm=3.2"
             },
             {
-              "file": "board/spec/v2.json",
+              "file": "board/spec/v3.json",
               "quote": "spec.pcb.board.thickness_mm"
             }
           ],

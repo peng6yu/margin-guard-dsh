@@ -1,15 +1,15 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v3",
-    "spec_hash": "sha256:933dde30ef226cbc",
+    "spec_version": "v4",
+    "spec_hash": "sha256:701edf2981f6b96b",
     "lock": {
       "status": "locked",
-      "version": "v3",
-      "hash": "sha256:933dde30ef226cbc",
-      "base_version": "v2",
-      "base_hash": "sha256:dd88ea749cb1d8ca",
-      "locked_at": "2026-12-25T17:27:25.871Z",
+      "version": "v4",
+      "hash": "sha256:701edf2981f6b96b",
+      "base_version": "v3",
+      "base_hash": "sha256:933dde30ef226cbc",
+      "locked_at": "2026-12-28T07:38:06.037Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
@@ -1020,6 +1020,64 @@
         "source": null,
         "before": null,
         "after": "2026-12-25T17:25:58.727Z"
+      },
+      {
+        "seq": 64,
+        "at": "2026-12-28T07:35:00.662Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":420,\"y\":1560,\"rotation\":0},{\"desig\":\"F1\",\"x\":800,\"y\":1660,\"rotation\":0},{\"desig\":\"D1\",\"x\":1060,\"y\":1630,\"rotation\":0},{\"desig\":\"C1\",\"x\":1300,\"y\":1670,\"rotation\":0},{\"desig\":\"C2\",\"x\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":4063.4,\"y\":327.5,\"rotation\":0},{\"desig\":\"F1\",\"x\":4262.5,\"y\":536.7,\"rotation\":0},{\"desig\":\"D1\",\"x\":3989,\"y\":545.8,\"rotation\":0},{\"desig\":\"C1\",\"x\":4470,\"y\":529.2,\"rotation\":0},{\"desig"
+        }
+      },
+      {
+        "seq": 65,
+        "at": "2026-12-28T07:35:14.986Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"未验证假设\",\"risk\":\"TPS54360B 的 line/load regulation 按 model_derived 0.5%/0.5% 计入 G3，datasheet 无对应表格；实际输出 3.269V（-0.94%）依赖反馈 10k/3.24k 1% 电阻\",\"impact\":\"G3 最坏情况精度可能偏乐观；批量输出偏移\",\"mitigatio"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"未验证假设\",\"risk\":\"TPS54360B 的 line/load regulation 按 model_derived 0.5%/0.5% 计入 G3，datasheet 无对应表格；实际输出 3.269V（-0.94%）依赖反馈 10k/3.24k 1% 电阻\",\"impact\":\"G3 最坏情况精度可能偏乐观；批量输出偏移\",\"mitigatio"
+        }
+      },
+      {
+        "seq": 66,
+        "at": "2026-12-28T07:35:15.014Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"what\":\"CR-002（net_voltages 对象化）锁定 v3 后，重跑 mg_gates 验证 G2.A/G2.B undetermined 消除\",\"stage\":\"S6\",\"owner\":\"model\",\"affects\":\"G2 电气裕量 / D8 六道闸门\"},{\"what\":\"S7 自证（beforeDir=.selfprove-before，v1 基线）与最终 exp"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"what\":\"CR-003 新 placements 锁定后重跑 mg_build_project / mg_check_project（A1–A12，含 A11 分区框与 A12 丝印）\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"G5.s4、D8 六道闸门\"},{\"what\":\"按新布局重跑 mg_route_board（6 层）确认 163/163"
+        }
+      },
+      {
+        "seq": 67,
+        "at": "2026-12-28T07:35:15.036Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T07:35:14.959Z"
       }
     ],
     "asking": {
@@ -1037,7 +1095,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-25T14:03:48.127Z",
-    "locked_at": "2026-12-25T17:27:25.871Z"
+    "locked_at": "2026-12-28T07:38:06.037Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -11572,788 +11630,788 @@
       "placements": [
         {
           "desig": "J1",
-          "x": 420,
-          "y": 1560,
+          "x": 4063.4,
+          "y": 327.5,
           "rotation": 0
         },
         {
           "desig": "F1",
-          "x": 800,
-          "y": 1660,
+          "x": 4262.5,
+          "y": 536.7,
           "rotation": 0
         },
         {
           "desig": "D1",
-          "x": 1060,
-          "y": 1630,
+          "x": 3989,
+          "y": 545.8,
           "rotation": 0
         },
         {
           "desig": "C1",
-          "x": 1300,
-          "y": 1670,
+          "x": 4470,
+          "y": 529.2,
           "rotation": 0
         },
         {
           "desig": "C2",
-          "x": 1490,
-          "y": 1670,
+          "x": 3922.8,
+          "y": 675.5,
           "rotation": 0
         },
         {
           "desig": "C3",
-          "x": 1680,
-          "y": 1670,
+          "x": 4117.1,
+          "y": 675.5,
           "rotation": 0
         },
         {
           "desig": "C4",
-          "x": 1855,
-          "y": 1680,
+          "x": 4287.5,
+          "y": 666.7,
           "rotation": 0
         },
         {
           "desig": "R_CC1",
-          "x": 2005,
-          "y": 1685,
+          "x": 4419,
+          "y": 659.6,
           "rotation": 0
         },
         {
           "desig": "R_CC2",
-          "x": 2145,
-          "y": 1685,
+          "x": 3883.9,
+          "y": 772.8,
           "rotation": 0
         },
         {
           "desig": "U1",
-          "x": 330,
-          "y": 1220,
+          "x": 1120.7,
+          "y": 647.9,
           "rotation": 0
         },
         {
           "desig": "L1",
-          "x": 680,
-          "y": 1200,
+          "x": 1499.3,
+          "y": 320.6,
           "rotation": 0
         },
         {
           "desig": "D2",
-          "x": 980,
-          "y": 1270,
+          "x": 1393,
+          "y": 538.1,
           "rotation": 0
         },
         {
           "desig": "C5",
-          "x": 1185,
-          "y": 1310,
+          "x": 1077.7,
+          "y": 874.7,
           "rotation": 0
         },
         {
           "desig": "R1",
-          "x": 1345,
-          "y": 1310,
+          "x": 1226.6,
+          "y": 874,
           "rotation": 0
         },
         {
           "desig": "C6",
-          "x": 1505,
-          "y": 1310,
+          "x": 1375.4,
+          "y": 874.7,
           "rotation": 0
         },
         {
           "desig": "R2",
-          "x": 1665,
-          "y": 1310,
+          "x": 1524.3,
+          "y": 874,
           "rotation": 0
         },
         {
           "desig": "R3",
-          "x": 1825,
-          "y": 1310,
+          "x": 1675.3,
+          "y": 874,
           "rotation": 0
         },
         {
           "desig": "R4",
-          "x": 1985,
-          "y": 1310,
+          "x": 1080,
+          "y": 969.4,
           "rotation": 0
         },
         {
           "desig": "R5",
-          "x": 2145,
-          "y": 1310,
+          "x": 1231,
+          "y": 969.4,
           "rotation": 0
         },
         {
           "desig": "C7",
-          "x": 2320,
-          "y": 1300,
+          "x": 1646.1,
+          "y": 525.3,
           "rotation": 0
         },
         {
           "desig": "C8",
-          "x": 250,
-          "y": 950,
+          "x": 1101.6,
+          "y": 229.1,
           "rotation": 0
         },
         {
           "desig": "C9",
-          "x": 425,
-          "y": 960,
+          "x": 1272,
+          "y": 220.2,
           "rotation": 0
         },
         {
           "desig": "U13",
-          "x": 615,
-          "y": 925,
+          "x": 167.7,
+          "y": 1889.9,
           "rotation": 0
         },
         {
           "desig": "C10",
-          "x": 805,
-          "y": 960,
+          "x": 163.3,
+          "y": 2005.2,
           "rotation": 0
         },
         {
           "desig": "C11",
-          "x": 965,
-          "y": 960,
+          "x": 309.9,
+          "y": 2005.2,
           "rotation": 0
         },
         {
           "desig": "C12",
-          "x": 1125,
-          "y": 960,
+          "x": 456.5,
+          "y": 2005.2,
           "rotation": 0
         },
         {
           "desig": "C13",
-          "x": 1300,
-          "y": 950,
+          "x": 342.4,
+          "y": 1878.9,
           "rotation": 0
         },
         {
           "desig": "C14",
-          "x": 1475,
-          "y": 960,
+          "x": 163.3,
+          "y": 2100.6,
           "rotation": 0
         },
         {
           "desig": "U14",
-          "x": 1665,
-          "y": 925,
+          "x": 991.9,
+          "y": 1895.2,
           "rotation": 0
         },
         {
           "desig": "C15",
-          "x": 1855,
-          "y": 960,
+          "x": 807.5,
+          "y": 2020.2,
           "rotation": 0
         },
         {
           "desig": "C16",
-          "x": 2015,
-          "y": 960,
+          "x": 954.1,
+          "y": 2020.2,
           "rotation": 0
         },
         {
           "desig": "C17",
-          "x": 2175,
-          "y": 960,
+          "x": 1100.8,
+          "y": 2020.2,
           "rotation": 0
         },
         {
           "desig": "C18",
-          "x": 2335,
-          "y": 960,
+          "x": 807.5,
+          "y": 2115.6,
           "rotation": 0
         },
         {
           "desig": "C19",
-          "x": 250,
-          "y": 750,
+          "x": 831.3,
+          "y": 1874.6,
           "rotation": 0
         },
         {
           "desig": "U15",
-          "x": 460,
-          "y": 720,
+          "x": 1576,
+          "y": 1837.1,
           "rotation": 0
         },
         {
           "desig": "C20",
-          "x": 655,
-          "y": 760,
+          "x": 1564.2,
+          "y": 1971.9,
           "rotation": 0
         },
         {
           "desig": "C21",
-          "x": 815,
-          "y": 760,
+          "x": 1710.8,
+          "y": 1971.9,
           "rotation": 0
         },
         {
           "desig": "C22",
-          "x": 975,
-          "y": 760,
+          "x": 1857.4,
+          "y": 1971.9,
           "rotation": 0
         },
         {
           "desig": "C23",
-          "x": 1135,
-          "y": 760,
+          "x": 1564.2,
+          "y": 2067.3,
           "rotation": 0
         },
         {
           "desig": "C24",
-          "x": 1310,
-          "y": 750,
+          "x": 1758.2,
+          "y": 1806.6,
           "rotation": 0
         },
         {
           "desig": "U16",
-          "x": 1510,
-          "y": 730,
+          "x": 3625.3,
+          "y": 1876.1,
           "rotation": 0
         },
         {
           "desig": "C25",
-          "x": 1695,
-          "y": 760,
+          "x": 3752.7,
+          "y": 1876.7,
           "rotation": 0
         },
         {
           "desig": "C26",
-          "x": 1855,
-          "y": 760,
+          "x": 3644.6,
+          "y": 1972.2,
           "rotation": 0
         },
         {
           "desig": "C27",
-          "x": 2015,
-          "y": 760,
+          "x": 3791.3,
+          "y": 1972.2,
           "rotation": 0
         },
         {
           "desig": "C28",
-          "x": 2175,
-          "y": 760,
+          "x": 3644.6,
+          "y": 2067.6,
           "rotation": 0
         },
         {
           "desig": "TP1",
-          "x": 2330,
-          "y": 750,
+          "x": 292.2,
+          "y": 1567.5,
           "rotation": 0
         },
         {
           "desig": "TP2",
-          "x": 230,
-          "y": 540,
+          "x": 157.4,
+          "y": 1432.7,
           "rotation": 0
         },
         {
           "desig": "TP3",
-          "x": 380,
-          "y": 540,
+          "x": 292.2,
+          "y": 1432.7,
           "rotation": 0
         },
         {
           "desig": "TP4",
-          "x": 530,
-          "y": 540,
+          "x": 427,
+          "y": 1432.7,
           "rotation": 0
         },
         {
           "desig": "TP5",
-          "x": 680,
-          "y": 540,
+          "x": 561.8,
+          "y": 1432.7,
           "rotation": 0
         },
         {
           "desig": "TP6",
-          "x": 830,
-          "y": 540,
+          "x": 157.4,
+          "y": 1567.5,
           "rotation": 0
         },
         {
           "desig": "J3",
-          "x": 1160,
-          "y": 520,
+          "x": 303.5,
+          "y": 1301.8,
           "rotation": 0
         },
         {
           "desig": "J2",
-          "x": 505,
-          "y": 2940,
+          "x": 3143.1,
+          "y": 679.8,
           "rotation": 0
         },
         {
           "desig": "R10",
-          "x": 935,
-          "y": 2980,
+          "x": 3534.1,
+          "y": 661.4,
           "rotation": 0
         },
         {
           "desig": "C30",
-          "x": 1095,
-          "y": 2980,
+          "x": 2901,
+          "y": 793,
           "rotation": 0
         },
         {
           "desig": "R11",
-          "x": 1255,
-          "y": 2980,
+          "x": 3049.8,
+          "y": 792.3,
           "rotation": 0
         },
         {
           "desig": "C31",
-          "x": 1415,
-          "y": 2980,
+          "x": 3198.7,
+          "y": 793,
           "rotation": 0
         },
         {
           "desig": "R12",
-          "x": 1575,
-          "y": 2980,
+          "x": 3347.5,
+          "y": 792.3,
           "rotation": 0
         },
         {
           "desig": "C32",
-          "x": 1735,
-          "y": 2980,
+          "x": 3496.3,
+          "y": 793,
           "rotation": 0
         },
         {
           "desig": "R13",
-          "x": 1895,
-          "y": 2980,
+          "x": 3645.2,
+          "y": 792.3,
           "rotation": 0
         },
         {
           "desig": "C33",
-          "x": 2055,
-          "y": 2980,
+          "x": 2901,
+          "y": 888.4,
           "rotation": 0
         },
         {
           "desig": "R14",
-          "x": 2215,
-          "y": 2980,
+          "x": 3049.8,
+          "y": 887.7,
           "rotation": 0
         },
         {
           "desig": "C34",
-          "x": 2375,
-          "y": 2980,
+          "x": 3198.7,
+          "y": 888.4,
           "rotation": 0
         },
         {
           "desig": "R15",
-          "x": 235,
-          "y": 2770,
+          "x": 3285.8,
+          "y": 219.5,
           "rotation": 0
         },
         {
           "desig": "C35",
-          "x": 395,
-          "y": 2770,
+          "x": 3434.6,
+          "y": 220.2,
           "rotation": 0
         },
         {
           "desig": "R16",
-          "x": 555,
-          "y": 2770,
+          "x": 3583.5,
+          "y": 219.5,
           "rotation": 0
         },
         {
           "desig": "C36",
-          "x": 715,
-          "y": 2770,
+          "x": 2901,
+          "y": 566.7,
           "rotation": 0
         },
         {
           "desig": "R17",
-          "x": 875,
-          "y": 2770,
+          "x": 3049.8,
+          "y": 566,
           "rotation": 0
         },
         {
           "desig": "C37",
-          "x": 1035,
-          "y": 2770,
+          "x": 3198.7,
+          "y": 566.7,
           "rotation": 0
         },
         {
           "desig": "U2",
-          "x": 1300,
-          "y": 2685,
+          "x": 3019,
+          "y": 345.7,
           "rotation": 0
         },
         {
           "desig": "C38",
-          "x": 1565,
-          "y": 2770,
+          "x": 3345.3,
+          "y": 566.7,
           "rotation": 0
         },
         {
           "desig": "C39",
-          "x": 1725,
-          "y": 2770,
+          "x": 3491.9,
+          "y": 566.7,
           "rotation": 0
         },
         {
           "desig": "U3",
-          "x": 1950,
-          "y": 2710,
+          "x": 2484.9,
+          "y": 1279.6,
           "rotation": 0
         },
         {
           "desig": "C40",
-          "x": 2175,
-          "y": 2770,
+          "x": 2633.5,
+          "y": 1179.2,
           "rotation": 0
         },
         {
           "desig": "C41",
-          "x": 2335,
-          "y": 2770,
+          "x": 2482.9,
+          "y": 1475.4,
           "rotation": 0
         },
         {
           "desig": "U6",
-          "x": 270,
-          "y": 2430,
+          "x": 2135.4,
+          "y": 1829.2,
           "rotation": 0
         },
         {
           "desig": "C42",
-          "x": 465,
-          "y": 2470,
+          "x": 2109,
+          "y": 1956.1,
           "rotation": 0
         },
         {
           "desig": "C43",
-          "x": 625,
-          "y": 2470,
+          "x": 2255.6,
+          "y": 1956.1,
           "rotation": 0
         },
         {
           "desig": "C44",
-          "x": 785,
-          "y": 2470,
+          "x": 2402.2,
+          "y": 1956.1,
           "rotation": 0
         },
         {
           "desig": "R18",
-          "x": 945,
-          "y": 2470,
+          "x": 2111.2,
+          "y": 2050.9,
           "rotation": 0
         },
         {
           "desig": "R19",
-          "x": 1105,
-          "y": 2470,
+          "x": 2262.3,
+          "y": 2050.9,
           "rotation": 0
         },
         {
           "desig": "TP7",
-          "x": 1260,
-          "y": 2460,
+          "x": 2302.5,
+          "y": 1817.4,
           "rotation": 0
         },
         {
           "desig": "TP8",
-          "x": 1410,
-          "y": 2460,
+          "x": 2437.3,
+          "y": 1817.4,
           "rotation": 0
         },
         {
           "desig": "U7",
-          "x": 2770,
-          "y": 2710,
+          "x": 2082.7,
+          "y": 717.1,
           "rotation": 0
         },
         {
           "desig": "Y1",
-          "x": 3125,
-          "y": 2810,
+          "x": 2457.7,
+          "y": 567.5,
           "rotation": 0
         },
         {
           "desig": "C45",
-          "x": 2635,
-          "y": 2430,
+          "x": 2649.3,
+          "y": 315.6,
           "rotation": 0
         },
         {
           "desig": "C46",
-          "x": 2795,
-          "y": 2430,
+          "x": 1929.2,
+          "y": 442.6,
           "rotation": 0
         },
         {
           "desig": "R20",
-          "x": 2955,
-          "y": 2430,
+          "x": 2078,
+          "y": 441.9,
           "rotation": 0
         },
         {
           "desig": "C47",
-          "x": 3115,
-          "y": 2430,
+          "x": 2226.9,
+          "y": 442.6,
           "rotation": 0
         },
         {
           "desig": "R21",
-          "x": 3275,
-          "y": 2430,
+          "x": 2375.7,
+          "y": 441.9,
           "rotation": 0
         },
         {
           "desig": "J4",
-          "x": 2810,
-          "y": 2270,
+          "x": 2069.3,
+          "y": 331.4,
           "rotation": 0
         },
         {
           "desig": "C48",
-          "x": 3145,
-          "y": 2300,
+          "x": 2356.1,
+          "y": 315.6,
           "rotation": 0
         },
         {
           "desig": "C49",
-          "x": 3305,
-          "y": 2300,
+          "x": 2502.7,
+          "y": 315.6,
           "rotation": 0
         },
         {
           "desig": "C50",
-          "x": 2635,
-          "y": 2110,
+          "x": 1929.2,
+          "y": 220.2,
           "rotation": 0
         },
         {
           "desig": "C51",
-          "x": 2795,
-          "y": 2110,
+          "x": 2075.8,
+          "y": 220.2,
           "rotation": 0
         },
         {
           "desig": "C52",
-          "x": 2955,
-          "y": 2110,
+          "x": 2222.4,
+          "y": 220.2,
           "rotation": 0
         },
         {
           "desig": "C53",
-          "x": 3115,
-          "y": 2110,
+          "x": 2369,
+          "y": 220.2,
           "rotation": 0
         },
         {
           "desig": "U4",
-          "x": 3850,
-          "y": 1730,
+          "x": 1121.8,
+          "y": 1417.2,
           "rotation": 0
         },
         {
           "desig": "C54",
-          "x": 4105,
-          "y": 1820,
+          "x": 1312.5,
+          "y": 1251.7,
           "rotation": 0
         },
         {
           "desig": "U5",
-          "x": 4350,
-          "y": 1740,
+          "x": 1996.3,
+          "y": 1394.7,
           "rotation": 0
         },
         {
           "desig": "R22",
-          "x": 3505,
-          "y": 1510,
+          "x": 1931.4,
+          "y": 1178.5,
           "rotation": 0
         },
         {
           "desig": "R23",
-          "x": 3665,
-          "y": 1510,
+          "x": 2082.5,
+          "y": 1178.5,
           "rotation": 0
         },
         {
           "desig": "C55",
-          "x": 3825,
-          "y": 1510,
+          "x": 2231.3,
+          "y": 1179.2,
           "rotation": 0
         },
         {
           "desig": "U8",
-          "x": 3550,
-          "y": 1770,
+          "x": 4547.3,
+          "y": 1097.2,
           "rotation": 0
         },
         {
           "desig": "U9",
-          "x": 4070,
-          "y": 1430,
+          "x": 2968.1,
+          "y": 1449.8,
           "rotation": 0
         },
         {
           "desig": "R24",
-          "x": 4315,
-          "y": 1510,
+          "x": 3184.1,
+          "y": 1329.1,
           "rotation": 0
         },
         {
           "desig": "R25",
-          "x": 4475,
-          "y": 1510,
+          "x": 3335.1,
+          "y": 1329.1,
           "rotation": 0
         },
         {
           "desig": "R26",
-          "x": 3505,
-          "y": 1220,
+          "x": 3093.1,
+          "y": 1170.6,
           "rotation": 0
         },
         {
           "desig": "R27",
-          "x": 3665,
-          "y": 1220,
+          "x": 3244.2,
+          "y": 1170.6,
           "rotation": 0
         },
         {
           "desig": "U10",
-          "x": 3860,
-          "y": 1180,
+          "x": 2922.6,
+          "y": 1202.8,
           "rotation": 0
         },
         {
           "desig": "J5",
-          "x": 3800,
-          "y": 2780,
+          "x": 3097,
+          "y": 1687,
           "rotation": 0
         },
         {
           "desig": "C56",
-          "x": 4055,
-          "y": 1220,
+          "x": 3393,
+          "y": 1171.3,
           "rotation": 0
         },
         {
           "desig": "U11",
-          "x": 4300,
-          "y": 1140,
+          "x": 3966.1,
+          "y": 1335,
           "rotation": 0
         },
         {
           "desig": "R28",
-          "x": 3505,
-          "y": 930,
+          "x": 4085.3,
+          "y": 1047.9,
           "rotation": 0
         },
         {
           "desig": "U12",
-          "x": 3700,
-          "y": 890,
+          "x": 3917.7,
+          "y": 1084,
           "rotation": 0
         },
         {
           "desig": "J6",
-          "x": 3800,
-          "y": 2310,
+          "x": 4095.1,
+          "y": 1572.1,
           "rotation": 0
         },
         {
           "desig": "C57",
-          "x": 3895,
-          "y": 930,
+          "x": 4234.1,
+          "y": 1048.6,
           "rotation": 0
         },
         {
           "desig": "D3",
-          "x": 4070,
-          "y": 920,
+          "x": 632.3,
+          "y": 902.2,
           "rotation": 0
         },
         {
           "desig": "R29",
-          "x": 4245,
-          "y": 930,
+          "x": 165.5,
+          "y": 1003.8,
           "rotation": 0
         },
         {
           "desig": "D4",
-          "x": 4420,
-          "y": 920,
+          "x": 810.4,
+          "y": 902.2,
           "rotation": 0
         },
         {
           "desig": "R30",
-          "x": 3505,
-          "y": 720,
+          "x": 165.5,
+          "y": 894.6,
           "rotation": 0
         },
         {
           "desig": "D5",
-          "x": 3680,
-          "y": 710,
+          "x": 607.2,
+          "y": 564.7,
           "rotation": 0
         },
         {
           "desig": "R31",
-          "x": 3855,
-          "y": 720,
+          "x": 316.6,
+          "y": 894.6,
           "rotation": 0
         },
         {
           "desig": "D6",
-          "x": 4030,
-          "y": 710,
+          "x": 785.3,
+          "y": 564.7,
           "rotation": 0
         },
         {
           "desig": "R32",
-          "x": 4205,
-          "y": 720,
+          "x": 467.7,
+          "y": 894.6,
           "rotation": 0
         },
         {
           "desig": "SW1",
-          "x": 3600,
-          "y": 460,
+          "x": 606.2,
+          "y": 341.3,
           "rotation": 0
         },
         {
           "desig": "R33",
-          "x": 3600,
-          "y": 250,
+          "x": 165.5,
+          "y": 219.5,
           "rotation": 0
         },
         {
           "desig": "SW2",
-          "x": 4110,
-          "y": 460,
+          "x": 304.1,
+          "y": 678.8,
           "rotation": 0
         },
         {
           "desig": "R34",
-          "x": 4110,
-          "y": 250,
+          "x": 316.6,
+          "y": 219.5,
           "rotation": 0
         },
         {
           "desig": "J7",
-          "x": 3680,
-          "y": 1980,
+          "x": 4183,
+          "y": 1892.5,
           "rotation": 0
         },
         {
           "desig": "J8",
-          "x": 4190,
-          "y": 1980,
+          "x": 4183,
+          "y": 2019.4,
           "rotation": 0
         }
       ]
@@ -12636,16 +12694,16 @@
       {
         "id": "R4",
         "kind": "失效路径",
-        "risk": "131 位号、68 网、163 布线边、0.5mm LQFP-48 与 6 层 120×80mm，S5 曾消耗 161s/3600s；后续改版仍需重跑 S4/S5",
-        "impact": "布局或网络变更可能重新引入拥塞/DRC",
-        "mitigation": "v2 已实测 163/163 布通、DRC=0；后续任何 CR 后重跑 S4/S5"
+        "risk": "CR-003 按功能块重排 131 位号到 18 个分区后，S4 A11/A12 与 S5 布线 DRC 需按新 placements 重跑，可能重新引入拥塞/DRC",
+        "impact": "S4 检查或 S5 163/163 布通、DRC=0 不能沿用 v3 旧布局结论",
+        "mitigation": "锁定新版本后立即重跑 mg_build_project/mg_check_project 与 mg_route_board，并用 mg_gates/mg_selfprove 复核"
       },
       {
         "id": "R5",
         "kind": "取舍代价",
         "risk": "3V3_A 模拟轨为走线网（21 pads 含 4 运放/ADC/REF3025/MCU VDDA），非 L4 平面；2V5_VREF 基准轨同样走线",
         "impact": "模拟供电压降与数字回流耦合（SI/PI 不在范围）",
-        "mitigation": "模拟区（左上）与数字/电源区（左下/右）分区；3V3_A/2V5_VREF 加 10uF+1uF+100nF 去耦；L2 完整 GND 平面"
+        "mitigation": "功能分区将 AFE/VREF 与数字/接口区分开；3V3_A/2V5_VREF 加 10uF+1uF+100nF 去耦；L2 完整 GND 平面"
       },
       {
         "id": "R6",
@@ -12664,9 +12722,9 @@
       {
         "id": "R8",
         "kind": "取舍代价",
-        "risk": "CR-001 将 R33/R34 下移到 y=250 贴近板框下缘；按 libgeo 计算与 SW1/SW2 间隙约 81mil、离板边约 233mil",
-        "impact": "占用底部布线与操作空间",
-        "mitigation": "v2 的 A1–A10 与 S5 163/163、DRC=0 已复核通过"
+        "risk": "按功能块重排后块内器件由算法紧凑排列、块间间隙 75（attempts=2，scaled=false），可能牺牲部分局部走线长度与热铺铜空间",
+        "impact": "个别 nets 走线变长或去耦回路变长",
+        "mitigation": "S5 复跑后检查关键电源/AFE 网络走线与 DRC；必要时在后续版本微调 placements"
       },
       {
         "id": "R9",
@@ -12678,25 +12736,37 @@
     ],
     "followups": [
       {
-        "what": "CR-002（net_voltages 对象化）锁定 v3 后，重跑 mg_gates 验证 G2.A/G2.B undetermined 消除",
+        "what": "CR-003 新 placements 锁定后重跑 mg_build_project / mg_check_project（A1–A12，含 A11 分区框与 A12 丝印）",
+        "stage": "S4",
+        "owner": "model",
+        "affects": "G5.s4、D8 六道闸门"
+      },
+      {
+        "what": "按新布局重跑 mg_route_board（6 层）确认 163/163 布通、DRC=0 并重出制版文件",
+        "stage": "S5",
+        "owner": "model",
+        "affects": "G5 与制版输出"
+      },
+      {
+        "what": "重跑 mg_gates 验证 G2.A/G2.B undetermined 消除（CR-002 已锁定 v3）",
         "stage": "S6",
         "owner": "model",
         "affects": "G2 电气裕量 / D8 六道闸门"
       },
       {
-        "what": "S7 自证（beforeDir=.selfprove-before，v1 基线）与最终 export_fab",
+        "what": "S7 自证（beforeDir=.selfprove-before）与最终 mg_export_fab",
         "stage": "S7",
         "owner": "model",
-        "affects": "D8 全流程证据与 Gerber 三件"
+        "affects": "最终交付证据"
       },
       {
         "what": "打样后实测 6 条轨电压精度、纹波与 Tj（尤其 3V3_D buck、1V8_D LDO），验证 G3 精度模型与 G2.D 热估算",
         "stage": "S7",
-        "owner": "user（板子主人）",
-        "affects": "G2.D / G3.acc / R1 / R3"
+        "owner": "user",
+        "affects": "G3 精度 / G2.D 热裕量"
       }
     ],
-    "reverse_checked_at": "2026-12-25T17:25:58.727Z",
+    "reverse_checked_at": "2026-12-28T07:35:14.959Z",
     "revisions": [],
     "quality": {
       "completeness": null,

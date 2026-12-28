@@ -1,7 +1,7 @@
 {
-  "ran_at": "2026-12-26T12:24:47.875Z",
-  "duration_ms": 67419,
-  "spec_version": "v6",
+  "ran_at": "2026-12-28T09:54:38.236Z",
+  "duration_ms": 82634,
+  "spec_version": "v8",
   "project": "board/project/Board/Board.eprj3",
   "box": {
     "minX": 0,
@@ -13,31 +13,34 @@
   },
   "plan": {
     "stats": {
-      "nets": 10,
-      "planeNets": [],
-      "planeVias": 0,
-      "multiPadNets": 10,
-      "edges": 78,
-      "routedEdges": 78,
+      "nets": 8,
+      "planeNets": [
+        "GND",
+        "3V3"
+      ],
+      "planeVias": 39,
+      "multiPadNets": 8,
+      "edges": 34,
+      "routedEdges": 34,
       "unroutedEdges": 0,
-      "segments": 293,
-      "rawSegments": 347,
-      "mergedSegments": 54,
-      "totalLengthMil": 17851.6,
-      "diagonalSegments": 0,
-      "writeLengthMil": 17851.6,
-      "ripups": 3,
-      "vias": 42,
+      "segments": 154,
+      "rawSegments": 187,
+      "mergedSegments": 33,
+      "totalLengthMil": 16385.271,
+      "diagonalSegments": 8,
+      "writeLengthMil": 16385.271,
+      "ripups": 0,
+      "vias": 55,
       "timeBudgetMs": 180000,
       "budgetExhausted": false,
-      "elapsedMs": 33029,
+      "elapsedMs": 2076,
       "netStats": [
         {
-          "net": "CC2",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
+          "net": "VBUS_RAW",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
         },
         {
           "net": "CC1",
@@ -47,14 +50,28 @@
           "widthMil": 10
         },
         {
-          "net": "VBUS_RAW",
-          "pads": 3,
-          "edges": 2,
-          "routed": 2,
-          "widthMil": 15
+          "net": "CC2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
         },
         {
           "net": "1V8",
+          "pads": 6,
+          "edges": 5,
+          "routed": 5,
+          "widthMil": 15
+        },
+        {
+          "net": "1V0",
+          "pads": 6,
+          "edges": 5,
+          "routed": 5,
+          "widthMil": 15
+        },
+        {
+          "net": "1V2",
           "pads": 6,
           "edges": 5,
           "routed": 5,
@@ -68,38 +85,10 @@
           "widthMil": 15
         },
         {
-          "net": "1V2",
-          "pads": 6,
-          "edges": 5,
-          "routed": 5,
-          "widthMil": 15
-        },
-        {
-          "net": "3V3",
-          "pads": 11,
-          "edges": 10,
-          "routed": 10,
-          "widthMil": 15
-        },
-        {
           "net": "2V5",
           "pads": 10,
           "edges": 9,
           "routed": 9,
-          "widthMil": 15
-        },
-        {
-          "net": "1V0",
-          "pads": 6,
-          "edges": 5,
-          "routed": 5,
-          "widthMil": 15
-        },
-        {
-          "net": "GND",
-          "pads": 35,
-          "edges": 34,
-          "routed": 34,
           "widthMil": 15
         }
       ],
@@ -150,31 +139,34 @@
     {
       "step": "plan",
       "stats": {
-        "nets": 10,
-        "planeNets": [],
-        "planeVias": 0,
-        "multiPadNets": 10,
-        "edges": 78,
-        "routedEdges": 78,
+        "nets": 8,
+        "planeNets": [
+          "GND",
+          "3V3"
+        ],
+        "planeVias": 39,
+        "multiPadNets": 8,
+        "edges": 34,
+        "routedEdges": 34,
         "unroutedEdges": 0,
-        "segments": 293,
-        "rawSegments": 347,
-        "mergedSegments": 54,
-        "totalLengthMil": 17851.6,
-        "diagonalSegments": 0,
-        "writeLengthMil": 17851.6,
-        "ripups": 3,
-        "vias": 42,
+        "segments": 154,
+        "rawSegments": 187,
+        "mergedSegments": 33,
+        "totalLengthMil": 16385.271,
+        "diagonalSegments": 8,
+        "writeLengthMil": 16385.271,
+        "ripups": 0,
+        "vias": 55,
         "timeBudgetMs": 180000,
         "budgetExhausted": false,
-        "elapsedMs": 33029,
+        "elapsedMs": 2076,
         "netStats": [
           {
-            "net": "CC2",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
+            "net": "VBUS_RAW",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
           },
           {
             "net": "CC1",
@@ -184,14 +176,28 @@
             "widthMil": 10
           },
           {
-            "net": "VBUS_RAW",
-            "pads": 3,
-            "edges": 2,
-            "routed": 2,
-            "widthMil": 15
+            "net": "CC2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
           },
           {
             "net": "1V8",
+            "pads": 6,
+            "edges": 5,
+            "routed": 5,
+            "widthMil": 15
+          },
+          {
+            "net": "1V0",
+            "pads": 6,
+            "edges": 5,
+            "routed": 5,
+            "widthMil": 15
+          },
+          {
+            "net": "1V2",
             "pads": 6,
             "edges": 5,
             "routed": 5,
@@ -205,38 +211,10 @@
             "widthMil": 15
           },
           {
-            "net": "1V2",
-            "pads": 6,
-            "edges": 5,
-            "routed": 5,
-            "widthMil": 15
-          },
-          {
-            "net": "3V3",
-            "pads": 11,
-            "edges": 10,
-            "routed": 10,
-            "widthMil": 15
-          },
-          {
             "net": "2V5",
             "pads": 10,
             "edges": 9,
             "routed": 9,
-            "widthMil": 15
-          },
-          {
-            "net": "1V0",
-            "pads": 6,
-            "edges": 5,
-            "routed": 5,
-            "widthMil": 15
-          },
-          {
-            "net": "GND",
-            "pads": 35,
-            "edges": 34,
-            "routed": 34,
             "widthMil": 15
           }
         ],
@@ -256,13 +234,25 @@
     },
     {
       "step": "apply",
-      "lines": 293,
-      "vias": 42,
+      "lines": 154,
+      "vias": 55,
       "failures": [],
       "cleared": {
         "lines": 0,
         "vias": 0
       },
+      "planeLayers": [
+        {
+          "net": "GND",
+          "layerId": 15,
+          "ok": true
+        },
+        {
+          "net": "3V3",
+          "layerId": 16,
+          "ok": true
+        }
+      ],
       "drcRule": {
         "min_spacing_mil": 6,
         "safe_spacing_mm": 0.1524,
@@ -271,8 +261,8 @@
       },
       "drc": {
         "state": "failed",
-        "failedItems": 81,
-        "totalCount": 81,
+        "failedItems": 41,
+        "totalCount": 41,
         "types": [
           "No Connection"
         ],
@@ -281,9 +271,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "da8283cdd5800f8f",
+            "obj1": "0082384f0f987733",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err0"
@@ -292,9 +282,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "dd5e3b0830df1233",
+            "obj1": "f3ce8eef951f49a2",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err1"
@@ -305,7 +295,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "256f6c2e592dbbf4",
+            "obj1": "d23cd08fc61b6038",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err2"
@@ -314,9 +304,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              2
             ],
-            "obj1": "ddf4ceb7c3a9ac9b",
+            "obj1": "f81399e6aeb35a73",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err3"
@@ -327,7 +317,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "430ac8296fce5662",
+            "obj1": "4666a284a0c08543",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err4"
@@ -336,9 +326,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              2
             ],
-            "obj1": "c88ea8dea5719967",
+            "obj1": "52e8eba47df9fa9d",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err5"
@@ -349,7 +339,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "41935f66b83ed4bb",
+            "obj1": "7fd66e4bf52eec48",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err6"
@@ -358,9 +348,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              2
             ],
-            "obj1": "f392c17e7d4f610b",
+            "obj1": "959f150cc2f2a7e9",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err7"
@@ -371,7 +361,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "65cf1fabb1808c56",
+            "obj1": "cdb8fd55ecc39b00",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err8"
@@ -380,9 +370,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "0fab51d69b0f691d",
+            "obj1": "4f12bb38f38ecf37",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err9"
@@ -391,9 +381,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              2
             ],
-            "obj1": "952e0666d5359bc5",
+            "obj1": "57a553c1b4de9e12",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err10"
@@ -404,7 +394,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "91623ac26aa4df02",
+            "obj1": "eb23cbceca3acb1b",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err11"
@@ -413,9 +403,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "794e6765483e6f9a",
+            "obj1": "5116e9c83f37d9f8",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err12"
@@ -424,10 +414,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "6cf8786295ed1196",
-            "obj1Type": "Track",
+            "obj1": "99ff97e8695f5d9bp4",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err13"
           },
@@ -437,8 +427,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "9fb61265ad22b84b",
-            "obj1Type": "Track",
+            "obj1": "99ff97e8695f5d9bp2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err14"
           },
@@ -446,10 +436,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "15af93b083be466c",
-            "obj1Type": "Track",
+            "obj1": "f594011714baef3fp3",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err15"
           },
@@ -459,8 +449,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "d822ac71537c33f0",
-            "obj1Type": "Track",
+            "obj1": "f594011714baef3fp2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err16"
           },
@@ -468,10 +458,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "06220761243b479a",
-            "obj1Type": "Track",
+            "obj1": "31fd04ba0628d79ap2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err17"
           },
@@ -481,8 +471,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "aa3db9ec173d48f5",
-            "obj1Type": "Track",
+            "obj1": "37ff5583ff1b0378p2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err18"
           },
@@ -490,10 +480,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              1
             ],
-            "obj1": "e1185079902eb8bc",
-            "obj1Type": "Track",
+            "obj1": "aab3a9898858859cp2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err19"
           },
@@ -503,8 +493,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "2bc229913610c2c0",
-            "obj1Type": "Track",
+            "obj1": "c4b1e2556111ff52p2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err20"
           },
@@ -512,10 +502,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              12
             ],
-            "obj1": "aa605b738bf1ad14",
-            "obj1Type": "Track",
+            "obj1": "ca2aeb76675bc91dp6",
+            "obj1Type": "TH Pad",
             "explanation": "Common",
             "globalIndex": "err21"
           },
@@ -523,10 +513,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              12
             ],
-            "obj1": "17ad0cfc2a891ddb",
-            "obj1Type": "Track",
+            "obj1": "7a0217cad199f8a9p1",
+            "obj1Type": "TH Pad",
             "explanation": "Common",
             "globalIndex": "err22"
           },
@@ -534,10 +524,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "1ef7bd43e19e084c",
-            "obj1Type": "Track",
+            "obj1": "31fd04ba0628d79ap4",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err23"
           },
@@ -547,7 +537,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "33a3874788909921",
+            "obj1": "657fed34799998d5",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err24"
@@ -556,9 +546,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "43fbbdef721721b7",
+            "obj1": "a84c68afbf387065",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err25"
@@ -567,9 +557,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              1
             ],
-            "obj1": "676c93766cafe5d4",
+            "obj1": "e8bc760bbaeca33c",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err26"
@@ -578,9 +568,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              2
             ],
-            "obj1": "e1445afd915afa7c",
+            "obj1": "c8c65d3a97e9075e",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err27"
@@ -591,7 +581,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "c20ac9782d209503",
+            "obj1": "167eea5076e01193",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err28"
@@ -600,9 +590,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "0b17f3dfcc7bb190",
+            "obj1": "dfc7db85908eb265",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err29"
@@ -611,9 +601,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              1
             ],
-            "obj1": "274edecbec06fe1b",
+            "obj1": "61fdd600908f9ff0",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err30"
@@ -624,7 +614,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "191258828b1e5508",
+            "obj1": "0d7aaa5b1edc7356",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err31"
@@ -635,7 +625,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "083aa840e2c90699",
+            "obj1": "fc09198eb002c841",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err32"
@@ -646,7 +636,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "d73bb75768ddeb4b",
+            "obj1": "15fece2b4bf7c441",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err33"
@@ -657,7 +647,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "77aa96a42370dab1",
+            "obj1": "8c90f626f64bcf94",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err34"
@@ -666,9 +656,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              2
             ],
-            "obj1": "8a5356a1ab6cab40",
+            "obj1": "a983ae7c3aab6dae",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err35"
@@ -679,7 +669,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "ae4dc104b5775476",
+            "obj1": "e76ba5e80c47acd6",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err36"
@@ -688,9 +678,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "3d87e9aded7d53f5",
+            "obj1": "e3063188f71a68a9",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err37"
@@ -699,9 +689,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "c2d55e29f8e0b505",
+            "obj1": "2ff34cdc3ba3df61",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err38"
@@ -710,9 +700,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "a90c4a3cf68dbaae",
+            "obj1": "fee8328e6cce5d9a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err39"
@@ -721,226 +711,69 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              15
+              1
             ],
-            "obj1": "ec5802ee3590aab2",
+            "obj1": "f9e1a92b7f7f5d79",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err40"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "99ff97e8695f5d9bp5",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err41"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              16
-            ],
-            "obj1": "6811607b0a78590f",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err42"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              16
-            ],
-            "obj1": "b4108922507fec52",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err43"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "5b06a0b31a610449p5",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err44"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "77150dae12c886e7",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err45"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              15
-            ],
-            "obj1": "fd62eba1b79ddd83",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err46"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "c528c0e661c79b7e",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err47"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              16
-            ],
-            "obj1": "ba163bfa280c3426",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err48"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              15
-            ],
-            "obj1": "f93f2c432f7b42d2",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err49"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "e29d45a011bbf155",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err50"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "a0a33c506fd22feb",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err51"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              16
-            ],
-            "obj1": "b860a5863a2d1ad1",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err52"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              15
-            ],
-            "obj1": "e414317e6942bdf6",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err53"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "1f665327bfe556da",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err54"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "2d68b359e0426744",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err55"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              15
-            ],
-            "obj1": "05f5d14165ab0eb8",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err56"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              16
-            ],
-            "obj1": "16e3ad8162196d29",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err57"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "aa7e762133e060e9",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err58"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "4831847de2d981b4",
-            "obj1Type": "Track",
-            "explanation": "Common",
-            "globalIndex": "err59"
           }
         ]
       },
       "saved": true,
-      "ratlines": 42
+      "ratlines": 10
+    },
+    {
+      "step": "plane",
+      "patched": [
+        {
+          "layerId": 16,
+          "net": "3V3",
+          "file": "PCB1.epcb2"
+        }
+      ],
+      "files": [
+        "PCB1.epcb2"
+      ],
+      "preRebuild": {
+        "failures": [],
+        "rebuilt": 44,
+        "saved": true
+      },
+      "rebuild": {
+        "failures": [],
+        "rebuilt": 32,
+        "saved": true
+      }
+    },
+    {
+      "step": "plane-islands",
+      "rounds": [
+        {
+          "round": 0,
+          "islands": 2,
+          "removed": 2,
+          "skipped": 0
+        }
+      ],
+      "removed": [
+        {
+          "file": "PCB1.epcb2",
+          "layerId": 15,
+          "net": "GND",
+          "x": 353.16024999999996,
+          "y": 541.9504000000001,
+          "area": 39.81598844000021
+        },
+        {
+          "file": "PCB1.epcb2",
+          "layerId": 16,
+          "net": "3V3",
+          "x": 353.16024999999996,
+          "y": 541.9504000000001,
+          "area": 39.81598844000021
+        }
+      ]
     }
   ],
   "after": {
@@ -964,31 +797,32 @@
         "groups"
       ]
     },
-    "lines": 301,
-    "vias": 42,
+    "lines": 161,
+    "vias": 55,
     "nets": [
-      "CC2",
-      "CC1",
       "VBUS_RAW",
+      "CC1",
+      "CC2",
       "1V8",
-      "5V_IN",
-      "1V2",
-      "3V3",
-      "2V5",
       "1V0",
-      "GND"
+      "1V2",
+      "5V_IN",
+      "2V5",
+      "GND",
+      "3V3"
     ],
-    "ratlines": 0
+    "ratlines": 0,
+    "planeIslands": []
   },
   "fabrication": {
     "written": [
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/route/gerber/gerber.zip",
-        "bytes": 53114
+        "bytes": 54683
       },
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/route/gerber/pick-and-place.csv",
-        "bytes": 11390
+        "bytes": 11322
       },
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/route/gerber/bom.csv",

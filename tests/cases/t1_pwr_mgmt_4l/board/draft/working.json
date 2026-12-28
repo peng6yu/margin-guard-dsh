@@ -1,15 +1,15 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v6",
-    "spec_hash": "sha256:f5500bf0fe34a9b1",
+    "spec_version": "v8",
+    "spec_hash": "sha256:7a8279619cbd0728",
     "lock": {
       "status": "locked",
-      "version": "v6",
-      "hash": "sha256:f5500bf0fe34a9b1",
-      "base_version": "v5",
-      "base_hash": "sha256:c5cdf3c151c6f03e",
-      "locked_at": "2026-12-22T04:45:37.184Z",
+      "version": "v8",
+      "hash": "sha256:7a8279619cbd0728",
+      "base_version": "v7",
+      "base_hash": "sha256:bfa5cbb622bb3511",
+      "locked_at": "2026-12-28T09:14:03.740Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
@@ -2186,6 +2186,238 @@
         "source": null,
         "before": null,
         "after": "2026-12-22T04:41:17.709Z"
+      },
+      {
+        "seq": 148,
+        "at": "2026-12-28T06:14:52.599Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":120,\"y\":202.5,\"rotation\":0},{\"desig\":\"R1\",\"x\":720,\"y\":662.5,\"rotation\":0},{\"desig\":\"R2\",\"x\":840,\"y\":662.5,\"rotation\":0},{\"desig\":\"F1\",\"x\":300,\"y\":662.5,\"rotation\":0},{\"desig\":\"D1\",\""
+        }
+      },
+      {
+        "seq": 149,
+        "at": "2026-12-28T06:15:07.959Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        }
+      },
+      {
+        "seq": 150,
+        "at": "2026-12-28T06:15:07.981Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R2 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"示波器实测 6 轨上电次序与 EN 门控，并复测 AMS1117 输出稳定性与 5V_IN 压差余量\"},{\"affects\":\"T1 / D8 证据完整性\",\"owner\":\"lead\",\"stage\":\"S7\",\"what\":\"按 MG "
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"S4 A11 / 分区框\",\"owner\":\"model\",\"stage\":\"S4\",\"what\":\"在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates\"},{\"affects\":\"G1.seq 人工判据与 R1/R2 的"
+        }
+      },
+      {
+        "seq": 151,
+        "at": "2026-12-28T06:15:07.998Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T06:15:07.943Z"
+      },
+      {
+        "seq": 152,
+        "at": "2026-12-28T07:05:22.035Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":120,\"y\":202.5,\"rotation\":0},{\"desig\":\"R1\",\"x\":720,\"y\":662.5,\"rotation\":0},{\"desig\":\"R2\",\"x\":840,\"y\":662.5,\"rotation\":0},{\"desig\":\"F1\",\"x\":300,\"y\":662.5,\"rotation\":0},{\"desig\":\"D1\",\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":120,\"y\":202.5,\"rotation\":0},{\"desig\":\"R1\",\"x\":720,\"y\":662.5,\"rotation\":0},{\"desig\":\"R2\",\"x\":840,\"y\":662.5,\"rotation\":0},{\"desig\":\"F1\",\"x\":300,\"y\":662.5,\"rotation\":0},{\"desig\":\"D1\",\""
+        }
+      },
+      {
+        "seq": 153,
+        "at": "2026-12-28T07:05:37.925Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        }
+      },
+      {
+        "seq": 154,
+        "at": "2026-12-28T07:05:37.954Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"S4 A11 / 分区框\",\"owner\":\"model\",\"stage\":\"S4\",\"what\":\"在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates\"},{\"affects\":\"G1.seq 人工判据与 R1/R2 的"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"what\":\"在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"S4 A11 / 分区框\"},{\"what\":\"示波器实测 6 轨上电次序与 EN 门控，并复"
+        }
+      },
+      {
+        "seq": 155,
+        "at": "2026-12-28T07:05:37.969Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T07:05:37.905Z"
+      },
+      {
+        "seq": 156,
+        "at": "2026-12-28T07:18:02.026Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":120,\"y\":202.5,\"rotation\":0},{\"desig\":\"R1\",\"x\":720,\"y\":662.5,\"rotation\":0},{\"desig\":\"R2\",\"x\":840,\"y\":662.5,\"rotation\":0},{\"desig\":\"F1\",\"x\":300,\"y\":662.5,\"rotation\":0},{\"desig\":\"D1\",\""
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":327.7,\"y\":327.5,\"rotation\":0},{\"desig\":\"R1\",\"x\":294.8,\"y\":659.6,\"rotation\":0},{\"desig\":\"R2\",\"x\":411.1,\"y\":659.6,\"rotation\":0},{\"desig\":\"F1\",\"x\":526.8,\"y\":536.7,\"rotation\":0},{\"desig"
+        }
+      },
+      {
+        "seq": 157,
+        "at": "2026-12-28T07:18:14.347Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        }
+      },
+      {
+        "seq": 158,
+        "at": "2026-12-28T07:18:14.363Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"what\":\"在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"S4 A11 / 分区框\"},{\"what\":\"示波器实测 6 轨上电次序与 EN 门控，并复"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"what\":\"在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"S4 A11 / 分区框\"},{\"what\":\"示波器实测 6 轨上电次序与 EN 门控，并复"
+        }
+      },
+      {
+        "seq": 159,
+        "at": "2026-12-28T07:18:14.378Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T07:18:14.335Z"
+      },
+      {
+        "seq": 160,
+        "at": "2026-12-28T09:11:45.584Z",
+        "path": "pcb.planes",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": [
+          {
+            "net": "GND",
+            "layer": 2
+          },
+          {
+            "net": "3V3",
+            "layer": 3
+          }
+        ]
+      },
+      {
+        "seq": 161,
+        "at": "2026-12-28T09:11:59.985Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"失效路径\",\"risk\":\"3V3 输入压差余量只有约 38.5mV：5V_IN 跌到 4.71V 以下时 AMS1117 退出稳压，下游全部失稳；EN 直连上游轨无 UVLO/迟滞\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"AMS1117 用 10µF MLCC 替代手册要求的 22µF 钽电容输出补偿，低 ESR 下环路稳定"
+        }
+      },
+      {
+        "seq": 162,
+        "at": "2026-12-28T09:12:00.001Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"what\":\"在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"S4 A11 / 分区框\"},{\"what\":\"示波器实测 6 轨上电次序与 EN 门控，并复"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"what\":\"在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates\",\"stage\":\"S4\",\"owner\":\"model\",\"affects\":\"S4 A11 / 分区框\"},{\"what\":\"示波器实测 6 轨上电次序与 EN 门控，并复"
+        }
+      },
+      {
+        "seq": 163,
+        "at": "2026-12-28T09:12:00.017Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T09:11:59.972Z"
       }
     ],
     "asking": {
@@ -2202,7 +2434,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-21T18:02:29.613Z",
-    "locked_at": "2026-12-22T04:45:37.184Z"
+    "locked_at": "2026-12-28T09:14:03.740Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -5660,7 +5892,229 @@
           "L3_PWR",
           "L4_signal"
         ]
-      }
+      },
+      "placements": [
+        {
+          "desig": "J1",
+          "x": 327.7,
+          "y": 327.5,
+          "rotation": 0
+        },
+        {
+          "desig": "R1",
+          "x": 294.8,
+          "y": 659.6,
+          "rotation": 0
+        },
+        {
+          "desig": "R2",
+          "x": 411.1,
+          "y": 659.6,
+          "rotation": 0
+        },
+        {
+          "desig": "F1",
+          "x": 526.8,
+          "y": 536.7,
+          "rotation": 0
+        },
+        {
+          "desig": "D1",
+          "x": 253.2,
+          "y": 545.8,
+          "rotation": 0
+        },
+        {
+          "desig": "C1",
+          "x": 662.5,
+          "y": 229.1,
+          "rotation": 0
+        },
+        {
+          "desig": "C2",
+          "x": 710.4,
+          "y": 520.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C3",
+          "x": 163.3,
+          "y": 666.7,
+          "rotation": 0
+        },
+        {
+          "desig": "U1",
+          "x": 1081.7,
+          "y": 427.9,
+          "rotation": 0
+        },
+        {
+          "desig": "C4",
+          "x": 985.9,
+          "y": 229.1,
+          "rotation": 0
+        },
+        {
+          "desig": "C5",
+          "x": 1351.2,
+          "y": 333.4,
+          "rotation": 0
+        },
+        {
+          "desig": "C6",
+          "x": 962,
+          "y": 617.8,
+          "rotation": 0
+        },
+        {
+          "desig": "U2",
+          "x": 347.7,
+          "y": 979.2,
+          "rotation": 0
+        },
+        {
+          "desig": "C7",
+          "x": 187.1,
+          "y": 958.5,
+          "rotation": 0
+        },
+        {
+          "desig": "C8",
+          "x": 163.3,
+          "y": 1104.1,
+          "rotation": 0
+        },
+        {
+          "desig": "C9",
+          "x": 309.9,
+          "y": 1104.1,
+          "rotation": 0
+        },
+        {
+          "desig": "U3",
+          "x": 973.9,
+          "y": 940.1,
+          "rotation": 0
+        },
+        {
+          "desig": "C10",
+          "x": 1156.1,
+          "y": 909.6,
+          "rotation": 0
+        },
+        {
+          "desig": "C11",
+          "x": 962,
+          "y": 1074.9,
+          "rotation": 0
+        },
+        {
+          "desig": "C12",
+          "x": 1108.7,
+          "y": 1074.9,
+          "rotation": 0
+        },
+        {
+          "desig": "U4",
+          "x": 1606.5,
+          "y": 1276.5,
+          "rotation": 0
+        },
+        {
+          "desig": "C13",
+          "x": 1455.4,
+          "y": 1286,
+          "rotation": 0
+        },
+        {
+          "desig": "C14",
+          "x": 1431.5,
+          "y": 1390.3,
+          "rotation": 0
+        },
+        {
+          "desig": "C15",
+          "x": 1578.2,
+          "y": 1390.3,
+          "rotation": 0
+        },
+        {
+          "desig": "U5",
+          "x": 1608.7,
+          "y": 853.5,
+          "rotation": 0
+        },
+        {
+          "desig": "C16",
+          "x": 1785,
+          "y": 817,
+          "rotation": 0
+        },
+        {
+          "desig": "C17",
+          "x": 1602.8,
+          "y": 994.2,
+          "rotation": 0
+        },
+        {
+          "desig": "C18",
+          "x": 1749.4,
+          "y": 994.2,
+          "rotation": 0
+        },
+        {
+          "desig": "J2",
+          "x": 1844.9,
+          "y": 237.9,
+          "rotation": 0
+        },
+        {
+          "desig": "TP1",
+          "x": 1596.9,
+          "y": 370.8,
+          "rotation": 0
+        },
+        {
+          "desig": "TP2",
+          "x": 1731.7,
+          "y": 370.8,
+          "rotation": 0
+        },
+        {
+          "desig": "TP3",
+          "x": 1866.5,
+          "y": 370.8,
+          "rotation": 0
+        },
+        {
+          "desig": "TP4",
+          "x": 2001.3,
+          "y": 370.8,
+          "rotation": 0
+        },
+        {
+          "desig": "TP5",
+          "x": 1596.9,
+          "y": 505.6,
+          "rotation": 0
+        },
+        {
+          "desig": "TP6",
+          "x": 1731.7,
+          "y": 505.6,
+          "rotation": 0
+        }
+      ],
+      "planes": [
+        {
+          "net": "GND",
+          "layer": 2
+        },
+        {
+          "net": "3V3",
+          "layer": 3
+        }
+      ]
     },
     "acceptance": {
       "G1": {
@@ -5833,23 +6287,34 @@
         "id": "R7",
         "kind": "未验证假设",
         "risk": "六道闸门/S4/S5 结论基于无仿真的确定性检查；上电时序、环路稳定性、热实测仍需台架验证（G1.seq 为人工判据）"
+      },
+      {
+        "id": "R8",
+        "kind": "取舍代价",
+        "risk": "按块重排 PCB placements 会改变走线/寄生与布线耗时；需重新跑 S4 A11 与 S5 验证 DRC=0/未布通=0，不能沿用旧布线结果"
       }
     ],
     "followups": [
       {
-        "affects": "G1.seq 人工判据与 R1/R2 的确认",
-        "owner": "user（板子主人）",
-        "stage": "S7",
-        "what": "示波器实测 6 轨上电次序与 EN 门控，并复测 AMS1117 输出稳定性与 5V_IN 压差余量"
+        "what": "在含 pcb.placements 的新锁定版上重跑 mg_build_project / mg_check_project（验证 A11 分区框）→ mg_route_board → mg_gates",
+        "stage": "S4",
+        "owner": "model",
+        "affects": "S4 A11 / 分区框"
       },
       {
-        "affects": "T1 / D8 证据完整性",
-        "owner": "lead",
+        "what": "示波器实测 6 轨上电次序与 EN 门控，并复测 AMS1117 输出稳定性与 5V_IN 压差余量",
         "stage": "S7",
-        "what": "按 MG 会话事件在 docs/evidence/ 落板 1 的 S4/S5/S6 报告与 Gerber 三件；并更新 t1-criteria.json D8 的「S5 74/74」为实际 78 边口径"
+        "owner": "user（板子主人）",
+        "affects": "G1.seq 人工判据与 R1/R2 的确认"
+      },
+      {
+        "what": "按 MG 会话事件在 docs/evidence/ 落板 1 的 S4/S5/S6 报告与 Gerber 三件；并更新 t1-criteria.json D8 的「S5 74/74」为实际 78 边口径",
+        "stage": "S7",
+        "owner": "lead",
+        "affects": "T1 / D8 证据完整性"
       }
     ],
-    "reverse_checked_at": "2026-12-22T04:41:17.709Z",
+    "reverse_checked_at": "2026-12-28T09:11:59.972Z",
     "revisions": [],
     "quality": {
       "completeness": null,

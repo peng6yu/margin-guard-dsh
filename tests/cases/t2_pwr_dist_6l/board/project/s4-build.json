@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-26T11:06:44.094Z",
-  "spec_version": "v2",
-  "spec_hash": "sha256:4a64d3e5e6ca8f4b",
+  "built_at": "2026-12-28T09:03:30.687Z",
+  "spec_version": "v3",
+  "spec_hash": "sha256:ef46851e60e3a621",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -39,40 +39,40 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 207318.297,
+    "hpwl_mil": 130075.601,
     "crossings": 0,
-    "constraint_violations": 46,
+    "constraint_violations": 30,
     "constraint_violation_items": [
       {
-        "desig": "Y1",
-        "rule": "crystal-distance",
-        "detail": "晶振距相连 IC U7 中心 2150mil > 阈值 800mil"
+        "desig": "J1",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 1206.3mil > 边缘带 400mil"
       },
       {
-        "desig": "C11",
-        "rule": "decoupling-distance",
-        "detail": "去耦电容距 U2 中心 1761.5mil > 阈值 600mil（网络 5V_MAIN）"
+        "desig": "J11",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 898.2mil > 边缘带 400mil"
       },
       {
-        "desig": "C12",
-        "rule": "decoupling-distance",
-        "detail": "去耦电容距 U2 中心 1972mil > 阈值 600mil（网络 5V_MAIN）"
+        "desig": "J4",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 519.4mil > 边缘带 400mil"
       },
       {
-        "desig": "C13",
-        "rule": "decoupling-distance",
-        "detail": "去耦电容距 U2 中心 2183.3mil > 阈值 600mil（网络 5V_MAIN）"
+        "desig": "J5",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 513.4mil > 边缘带 400mil"
       },
       {
-        "desig": "C14",
-        "rule": "decoupling-distance",
-        "detail": "去耦电容距 U2 中心 2395.3mil > 阈值 600mil（网络 5V_MAIN）"
+        "desig": "J6",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 652.2mil > 边缘带 400mil"
       }
     ],
     "baseline": {
-      "hpwl_mil": 207318.297,
+      "hpwl_mil": 130075.601,
       "crossings": 0,
-      "constraint_violations": 46
+      "constraint_violations": 30
     },
     "improvements": {
       "hpwl_delta_mil": 0,
@@ -81,6 +81,338 @@
       "violations_delta": 0
     },
     "improvement_pct": 0
+  },
+  "pcb_zones": [
+    {
+      "key": "B2",
+      "block": "BUCKS",
+      "title": "BUCKS",
+      "members": [
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C9",
+        "D3",
+        "D4",
+        "L1",
+        "L2",
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9",
+        "U1",
+        "U2"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 75,
+        "maxX": 1300.2,
+        "maxY": 1153.41
+      }
+    },
+    {
+      "key": "B8",
+      "block": "MCU",
+      "title": "MCU",
+      "members": [
+        "C45",
+        "C46",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C51",
+        "C52",
+        "J11",
+        "R13",
+        "R14",
+        "U7",
+        "Y1"
+      ],
+      "frame": {
+        "minX": 1375.2,
+        "minY": 75,
+        "maxX": 2185.92,
+        "maxY": 976.71
+      }
+    },
+    {
+      "key": "B1",
+      "block": "INPUT",
+      "title": "INPUT",
+      "members": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "D1",
+        "D2",
+        "F1",
+        "J1",
+        "TP1"
+      ],
+      "frame": {
+        "minX": 2260.92,
+        "minY": 75,
+        "maxX": 3185.1,
+        "maxY": 963.88
+      }
+    },
+    {
+      "key": "B11",
+      "block": "EEPROM",
+      "title": "EEPROM",
+      "members": [
+        "C60",
+        "R33",
+        "R34",
+        "U8"
+      ],
+      "frame": {
+        "minX": 3260.1,
+        "minY": 75,
+        "maxX": 3669.31,
+        "maxY": 639.59
+      }
+    },
+    {
+      "key": "B6",
+      "block": "LDO10",
+      "title": "LDO10",
+      "members": [
+        "C40",
+        "C41",
+        "C42",
+        "C43",
+        "U6"
+      ],
+      "frame": {
+        "minX": 3332.06,
+        "minY": 714.59,
+        "maxX": 3702.93,
+        "maxY": 1221.67
+      }
+    },
+    {
+      "key": "B7",
+      "block": "OUTPUTS",
+      "title": "OUTPUTS",
+      "members": [
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6",
+        "J7",
+        "J8",
+        "TP2",
+        "TP3",
+        "TP4",
+        "TP5",
+        "TP6",
+        "TP7"
+      ],
+      "frame": {
+        "minX": 2260.92,
+        "minY": 1038.88,
+        "maxX": 3257.06,
+        "maxY": 1837.2
+      }
+    },
+    {
+      "key": "B12",
+      "block": "RS485",
+      "title": "RS485",
+      "members": [
+        "C61",
+        "C62",
+        "J9",
+        "R35",
+        "R36",
+        "R37",
+        "R38",
+        "U10",
+        "U9"
+      ],
+      "frame": {
+        "minX": 1375.2,
+        "minY": 1051.71,
+        "maxX": 2095.01,
+        "maxY": 1751.68
+      }
+    },
+    {
+      "key": "B13",
+      "block": "CAN",
+      "title": "CAN",
+      "members": [
+        "C63",
+        "C64",
+        "J10",
+        "R39",
+        "U11",
+        "U12"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 1228.41,
+        "maxX": 716.5,
+        "maxY": 1928.39
+      }
+    },
+    {
+      "key": "B4",
+      "block": "LDO18",
+      "title": "LDO18",
+      "members": [
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "U4"
+      ],
+      "frame": {
+        "minX": 791.5,
+        "minY": 1228.41,
+        "maxX": 1162.36,
+        "maxY": 1723.68
+      }
+    },
+    {
+      "key": "B3",
+      "block": "LDO25",
+      "title": "LDO25",
+      "members": [
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "U3"
+      ],
+      "frame": {
+        "minX": 3332.06,
+        "minY": 1296.67,
+        "maxX": 3702.93,
+        "maxY": 1772.25
+      }
+    },
+    {
+      "key": "B9",
+      "block": "ADC_SENSE",
+      "title": "ADC_SENSE",
+      "members": [
+        "C53",
+        "C54",
+        "C55",
+        "C56",
+        "C57",
+        "C58",
+        "C59",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28"
+      ],
+      "frame": {
+        "minX": 791.5,
+        "minY": 1826.68,
+        "maxX": 1425.78,
+        "maxY": 2506.11
+      }
+    },
+    {
+      "key": "B5",
+      "block": "LDO12",
+      "title": "LDO12",
+      "members": [
+        "C35",
+        "C36",
+        "C37",
+        "C38",
+        "U5"
+      ],
+      "frame": {
+        "minX": 3332.06,
+        "minY": 1847.25,
+        "maxX": 3702.93,
+        "maxY": 2263.76
+      }
+    },
+    {
+      "key": "B10",
+      "block": "LEDS",
+      "title": "LEDS",
+      "members": [
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R40",
+        "R41",
+        "R42",
+        "R43",
+        "R44"
+      ],
+      "frame": {
+        "minX": 1500.78,
+        "minY": 1912.2,
+        "maxX": 2243.22,
+        "maxY": 2540.37
+      }
+    }
+  ],
+  "pcb_block_layout": {
+    "method": "blocks",
+    "zones": 13,
+    "overlaps": 0,
+    "fit": true,
+    "gap": 75,
+    "margin": 75,
+    "attempts": 2,
+    "scaled": false
   },
   "files": 7,
   "nets": {

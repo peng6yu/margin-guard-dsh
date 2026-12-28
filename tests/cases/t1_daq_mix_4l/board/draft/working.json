@@ -1,15 +1,15 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v11",
-    "spec_hash": "sha256:d1bb855009a1397b",
+    "spec_version": "v14",
+    "spec_hash": "sha256:e10d4f5254284174",
     "lock": {
       "status": "locked",
-      "version": "v11",
-      "hash": "sha256:d1bb855009a1397b",
-      "base_version": "v10",
-      "base_hash": "sha256:a2357ee3265be7ed",
-      "locked_at": "2026-12-23T02:48:43.908Z",
+      "version": "v14",
+      "hash": "sha256:e10d4f5254284174",
+      "base_version": "v13",
+      "base_hash": "sha256:660232bf335231fd",
+      "locked_at": "2026-12-28T09:14:04.192Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
@@ -2111,6 +2111,183 @@
         "source": null,
         "before": null,
         "after": "2026-12-23T02:35:27.901Z"
+      },
+      {
+        "seq": 129,
+        "at": "2026-12-28T06:14:59.119Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"rotation\":0,\"x\":280,\"y\":1240},{\"desig\":\"R1\",\"rotation\":0,\"x\":520,\"y\":1250},{\"desig\":\"R2\",\"rotation\":0,\"x\":520,\"y\":1180},{\"desig\":\"D1\",\"rotation\":0,\"x\":700,\"y\":1240},{\"desig\":\"C1\",\"rota"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":928.9,\"y\":127.6,\"rotation\":0},{\"desig\":\"R1\",\"x\":1095.3,\"y\":266.2,\"rotation\":0},{\"desig\":\"R2\",\"x\":998.3,\"y\":72.1,\"rotation\":0},{\"desig\":\"D1\",\"x\":928.9,\"y\":266.2,\"rotation\":0},{\"desig"
+        }
+      },
+      {
+        "seq": 130,
+        "at": "2026-12-28T06:15:28.420Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 131,
+        "at": "2026-12-28T06:15:28.444Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"G1.seq 人工判据与 R1/R4 的确认\",\"owner\":\"user（板子主人）\",\"stage\":\"S7\",\"what\":\"打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量\"},{\"affects\":\"G3 精度与 R2/R3\",\"owner\":\"user（板子主人）\",\"stage\":\"S"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"A11 功能分区可读性与 S4 判定\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"锁定新版本后重跑 mg_build_project / mg_check_project，确认 A1–A11 全部 pass（含 A11 分区框、A4 放置、无 PLACEMENT_OVERLAP）\"},{\"affects\":\"S5 可布通性与 G5\",\"ow"
+        }
+      },
+      {
+        "seq": 132,
+        "at": "2026-12-28T06:15:28.474Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T06:15:28.400Z"
+      },
+      {
+        "seq": 133,
+        "at": "2026-12-28T07:35:16.953Z",
+        "path": "pcb.placements",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":928.9,\"y\":127.6,\"rotation\":0},{\"desig\":\"R1\",\"x\":1095.3,\"y\":266.2,\"rotation\":0},{\"desig\":\"R2\",\"x\":998.3,\"y\":72.1,\"rotation\":0},{\"desig\":\"D1\",\"x\":928.9,\"y\":266.2,\"rotation\":0},{\"desig"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"desig\":\"J1\",\"x\":726.7,\"y\":843.4,\"rotation\":0},{\"desig\":\"R1\",\"x\":768.2,\"y\":933.9,\"rotation\":0},{\"desig\":\"R2\",\"x\":715.4,\"y\":751.5,\"rotation\":0},{\"desig\":\"D1\",\"x\":613,\"y\":966.1,\"rotation\":0},{\"desig\":"
+        }
+      },
+      {
+        "seq": 134,
+        "at": "2026-12-28T07:35:36.654Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 135,
+        "at": "2026-12-28T07:35:36.674Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"A11 功能分区可读性与 S4 判定\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"锁定新版本后重跑 mg_build_project / mg_check_project，确认 A1–A11 全部 pass（含 A11 分区框、A4 放置、无 PLACEMENT_OVERLAP）\"},{\"affects\":\"S5 可布通性与 G5\",\"ow"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"A11 功能分区可读性与 S4 判定\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"锁定新版本后重跑 mg_build_project / mg_check_project，确认 A1–A11 全部 pass（含 A11 分区框、A4 放置、无 PLACEMENT_OVERLAP、J2 connector-edge 朝向）\"},{\"affec"
+        }
+      },
+      {
+        "seq": 136,
+        "at": "2026-12-28T07:35:36.693Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T07:35:36.639Z"
+      },
+      {
+        "seq": 137,
+        "at": "2026-12-28T09:11:49.302Z",
+        "path": "pcb.planes",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": [
+          {
+            "net": "GND",
+            "layer": 2
+          },
+          {
+            "net": "3V3_D",
+            "layer": 3
+          }
+        ]
+      },
+      {
+        "seq": 138,
+        "at": "2026-12-28T09:12:33.192Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"kind\":\"取舍代价\",\"risk\":\"3V3_D 负载 0.30A 是 TLV75533 0.5A 的 60%（D5 上限），Tj≈83.6°C（θJA 100.2）余量依赖铺铜\"},{\"id\":\"R2\",\"kind\":\"未验证假设\",\"risk\":\"TLV1117LV25 手册只给 TA=25°C 精度，2V5_VREF 温漂按 0.5% 假设计入 G3\"},{\"i"
+        }
+      },
+      {
+        "seq": 139,
+        "at": "2026-12-28T09:12:33.212Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"A11 功能分区可读性与 S4 判定\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"锁定新版本后重跑 mg_build_project / mg_check_project，确认 A1–A11 全部 pass（含 A11 分区框、A4 放置、无 PLACEMENT_OVERLAP、J2 connector-edge 朝向）\"},{\"affec"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"affects\":\"A11 功能分区可读性与 S4 判定\",\"owner\":\"model\",\"stage\":\"S5\",\"what\":\"锁定新版本后重跑 mg_build_project / mg_check_project，确认 A1–A11 全部 pass（含 A11 分区框、A4 放置、无 PLACEMENT_OVERLAP、J2 connector-edge 朝向）\"},{\"affec"
+        }
+      },
+      {
+        "seq": 140,
+        "at": "2026-12-28T09:12:33.263Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-28T09:12:33.172Z"
       }
     ],
     "asking": {
@@ -2122,7 +2299,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-22T06:54:27.608Z",
-    "locked_at": "2026-12-23T02:48:43.908Z"
+    "locked_at": "2026-12-28T09:14:04.192Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -6884,261 +7061,271 @@
       "placements": [
         {
           "desig": "J1",
-          "rotation": 0,
-          "x": 280,
-          "y": 1240
+          "x": 726.7,
+          "y": 843.4,
+          "rotation": 0
         },
         {
           "desig": "R1",
-          "rotation": 0,
-          "x": 520,
-          "y": 1250
+          "x": 768.2,
+          "y": 933.9,
+          "rotation": 0
         },
         {
           "desig": "R2",
-          "rotation": 0,
-          "x": 520,
-          "y": 1180
+          "x": 715.4,
+          "y": 751.5,
+          "rotation": 0
         },
         {
           "desig": "D1",
-          "rotation": 0,
-          "x": 700,
-          "y": 1240
+          "x": 613,
+          "y": 966.1,
+          "rotation": 0
         },
         {
           "desig": "C1",
-          "rotation": 0,
-          "x": 520,
-          "y": 1090
+          "x": 586.6,
+          "y": 752.2,
+          "rotation": 0
         },
         {
           "desig": "U1",
-          "rotation": 0,
-          "x": 250,
-          "y": 950
+          "x": 339.7,
+          "y": 221.8,
+          "rotation": 0
         },
         {
           "desig": "R3",
-          "rotation": 90,
-          "x": 150,
-          "y": 950
+          "x": 442.3,
+          "y": 149.5,
+          "rotation": 90
         },
         {
           "desig": "R4",
-          "rotation": 0,
-          "x": 400,
-          "y": 1180
+          "x": 335.2,
+          "y": 666.5,
+          "rotation": 0
         },
         {
           "desig": "R5",
-          "rotation": 0,
-          "x": 400,
-          "y": 1050
+          "x": 204.2,
+          "y": 666.5,
+          "rotation": 0
         },
         {
           "desig": "C2",
-          "rotation": 0,
-          "x": 400,
-          "y": 960
+          "x": 205.1,
+          "y": 397.3,
+          "rotation": 0
         },
         {
           "desig": "R6",
-          "rotation": 0,
-          "x": 540,
-          "y": 900
+          "x": 208.6,
+          "y": 121,
+          "rotation": 0
         },
         {
           "desig": "C3",
-          "rotation": 0,
-          "x": 810,
-          "y": 995
+          "x": 75.3,
+          "y": 667.2,
+          "rotation": 0
         },
         {
           "desig": "U2",
-          "rotation": 0,
-          "x": 650,
-          "y": 950
+          "x": 76.9,
+          "y": 494.6,
+          "rotation": 0
         },
         {
           "desig": "R7",
-          "rotation": 0,
-          "x": 1330,
-          "y": 960
+          "x": 333.9,
+          "y": 396.6,
+          "rotation": 0
         },
         {
           "desig": "R8",
-          "rotation": 0,
-          "x": 1330,
-          "y": 890
+          "x": 77.5,
+          "y": 121,
+          "rotation": 0
         },
         {
           "desig": "U3",
-          "rotation": 0,
-          "x": 870,
-          "y": 780
+          "x": 1658.1,
+          "y": 750.8,
+          "rotation": 0
         },
         {
           "desig": "C4",
-          "rotation": 0,
-          "x": 720,
-          "y": 780
+          "x": 1677.6,
+          "y": 646.7,
+          "rotation": 0
         },
         {
           "desig": "C5",
-          "rotation": 0,
-          "x": 720,
-          "y": 700
+          "x": 1653.8,
+          "y": 562.4,
+          "rotation": 0
         },
         {
           "desig": "U4",
-          "rotation": 0,
-          "x": 800,
-          "y": 560
+          "x": 1302,
+          "y": 834,
+          "rotation": 0
         },
         {
           "desig": "C7",
-          "rotation": 0,
-          "x": 700,
-          "y": 400
+          "x": 1459.3,
+          "y": 655.2,
+          "rotation": 0
         },
         {
           "desig": "C8",
-          "rotation": 0,
-          "x": 700,
-          "y": 330
+          "x": 1308.9,
+          "y": 646.4,
+          "rotation": 0
         },
         {
           "desig": "C9",
-          "rotation": 0,
-          "x": 700,
-          "y": 260
+          "x": 1182.3,
+          "y": 646.4,
+          "rotation": 0
         },
         {
           "desig": "J2",
-          "rotation": 180,
-          "x": 1650,
-          "y": 1181.1
+          "x": 750.9,
+          "y": 453.5,
+          "rotation": 180
         },
         {
           "desig": "F1",
-          "rotation": 0,
-          "x": 980,
-          "y": 1150
+          "x": 623.6,
+          "y": 264.3,
+          "rotation": 0
         },
         {
           "desig": "D2",
-          "rotation": 0,
-          "x": 1000,
-          "y": 1040
+          "x": 676.5,
+          "y": 147.2,
+          "rotation": 0
         },
         {
           "desig": "C15",
-          "rotation": 0,
-          "x": 1180,
-          "y": 1160
+          "x": 811,
+          "y": 256.9,
+          "rotation": 0
         },
         {
           "desig": "C16",
-          "rotation": 0,
-          "x": 1250,
-          "y": 1080
+          "x": 893.1,
+          "y": 121.7,
+          "rotation": 0
         },
         {
           "desig": "R11",
-          "rotation": 0,
-          "x": 1400,
-          "y": 1250
+          "x": 1026.8,
+          "y": 349,
+          "rotation": 0
         },
         {
           "desig": "R12",
-          "rotation": 0,
-          "x": 1400,
-          "y": 1200
+          "x": 946.3,
+          "y": 240.9,
+          "rotation": 0
         },
         {
           "desig": "U5",
-          "rotation": 0,
-          "x": 1050,
-          "y": 800
+          "x": 1658.1,
+          "y": 1057.3,
+          "rotation": 0
         },
         {
           "desig": "C10",
-          "rotation": 0,
-          "x": 1050,
-          "y": 900
+          "x": 1812.9,
+          "y": 1046.3,
+          "rotation": 0
         },
         {
           "desig": "C11",
-          "rotation": 0,
-          "x": 1050,
-          "y": 680
+          "x": 1780.4,
+          "y": 962,
+          "rotation": 0
         },
         {
           "desig": "C12",
-          "rotation": 0,
-          "x": 1050,
-          "y": 610
+          "x": 1653.8,
+          "y": 962,
+          "rotation": 0
         },
         {
           "desig": "U6",
-          "rotation": 0,
-          "x": 1050,
-          "y": 500
+          "x": 213.7,
+          "y": 898,
+          "rotation": 0
         },
         {
           "desig": "C13",
-          "rotation": 0,
-          "x": 1210,
-          "y": 500
+          "x": 99.1,
+          "y": 1021.7,
+          "rotation": 0
         },
         {
           "desig": "C14",
-          "rotation": 0,
-          "x": 1180,
-          "y": 420
+          "x": 75.3,
+          "y": 858.7,
+          "rotation": 0
         },
         {
           "desig": "U7",
-          "rotation": 0,
-          "x": 1600,
-          "y": 700
+          "x": 1261.3,
+          "y": 251.3,
+          "rotation": 0
         },
         {
           "desig": "R9",
-          "rotation": 0,
-          "x": 1870,
-          "y": 850
+          "x": 1184.5,
+          "y": 455.7,
+          "rotation": 0
         },
         {
           "desig": "R10",
-          "rotation": 0,
-          "x": 1870,
-          "y": 780
+          "x": 1469.2,
+          "y": 121,
+          "rotation": 0
         },
         {
           "desig": "U8",
-          "rotation": 0,
-          "x": 1530,
-          "y": 320
+          "x": 1686.1,
+          "y": 246.3,
+          "rotation": 0
         },
         {
           "desig": "C17",
-          "rotation": 0,
-          "x": 1720,
-          "y": 330
+          "x": 1856.8,
+          "y": 121.7,
+          "rotation": 0
         },
         {
           "desig": "J3",
-          "rotation": 0,
-          "x": 1250,
-          "y": 200
+          "x": 1177.7,
+          "y": 1242.6,
+          "rotation": 0
         },
         {
           "desig": "J4",
-          "rotation": 0,
-          "x": 1700,
-          "y": 120
+          "x": 1177.7,
+          "y": 1135.7,
+          "rotation": 0
+        }
+      ],
+      "planes": [
+        {
+          "net": "GND",
+          "layer": 2
+        },
+        {
+          "net": "3V3_D",
+          "layer": 3
         }
       ]
     },
@@ -7329,71 +7516,36 @@
       {
         "id": "R9",
         "kind": "失效路径",
-        "risk": "v10 布线 111 边/6.3min 布通 107（4 条 block：CC1 96 / USB_DP→U8.1 367 / UART_RX 63 / USB_DN 30），DRC 8 全 No Connection、Safe Spacing 0。v11 只改 J2 朝向与 y 坐标，其余全保持；若 J2 簇仍有残余，说明瓶颈还在 U8 方向或槽孔禁布区"
+        "risk": "CR-013 按功能块重排全部 43 个位号并生成 10 个分区框，v11/v12 手工 floorplan 的布线经验（J2 贴边朝向、U8/J4 间距、R9/R10 通道、5V_IN 星点）不再适用；新布局的 S4/S5/S6 结果尚未实测，存在布线回退、DRC 违例或 A11 分区失败风险"
       },
       {
         "id": "R10",
-        "kind": "取舍代价",
-        "risk": "删 TP1–TP4 后无测试点，台架测轨压只能扎 C15/C4/C10/C7 焊盘与 J4.1，探针短路风险升高"
+        "kind": "未验证假设",
+        "risk": "J2 新坐标 (750.9,453.5) rot180 位于 INPUT5V 分区内部（框 y=20..590.51），距最近板边超过 450 mil，Type-C 开口朝板边要求需由 S4 connector-edge 重新验证；物理插拔需打样后确认"
       },
       {
         "id": "R11",
-        "kind": "未验证假设",
-        "risk": "v5 手写 floorplan 曾用 libgeo 焊盘 extents 脚本校验（43 器件两两无重叠），但未经 S5 实测；封装焊盘与丝印/器件体可能比焊盘 extents 大"
+        "kind": "工程记录",
+        "risk": "历史变更：CR-001～CR-012 已锁定至 v12；CR-013（mg_place_blocks）仅含 pcb.placements 与簿记项，锁定前重新执行反向检查，S4–S9 需在锁定后整套重跑"
       },
       {
         "id": "R12",
-        "kind": "工程记录",
-        "risk": "CR-003 驳回；CR-004 删 TP1–4；CR-005 placements（v5 104/111）；CR-006 8 处摆放+order/ripup（v6 106/111）；CR-007 两处焊盘重叠+order 回 length（v7 105/111）；CR-008 去 ripup 三项+U8 移位（v8 106/111，Safe Spacing 归零）；CR-009 U7/R9/R10（v9 107/111）；CR-010 只回 U7（v10 107/111）；CR-011 J2 旋转 180°+y=1181.1"
-      },
-      {
-        "id": "R13",
-        "kind": "工程记录",
-        "risk": "已证伪四条因果：① 焊盘重叠→Safe Spacing；② ripup 三项→J2 簇翻转；③ U7 右侧通道窄→USB_DP 不通；④ CC1 需要 U7≥1600（v10 在 1600 仍断，真正变量是 R9/R10 的 x）。目前有效事实：CC1 与 VBUS_RAW 在 R9/R10 x 上零和，J2 簇残余全卡在焊盘行逃逸"
-      },
-      {
-        "id": "R14",
-        "kind": "工程记录",
-        "risk": "CC1 与 VBUS_RAW 的零和已试三档：R9/R10=1750（CC1 在 v7 通、VBUS_RAW 断）、1810（CC1 v8 通、VBUS_RAW 断）、1870（VBUS_RAW v9/v10 通、CC1 断）。v11 不改 R9/R10，靠 J2 朝向改定这条冲突能否自然消失"
-      },
-      {
-        "id": "R15",
         "kind": "取舍代价",
-        "risk": "R9/R10 在 1870：焊盘右缘 1901、距板框 1969 仅 68 mil，PnP 贴装工艺余量变紧（构建器可能提示非硬门）；但这是 VBUS_RAW 2 条布通的直接原因，暂不回调"
-      },
-      {
-        "id": "R16",
-        "kind": "工程记录",
-        "risk": "J2 焊盘逃逸的几何硬限（焊盘行下沿 1295.2、上侧 GND 1243.8/8.0 mil、下侧 USB_DN 1303.8/8.6 mil、需求 22 mil）已在 CR-011 里通过旋转 180° 避开：焊盘行移到 1065.96–1109.27，下方变 268.7 mil 开放区。是否真能放平 4 条待 v11 实测"
-      },
-      {
-        "id": "R17",
-        "kind": "工程记录",
-        "risk": "「J2 上移 30 mil」方案已被否决：该方向会让开口从 983.1 缩到 953.1（更往板内），不能在机械上成立；正是这一否决促成了朝向缺陷的发现"
-      },
-      {
-        "id": "R18",
-        "kind": "失效路径",
-        "risk": "J2 朝向缺陷是 v1–v10 一直存在的板级错误：开口朝板内（距边 395 mil）、焊脚贴板边，插头插不进来；S4 的 connector-edge 只查中心距 ≤400 mil 未查朝向，所以十一版都没拦住。v11 用旋转 180° + y=1181.1 修正，但实物插拔仍需打样后复测"
-      },
-      {
-        "id": "R19",
-        "kind": "取舍代价",
-        "risk": "J2 旋转后本体新占 y 1088.6–1378、x 1474.8–1825.2 的 350×289 mil 区域，原先在该区走的 USB_DN（y≈1308.8）等走线须改到本体上方；另新增两个通孔槽（1109.26 / 1274.62）作为全层禁布区，可能产生新的绕线与过孔需求"
+        "risk": "删 TP1–TP4 后无测试点，台架测轨压只能扎 C15/C4/C10/C7 焊盘与 J4.1，探针短路风险升高"
       }
     ],
     "followups": [
       {
-        "affects": "G1.seq 人工判据与 R1/R4 的确认",
-        "owner": "user（板子主人）",
-        "stage": "S7",
-        "what": "打样后示波器实测 5 轨上电次序与 EN 门控（G1.seq 人工判据），并复测 3V3_A/TLV1117LV 压差余量"
+        "affects": "A11 功能分区可读性与 S4 判定",
+        "owner": "model",
+        "stage": "S5",
+        "what": "锁定新版本后重跑 mg_build_project / mg_check_project，确认 A1–A11 全部 pass（含 A11 分区框、A4 放置、无 PLACEMENT_OVERLAP、J2 connector-edge 朝向）"
       },
       {
-        "affects": "G3 精度与 R2/R3",
-        "owner": "user（板子主人）",
-        "stage": "S7",
-        "what": "实测 3V3_A/3V3_D/2V5_VREF/1V8_D 的直流精度、纹波与基准温漂，验证 G3（尤其 2V5_VREF 的 0.5% 温漂假设）"
+        "affects": "S5 可布通性与 G5",
+        "owner": "model",
+        "stage": "S6",
+        "what": "锁定后重跑 mg_route_board / mg_gates，确认 0 未布通、DRC 0 违例、G1–G6 全 pass；若失败按事实停下报清单"
       },
       {
         "affects": "T1 D7 注入证据",
@@ -7408,31 +7560,13 @@
         "what": "把 T1 scorecard / t1-criteria.json 的 D5 regulator 口径从 C404027 更新为 C2861750（等价封装替换），并如实记录原因"
       },
       {
-        "affects": "S4 connector-edge 与 R18",
-        "owner": "lead",
-        "stage": "S4",
-        "what": "给 S4 的 connector-edge 加朝向判定（开口朝最近板边且距边 ≤30 mil）：现有实现只查中心距 ≤400 mil，导致 J2 开口朝内这种机械不可插的错误能从 v1 一路通到 v10"
-      },
-      {
-        "affects": "S5 可布通性与 D8",
-        "owner": "lead",
-        "stage": "S4",
-        "what": "v11 跑完若 J2 簇仍有残余（CC1 / USB_DP→U8.1 / UART_RX / USB_DN），按事实停下报，不自行改设计；下一步候选只剩「R11/R12 移近 J2」或「USB_DP 走 L4 绕行」这类改布线策略的路"
-      },
-      {
-        "affects": "机械复测",
+        "affects": "打样后验证",
         "owner": "user（板子主人）",
         "stage": "S7",
-        "what": "打样后实际插入 Type-C 插头验证：v11 的 J2 旋转 180° + y=1181.1 是在封装数据上算出来的（开口与 y=1378 齐平、丝印前边线 1377.0），需实物确认插头/锁扣不受板边影响"
-      },
-      {
-        "affects": "routes.json 历史对比能力与自证口径",
-        "owner": "lead",
-        "stage": "S4",
-        "what": "两项工具缺口：① S5 把 routes.json 按版本归档（现在每次覆盖，v5 的路由已不可追）；② mg_selfprove 的 beforeDir 能指向「上一版工作区快照」（现在只有 v1 快照，跨版本翻转看不见）"
+        "what": "打样后实测 5 轨上电次序与 EN 门控、四轨直流精度/纹波，并实际插入 Type-C 插头验证 J2 机械朝向与板边配合"
       }
     ],
-    "reverse_checked_at": "2026-12-23T02:35:27.901Z",
+    "reverse_checked_at": "2026-12-28T09:12:33.172Z",
     "revisions": [],
     "quality": {
       "completeness": null,

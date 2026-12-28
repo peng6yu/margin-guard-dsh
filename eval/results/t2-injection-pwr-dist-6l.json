@@ -2,14 +2,14 @@
   "schema": 1,
   "board": "PWR-DIST-6L",
   "workspace": "t2_pwr_dist_6l",
-  "spec_version": "v2",
-  "spec_hash": "sha256:4a64d3e5e6ca8f4b",
-  "ran_at": "2026-12-26T03:59:54.911Z",
+  "spec_version": "v3",
+  "spec_hash": "sha256:ef46851e60e3a621",
+  "ran_at": "2026-12-28T10:11:25.357Z",
   "tool": "scripts/t2-inject.mjs",
   "engine": "plugin/stage-s6 runGates (write:false)",
   "baseline": {
-    "spec_version": "v2",
-    "spec_hash": "sha256:4a64d3e5e6ca8f4b",
+    "spec_version": "v3",
+    "spec_hash": "sha256:ef46851e60e3a621",
     "gates_ok": true,
     "gates": [
       {
@@ -55,7 +55,7 @@
       ],
       "expect_rule": "A",
       "expect_item": "G2.A.U8",
-      "variant_spec_hash": "sha256:9cb30b918b57d795",
+      "variant_spec_hash": "sha256:1cc63f6648f0a379",
       "gates_ok": false,
       "gates": [
         {
@@ -122,7 +122,7 @@
       ],
       "expect_rule": "B",
       "expect_item": "G2.B.U3.OUT",
-      "variant_spec_hash": "sha256:87ad470782c51557",
+      "variant_spec_hash": "sha256:350239f7faafd461",
       "gates_ok": false,
       "gates": [
         {
@@ -179,7 +179,7 @@
       ],
       "expect_rule": "C",
       "expect_item": "G2.C.en.2V5_REF",
-      "variant_spec_hash": "sha256:3d746bcc5a566bce",
+      "variant_spec_hash": "sha256:9283235fc4de462a",
       "gates_ok": false,
       "gates": [
         {

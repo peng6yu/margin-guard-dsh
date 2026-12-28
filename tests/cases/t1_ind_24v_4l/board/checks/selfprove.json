@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-26T12:31:42.471Z",
+  "computed_at": "2026-12-28T09:59:10.214Z",
   "ok": false,
   "verdict": "regressed",
   "before": {
@@ -15,14 +15,14 @@
       "G2": "undetermined",
       "G3": "pass",
       "G4": "pass",
-      "G5": "pass",
+      "G5": "undetermined",
       "G6": "pass"
     }
   },
   "after": {
     "workspace": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l",
-    "spec_version": "v3",
-    "spec_hash": "sha256:8cb96ee762fb462a",
+    "spec_version": "v5",
+    "spec_hash": "sha256:696b8184c40c4a07",
     "spec_verified": true,
     "gates_ok": true,
     "gates": {
@@ -40,7 +40,7 @@
       "G2": "undetermined",
       "G3": "pass",
       "G4": "pass",
-      "G5": "pass",
+      "G5": "undetermined",
       "G6": "pass"
     },
     "after": {
@@ -53,21 +53,22 @@
     },
     "improved": [
       "G1",
-      "G2"
+      "G2",
+      "G5"
     ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
       "G3",
       "G4",
-      "G5",
       "G6"
     ],
     "items": {
       "improved": [
         "G1.block.BUCK5V",
         "G1.block.IN1",
-        "G2.B.U1.VIN"
+        "G2.B.U1.VIN",
+        "G5.s4"
       ],
       "regressed": [],
       "undetermined": [],
@@ -185,7 +186,7 @@
         "G5.ipc.24V_IN_RAW",
         "G5.ipc.3V3",
         "G5.ipc.5V",
-        "G5.s4",
+        "G5.ratlines",
         "G5.s5",
         "G5.spacing",
         "G5.unrouted",
@@ -247,6 +248,18 @@
         "change": "unchanged",
         "detail": "功能分区可读性通过：2 页、52 个元件全部落在 8 个分区框内，标题/网络标签齐全且无重叠压字"
       },
+      "A11": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 功能分区框通过：8 个功能块全部落在 8 个不重叠的框内，标题齐全且都在板框内"
+      },
+      "A12": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 丝印通过：52 个位号都不压焊盘、不重叠、不越板框"
+      },
       "A2": {
         "before": "pass",
         "after": "pass",
@@ -257,7 +270,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session ef7bb6b0-283b-425d-bbcd-c41e471a2541，headless）"
+        "detail": "工程已用真编辑器打开（session 19717010-ae8e-4697-85b3-d6b5b6c34350，headless）"
       },
       "A4": {
         "before": "pass",
@@ -296,7 +309,10 @@
         "detail": "几何质量通过：52 个符号无 40×40 占位；52 个封装无 60×30 占位且多脚封装非单行；原理图 52 个元件重叠 0、压线 0"
       }
     },
-    "improved": [],
+    "improved": [
+      "A11",
+      "A12"
+    ],
     "regressed": [],
     "undetermined": [],
     "unchanged": [
@@ -327,7 +343,7 @@
       "drc_failed_items": 0,
       "ratlines": 0,
       "fabrication_files": 3,
-      "spec_version": "v3"
+      "spec_version": "v5"
     },
     "improved": [],
     "regressed": [],
@@ -406,6 +422,14 @@
         "evidence": []
       },
       {
+        "area": "gate",
+        "id": "G5",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "G5 由 undetermined 变为 pass",
+        "evidence": []
+      },
+      {
         "area": "item",
         "id": "G1.block.BUCK5V",
         "gate": "G1",
@@ -416,10 +440,10 @@
         "detail": "通过 23 条（BK.R1,BK.R2,BK.R3,BK.R4,BK.R5,BK.R6,BK.R7,BK.R8,BK.R9,BK.R10,BK.R11,BK.R12,BK.R13,BK.R14,BK.R15,BK.R16,BK.R17,BK.R18,BK.R19,BK.R20,BK.R21,BK.R22,BK.R23）",
         "evidence": [
           {
-            "file": "board/spec/v3.json"
+            "file": "board/spec/v5.json"
           },
           {
-            "file": "board/spec/v3.json",
+            "file": "board/spec/v5.json",
             "quote": "doc: TI TPS54360B SNVSB93 Figure 32（5V 输出设计例）：L=8.2µH 改用 10µH、R5/R6=53.6k/10.2k、R4=13.0k、C5=6.8nF、RT=162k、两路 2.2µF 输入改 2×4.7µF/100V | datasheet"
           }
         ]
@@ -435,10 +459,10 @@
         "detail": "通过 16 条（IN.R1,IN.R2,IN.R3,IN.R4,IN.R5,IN.R6,IN.R7,IN.R8,IN.R9,IN.R10,IN.R11,IN.R12,IN.R13,IN.R14,IN.R15,IN.R16）",
         "evidence": [
           {
-            "file": "board/spec/v3.json"
+            "file": "board/spec/v5.json"
           },
           {
-            "file": "board/spec/v3.json",
+            "file": "board/spec/v5.json",
             "quote": "doc: Littelfuse 466 系列 + SMBJ40A + DMP4015SK3 典型应用：保险丝→TVS 对地→P-MOSFET 反接保护（栅极电阻分压） | datasheet"
           }
         ]
@@ -454,15 +478,56 @@
         "detail": "U1:VIN（网 24V_IN，轨电压 30V） 去耦电容 3 颗（C1,C2,C21），有效容值下界 0.0000041576F ≥ 要求 0.000003F（阈值来源 blocks.definitions.BUCK_5V.decoupling）",
         "evidence": [
           {
-            "file": "board/spec/v3.json"
+            "file": "board/spec/v5.json"
           },
           {
-            "file": "board/spec/v3.json",
+            "file": "board/spec/v5.json",
             "quote": "rail 24V_IN vmax=30"
           },
           {
             "file": "data/parts/C577271.json",
             "quote": "DCBias ΔC%: 0V 0.0000%; 10V -4.4046%; 20V -18.6823%; 30V -37.0065%; 40V -51.3051%; 50V -62.5954%; 60V -70.4731%; 70V -75.9838%; 80V -79.9048%; 90V -82.8025%; 100V -84.9789% (11 points, 0~100V) | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | d..."
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.s4",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "S4 A1–A12 全部 pass（spec_version=v5）",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A11",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 功能分区框通过：8 个功能块全部落在 8 个不重叠的框内，标题齐全且都在板框内",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A11"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A12",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 丝印通过：52 个位号都不压焊盘、不重叠、不越板框",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A12"
           }
         ]
       }
@@ -511,7 +576,7 @@
     ]
   },
   "summary": {
-    "improved": 5,
+    "improved": 9,
     "regressed": 1,
     "undetermined": 0,
     "unchanged": 3

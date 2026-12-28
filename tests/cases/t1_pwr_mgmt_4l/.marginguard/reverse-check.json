@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-22T04:41:17.709Z",
+  "checked_at": "2026-12-28T09:11:59.972Z",
   "checked_by": "model",
   "questions": {
-    "boundary": {
-      "answer": "本板只做 5V→5 条低压轨的生成、保护与测试点引出；不含负载电路、MCU、开关电源、电池管理；输入只保证 USB 5V±5%，不在 4.75V 以下或 5.25V 以上长期工作；不做 SI/PI、EMI、热仿真与 SPICE，Tj 只是算术估算；4 层板但已声明不做阻抗控制（IPC-2141）；CC1/CC2 只是 Type-C 配置通道下拉，不作为对外供电。",
-      "basis": "goal/exclusions/acceptance；constraints.environment 25°C；power_tree.net_voltages.CC1/CC2"
-    },
     "failure_mode": {
-      "answer": "5V 输入跌破 4.71V 时 3V3 先失稳（dropout 余量只有 38.5mV），随后 2V5/1V8 跟随掉，1V2/1V0 也失稳；EN 直连上游轨没有欠压锁定/迟滞，输入在阈值附近抖动时下游可能反复启停。第二失效路径是输入浪涌经 TVS 钳位到 12V，高于 TLV755/TPS7A/TLV757 系列的 6–6.5V 绝对最大额定，保护协调不当时下游 LDO 先损坏。",
-      "basis": "power_tree.rails 窗口；C6186 dropout 1.3V@0.8A 与 load_reg_pct；C544744/C2877863 vin_abs_max 6V、C880336 6.5V、C2865385 6.0V；C224024 p2 钳位 12.0V"
-    },
-    "tradeoffs": {
-      "answer": "全线性拓扑换来低噪声与简单，代价是 AMS1117 耗散 (5.25−3.3)×0.5≈0.975W、Tj≈113°C，距 125°C 只有约 12°C 余量；TVS 选 7V VRWM 避免误动作，代价是钳位 12V 高于下游 6–6.5V 绝对最大额定；U5 从 TPS7A02（0.2A/低 IQ）换 TLV75710（1A）是为库存，代价是静态电流变大但 0.05A 负载下不影响。",
-      "basis": "AMS1117 (Vin_max−Vout)×Iout×θJA 算术；C224024 p2；C2865385 p4/p6"
+      "answer": "新增的内层平面不引入新的失效路径：GND 放 L2、3V3 放 L3 与 architecture 的 pcb.stackup（L2 完整 GND 平面 / L3 PWR 平面）完全一致。GND 整层平面降低回流阻抗；3V3 平面承载 0.5A 并给 2V5/1V8 上游供电，宽铜面比逐边走线更有利于压降和温升。原有失效路径（5V_IN 跌落后 3V3 先失稳、TVS 钳位高于下游绝对最大额定）不受影响。",
+      "basis": "architecture.pcb.stackup（已 decided）；power_tree.rails.3V3 iout_max=0.5A；draft 当前 pcb.planes=[{GND,L2},{3V3,L3}]"
     },
     "unverified_assumptions": {
-      "answer": "四个假设未验证：(1) AMS1117 手册要求 22µF 钽电容做输出补偿，本设计用 10µF X5R + 2×0.1µF MLCC 替代，低 ESR 下环路稳定性没有实测；(2) EN 直接接上游轨，靠 EN 阈值自然延时，上电斜率与竞争没有示波器实测；(3) Type-C 连接器 datasheet 只有触点额定 DC 5V 3A，无绝对最大额定表；(4) CC1/CC2 工作电压 5.25V 是按 VBUS 上限取的设计值，未实测 CC 线电位。",
-      "basis": "C6186 notes 的 cout_min=22µF；C544744/C2877863 en_vih_min=1.0V、C880336 0.9V、C2865385 1.0V；C2765186 p3；power_tree.net_voltages"
+      "answer": "平面相关的新假设是 3V3 平面铜厚/载流与 via-in-pad 工艺可行性，但这由 L3 1oz 铜厚与嘉立创工艺快照约束，且需在 S4/S5 实际路由与 DRC 中验证；原有四个未验证假设（AMS1117 输出电容补偿、EN 时序、Type-C 触点额定、CC 线电位）保持不变。",
+      "basis": "architecture.pcb.stackup 外层/内层 1oz；hmm 内层铜厚按工艺快照；followups 中已有重跑 S4/S5 的条目"
+    },
+    "tradeoffs": {
+      "answer": "把 3V3 放 L3 整层平面意味着其他 5V_IN/2V5/1V8/1V2/1V0 轨不能占用 L3，只能在 L1/L4 走线，布线资源更紧；换来 0.5A 主供电轨的低阻抗和 GND 完整参考面。这是已在 stackup 架构中做过的取舍，不是新增代价。",
+      "basis": "architecture.pcb.stackup；power_tree.rails 各轨电流"
+    },
+    "boundary": {
+      "answer": "本板 4 层平面只服务 GND 与 3V3；不宣称做阻抗控制/SI/PI/热仿真；3V3 平面载流与温升需 S5 布线后由 DRC/G5 复核，不在本次 CR 范围外扩展任何架构改动。",
+      "basis": "goal/exclusions/acceptance；CR-007 scope=[pcb.planes]"
     }
   },
   "risks": [
@@ -55,6 +55,11 @@
       "id": "R7",
       "kind": "未验证假设",
       "risk": "六道闸门/S4/S5 结论基于无仿真的确定性检查；上电时序、环路稳定性、热实测仍需台架验证（G1.seq 为人工判据）"
+    },
+    {
+      "id": "R8",
+      "kind": "取舍代价",
+      "risk": "按块重排 PCB placements 会改变走线/寄生与布线耗时；需重新跑 S4 A11 与 S5 验证 DRC=0/未布通=0，不能沿用旧布线结果"
     }
   ]
 }
