@@ -1,5 +1,5 @@
 /**
- * S4 出图检查 A1–A10 —— 把「S4 产出的工程」与「锁定的 vN 方案」逐条对照。
+ * S4 出图检查 A1–A11 —— 把「S4 产出的工程」与「锁定的 vN 方案」逐条对照。
  *
  * 判定四态（`docs/设计/检查清单.md` 一、）：`pass` 查过没问题 / `fail` 查过有问题 /
  * `skipped` 这类板没有这项数据、没查 / `undetermined` 该查但缺数据、无法判定。
@@ -10,7 +10,7 @@
  *
  * 检查编号以 `validateProject` 的调用方契约为准（A1 结构 / A2 格式 / A3 打开 /
  * A4 元件 / A5 网表 / A6 BOM / A7 预览图 / A8 三方脚号一致 / A9 质量几何 /
- * A10 功能分区可读性）。
+ * A10 功能分区可读性 / A11 PCB 功能分区框）。
  * 2026-12-18（P1）：A8/A9 是纯磁盘解析（不依赖 bridge），把改造方案 P1 的判据
  * 「三方脚号一致、符号脚号可见、不再出现固定 40×40 本体内嵌 ±200 引脚、封装为
  * 两列/多列真实几何」落成可重复检查；A9 同时统计重叠/压线并作为门禁。它与 `docs/设计/检查清单.md:329-335`
@@ -22,9 +22,10 @@ import path from 'node:path'
 import { unzipPngs } from './zip.js'
 import { titleTextSize } from './schlayout.js'
 import { loadFootprint } from './libgeo.js'
+import { rotateOffset } from './format.js'
 
 /** 检查编号的固定顺序：报告与 summary 顺序都按它，便于人读与 diff。 */
-export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']
+export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11']
 
 /** PNG 文件头（8 字节魔数）。 */
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -1921,8 +1922,309 @@ function checkReadability({ spec, projectDir }) {
   )
 }
 
+/** 解析工程里所有 .epcb2 文档（PCB 页）。 */
+function loadPcbDocs(projectDir) {
+  const abs = path.resolve(projectDir)
+  const files = collectFiles(path.join(abs, 'pcb'), '.epcb2')
+  const docs = []
+  for (const file of files) {
+    const parsed = parseEasyEdaDocs(file)
+    if (Array.isArray(parsed)) for (const d of parsed) { d.file = rel(abs, file); docs.push(d) }
+  }
+  return { files, docs }
+}
+
+/** 板框：优先读 PCB 文档里的 BOARD_OUTLINE POLY，退回 spec.pcb.board。 */
+function boardOutlineOf(docs, spec) {
+  for (const doc of docs) {
+    for (const [head, payload] of doc.recs) {
+      if (head?.type !== 'POLY' || !payload || payload.polyType !== 'BOARD_OUTLINE') continue
+      const pts = []
+      const raw = Array.isArray(payload.path) ? payload.path : []
+      for (let i = 0; i + 1 < raw.length; i += 1) {
+        if (raw[i] === 'L' || raw[i + 1] === 'L') { i += 0; continue }
+        const x = Number(raw[i])
+        const y = Number(raw[i + 1])
+        if (Number.isFinite(x) && Number.isFinite(y)) { pts.push([x, y]); i += 1 }
+      }
+      if (pts.length >= 2) {
+        const xs = pts.map((p) => p[0])
+        const ys = pts.map((p) => p[1])
+        return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys), source: 'outline' }
+      }
+    }
+  }
+  const w = Number(spec?.pcb?.board?.width)
+  const h = Number(spec?.pcb?.board?.height)
+  if (Number.isFinite(w) && w > 0 && Number.isFinite(h) && h > 0) {
+    return { minX: 0, minY: 0, maxX: w, maxY: h, source: 'spec' }
+  }
+  return null
+}
+
+/** 从 LINE 线段里找出轴对齐的闭合矩形（4 条边成环），返回 [{minX,minY,maxX,maxY}]。 */
+function pcbRectsFromLines(docs) {
+  const tol = 1
+  const segs = []
+  for (const doc of docs) {
+    for (const [head, payload] of doc.recs) {
+      if (head?.type !== 'LINE' || !payload) continue
+      const layer = Number(payload.layerId)
+      if (layer !== 3 && layer !== 13) continue
+      const x1 = Number(payload.startX)
+      const y1 = Number(payload.startY)
+      const x2 = Number(payload.endX)
+      const y2 = Number(payload.endY)
+      if (![x1, y1, x2, y2].every(Number.isFinite)) continue
+      segs.push({ x1, y1, x2, y2 })
+    }
+  }
+  const horiz = []
+  const vert = []
+  for (const s of segs) {
+    if (Math.abs(s.y1 - s.y2) <= tol && Math.abs(s.x1 - s.x2) > tol) {
+      horiz.push({ x1: Math.min(s.x1, s.x2), x2: Math.max(s.x1, s.x2), y: (s.y1 + s.y2) / 2 })
+    } else if (Math.abs(s.x1 - s.x2) <= tol && Math.abs(s.y1 - s.y2) > tol) {
+      vert.push({ x: (s.x1 + s.x2) / 2, y1: Math.min(s.y1, s.y2), y2: Math.max(s.y1, s.y2) })
+    }
+  }
+  const rects = []
+  const seen = new Set()
+  for (let i = 0; i < horiz.length; i += 1) {
+    for (let j = i + 1; j < horiz.length; j += 1) {
+      const a = horiz[i]
+      const b = horiz[j]
+      if (Math.abs(a.x1 - b.x1) > tol || Math.abs(a.x2 - b.x2) > tol) continue
+      if (Math.abs(a.y - b.y) <= tol) continue
+      const minX = (a.x1 + b.x1) / 2
+      const maxX = (a.x2 + b.x2) / 2
+      const minY = Math.min(a.y, b.y)
+      const maxY = Math.max(a.y, b.y)
+      const left = vert.some((v) => Math.abs(v.x - minX) <= tol && v.y1 <= minY + tol && v.y2 >= maxY - tol)
+      const right = vert.some((v) => Math.abs(v.x - maxX) <= tol && v.y1 <= minY + tol && v.y2 >= maxY - tol)
+      if (!left || !right) continue
+      const key = [minX, minY, maxX, maxY].map((n) => n.toFixed(1)).join(',')
+      if (seen.has(key)) continue
+      seen.add(key)
+      rects.push({ minX, minY, maxX, maxY })
+    }
+  }
+  rects.sort((p, q) => p.minY - q.minY || p.minX - q.minX)
+  return rects
+}
+
+/** PCB 文档里的元件：compId → {x, y, angle, designator}（Designator 来自 ATTR）。 */
+function pcbComponentsOf(docs) {
+  const out = []
+  for (const doc of docs) {
+    const designators = new Map()
+    for (const [head, payload] of doc.recs) {
+      if (head?.type !== 'ATTR' || !payload) continue
+      if (payload.key === 'Designator' && payload.parentId) designators.set(payload.parentId, String(payload.value ?? ''))
+    }
+    for (const [head, payload] of doc.recs) {
+      if (head?.type !== 'COMPONENT' || !payload) continue
+      out.push({
+        id: head.id,
+        designator: designators.get(head.id) ?? '',
+        x: Number(payload.x) || 0,
+        y: Number(payload.y) || 0,
+        angle: Number(payload.angle) || 0,
+      })
+    }
+  }
+  return out
+}
+
+/** 焊盘集合的 bbox（与 layoutPcbByBlocks 的占位框同源：x±w/2, y±h/2）。 */
+function pcbPadBox(pads) {
+  if (!Array.isArray(pads) || pads.length === 0) return null
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
+  for (const pad of pads) {
+    if (!pad || typeof pad !== 'object') continue
+    const x = Number(pad.x) || 0
+    const y = Number(pad.y) || 0
+    const w = Number(pad.w ?? pad.width ?? 60)
+    const h = Number(pad.h ?? pad.height ?? 30)
+    if (![x, y, w, h].every(Number.isFinite)) continue
+    minX = Math.min(minX, x - w / 2)
+    maxX = Math.max(maxX, x + w / 2)
+    minY = Math.min(minY, y - h / 2)
+    maxY = Math.max(maxY, y + h / 2)
+  }
+  return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : null
+}
+
 /**
- * 跑 A1–A10。
+ * 元件在板上的占位框：封装焊盘 bbox + 旋转 + 平移；查不到库时按 120×80 居中。
+ *
+ * 几何来源按优先级：
+ * 1. part.pads（normalisePart 展平后）/ part.footprint.pads（specFromLocked 适配后的 part）；
+ * 2. 锁定的原始 spec：part.lcsc 或 part.attributes.SupplierPart → libgeo.loadFootprint；
+ * 3. 都没有时退回 120×80。
+ * 与 layoutPcbByBlocks / symbolSizeOf 用同一套焊盘盒，A11 才是在核对生成器的真实占位。
+ */
+function pcbComponentBox(part, comp, fpCache) {
+  let bb = pcbPadBox(part?.pads) ?? pcbPadBox(part?.footprint?.pads)
+  if (!bb) {
+    const lcsc = part?.lcsc ?? part?.attributes?.SupplierPart ?? part?.part?.lcsc
+    if (lcsc) {
+      if (!fpCache.has(lcsc)) {
+        let fp = null
+        try { fp = loadFootprint(lcsc) } catch { fp = null }
+        const box = fp && fp.ok
+          ? (pcbPadBox(fp.pads) ?? (Array.isArray(fp.bbox) ? fp.bbox : null))
+          : null
+        fpCache.set(lcsc, box)
+      }
+      bb = fpCache.get(lcsc)
+    }
+  }
+  const [minX, minY, maxX, maxY] = Array.isArray(bb) ? bb : [-60, -40, 60, 40]
+  const corners = [[minX, minY], [maxX, minY], [maxX, maxY], [minX, maxY]]
+  const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity }
+  for (const [cx, cy] of corners) {
+    const r = rotateOffset(cx, cy, comp.angle)
+    const X = comp.x + r.x
+    const Y = comp.y + r.y
+    if (X < box.minX) box.minX = X
+    if (X > box.maxX) box.maxX = X
+    if (Y < box.minY) box.minY = Y
+    if (Y > box.maxY) box.maxY = Y
+  }
+  return box
+}
+
+/**
+ * A11：PCB 功能分区框（P4）。
+ * - spec 没有 blocks.instances → pass（N/A，不影响 ok）；
+ * - 有 blocks 时，从生成的 PCB 文档读分区框（LINE 矩形）、标题（STRING）、
+ *   元件位置（COMPONENT+ATTR Designator）与板框（BOARD_OUTLINE）：
+ *   每块都有框、成员都在框内、框两两不重叠、框在板框内、框内有标题文字。
+ */
+function checkPcbBlocks({ spec, projectDir }) {
+  const instances = Array.isArray(spec?.blocks?.instances)
+    ? spec.blocks.instances.filter((inst) => inst && typeof inst === 'object')
+    : []
+  if (instances.length === 0) {
+    return check('A11', 'pass', 'N/A：方案没有 blocks.instances，不要求 PCB 功能分区框', { na: true, blocks: 0 })
+  }
+  if (!projectDir) return check('A11', 'undetermined', 'validateProject: 缺少 projectDir，无法读取 PCB 文档核对分区框', { na: false, blocks: instances.length })
+  const { docs } = loadPcbDocs(projectDir)
+  const pcbDocs = docs.filter((d) => d.docType === 'PCB')
+  if (pcbDocs.length === 0) {
+    return check('A11', 'undetermined', `工程里没读到 PCB 文档（pcb/*.epcb2，docs=${docs.length}），无法核对分区框`, { na: false, blocks: instances.length })
+  }
+  const outline = boardOutlineOf(pcbDocs, spec)
+  if (!outline) return check('A11', 'undetermined', 'PCB 文档里没读到板框（BOARD_OUTLINE）且 spec 无板尺寸，无法核对分区框', { na: false, blocks: instances.length })
+
+  const rects = pcbRectsFromLines(pcbDocs)
+  const strings = []
+  for (const doc of pcbDocs) {
+    for (const [head, payload] of doc.recs) {
+      if (head?.type !== 'STRING' || !payload) continue
+      const layer = Number(payload.layerId)
+      if (layer !== 3 && layer !== 13) continue
+      const x = Number(payload.x)
+      const y = Number(payload.y)
+      const text = String(payload.text ?? '').trim()
+      if (!text || !Number.isFinite(x) || !Number.isFinite(y)) continue
+      strings.push({ x, y, text, fontSize: Number(payload.fontSize) || 0 })
+    }
+  }
+  const comps = pcbComponentsOf(pcbDocs)
+  const compByDesig = new Map(comps.map((c) => [c.designator, c]))
+  if (comps.length === 0) {
+    return check('A11', 'undetermined', 'PCB 文档里没有 COMPONENT/Designator，无法核对分区框成员', { na: false, blocks: instances.length, frames: rects.length })
+  }
+  const partByDesig = new Map((Array.isArray(spec?.parts) ? spec.parts : []).map((p) => [p.desig, p]))
+  const fpCache = new Map()
+  const tol = 1
+  const problems = []
+  const frames = []
+  const blocks = []
+  for (const inst of instances) {
+    const key = String(inst.id ?? inst.block ?? `block-${blocks.length + 1}`)
+    const title = String(inst.title ?? inst.name ?? inst.block ?? inst.id ?? key)
+    const slots = inst.slots && typeof inst.slots === 'object'
+      ? (Array.isArray(inst.slots) ? inst.slots : Object.values(inst.slots))
+      : []
+    const members = [...new Set(slots.map((d) => String(d ?? '').trim()).filter(Boolean))]
+    if (members.length === 0) continue
+    blocks.push({ key, title, members })
+  }
+
+  // 每个块找一个包含其全部成员的框（成员按封装 bbox 算；找不到库时退回原点）。
+  const memberBoxes = (members) => {
+    const out = []
+    for (const desig of members) {
+      const comp = compByDesig.get(desig)
+      if (!comp) { problems.push(`块 ${desig} 找不到元件`); continue }
+      out.push({ desig, box: pcbComponentBox(partByDesig.get(desig), comp, fpCache) })
+    }
+    return out
+  }
+  for (const block of blocks) {
+    const boxes = memberBoxes(block.members)
+    if (boxes.length === 0) continue
+    const candidate = rects.find((r) => boxes.every(({ box }) =>
+      box.minX >= r.minX - tol && box.maxX <= r.maxX + tol && box.minY >= r.minY - tol && box.maxY <= r.maxY + tol))
+    if (!candidate) { problems.push(`块 ${block.key} 没有包含全部 ${boxes.length} 个成员的框`); continue }
+    if (!frames.includes(candidate)) frames.push(candidate)
+    const inFrame = (s) =>
+      s.x >= candidate.minX - tol && s.x <= candidate.maxX + tol &&
+      s.y >= candidate.minY - tol && s.y <= candidate.maxY + tol
+    const titled = strings.some((s) => inFrame(s))
+    if (!titled) problems.push(`块 ${block.key} 的框内没有标题文字`)
+  }
+
+  // 框两两不重叠（严格相交才算；共边不算）。
+  const overlaps = []
+  for (let i = 0; i < frames.length; i += 1) {
+    for (let j = i + 1; j < frames.length; j += 1) {
+      const a = frames[i]
+      const b = frames[j]
+      if (a.minX < b.maxX - tol && b.minX < a.maxX - tol && a.minY < b.maxY - tol && b.minY < a.maxY - tol) {
+        overlaps.push([i, j])
+      }
+    }
+  }
+  if (overlaps.length) problems.push(`${overlaps.length} 对分区框互相重叠`)
+
+  // 框在板框内。
+  const outOfBoard = frames.filter((r) =>
+    r.minX < outline.minX - tol || r.minY < outline.minY - tol ||
+    r.maxX > outline.maxX + tol || r.maxY > outline.maxY + tol)
+  if (outOfBoard.length) problems.push(`${outOfBoard.length} 个分区框超出板框`)
+
+  const data = {
+    na: false,
+    blocks: blocks.length,
+    frames: frames.length,
+    rects: rects.length,
+    strings: strings.length,
+    components: comps.length,
+    overlaps: overlaps.length,
+    outOfBoard: outOfBoard.length,
+    board: outline,
+    members: blocks.map((b) => ({ key: b.key, title: b.title, members: b.members.length })),
+  }
+  if (problems.length) {
+    return check('A11', 'fail', `PCB 功能分区框未过：${problems.slice(0, 4).join('；')}${problems.length > 4 ? `（共 ${problems.length} 项）` : ''}`, data)
+  }
+  return check(
+    'A11',
+    'pass',
+    `PCB 功能分区框通过：${blocks.length} 个功能块全部落在 ${frames.length} 个不重叠的框内，标题齐全且都在板框内`,
+    data,
+  )
+}
+
+/**
+ * 跑 A1–A11。
  *
  * @param {object} params
  * @param {object} params.spec       锁定的 vN（`parts[]` / `nets[]`，见 docs/设计/数据契约.md）
@@ -1962,6 +2264,7 @@ export async function validateProject({ spec, projectDir, bridge, options = {} }
     results.push(checkPinConsistency({ spec, projectDir }))
     results.push(checkQualityGeometry({ spec, projectDir }))
     results.push(checkReadability({ spec, projectDir }))
+    results.push(checkPcbBlocks({ spec, projectDir }))
     checks.push(...results)
   } finally {
     if (sessionId && opts.keepSession !== true && bridge && typeof bridge.closeSession === 'function') {

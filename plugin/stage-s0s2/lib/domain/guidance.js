@@ -326,8 +326,11 @@ S3 只做一件事：**给每个位号定型号、取参数、录引脚**，做�
 
 ## 锁定之后：S4–S7 工具链（K14：必须本会话用 mg_* 跑）
 
-- **S4 建工程**：mg_build_project 读锁定 vN 生成嘉立创 EDA 工程（.eprj3）→ mg_check_project 跑 A1–A10 十项，
+- **S4 建工程**：mg_build_project 读锁定 vN 生成嘉立创 EDA 工程（.eprj3）→ mg_check_project 跑 A1–A11 十一项，
   有 fail / skipped / undetermined 都不算通过；预览图可 mg_project_preview 重出。
+  PCB 功能分区：mg_place_blocks 按 blocks.instances[].slots 把器件收拢成互不交错的块（A11 的框就来自这个布局），
+  结果写回 spec.pcb.placements；先传 dryRun=true 只看 {placements, zones, stats} 不落盘，确认后再正式调用
+  （未锁定直接写草案；已锁定会登记/沿用一张 scope 含 pcb.placements 的 CR，等用户在面板确认）。
 - **S5 制板**：mg_route_board 把网络标签落到原理图、导入 PCB、两层布线、DRC 独立复验并出制版文件；
   mg_export_fab 只重出制版文件（Gerber zip / 坐标 / BOM），不动走线。
 - **S6 六道闸门**：mg_gates 对最高锁定版本（无锁定为草稿）确定性重算 G1 功能 / G2 裕量 / G3 精度 /

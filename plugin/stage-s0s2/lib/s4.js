@@ -1,5 +1,5 @@
 // S4 出图：把锁定的 vN 方案翻译成嘉立创EDA工程（.eprj3），并用本机 lceda-pro
-// 做十项检查（A1–A10：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/可读性）。
+// 做十一项检查（A1–A11：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/可读性/PCB 功能分区框）。
 //
 // 输入：锁定的 board/spec/vN.json（S0–S3 的产物）
 // 输出：board/project/<name>.eprj3 + sch/ + pcb/ + s4-build.json + s4-report.json
@@ -284,6 +284,9 @@ export async function buildS4(workspace, { actor } = {}) {
     pcb: built.layout?.pcbTitle,
     // P3：PCB 约束布局评分精简副本（只放数量与至多前 5 条明细，含基线对比与改善百分比）。
     pcb_layout: compactPcbLayout(built.layout?.pcbLayout),
+    // P4：PCB 功能分区框（A11）与按块布局摘要，留证用。
+    pcb_zones: Array.isArray(built.layout?.pcbZones) ? built.layout.pcbZones : [],
+    pcb_block_layout: built.layout?.pcbBlockLayout ?? null,
     files: Array.isArray(built.files) ? built.files.length : null,
   }
 
@@ -331,10 +334,11 @@ export async function buildS4(workspace, { actor } = {}) {
 }
 
 /**
- * 十项检查（A1–A10）：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/可读性。
+ * 十一项检查（A1–A11）：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/可读性/PCB 功能分区框。
  * A8/A9 是 2026-12-18 P1 新增的纯磁盘检查（符号脚号可见、符号↔封装↔spec 脚号一致、
  * 占位几何、封装列数、原理图重叠/压线）；A10 是 P2 新增的功能分区可读性门禁
- *（分区框/标题/网络标签/元件文字无重叠压字）。
+ *（分区框/标题/网络标签/元件文字无重叠压字）；A11 是 P4 新增的 PCB 功能分区框
+ *（每块 4 条 LINE + 标题 STRING，成员在框内、框不重叠、框在板框内）。
  * 有 fail 或 skipped 或 undetermined 都算没通过（出图报告不能宣称可出图）。
  */
 export async function checkS4(workspace, { actor } = {}) {

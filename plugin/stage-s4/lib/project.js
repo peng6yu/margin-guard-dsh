@@ -39,7 +39,7 @@ import {
   symbolDoc,
 } from './format.js';
 import { layoutSchematicPages, resolveSheets } from './schlayout.js';
-import { layoutPcbConstrained, scorePcbLayout } from './pcbLayout.js';
+import { layoutPcbByBlocks, layoutPcbConstrained, scorePcbLayout } from './pcbLayout.js';
 
 export const CLI_CANDIDATES = ['lceda-pro', 'easyeda-pro'];
 
@@ -750,6 +750,29 @@ export function buildProject(options = {}) {
     };
   }
 
+  // P4（2026-12）：有功能块时按块重新布局 PCB，并生成分区框（A11）。
+  // 先按既有逻辑得到基准摆位（pinned / 约束布局），再把每个块收拢成组、
+  // 块间货架装箱，得到最终 placements 与不重叠的 zones；spec 没有
+  // blocks.instances 时保持原样（zones 为空）。
+  const blockInstances = Array.isArray(spec?.blocks?.instances) ? spec.blocks.instances : [];
+  let pcbZones = [];
+  let pcbBlockLayout = null;
+  if (blockInstances.length > 0) {
+    const blockLayout = layoutPcbByBlocks(parts, spec, { placements: pcbPlacementsFor });
+    pcbPlacementsFor = blockLayout.placements;
+    pcbZones = blockLayout.zones;
+    pcbBlockLayout = {
+      method: 'blocks',
+      zones: blockLayout.zones.length,
+      overlaps: blockLayout.overlaps.length,
+      fit: blockLayout.fit,
+      gap: blockLayout.gap,
+      margin: blockLayout.margin,
+      attempts: blockLayout.attempts,
+      scaled: blockLayout.scaled,
+    };
+  }
+
   const { wires: explicitWires } = normaliseWires(spec, partsByDesig, sheetPlacements);
   // 连线一律由 S4 的 labelNets 在编辑器里打成网络标签：文件里再画 WIRE
   // 会和标签叠加，编辑器按导线连通合并，把 GND 整网吞进相邻网络
@@ -896,7 +919,7 @@ export function buildProject(options = {}) {
     boardUuid,
     board,
     placements: pcbPlacements,
-  }, docOptions);
+  }, { ...docOptions, frames: pcbZones });
 
   const cfgBody = lines(schematicConfig({
     title: schematicTitle,
@@ -1028,6 +1051,9 @@ export function buildProject(options = {}) {
       panelUuid,
       // P3：PCB 约束布局评分（HPWL/交叉/约束违例 + 旧装箱基线对比）。
       pcbLayout,
+      // P4：功能分区框（A11）与按块布局摘要，供 s4-build.json 留证。
+      pcbZones,
+      pcbBlockLayout,
     },
     spec: {
       name,

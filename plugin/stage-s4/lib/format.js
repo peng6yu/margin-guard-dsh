@@ -859,9 +859,13 @@ export function schematicConfig({ title, schematicUuid, boardUuid }, options = {
  * @param {{width:number,height:number}} pcb.board
  * @param {Array} pcb.placements [{desig, compId, x, y, rotation, deviceUuid,
  *                                footprintTitle, pads:[{number}], padIds}]
+ * @param {Array} [options.frames] 功能分区框 [{key, block, title, members,
+ *                                frame:{minX,minY,maxX,maxY}}]（A11），
+ *                                每块画 4 条 LINE + 1 条标题 STRING，层 3。
  */
 export function pcbDoc(pcb, options = {}) {
   const { client = DEFAULT_CLIENT, updateTime = 0 } = options;
+  const frames = Array.isArray(options.frames) ? options.frames : [];
   const out = [];
   let ticket = 1;
   const next = () => ticket++;
@@ -899,6 +903,63 @@ export function pcbDoc(pcb, options = {}) {
     zIndex: -1,
     polyType: 'BOARD_OUTLINE',
   }, next()));
+
+  // P4：PCB 功能分区框。每块 4 条 LINE 围成矩形，框顶（标题带内）一条 STRING。
+  // 层用 3（Top Silkscreen），字段与嘉立创 EDA 的 LINE/STRING 记录一致。
+  frames.forEach((zone, index) => {
+    const f = zone && zone.frame ? zone.frame : zone;
+    const minX = Number(f && f.minX);
+    const minY = Number(f && f.minY);
+    const maxX = Number(f && f.maxX);
+    const maxY = Number(f && f.maxY);
+    if (![minX, minY, maxX, maxY].every(Number.isFinite)) return;
+    const frameId = `${pcb.pcbUuid}-frame-${index + 1}`.replace(/[^A-Za-z0-9_-]/g, '');
+    const edges = [
+      [minX, minY, maxX, minY],
+      [maxX, minY, maxX, maxY],
+      [maxX, maxY, minX, maxY],
+      [minX, maxY, minX, minY],
+    ];
+    edges.forEach(([x1, y1, x2, y2], k) => {
+      out.push(rec('LINE', `${frameId}-${k + 1}`, {
+        partitionId: '',
+        groupId: 0,
+        netName: '',
+        layerId: 3, // Top Silkscreen
+        startX: x1,
+        startY: y1,
+        endX: x2,
+        endY: y2,
+        width: 6,
+        locked: false,
+        zIndex: -1,
+      }, next()));
+    });
+    const title = String(zone && (zone.title ?? zone.block ?? zone.key) || '').trim();
+    if (title) {
+      out.push(rec('STRING', `${frameId}-title`, {
+        partitionId: '',
+        groupId: 0,
+        layerId: 3, // Top Silkscreen
+        x: minX + 15,
+        y: maxY - 55,
+        text: title,
+        fontFamily: 'default',
+        fontSize: 50,
+        strokeWidth: 8,
+        bold: true,
+        italic: false,
+        origin: 'LEFT_BOTTOM',
+        angle: 0,
+        reverse: false,
+        expansion: 0,
+        mirror: false,
+        locked: false,
+        zIndex: 3,
+        specialColor: '#000000',
+      }, next()));
+    }
+  });
 
   for (const placement of pcb.placements || []) {
     const compId = placement.compId;

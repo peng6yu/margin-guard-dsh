@@ -7,6 +7,9 @@
 //     { hpwlMil, crossings, constraintViolations: [{desig, rule, detail}], netCount }
 //   layoutPcbConstrained(parts, spec, options?) ->
 //     { placements: Map(desig -> {x, y, rotation}), score, baseline, improvements }
+//   layoutPcbByBlocks(parts, spec, options?) ->
+//     { placements: Map(desig -> {x, y, rotation}), zones: [{key, block, title,
+//       members, frame:{minX,minY,maxX,maxY}}], overlaps, fit, gap, margin, attempts, scaled }
 //
 // 约定：
 //  - parts 是 normalisePart 之后的数组（或带 footprint.pads 的旧式 part，缺失时退化）；
@@ -1208,4 +1211,247 @@ export function layoutPcbConstrained(parts, spec, options = {}) {
     violationsDelta: baselineScored.constraintViolations.length - finalScore.constraintViolations.length,
   }
   return { placements: best, score: finalScore, baseline, improvements }
+}
+
+// ---------------------------------------------------------------------------
+// P4：按功能块成组布局（PCB 分区框）
+//
+// 把 spec.blocks.instances 的每个功能块当成一组：块内按原摆位的 y/x 阅读顺序
+// 紧凑排布（旋转不变），得到块的外接框 + 内边距 + 顶部标题带；块与块之间做
+// 货架装箱（shelf packing）并留间隙。放不下时逐级收紧间隙/边距重试；极端情况
+// 再整体等比缩小并标记 scaled。纯函数、确定性（无随机数、稳定排序）。
+// ---------------------------------------------------------------------------
+
+/**
+ * 按功能块重新摆放 PCB 器件并给出分区框。
+ *
+ * @param {Array} parts normalisePart 之后的器件数组
+ * @param {object} spec  锁定的 vN（读 spec.blocks.instances / spec.pcb.board）
+ * @param {object} [options]
+ *   - placements: 覆盖 spec.pcb.placements 的基准摆位（Map/数组/对象）
+ *   - zoneGap / zoneMargin / zonePadding / titleBand / partGap：装箱参数
+ * @returns {{placements: Map, zones: Array, overlaps: Array, fit: boolean}}
+ */
+export function layoutPcbByBlocks(parts, spec, options = {}) {
+  const staticCtx = buildStatic(parts, spec)
+  const allParts = staticCtx.parts
+  const geoms = staticCtx.geoms
+  const byDesig = staticCtx.byDesig
+  const W = Number(staticCtx.board?.width) || 2000
+  const H = Number(staticCtx.board?.height) || 2000
+  const opts = options && typeof options === 'object' ? options : {}
+  const num = (v, d) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? d : Number(v))
+  const zoneGap = Math.max(0, num(opts.zoneGap, 100))
+  const zoneMargin = Math.max(0, num(opts.zoneMargin, 100))
+  const zonePadding = Math.max(0, num(opts.zonePadding, 60))
+  const titleBand = Math.max(40, num(opts.titleBand, 110))
+  const partGapBase = Math.max(0, num(opts.partGap, 80))
+
+  const placements = new Map()
+  if (allParts.length === 0) {
+    return { placements, zones: [], overlaps: [], fit: true, gap: zoneGap, margin: zoneMargin, attempts: 1, scaled: false }
+  }
+
+  // 基准摆位：options.placements > spec.pcb.placements > 旧装箱布局。
+  let base = normalisePlacementMap(opts.placements)
+  if (base.size === 0) base = normalisePlacementMap(spec?.pcb?.placements)
+  let auto = null
+  for (const part of allParts) {
+    if (base.has(part.desig)) continue
+    if (!auto) auto = layoutSheetPlacements(allParts, spec, 'pcb')
+    const a = auto.get(part.desig)
+    base.set(part.desig, { x: Number(a?.x) || 0, y: Number(a?.y) || 0, rotation: Number(a?.rotation) || 0 })
+  }
+
+  // ---- 分组：spec.blocks.instances[].slots 的成员；未归属的进 other ----
+  const instances = Array.isArray(spec?.blocks?.instances)
+    ? spec.blocks.instances.filter((inst) => inst && typeof inst === 'object')
+    : []
+  const assigned = new Set()
+  const rawGroups = []
+  const usedKeys = new Set()
+  instances.forEach((inst, idx) => {
+    const slots = inst.slots && typeof inst.slots === 'object'
+      ? (Array.isArray(inst.slots) ? inst.slots : Object.values(inst.slots))
+      : []
+    const members = []
+    for (const d of slots) {
+      const desig = String(d ?? '').trim()
+      if (!desig || !byDesig.has(desig) || assigned.has(desig) || members.includes(desig)) continue
+      assigned.add(desig)
+      members.push(desig)
+    }
+    if (members.length === 0) return
+    members.sort(cmp)
+    let key = String(inst.id ?? inst.block ?? `block-${idx + 1}`)
+    if (usedKeys.has(key)) key = `${key}#${idx + 1}`
+    usedKeys.add(key)
+    rawGroups.push({
+      key,
+      block: String(inst.block ?? inst.id ?? key),
+      title: String(inst.title ?? inst.name ?? inst.block ?? inst.id ?? key),
+      members,
+    })
+  })
+  const others = allParts.map((p) => p.desig).filter((d) => !assigned.has(d)).sort(cmp)
+  if (others.length > 0) {
+    rawGroups.push({ key: 'other', block: 'other', title: 'Other', members: others })
+  }
+
+  // ---- 块内排布：按原摆位的 y/x 阅读顺序逐件紧凑摆放，旋转不变 ----
+  // 原始 placements 常把同一块的器件摊满整板（块 bbox 相互交错），直接刚体
+  // 平移放不下，所以块内也要收拢；组间再做货架装箱。
+  const buildGroups = (scale) => {
+    const padding = round1(zonePadding * scale)
+    const innerGap = round1(partGapBase * scale)
+    const band = round1(Math.max(60, titleBand * Math.max(scale, 0.5)))
+    const margin = round1(zoneMargin * scale)
+    const availW = Math.max(1, W - 2 * margin - 2 * padding)
+    return rawGroups.map((g) => {
+      const items = g.members.map((desig) => {
+        const pl = base.get(desig)
+        const geom = geoms.get(desig)
+        const rotation = Number(pl.rotation) || 0
+        const lb = boxAt({ x: 0, y: 0, rotation }, geom)
+        return {
+          desig,
+          rotation,
+          baseX: Number(pl.x) || 0,
+          baseY: Number(pl.y) || 0,
+          minX: lb.minX,
+          minY: lb.minY,
+          w: Math.max(EPS, lb.maxX - lb.minX),
+          h: Math.max(EPS, lb.maxY - lb.minY),
+        }
+      })
+      items.sort((a, b) => a.baseY - b.baseY || a.baseX - b.baseX || cmp(a.desig, b.desig))
+      const area = items.reduce((s, it) => s + (it.w + innerGap) * (it.h + innerGap), 0)
+      const maxItemW = items.reduce((m, it) => Math.max(m, it.w), 0)
+      // 目标内容宽：接近方形（1.5 倍面积），不超出板内可用宽。
+      const targetW = Math.min(availW, Math.max(maxItemW, Math.sqrt(area * 1.5)))
+      let x = 0
+      let y = 0
+      let rowH = 0
+      let usedW = 0
+      const placedItems = []
+      for (const it of items) {
+        if (x > EPS && x + it.w > targetW + EPS) {
+          x = 0
+          y += rowH + innerGap
+          rowH = 0
+        }
+        placedItems.push({ ...it, ix: x, iy: y })
+        x += it.w + innerGap
+        if (x - innerGap > usedW) usedW = x - innerGap
+        if (it.h > rowH) rowH = it.h
+      }
+      const contentW = usedW
+      const contentH = y + rowH
+      return {
+        ...g,
+        items: placedItems,
+        padding,
+        band,
+        contentW,
+        contentH,
+        frameW: contentW + 2 * padding,
+        frameH: contentH + 2 * padding + band,
+      }
+    })
+  }
+
+  const packFrames = (order, gap, margin) => {
+    const innerW = Math.max(0, W - 2 * margin)
+    const innerH = Math.max(0, H - 2 * margin)
+    let cursorX = margin
+    let cursorY = margin
+    let rowH = 0
+    let fits = true
+    const placed = []
+    for (const g of order) {
+      if (g.frameW > innerW + EPS || g.frameH > innerH + EPS) fits = false
+      if (cursorX > margin + EPS && cursorX + g.frameW > margin + innerW + EPS) {
+        cursorX = margin
+        cursorY += rowH + gap
+        rowH = 0
+      }
+      if (cursorY + g.frameH > margin + innerH + EPS) fits = false
+      placed.push({ group: g, x: cursorX, y: cursorY })
+      cursorX += g.frameW + gap
+      if (g.frameH > rowH) rowH = g.frameH
+    }
+    return { placed, fits }
+  }
+
+  // 逐级缩小：块间隙、外边距、内边距、器件间隙一起收紧；标题带保底 60。
+  const levels = [1, 0.75, 0.5, 0.35, 0.2, 0.1, 0]
+  let chosen = null
+  let attempts = 0
+  for (const scale of levels) {
+    attempts += 1
+    const gap = round1(zoneGap * scale)
+    const margin = round1(zoneMargin * scale)
+    const groups = buildGroups(scale)
+    // 装箱顺序：高块优先（货架效率），同高按宽、再按 key 稳定排序。
+    const order = [...groups].sort((a, b) =>
+      b.frameH - a.frameH || b.frameW - a.frameW || cmp(a.key, b.key))
+    const result = packFrames(order, gap, margin)
+    chosen = { ...result, gap, margin }
+    if (result.fits) break
+  }
+
+  // 极端兜底：全部收到 0 仍放不下时整体等比缩小（相对位置等比保留）。
+  let scaled = false
+  let fitScale = 1
+  {
+    let usedW = 0
+    let usedH = 0
+    for (const p of chosen.placed) {
+      usedW = Math.max(usedW, p.x + p.group.frameW)
+      usedH = Math.max(usedH, p.y + p.group.frameH)
+    }
+    if (usedW > W + EPS || usedH > H + EPS) {
+      fitScale = Math.min(W / usedW, H / usedH) * 0.98
+      scaled = true
+    }
+  }
+
+  const zones = []
+  for (const p of chosen.placed) {
+    const g = p.group
+    // 同一条边用同一个未取整表达式算，避免取整后相邻框互相压进 0.01。
+    const frame = {
+      minX: round2(p.x * fitScale),
+      minY: round2(p.y * fitScale),
+      maxX: round2((p.x + g.frameW) * fitScale),
+      maxY: round2((p.y + g.frameH) * fitScale),
+    }
+    const originX = p.x + g.padding
+    const originY = p.y + g.band + g.padding
+    for (const it of g.items) {
+      placements.set(it.desig, {
+        x: round1((originX + it.ix - it.minX) * fitScale),
+        y: round1((originY + it.iy - it.minY) * fitScale),
+        rotation: it.rotation,
+      })
+    }
+    zones.push({ key: g.key, block: g.block, title: g.title, members: [...g.members], frame })
+  }
+  zones.sort((a, b) => a.frame.minY - b.frame.minY || a.frame.minX - b.frame.minX || cmp(a.key, b.key))
+
+  // 重叠检测：框两两严格相交才算。
+  const overlaps = []
+  for (let i = 0; i < zones.length; i += 1) {
+    for (let j = i + 1; j < zones.length; j += 1) {
+      const a = zones[i].frame
+      const b = zones[j].frame
+      if (a.minX < b.maxX - EPS && b.minX < a.maxX - EPS && a.minY < b.maxY - EPS && b.minY < a.maxY - EPS) {
+        overlaps.push({ a: zones[i].key, b: zones[j].key })
+      }
+    }
+  }
+  const inBoard = zones.every((z) =>
+    z.frame.minX >= -EPS && z.frame.minY >= -EPS && z.frame.maxX <= W + EPS && z.frame.maxY <= H + EPS)
+  const fit = overlaps.length === 0 && inBoard
+  return { placements, zones, overlaps, fit, gap: chosen.gap, margin: chosen.margin, attempts, scaled }
 }

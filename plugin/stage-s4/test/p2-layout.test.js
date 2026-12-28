@@ -16,7 +16,7 @@ import {
 
 /**
  * P2 原理图布局专项：功能区划分组、多图页构建、元件属性文字外置、A10 可读性门禁的
- * 端到端联动（构建产物 → 补网络标签 → A1–A10 全 pass）。
+ * 端到端联动（构建产物 → 补网络标签 → A1–A11 全 pass）。
  */
 
 /** 一个小器件：2~3 脚、本体 20×20、引脚 ±20（真实小符号，不是 40×40/±200 占位）。 */
@@ -297,11 +297,11 @@ test('buildProject：元件属性文字按 componentTextLayout 写盘（位号�
   }
 })
 
-test('A10 端到端：两页产物补上网络标签后 A1–A10 全 pass', async () => {
+test('A10 端到端：两页产物补上网络标签后 A1–A11 全 pass', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-p2-a10-'))
   const { spec, result } = buildTwo(dir)
   try {
-    // 先把未打标签的产物交给 A1–A10：A10 必须因缺标签 fail（不能假装通过）
+    // 先把未打标签的产物交给 A1–A11：A10 必须因缺标签 fail（不能假装通过）
     const before = await validateProject({ spec, projectDir: result.projectDir, bridge: undefined })
     assert.equal(before.checks.find((c) => c.id === 'A10').verdict, 'fail')
     assert.match(before.checks.find((c) => c.id === 'A10').detail, /缺少网络标签/)

@@ -52,7 +52,7 @@ npm start
 | `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
-| `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]` | S7 自证/回归：两侧各跑一遍六道闸门 + S4 A1–A10 + S5 指标 + 连通性/成本/精度对比（不调 LLM；写 `<afterDir>/board/checks/selfprove.json`；退出码 0 仅 `ok===true`（无回归、无新未定且改后六道全过）/ 1 其他 / 2 用法或致命错误） |
+| `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]` | S7 自证/回归：两侧各跑一遍六道闸门 + S4 A1–A11 + S5 指标 + 连通性/成本/精度对比（不调 LLM；写 `<afterDir>/board/checks/selfprove.json`；退出码 0 仅 `ok===true`（无回归、无新未定且改后六道全过）/ 1 其他 / 2 用法或致命错误） |
 | `node scripts/import.mjs <eprj3> <out-workspace> [--name name] [--rails '5V=5.0,3V3=3.3'] [--extract-dir dir] [--recheck] [--force] [--json]` | 外部 .eprj3 导入（lceda-pro 抽取网表/BOM → review-mode 草稿工作区；`--recheck` 往返/跨格式/BOM/重导出核对；证据落 `<out>/board/source/import/`；退出码 0 成功 / 2 用法 / 3 抽取 / 4 核对；4 条复跑命令见 `tests/imported/README.md`） |
 | `node eval/run.mjs` | 缺陷注入评测（`eval/fixtures/build-fixtures.mjs` 重建 2 块合成夹具；注入 20 个合成夹具主注入 A8/B6/C6 + 6 个真实公开板 c2_sequence 注入 + clean baseline 3 块 + golden fix 复算 + 4 跨板探针；结果写入 `eval/results/w4-results.{md,json}`） |
 | `node bench/run.mjs --case tests/cases/<例> --all --run-id <id>` | 多厂商横评（同版本×同案例×同提示；每厂商存 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256） |
@@ -80,14 +80,14 @@ npm start
 | G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout（`vin_min − vout_max − Iout×R_drop ≥ dropout`）与上电时序（EN 链） | 缺手册数值/缺 R_drop 出处 → `undetermined` |
 | G3 精度 | 最坏情况法 + RSS 双口径 vs 输出精度目标 | 缺容差 → `undetermined` |
 | G4 成本 | 阶梯价×数量 + 板面积×单价（`data/fab/pcb-price.json`）≤ 预算；显式 `cost_candidates` 候选比价；跨候选解空间搜索由 `plugin/stage-s6/lib/search.js`（`scripts/search.mjs`，逐闸剪枝取最小成本）提供 | 价格/面积/单价缺失 → `undetermined`；板面积单价为官网起步价 ¥20/5片 ÷ 100cm² 的假设推导（0.04 CNY/cm²，见文件内 `assumptions`），属低置信度估算 |
-| G5 布线规范 | S4 A1–A10 + S5 B1–B8 + DRC 0 + IPC-2221 载流线宽 | — |
+| G5 布线规范 | S4 A1–A11 + S5 B1–B8 + DRC 0 + 飞线 0（G5.ratlines）+ IPC-2221 载流线宽 | — |
 | G6 可制造 | 库存/在售 + 工艺能力（最小线宽/线距/钻孔/板厚） | 缺工艺数据 → `undetermined` |
 
 跑法：① MG 会话内由 MG 调 `mg_gates`（`plugin/stage-s0s2/lib/index.js` 注册；返回 `ok` 只有六道全 pass 才为 true，未过项带 `detail/next/evidence`，全量 items 落盘）；② 人或评测用 CLI：`node scripts/gates.mjs <工作区>`。被测工作区需含锁定版本 `vN`、器件库、价格、S4/S5 报告；`data/fab/capability.json` 已入库（JLCPCB 公开工艺能力页，带 URL/引文/fetched_at）；spec 缺板厚/线宽等设计值时对应项报 `undetermined`（缺数据不当通过）。详细字段与规则见 `docs/设计/S6六道闸门实现口径.md`、`docs/设计/流程与阶段.md`、`docs/设计/检查清单.md`（S6 节）。
 
 ## 自证与回归（S7）
 
-`runSelfprove(beforeDir, afterDir)`（`plugin/stage-s6/lib/selfprove.js`；会话内 `mg_selfprove`；CLI `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]`）对比改前快照与改后工作区：两侧各跑一遍六道闸门（`runGates` 单一事实来源，不重算规则），再比 S4 A1–A10、S5 指标（ok/未布通/DRC 失败数/飞线/制造文件数）、网表连通性（只记录，不进 verdict）、BOM 成本与 G3 最坏精度。
+`runSelfprove(beforeDir, afterDir)`（`plugin/stage-s6/lib/selfprove.js`；会话内 `mg_selfprove`；CLI `node scripts/selfprove.mjs <beforeDir> <afterDir> [--json] [--no-write]`）对比改前快照与改后工作区：两侧各跑一遍六道闸门（`runGates` 单一事实来源，不重算规则），再比 S4 A1–A11、S5 指标（ok/未布通/DRC 失败数/飞线/制造文件数）、网表连通性（只记录，不进 verdict）、BOM 成本与 G3 最坏精度。
 
 - 分类：`before≠pass → after=pass` = improved；`pass→fail` 或 `undetermined→fail` = regressed；`→undetermined` = undetermined；其余 unchanged。
 - 总判定 `verdict = regressed > undetermined > improved > unchanged`；`ok = 无 regressed && 无 undetermined && 改后六道全过`，`ok=true` 是 CLI 退出 0 的唯一情形。报告写 `<afterDir>/board/checks/selfprove.json`，字段见 `docs/设计/S6六道闸门实现口径.md` §六。

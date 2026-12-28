@@ -4,7 +4,7 @@
  * S4 is a pure translation: it reads the locked version and never edits it.
  * This adapter flattens the board spec into the shape the project generator
  * takes (see lib/project.js buildProject), and keeps everything that the
- * checks compare against (desigs, nets, pads) in one place so A1-A10 all agree.
+ * checks compare against (desigs, nets, pads) in one place so A1-A11 all agree.
  *
  * 2026-12-18（P1）：符号与封装不再用占位几何（40×40 本体 + ±200 引脚 / 一排 60×30
  * 焊盘），而是读仓库 data/libgeo 下的官方器件库几何（见 lib/libgeo.js）。库里缺

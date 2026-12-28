@@ -262,19 +262,19 @@ test.after(() => {
  * 1. 全 pass
  * ------------------------------------------------------------------ */
 
-test('全部通过：A1–A10 都是 pass，ok 为 true', async () => {
+test('全部通过：A1–A11 都是 pass，ok 为 true', async () => {
   const project = withProject()
   const bridge = healthyBridge()
   const report = await validateProject({ spec: makeSpec(), projectDir: project.dir, bridge })
 
   assert.deepEqual(
     report.checks.map((c) => c.id),
-    ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10'],
+    ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11'],
   )
   for (const item of report.checks) {
     assert.equal(item.verdict, 'pass', `${item.id} 应为 pass，实际 ${item.verdict}：${item.detail}`)
   }
-  assert.deepEqual(report.summary, { pass: 10, fail: 0, skipped: 0, undetermined: 0 })
+  assert.deepEqual(report.summary, { pass: 11, fail: 0, skipped: 0, undetermined: 0 })
   assert.equal(report.ok, true)
   // 会话是开出来的、也关掉了（不留泄漏）
   assert.deepEqual(bridge.calls.openProject, [project.projectFile])
@@ -377,7 +377,7 @@ test('A3：openProject 抛错即 fail，需要会话的 A4–A7 全部 skipped�
   }
   assert.equal(verdictOf(report, 'A8').verdict, 'pass')
   assert.equal(verdictOf(report, 'A9').verdict, 'pass')
-  assert.deepEqual(report.summary, { pass: 5, fail: 1, skipped: 4, undetermined: 0 })
+  assert.deepEqual(report.summary, { pass: 6, fail: 1, skipped: 4, undetermined: 0 })
   assert.equal(report.ok, false)
   assert.deepEqual(bridge.calls.closeSession, [])
 })
@@ -533,7 +533,7 @@ test('无 bridge：A2–A7 全部 skipped，A1/A8/A9 仍按磁盘事实判定（
   }
   assert.equal(verdictOf(report, 'A8').verdict, 'pass')
   assert.equal(verdictOf(report, 'A9').verdict, 'pass')
-  assert.deepEqual(report.summary, { pass: 4, fail: 0, skipped: 6, undetermined: 0 })
+  assert.deepEqual(report.summary, { pass: 5, fail: 0, skipped: 6, undetermined: 0 })
   assert.equal(report.ok, false, 'skipped 不算通过，ok 必须是 false')
 })
 
@@ -770,7 +770,7 @@ test('A6：一个 BOM 行写多个位号（R1,R2）能拆开核对', async () =>
 test('报告形状：checks 顺序固定、summary 四态齐全、每条有 detail', async () => {
   const project = withProject()
   const report = await validateProject({ spec: makeSpec(), projectDir: project.dir, bridge: healthyBridge() })
-  assert.equal(report.checks.length, 10)
+  assert.equal(report.checks.length, 11)
   assert.deepEqual(Object.keys(report.summary).sort(), ['fail', 'pass', 'skipped', 'undetermined'])
   for (const item of report.checks) {
     assert.equal(typeof item.detail, 'string')
@@ -796,7 +796,7 @@ test('会话关闭失败不改写任何检查结论', async () => {
     },
   })
   const report = await validateProject({ spec: makeSpec(), projectDir: project.dir, bridge })
-  assert.equal(report.summary.pass, 10)
+  assert.equal(report.summary.pass, 11)
   assert.equal(verdictOf(report, 'A3').data.closeError.code, 'SESSION_NOT_FOUND')
 })
 
@@ -850,7 +850,7 @@ test('即使前面炸了，会话也会被关掉（finally）', async () => {
   const report = await validateProject({ spec: makeSpec(), projectDir: project.dir, bridge })
   assert.equal(verdictOf(report, 'A6').verdict, 'undetermined')
   assert.deepEqual(bridge.calls.closeSession, ['session-1'])
-  assert.equal(report.summary.pass, 9)
+  assert.equal(report.summary.pass, 10)
 })
 
 /* ------------------------------------------------------------------ *

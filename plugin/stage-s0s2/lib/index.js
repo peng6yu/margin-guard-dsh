@@ -37,6 +37,8 @@ import { withNext } from './domain/refusal.js'
 import { actorForTool, panelActor } from './domain/attribution.js'
 import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
 import { buildS4, checkS4, previewS4, s4State, projectDirFor, projectZipFile } from './s4.js'
+import { layoutPcbByBlocks } from '../../stage-s4/lib/pcbLayout.js'
+import { pathWithinScope } from './domain/change-request.js'
 import { routeS5, fabS5, s5State } from './s5.js'
 import { runGates, GatesError, runSelfprove, SelfproveError } from './s6.js'
 import { dirname as dirPath } from 'node:path'
@@ -56,6 +58,7 @@ import {
   patchDraft,
   readDraft,
   readEvents,
+  readChangeRequest,
   readReverseCheck,
   readState,
   recordChangeRequest,
@@ -544,6 +547,100 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  /**
+   * 按功能块重排 PCB 并生成分区框（A11）。
+   *
+   * 以当前 spec.pcb.placements（没有则自动布局结果）为输入，按
+   * blocks.instances[].slots 分组，把每块器件收拢进一个互不交错的框，结果写回
+   * spec.pcb.placements。写入遵守锁与 CR 闸门：
+   *   - 未锁定：直接 patchDraft；
+   *   - 已锁定、没有活跃 CR：只登记一张 pending CR（scope=['pcb.placements']），不动草案；
+   *   - 已锁定、有 pending CR：返回 pending，等用户确认；
+   *   - 已锁定、已确认 CR 覆盖 pcb.placements：直接 patchDraft（越界由 store 拒）；
+   *   - 已锁定、已确认 CR 不覆盖：交给 store 的 scope 闸门返回 CR_SCOPE_VIOLATION。
+   */
+  async function placeBlocks({ workspace, dryRun = false }, exec) {
+    const ws = workspaceOf({ workspace }, exec)
+    const { state, draft } = await ensured(ws)
+    const spec = draft ?? {}
+    const parts = Array.isArray(spec.parts) ? spec.parts : []
+    if (parts.length === 0) {
+      return withNext({
+        ok: false,
+        code: 'PLACE_BLOCKS_NO_PARTS',
+        message: '草案里还没有器件（parts 为空），无法按功能块重排 PCB。',
+        next: '先在 S1 用 mg_spec_patch 写 parts 与 blocks，再调用 mg_place_blocks。',
+      })
+    }
+    const layout = layoutPcbByBlocks(parts, spec)
+    const placements = []
+    for (const part of parts) {
+      const desig = part?.desig
+      if (!desig) continue
+      const pl = layout.placements.get(desig)
+      if (!pl) continue
+      placements.push({ desig, x: pl.x, y: pl.y, rotation: pl.rotation })
+    }
+    const stats = {
+      blocks: layout.zones.length,
+      parts: placements.length,
+      overlapPairs: layout.overlaps.length,
+      fit: layout.fit,
+      gap: layout.gap,
+      margin: layout.margin,
+      attempts: layout.attempts,
+      scaled: layout.scaled,
+    }
+    const payload = { placements, zones: layout.zones, stats }
+
+    if (dryRun === true) {
+      return { ok: true, status: 'dry-run', dryRun: true, ...payload }
+    }
+
+    if (state?.lock?.status !== 'locked') {
+      const applied = await patch({ workspace: ws, path: 'pcb.placements', value: placements, actor: 'model' }, exec)
+      if (applied && applied.ok === false) return applied
+      return { ok: true, status: 'applied', ...payload }
+    }
+
+    const boundId = state?.lock?.change_request ?? null
+    const bound = boundId ? await readChangeRequest(ws, boundId) : null
+    const requests = await listChangeRequests(ws)
+    const pending = requests.find((request) => request?.status === 'pending') ?? null
+    const boundScope = Array.isArray(bound?.scope) ? bound.scope : []
+    const boundCovers = Boolean(bound && bound.status === 'confirmed' && pathWithinScope('pcb.placements', boundScope))
+
+    if (boundCovers || (bound && bound.status === 'confirmed')) {
+      // 已确认的 CR：覆盖则写成功；不覆盖则 store 的 scope 闸门返回 CR_SCOPE_VIOLATION。
+      const applied = await patch({ workspace: ws, path: 'pcb.placements', value: placements, actor: 'model' }, exec)
+      if (applied && applied.ok === false) return applied
+      return { ok: true, status: 'applied', change_request: bound.id, ...payload }
+    }
+    if (pending) {
+      return {
+        ok: true,
+        status: 'pending',
+        change_request: pending.id,
+        ...payload,
+        message: `变更请求 ${pending.id} 还在等用户确认；确认后重新调用 mg_place_blocks 才会写入 pcb.placements。`,
+      }
+    }
+    const created = await changeRequest({
+      workspace: ws,
+      trigger: { tool: 'mg_place_blocks', reason: '按功能块重排 PCB 并生成分区框' },
+      scope: ['pcb.placements'],
+      changes: [{ path: 'pcb.placements', value: placements }],
+    }, exec)
+    if (created && created.ok === false) return created
+    return {
+      ok: true,
+      status: 'pending',
+      change_request: created.id,
+      ...payload,
+      message: `已登记变更请求 ${created.id}（scope: pcb.placements），等用户在面板确认后重新调用 mg_place_blocks 写入。`,
+    }
+  }
+
   async function structure({ workspace }, exec) {
     return inspect(workspaceOf({ workspace }, exec))
   }
@@ -767,7 +864,7 @@ export function apply(ctx, config = {}) {
     return pullLibgeo({ lcsc, libgeoDir, projectFile, hostTemplate: libgeoHostTemplate })
   }
 
-  // ---- S4 出图：把锁定的 vN 翻译成 .eprj3，并跑十项检查（A1–A10） ----
+  // ---- S4 出图：把锁定的 vN 翻译成 .eprj3，并跑十一项检查（A1–A11） ----
   async function s4Build({ workspace }, exec) {
     const ws = workspaceOf({ workspace }, exec)
     await ensured(ws)
@@ -955,6 +1052,14 @@ export function apply(ctx, config = {}) {
       ['path'],
       patch,
     ),
+    tool(
+      'mg_place_blocks',
+      '按功能块重排 PCB 布局并生成分区框（A11）：以当前 spec.pcb.placements（没有则用自动布局）为输入，按 blocks.instances[].slots 分组，把每块器件收拢成一个互不交错的框、整块落在板框内并留间隙，结果写回 spec.pcb.placements。'
+      + '传 dryRun=true 只返回 {placements, zones, stats} 不落盘。未锁定直接写草案；已锁定且没有活跃 CR 时只登记一张 scope=["pcb.placements"] 的待确认 CR；已有 pending CR 时返回 pending；已确认 CR 覆盖 pcb.placements 时直接写入。',
+      { ...WS, dryRun: { type: 'boolean', description: '只算不写：返回 {placements, zones, stats}，不改草案、不登记 CR。' } },
+      [],
+      placeBlocks,
+    ),
     tool('mg_lock_check', '对当前草案跑锁定校验（S2 24 项；S3 选型后 27 项，含 17/19/25）。', WS, [],
       (args, exec) => lockCheck({ ...args, by: 'model' }, exec)),
     tool(
@@ -1000,7 +1105,7 @@ export function apply(ctx, config = {}) {
     tool('mg_versions', '列出所有已锁定版本及完整性，附变更请求列表。等价于 git log。', WS, [], versions),
     tool('mg_audit', '验证事件哈希链、各版本完整性和当前草案是否等于最后一次 patch/lock 的哈希。只读。', WS, [], audit),
     tool('mg_build_project', '把锁定的 vN 方案生成嘉立创EDA工程（.eprj3）：原理图 + PCB 摆放 + 封装/符号。只读锁定版本，不改 spec。', WS, [], s4Build),
-    tool('mg_check_project', '对已生成的工程跑 S4 十项检查（A1–A10：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/功能分区可读性）并导出预览图。有 fail/skipped/undetermined 都不算通过。', WS, [], s4Check),
+    tool('mg_check_project', '对已生成的工程跑 S4 十一项检查（A1–A11：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/功能分区可读性/PCB 功能分区框）并导出预览图。有 fail/skipped/undetermined 都不算通过。', WS, [], s4Check),
     tool('mg_project_preview', '导出工程原理图预览 PNG（面板预览失败或想要新图时手动重跑）。只读。', WS, [], s4Preview),
     tool(
       'mg_route_board',
