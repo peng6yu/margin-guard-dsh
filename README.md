@@ -165,6 +165,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 - **功能分区**：原理图已有 A10；PCB 新增 `A11`——S4 按 `spec.blocks.instances` 把器件成组布局（块内保留相对位置、块间不重叠、间隙保底），在 `pcbDoc` 的非铜层（TopSilkscreen，`layerId 3`）给每块画分区框 + 标题，产物 `s4-build.pcb_zones`；已锁 spec 改布局只能走 `mg_place_blocks`（提 `pcb.placements` CR → 面板确认 → 新版本锁定）。A1–A11 全 pass 才算 S4 `ok`。
 - **按块重排后的离线探针**（lead 离线验证，非 MG 阶段证据；六板 MG 重跑后以 `docs/evidence/2026-12-27-route-quality-and-zones.md` 交付数字为准）：六板全部 100% 布通——t2_daq 163/163、t2_mcu 151/151、t2_pwr 187/187、t1_pwr 78/78、t1_daq 111/111、t1_ind 108/108；拐角/边 2.59–4.23、jog/边 0.26–0.53、90° 占比 94–97%（对照 2026-12-26 基线：拐角/边 2.73–10.08、jog/边 0.33–1.15）；T2 三块按块重排后总长与过孔更省（t2_mcu 136011 mil / 311 vias vs 170710 / 383）。
 - 条款与基线：`docs/设计/布线质量与功能分区规范.md`（F1–F6 分区、R1–R4 飞线、Q1–Q9 布线质量；§6 前后基线表）；s4-checks A11 口径见 `docs/参考/s4-checks.md`。
+- 离线预览（按块重排 + 新 router 探针 + 分区框，lead 离线渲染，非 EDA 截图）：`docs/evidence/2026-12-28-zones-{t2_mcu_hmi_6l,t2_daq_mix_6l,t2_pwr_dist_6l,t1_pwr_mgmt_4l,t1_daq_mix_4l,t1_ind_24v_4l}.png`。
 ## 目标验收表（摘要）
 
 完整表（逐条承诺、出处、证据行号、备注）见 [`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)。状态三档：已达成 / 部分 / 未达成；**无证据不写已达成**。
