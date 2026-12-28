@@ -130,6 +130,11 @@ export function baselineS5() {
     plan: { stats: { nets: 4, edges: 4, routedEdges: 4, unroutedEdges: 0, netStats: [] } },
     after: { drc: { state: 'passed', failedItems: 0, totalCount: 0, violations: [] }, ratlines: 0 },
     fabrication: { written: [{ file: 'gerber/top.gtl', bytes: 1200 }, { file: 'gerber/bottom.gbl', bytes: 1100 }, { file: 'gerber/drill.drl', bytes: 600 }] },
+    pours: {
+      planned: [{ net: 'GND', layer: 1, name: 'GND_TOP' }, { net: 'GND', layer: 2, name: 'GND_BOT' }],
+      applied: [{ net: 'GND', layer: 1, name: 'GND_TOP', fills: 12 }, { net: 'GND', layer: 2, name: 'GND_BOT', fills: 9 }],
+      failures: [],
+    },
   }
 }
 
@@ -177,6 +182,15 @@ export function writeWorkspace(ws, opts = {}) {
   writeFileSync(join(ws, 'board', 'project', 's4-report.json'), JSON.stringify(s4, null, 2))
   const s5 = baselineS5(); if (typeof opts.s5 === 'function') opts.s5(s5)
   writeFileSync(join(ws, 'board', 'route', 's5-report.json'), JSON.stringify(s5, null, 2))
+  // 外层铺铜落盘证据（G5.pour 直接解析 epcb2 的 POUR/POURED 记录，不只看报告自述）。
+  mkdirSync(join(ws, 'board', 'project', 'Board', 'pcb'), { recursive: true })
+  const pourLines = [
+    JSON.stringify({ type: 'POUR', ticket: 1, id: 'p-top' }) + '||' + JSON.stringify({ netName: 'GND', layerId: 1, name: 'GND_TOP', keepIsland: false }) + '|',
+    JSON.stringify({ type: 'POUR', ticket: 2, id: 'p-bot' }) + '||' + JSON.stringify({ netName: 'GND', layerId: 2, name: 'GND_BOT', keepIsland: false }) + '|',
+    JSON.stringify({ type: 'POURED', ticket: 3, id: '[\"POURED\",\"p-top\"]' }) + '||' + JSON.stringify({ pourFill: [{ strokeWidth: 0, fill: true, path: [[0, 0, 'L', 10, 0, 10, 10, 0, 0]], id: 'f1' }] }) + '|',
+    JSON.stringify({ type: 'POURED', ticket: 4, id: '[\"POURED\",\"p-bot\"]' }) + '||' + JSON.stringify({ pourFill: [{ strokeWidth: 0, fill: true, path: [[0, 0, 'L', 10, 0, 10, 10, 0, 0]], id: 'f2' }] }) + '|',
+  ]
+  writeFileSync(join(ws, 'board', 'project', 'Board', 'pcb', 'PCB1.epcb2'), pourLines.join('\n'))
   const routes = baselineRoutes(); if (typeof opts.routes === 'function') opts.routes(routes)
   writeFileSync(join(ws, 'board', 'route', 'routes.json'), JSON.stringify(routes, null, 2))
   if (opts.fab !== null && opts.fab !== false) {

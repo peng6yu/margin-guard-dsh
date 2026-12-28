@@ -1,13 +1,54 @@
 // G5 布线规则：S4 A1–A12 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
-import { isObj, isNum, item, makeGate, idPart, round, pct, parseAmps } from '../util.js'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { isObj, isNum, item, makeGate, idPart, round, pct, parseAmps, pathForEvidence } from '../util.js'
 import { railsOf, railOfName, railNetName, isGroundRail, isRailLike, netRail, partNets, pinNetSet, railVoltage } from './g2.js'
 import { ipc2221bSpacingMm, ipc2221bTightenedSpacingMm, ipc2221bColumnForLayer, ipc2221bBandOf } from './ipc2221b.js'
+import { analyzeCorners } from './quality.js'
 
 const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12']
 const IPC_K_EXTERNAL = 0.048
 const IPC_K_INTERNAL = 0.024
 const OZ_TO_MIL = 1.378
 const MIL_PER_MM = 39.3701
+
+// 外层铺铜证据（2026-12-28）：直接读 board/project/Board/pcb/*.epcb2 里的 POUR/POURED 记录，
+// 不只看 S5 报告的自述字段。POUR 是覆铜边框，POURED["<pourId>"] 的 pourFill 是实际填充。
+function readPcbPourEvidence(ws) {
+  const out = { found: false, pours: [], poured: new Map(), files: [] }
+  if (typeof ws !== 'string' || !ws) return out
+  const dir = join(ws, 'board', 'project', 'Board', 'pcb')
+  if (!existsSync(dir)) return out
+  let names = []
+  try { names = readdirSync(dir) } catch { return out }
+  for (const name of names) {
+    if (!/\.epcb2$/i.test(name)) continue
+    const file = join(dir, name)
+    let lines = []
+    try { lines = readFileSync(file, 'utf8').split('\n') } catch { continue }
+    for (const line of lines) {
+      if (!line.includes('"type":"POUR')) continue
+      const sep = line.indexOf('||')
+      if (sep < 0) continue
+      let head, body
+      try {
+        head = JSON.parse(line.slice(0, sep))
+        const hasPipe = line.endsWith('|')
+        body = JSON.parse(line.slice(sep + 2, hasPipe ? line.length - 1 : line.length))
+      } catch { continue }
+      if (head && head.type === 'POUR') {
+        out.found = true
+        out.files.push(file)
+        out.pours.push({ id: String(head.id ?? ''), netName: String(body?.netName ?? ''), layerId: Number(body?.layerId), keepIsland: body?.keepIsland === true, name: String(body?.name ?? '') })
+      } else if (head && head.type === 'POURED') {
+        let pid = ''
+        try { const arr = typeof head.id === 'string' ? JSON.parse(head.id) : head.id; if (Array.isArray(arr)) pid = String(arr[1] ?? '') } catch {}
+        if (pid) out.poured.set(pid, Array.isArray(body?.pourFill) ? body.pourFill.length : 0)
+      }
+    }
+  }
+  return out
+}
 
 function segsOf(routes) {
   const segs = routes && isObj(routes) && Array.isArray(routes.segments) ? routes.segments : []
@@ -403,6 +444,8 @@ export function runG5(ctx) {
       '缺少/无法解析 board/route/s5-report.json，无法核对布线检查', [{ file: ctx.files.s5 }]))
     items.push(item('G5.drc', 'DRC 0 违例', 'undetermined', '缺少 s5-report.json，DRC 状态未知', [{ file: ctx.files.s5 }]))
     items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'undetermined', '缺少 s5-report.json，飞线数未知', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.pour', '外层（顶层/底层）GND 铺铜已生成并填充', 'undetermined', '缺少 s5-report.json，铺铜状态未知', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.quality', '布线质量：平均拐角/碎段不超标（Q4）', 'undetermined', '缺少 s5-report.json，布线质量不可评', [{ file: ctx.files.s5 }]))
     items.push(item('G5.unrouted', '所有网络完全布通（unroutedEdges=0）', 'undetermined', '缺少 s5-report.json，未布通边数未知', [{ file: ctx.files.s5 }]))
   } else if (!s5VersionOk) {
     items.push(item('G5.s5', 'S5 布线/DRC/制造文件检查通过', 'undetermined',
@@ -410,6 +453,8 @@ export function runG5(ctx) {
       [{ file: ctx.files.s5 }]))
     items.push(item('G5.drc', 'DRC 0 违例', 'undetermined', 's5-report 版本与当前规格不一致，DRC 不可采信', [{ file: ctx.files.s5 }]))
     items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'undetermined', 's5-report 版本与当前规格不一致，飞线数不可采信', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.pour', '外层（顶层/底层）GND 铺铜已生成并填充', 'undetermined', 's5-report 版本与当前规格不一致，铺铜证据不可采信', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.quality', '布线质量：平均拐角/碎段不超标（Q4）', 'undetermined', 's5-report 版本与当前规格不一致，布线质量不可采信', [{ file: ctx.files.s5 }]))
     items.push(item('G5.unrouted', '所有网络完全布通（unroutedEdges=0）', 'undetermined', 's5-report 版本与当前规格不一致', [{ file: ctx.files.s5 }]))
   } else {
     // s5 checks: ok flag + B8 fabrication outputs (3 non-empty files)
@@ -479,6 +524,96 @@ export function runG5(ctx) {
     } else {
       items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'pass',
         '飞线 0（EDA getRatlines().total=0）', [{ file: ctx.files.s5 }], { measured: { ratlines: 0 } }))
+    }
+    // 外层铺铜（2026-12-28）：S5 顶层/底层各铺一块 GND 铜；这里双查报告 + epcb2 落盘填充。
+    {
+      const checkText = '外层（顶层/底层）GND 铺铜已生成并填充'
+      const cfg = isObj(spec) && isObj(spec.pcb) && isObj(spec.pcb.rules) ? spec.pcb.rules.pours : undefined
+      const pours = isObj(s5rep.pours) ? s5rep.pours : null
+      const hasWs = typeof ctx.ws === 'string' && ctx.ws.length > 0
+      const disk = hasWs ? readPcbPourEvidence(ctx.ws) : { found: false, pours: [], poured: new Map(), files: [] }
+      const diskEv = disk.files.length ? disk.files.map((f) => ({ file: pathForEvidence(f, ctx.ws) })) : [{ file: ctx.files.s5 }]
+      if (cfg === false || (isObj(cfg) && cfg.enabled === false)) {
+        items.push(item('G5.pour', checkText, 'pass', 'spec.pcb.rules.pours 关闭了外层铺铜，不适用', [{ file: ctx.files.spec }]))
+      } else if (!pours || !Array.isArray(pours.applied)) {
+        items.push(item('G5.pour', checkText, 'undetermined',
+          's5-report.pours 缺失（旧版 S5 未做外层铺铜），需重跑 S5', [{ file: ctx.files.s5 }]))
+      } else {
+        const fails = []
+        const unknowns = []
+        const applied = pours.applied.filter(isObj)
+        if (Array.isArray(pours.failures) && pours.failures.length) {
+          fails.push('铺铜失败 ' + pours.failures.length + ' 项：' + pours.failures.slice(0, 2).map((f) => String(f?.kind || '') + ' ' + String(f?.error || '')).join('；'))
+        }
+        for (const layer of [1, 2]) {
+          const got = applied.find((a) => Number(a.layer) === layer)
+          if (!got) { unknowns.push('缺少 layer ' + layer + ' 的铺铜记录'); continue }
+          if (!got.net || !/gnd/i.test(String(got.net))) fails.push('layer ' + layer + ' 铺铜网名=' + JSON.stringify(got.net))
+          if (!(Number(got.fills) > 0)) fails.push('layer ' + layer + ' 铺铜填充为 0')
+        }
+        if (!hasWs) {
+          // search.js 的候选评估没有工作区（S6 解空间搜索阶段还没出板），只能核对 S5 报告字段。
+        } else if (!disk.found) {
+          unknowns.push('找不到 board/project/Board/pcb/*.epcb2 的 POUR 记录，无法核对铺铜落盘')
+        } else {
+          for (const layer of [1, 2]) {
+            const pr = disk.pours.find((p) => p.layerId === layer && p.keepIsland === false && /gnd/i.test(p.netName))
+            if (!pr) { fails.push('epcb2 缺少 layer ' + layer + ' 的 GND POUR（keepIsland=false）记录'); continue }
+            const fill = disk.poured.get(String(pr.id))
+            if (!(Number(fill) > 0)) fails.push('epcb2 POURED[' + pr.id + '] 无填充')
+          }
+        }
+        const measured = {
+          applied: applied.map((a) => ({ net: a.net, layer: a.layer, name: a.name, fills: a.fills })),
+          disk: { found: disk.found, pours: disk.pours.map((p) => ({ id: p.id, net: p.netName, layer: p.layerId, keepIsland: p.keepIsland })), poured: [...disk.poured.entries()].map(([id, fills]) => ({ id, fills })) },
+        }
+        if (fails.length) items.push(item('G5.pour', checkText, 'fail', fails.join('；'), [{ file: ctx.files.s5 }, ...diskEv], { measured }))
+        else if (unknowns.length) items.push(item('G5.pour', checkText, 'undetermined', unknowns.join('；'), [{ file: ctx.files.s5 }, ...diskEv], { measured }))
+        else {
+          const fillText = applied.filter((a) => Number(a.layer) === 1 || Number(a.layer) === 2).map((a) => 'L' + a.layer + '=' + a.fills).join(', ')
+          items.push(item('G5.pour', checkText, 'pass',
+            '顶层/底层 GND 铺铜已填充（' + fillText + '），epcb2 POURED 非空', [{ file: ctx.files.s5 }, ...diskEv], { measured }))
+        }
+      }
+    }
+    // 布线质量（Q4，2026-12-28 接入硬闸门）：拐角/碎段度量与 scripts/route-quality.mjs 同源（quality.js）。
+    // 默认上限：拐角/边 ≤6、jog/边 ≤0.8、90° 拐角占比 ≥90%（turns=0 时不判占比）；spec.pcb.rules.quality 可覆盖或关闭。
+    {
+      const checkText = '布线质量：平均拐角/碎段不超标（Q4）'
+      const qRaw = isObj(spec) && isObj(spec.pcb) && isObj(spec.pcb.rules) ? spec.pcb.rules.quality : undefined
+      const qCfg = isObj(qRaw) ? qRaw : {}
+      const disabled = qRaw === false || qCfg.enabled === false
+      const pick = (k, dft) => (qCfg[k] === undefined ? dft : Number(qCfg[k]))
+      const th = { maxTurnsPerEdge: pick('maxTurnsPerEdge', 6), maxJogsPerEdge: pick('maxJogsPerEdge', 0.8), minTurn90Pct: pick('minTurn90Pct', 90) }
+      const badCfg = qRaw !== undefined && qRaw !== false && !isObj(qRaw)
+      if (disabled) {
+        items.push(item('G5.quality', checkText, 'pass', 'spec.pcb.rules.quality 关闭了布线质量闸门，不适用', [{ file: ctx.files.spec }]))
+      } else if (badCfg || !Number.isFinite(th.maxTurnsPerEdge) || th.maxTurnsPerEdge <= 0 || !Number.isFinite(th.maxJogsPerEdge) || th.maxJogsPerEdge < 0 || !Number.isFinite(th.minTurn90Pct) || th.minTurn90Pct < 0 || th.minTurn90Pct > 100) {
+        items.push(item('G5.quality', checkText, 'fail', 'spec.pcb.rules.quality 配置非法（' + JSON.stringify(qRaw) + '）', [{ file: ctx.files.spec }]))
+      } else {
+        const routesVal = ctx.routes.ok ? ctx.routes.value : null
+        const qStats = isObj(s5rep.plan) && isObj(s5rep.plan.stats) ? s5rep.plan.stats : null
+        const qEdges = qStats ? Number(qStats.edges) : NaN
+        if (!isObj(routesVal) || !Array.isArray(routesVal.segments)) {
+          items.push(item('G5.quality', checkText, 'undetermined', '缺少/无法解析 board/route/routes.json，无法计算拐角度量', [{ file: ctx.files.routes }]))
+        } else if (!(qEdges > 0)) {
+          items.push(item('G5.quality', checkText, 'undetermined', 's5-report.plan.stats.edges 缺失，无法按边数归一化拐角度量', [{ file: ctx.files.s5 }]))
+        } else {
+          const m = analyzeCorners(routesVal.segments, qEdges)
+          const fails = []
+          if (m.turnsPerEdge > th.maxTurnsPerEdge) fails.push('拐角/边 ' + m.turnsPerEdge + ' > ' + th.maxTurnsPerEdge + '（turns=' + m.turns + ', edges=' + qEdges + '）')
+          if (m.jogsPerEdge > th.maxJogsPerEdge) fails.push('jog/边 ' + m.jogsPerEdge + ' > ' + th.maxJogsPerEdge + '（jogs=' + m.jogs + '）')
+          if (m.turns > 0 && m.turn90Pct < th.minTurn90Pct) fails.push('90° 拐角占比 ' + m.turn90Pct + '% < ' + th.minTurn90Pct + '%')
+          const measured = { edges: qEdges, segments: routesVal.segments.length, turns: m.turns, jogs: m.jogs, foldbacks: m.foldbacks, turnsPerEdge: m.turnsPerEdge, jogsPerEdge: m.jogsPerEdge, turn90Pct: m.turn90Pct, thresholds: th }
+          if (fails.length) {
+            items.push(item('G5.quality', checkText, 'fail', '布线质量超标：' + fails.join('；'), [{ file: ctx.files.routes }, { file: ctx.files.s5 }], { measured }))
+          } else {
+            items.push(item('G5.quality', checkText, 'pass',
+              '拐角/边 ' + m.turnsPerEdge + ' ≤ ' + th.maxTurnsPerEdge + '，jog/边 ' + m.jogsPerEdge + ' ≤ ' + th.maxJogsPerEdge + '，90° 占比 ' + m.turn90Pct + '% ≥ ' + th.minTurn90Pct + '%（折返 ' + m.foldbacks + ' 条 ' + m.foldbackPct + '% 仅记录）',
+              [{ file: ctx.files.routes }, { file: ctx.files.s5 }], { measured }))
+          }
+        }
+      }
     }
     // unrouted
     const stats = isObj(s5rep.plan) && isObj(s5rep.plan.stats) ? s5rep.plan.stats : null

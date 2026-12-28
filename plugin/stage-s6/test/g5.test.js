@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { rmSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { makeWorkspace, cleanup, gateOf, findItem } from './helpers/fixture.js'
 import { runGates } from '../lib/index.js'
@@ -286,4 +286,96 @@ test('G5 power-net detection: power pin with kind=power still sized; unknown kin
   const rep = await run(mk)
   assert.ok(findItem(rep, 'G5.ipc.AUX_PWR'), 'kind=power pin net is a power net')
   assert.ok(findItem(rep, 'G5.ipc.AUX_IO'), 'unknown-kind VDDIO pin net is a power net by name')
+})
+
+test('G5.pour: 外层 GND 铺铜证据（S5 报告 + epcb2 POUR/POURED）；缺报告/零填充/缺落盘均不能 pass；rules.pours=false 不适用', async () => {
+  const base = await run(() => {})
+  const it = findItem(base, 'G5.pour')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.applied.length, 2)
+  assert.equal(it.measured.disk.pours.length, 2)
+  // 旧版 S5 报告没 pours 字段 → undetermined
+  const r1 = await run(() => {}, { s5: (s) => { delete s.pours } })
+  assert.equal(findItem(r1, 'G5.pour').verdict, 'undetermined')
+  assert.match(findItem(r1, 'G5.pour').detail, /s5-report\.pours 缺失/)
+  // 填充 0 → fail
+  const r2 = await run(() => {}, { s5: (s) => { s.pours.applied[0].fills = 0 } })
+  assert.equal(findItem(r2, 'G5.pour').verdict, 'fail')
+  assert.match(findItem(r2, 'G5.pour').detail, /填充为 0/)
+  // 少底层 → fail/undetermined（不能 pass）
+  const r3 = await run(() => {}, { s5: (s) => { s.pours.applied = s.pours.applied.filter((a) => Number(a.layer) !== 2) } })
+  assert.notEqual(findItem(r3, 'G5.pour').verdict, 'pass')
+  // 铺铜报告失败项 → fail
+  const r3b = await run(() => {}, { s5: (s) => { s.pours.failures = [{ kind: 'pour-rebuild', error: 'x' }] } })
+  assert.equal(findItem(r3b, 'G5.pour').verdict, 'fail')
+  // 规则关闭铺铜 → 不适用 pass
+  const r4 = await run((s) => { s.pcb.rules = { pours: false } })
+  assert.equal(findItem(r4, 'G5.pour').verdict, 'pass')
+  assert.match(findItem(r4, 'G5.pour').detail, /关闭/)
+  // epcb2 里没有 POURED 填充 → fail（不只信报告自述）
+  const ws = makeWorkspace()
+  try {
+    const file = join(ws, 'board', 'project', 'Board', 'pcb', 'PCB1.epcb2')
+    const lines = readFileSync(file, 'utf8').split('\n')
+    writeFileSync(file, lines.filter((l) => !l.includes('"type":"POURED"')).join('\n'))
+    const rep = await runGates(ws, { write: false })
+    const it5 = findItem(rep, 'G5.pour')
+    assert.equal(it5.verdict, 'fail', it5.detail)
+    assert.match(it5.detail, /POURED/)
+  } finally { cleanup(ws) }
+})
+
+test('G5.quality: 拐角/碎段硬闸门（Q4）；90° 占比、拐角/边、jog/边超标 fail；无 routes/edges 为 undetermined；可覆盖阈值/关闭', async () => {
+  const base = await run(() => {})
+  const it0 = findItem(base, 'G5.quality')
+  assert.equal(it0.verdict, 'pass', it0.detail)
+  assert.equal(it0.measured.turns, 0)
+  // 一个 90° 拐角：1/4 边 = 0.25，90% 占比 100%
+  const bent = await run(() => {}, { routes: (r) => { r.segments.find((s) => s.net === '5V').x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }) } })
+  const it1 = findItem(bent, 'G5.quality')
+  assert.equal(it1.verdict, 'pass', it1.detail)
+  assert.equal(it1.measured.turns, 1)
+  assert.equal(it1.measured.turn90Pct, 100)
+  assert.equal(it1.measured.turnsPerEdge, 0.25)
+  // 90° + 45° 各一个 → 90° 占比 50% < 90%
+  const mixed = await run(() => {}, { routes: (r) => { const s = r.segments.find((x) => x.net === '5V'); s.x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }, { net: '5V', layer: 1, x1: 100, y1: 100, x2: 200, y2: 200, widthMil: 15 }) } })
+  const it2 = findItem(mixed, 'G5.quality')
+  assert.equal(it2.verdict, 'fail', it2.detail)
+  assert.match(it2.detail, /90° 拐角占比 50% < 90%/)
+  // 29 个拐角 / 4 边 = 7.25 > 6
+  const zig = await run(() => {}, { routes: (r) => { const segs = []; let x = 0, y = 0; segs.push({ net: '5V', layer: 1, x1: 0, y1: 0, x2: 100, y2: 0, widthMil: 15 }); x = 100; for (let i = 0; i < 29; i++) { if (i % 2 === 0) { segs.push({ net: '5V', layer: 1, x1: x, y1: y, x2: x, y2: y + 50, widthMil: 15 }); y += 50 } else { const nx = x === 100 ? 200 : 100; segs.push({ net: '5V', layer: 1, x1: x, y1: y, x2: nx, y2: y, widthMil: 15 }); x = nx } } r.segments = segs } })
+  const it3 = findItem(zig, 'G5.quality')
+  assert.equal(it3.verdict, 'fail', it3.detail)
+  assert.match(it3.detail, /拐角\/边 7\.25 > 6/)
+  // 4 个 5mil 碎段（竖段两侧都是 90°） → jog/边 1 > 0.8
+  const jog = await run(() => {}, { routes: (r) => { const pts = [[0, 0], [100, 0], [100, 5], [0, 5], [0, 10], [100, 10], [100, 15], [0, 15], [0, 20], [100, 20]]; r.segments = [] ; for (let i = 1; i < pts.length; i++) r.segments.push({ net: '5V', layer: 1, x1: pts[i - 1][0], y1: pts[i - 1][1], x2: pts[i][0], y2: pts[i][1], widthMil: 15 }) } })
+  const it4 = findItem(jog, 'G5.quality')
+  assert.equal(it4.verdict, 'fail', it4.detail)
+  assert.match(it4.detail, /jog\/边 1 > 0\.8/)
+  // 阈值覆盖：turnsPerEdge 上限 0.1 时一个 90° 拐角（0.25）就 fail
+  const strict = await run((s) => { s.pcb.rules = { quality: { maxTurnsPerEdge: 0.1 } } }, { routes: (r) => { r.segments.find((s) => s.net === '5V').x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }) } })
+  const it5 = findItem(strict, 'G5.quality')
+  assert.equal(it5.verdict, 'fail', it5.detail)
+  assert.match(it5.detail, /拐角\/边 0\.25 > 0\.1/)
+  // 关闭
+  const off = await run((s) => { s.pcb.rules = { quality: false } })
+  assert.equal(findItem(off, 'G5.quality').verdict, 'pass')
+  assert.match(findItem(off, 'G5.quality').detail, /不适用/)
+  // 非数字阈值 → fail
+  const bad = await run((s) => { s.pcb.rules = { quality: { maxTurnsPerEdge: 'x' } } })
+  assert.equal(findItem(bad, 'G5.quality').verdict, 'fail')
+  assert.match(findItem(bad, 'G5.quality').detail, /配置非法/)
+  // s5-report 缺 stats.edges → undetermined
+  const noEdges = await run(() => {}, { s5: (s) => { delete s.plan.stats.edges } })
+  assert.equal(findItem(noEdges, 'G5.quality').verdict, 'undetermined')
+  assert.match(findItem(noEdges, 'G5.quality').detail, /stats\.edges/)
+  // 缺 routes.json → undetermined
+  const ws = makeWorkspace()
+  try {
+    rmSync(join(ws, 'board', 'route', 'routes.json'))
+    const rep = await runGates(ws, { write: false })
+    const it6 = findItem(rep, 'G5.quality')
+    assert.equal(it6.verdict, 'undetermined', it6.detail)
+    assert.match(it6.detail, /routes\.json/)
+  } finally { cleanup(ws) }
 })

@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { analyzeCorners } from '../plugin/stage-s6/lib/gates/quality.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_CASES = ['t2_pwr_dist_6l', 't2_daq_mix_6l', 't2_mcu_hmi_6l', 't1_pwr_mgmt_4l', 't1_daq_mix_4l', 't1_ind_24v_4l'];
@@ -62,66 +63,8 @@ export function analyzeRoutes(caseName, { routes, st = {}, spec = null, geo = nu
   const vias = routes.vias || [];
   const planeNets = new Set(((spec?.pcb?.planes) || []).map((p) => String(p.net)));
   const lenOf = (s) => Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
-  // 拐角/碎段（2026-12-27）：沿 routes.json 的段顺序（同一 net 的边按布线顺序拼接）
-  // 找同层相邻段首尾相接处的转向。90° 拐角=45°~135°；折返=>135°；jog=两侧都是拐角
-  // 且长度 < max(6, 1.5×线宽) 的中间碎段（栅格台阶/小折返的典型形态）。
-  const corners = (() => {
-    const byNet = new Map();
-    for (const s of segs) {
-      if (!byNet.has(s.net)) byNet.set(s.net, []);
-      byNet.get(s.net).push(s);
-    }
-    const TOL = 0.06;
-    let joints = 0, turns = 0, turn90 = 0, turn45 = 0, foldbacks = 0, jogs = 0, shortTurns = 0;
-    for (const list of byNet.values()) {
-      const jointOf = []; // jointOf[k] = seg[k-1] 与 seg[k] 的连接角（null = 不相接/换层）
-      for (let i = 1; i < list.length; i++) {
-        const a = list[i - 1], b = list[i];
-        let j = null;
-        if (a.layer === b.layer) {
-          const fwd = Math.abs(a.x2 - b.x1) <= TOL && Math.abs(a.y2 - b.y1) <= TOL;
-          const rev = Math.abs(a.x2 - b.x2) <= TOL && Math.abs(a.y2 - b.y2) <= TOL;
-          if (fwd || rev) {
-            const adx = a.x2 - a.x1, ady = a.y2 - a.y1;
-            const bdx = fwd ? b.x2 - b.x1 : b.x1 - b.x2;
-            const bdy = fwd ? b.y2 - b.y1 : b.y1 - b.y2;
-            const la = Math.hypot(adx, ady), lb = Math.hypot(bdx, bdy);
-            if (la > 1e-6 && lb > 1e-6) {
-              const cos = Math.max(-1, Math.min(1, (adx * bdx + ady * bdy) / (la * lb)));
-              j = Math.acos(cos) * 180 / Math.PI;
-              joints++;
-              if (j > 5) {
-                turns++;
-                if (j > 135) foldbacks++; else if (j > 70) turn90++; else turn45++;
-              }
-            }
-          }
-        }
-        jointOf[i] = j;
-      }
-      for (let k = 1; k + 1 < list.length; k++) {
-        const jIn = jointOf[k], jOut = jointOf[k + 1];
-        if (jIn == null || jOut == null) continue;
-        if (jIn > 5 && jOut > 5) {
-          const b = list[k];
-          const w = Number(b.widthMil) || 10;
-          const len = lenOf(b);
-          if (len < Math.max(6, 1.5 * w)) jogs++;
-          if (len < 15) shortTurns++;
-        }
-      }
-    }
-    const edges = Number(st.edges) || 0;
-    const r2 = (v) => Math.round(v * 100) / 100;
-    return {
-      joints, turns, turn90, turn45, foldbacks, jogs, shortTurns,
-      turnsPerEdge: edges ? r2(turns / edges) : null,
-      turn90Pct: turns ? Math.round(1000 * turn90 / turns) / 10 : 0,
-      turn45Pct: turns ? Math.round(1000 * turn45 / turns) / 10 : 0,
-      foldbackPct: turns ? Math.round(1000 * foldbacks / turns) / 10 : 0,
-      jogsPerEdge: edges ? r2(jogs / edges) : null,
-    };
-  })();
+  // 拐角/碎段（2026-12-27）：与 S6 Q4 硬闸门共用 plugin/stage-s6/lib/gates/quality.js 的同一套口径。
+  const corners = analyzeCorners(segs, Number(st.edges) || 0);
   let len = 0, diag = 0, short5 = 0, short10 = 0;
   const layers = {};
   const lenByNet = new Map();

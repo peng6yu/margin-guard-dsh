@@ -4,7 +4,7 @@
 // 退出码 0 = 全部通过；1 = 有冲突。
 // D4 落到引脚级：via 是库内器件时读 data/parts/<id>.json 的 pins；库外待入库器件按 D7.parts[].injection.en_miswire 判定。
 // D5 含降额：稳压器额定 >= 轨负载 / derating_factor；库外器件读 D7.parts[].min_rating_a。
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,6 +70,16 @@ const D5 = spec.criteria.D5;
 const derate = D5.derating_factor;
 const minPath = D5.min_current_path_a;
 
+// 交付报告读取（2026-12-28）：T1 板 tag → tests/cases 工作区目录（如 PWR-MGMT-4L → t1_pwr_mgmt_4l）。
+function readJson(p) { return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null; }
+function caseDirOfTag(tag) {
+  const base = join(ROOT, 'tests/cases');
+  if (!existsSync(base)) return null;
+  const suffix = '_' + String(tag).toLowerCase().replace(/-/g, '_');
+  const hit = readdirSync(base).find((d) => !d.startsWith('bench_') && d.endsWith(suffix));
+  return hit ? join(base, hit) : null;
+}
+
 ok(spec.achieved === spec.boards.filter((b) => b.status === 'done').length, `T1 achieved=${spec.achieved} 与 status=done 板数一致`);
 ok(spec.total === spec.boards.length, `T1 total=${spec.total} 与板数一致`);
 
@@ -79,6 +89,38 @@ for (const b of spec.boards) {
   const d7ByName = new Map(parts.map((p) => [p.name, p]));
   // D1
   ok(b.D1.layers === 4 && b.D1.stackup.length === 4 && b.D1.stackup.includes('GND') && b.D1.stackup.includes('PWR'), `${tag} D1 4 层含 GND/PWR 参考平面`);
+  // 交付报告字段断言（2026-12-28）：A1–A12 全过、飞线 0、DRC 0、内电层与铺铜落盘、Q4 质量闸门。
+  if (b.status === 'done') {
+    const cdir = caseDirOfTag(tag);
+    const bdir = cdir ? join(cdir, 'board') : null;
+    const s4 = bdir ? (readJson(join(bdir, 'checks/s4-report.json')) ?? readJson(join(bdir, 'project/s4-report.json'))) : null;
+    const s5 = bdir ? readJson(join(bdir, 'route/s5-report.json')) : null;
+    const s6 = bdir ? readJson(join(bdir, 'checks/s6-report.json')) : null;
+    const dir = bdir ? readdirSync(join(bdir, 'spec')).filter((f) => /^v\d+\.json$/.test(f)).sort((a, c) => parseInt(a.slice(1)) - parseInt(c.slice(1))).pop() : null;
+    const s = dir && bdir ? readJson(join(bdir, 'spec', dir)) : null;
+    ok(Boolean(s4) && Boolean(s5) && Boolean(s6) && Boolean(s), `${tag} 有 s4/s5/s6 报告与锁定 spec`);
+    const aIds = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12'];
+    const ck = Array.isArray(s4?.checks) ? s4.checks : (s4?.checks && typeof s4.checks === 'object' ? Object.values(s4.checks) : []);
+    const byId = new Map(ck.map((c) => [c.id, c]));
+    ok(s4?.ok === true && aIds.every((id) => byId.get(id)?.verdict === 'pass'), `${tag} s4-report A1–A12 全 pass`);
+    const gates = Array.isArray(s6?.gates) ? s6.gates : [];
+    const g5 = gates.find((g) => g.id === 'G5');
+    const items = Array.isArray(g5?.items) ? g5.items : [];
+    const itv = (id) => items.find((i) => i.id === id)?.verdict;
+    ok(s6?.ok === true && g5?.verdict === 'pass', `${tag} s6-report ok=true 且 G5 pass`);
+    ok(itv('G5.s4') === 'pass', `${tag} G5.s4 复核 A1–A12 pass`);
+    ok(itv('G5.ratlines') === 'pass', `${tag} G5.ratlines pass（飞线 0）`);
+    ok(itv('G5.pour') === 'pass', `${tag} G5.pour pass（外层 GND 铺铜已填充）`);
+    ok(itv('G5.quality') === 'pass', `${tag} G5.quality pass（Q4 拐角/碎段）`);
+    ok(Number(s5?.after?.ratlines) === 0, `${tag} s5-report after.ratlines=0`);
+    ok(Number(s5?.after?.drc?.failedItems) === 0, `${tag} s5-report after.drc.failedItems=0`);
+    ok(Number(s5?.plan?.stats?.unroutedEdges) === 0, `${tag} s5-report plan.stats.unroutedEdges=0`);
+    const applied = Array.isArray(s5?.pours?.applied) ? s5.pours.applied : [];
+    ok([1, 2].every((l) => { const p = applied.find((a) => Number(a.layer) === l); return p && Number(p.fills) > 0; }) && (s5?.pours?.failures?.length ?? 0) === 0, `${tag} s5-report pours 顶层/底层 GND 填充 >0 且无失败`);
+    const planes = Array.isArray(s?.pcb?.planes) ? s.pcb.planes.map((p) => String(p.net)) : [];
+    const planeNets = Array.isArray(s5?.plan?.stats?.planeNets) ? s5.plan.stats.planeNets.map(String) : [];
+    ok(planes.length > 0 && planes.every((n) => planeNets.includes(n)), `${tag} spec 内电层 ${planes.join('/')} 出现在 s5 plan.stats.planeNets`);
+  }
   // D2
   ok(b.D2.min_parts >= 30, `${tag} D2 位号下限 ${b.D2.min_parts} >= 30`);
   ok(b.D2.fine_pitch_mm <= 0.65, `${tag} D2 细间距 ${b.D2.fine_pitch_mm}mm <= 0.65mm`);

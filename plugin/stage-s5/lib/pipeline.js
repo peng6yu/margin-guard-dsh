@@ -281,6 +281,54 @@ export function pourRectFor(outline, pads) {
   return { x: b.minX, y: b.minY, w: b.maxX - b.minX, h: b.maxY - b.minY }
 }
 
+/** 外层铺铜：铜皮离板边至少留这么多 mil（编辑器板框坐标单位 mil）。 */
+export const POUR_EDGE_MARGIN_MIL = 30
+
+/** 从 spec 找回流地网络：优先 GND，其次含 gnd/vss/0v 的网，最后看内电层平面网。找不到返回 null（不猜）。 */
+export function groundNetOf(spec) {
+  const nets = Array.isArray(spec?.nets) ? spec.nets.map((n) => (n && typeof n === 'object' ? n.name : n)).filter(Boolean).map(String) : []
+  const exact = nets.find((n) => /^gnd$/i.test(n))
+  if (exact) return exact
+  const loose = nets.find((n) => /gnd|vss|0v/i.test(n))
+  if (loose) return loose
+  const planes = Array.isArray(spec?.pcb?.planes) ? spec.pcb.planes : []
+  const plane = planes.find((p) => p && p.net && /gnd/i.test(String(p.net)))
+  return plane ? String(plane.net) : null
+}
+
+/**
+ * 外层铺铜的多边形（mil 坐标）。
+ * 2026-12-28 实测：pcb_PrimitivePour.create 的 'R' 矩形模式几何错位（fill 落到 y-h..y、整板 fill=0），
+ * 必须用显式顶点路径 [x,y,'L',...,x,y]；且 preserveSilos 必须 false（keepIsland=false，只留连通铜），
+ * 传 true 会把死铜岛留下，DRC 报 No Connection(Copper Region(Filled))。
+ */
+export function outerPourPolygon(outline, pads, margin = POUR_EDGE_MARGIN_MIL) {
+  const b = outlineBox(outline, pads)
+  const w = b.maxX - b.minX, h = b.maxY - b.minY
+  const m = Math.min(Math.max(0, Number(margin) || 0), Math.max(1, Math.min(w, h) * 0.1))
+  const x0 = b.minX + m, y0 = b.minY + m, x1 = b.maxX - m, y1 = b.maxY - m
+  return [x0, y0, 'L', x1, y0, x1, y1, x0, y1, x0, y0]
+}
+
+/**
+ * 顶层 + 底层的 GND 铺铜计划（默认开启；spec.pcb.rules.pours 可改网名/边距或 false 关闭）。
+ * 内层平面由 spec.pcb.planes 转 PLANE 负责（见 planeEditorLayers），这里只管外层。
+ */
+export function planOuterPours(spec, outline, pads, rules = {}) {
+  const cfgRaw = rules && rules.pours !== undefined ? rules.pours : null
+  if (cfgRaw === false) return []
+  const cfg = cfgRaw && typeof cfgRaw === 'object' ? cfgRaw : {}
+  if (cfg.enabled === false) return []
+  const net = cfg.net ? String(cfg.net) : groundNetOf(spec)
+  if (!net) return []
+  const layers = copperLayersFor(spec)
+  const outer = [...new Set([Number(layers[0]), Number(layers[layers.length - 1])])].filter((v) => Number.isFinite(v))
+  const margin = Number(cfg.edgeMarginMil) > 0 ? Number(cfg.edgeMarginMil) : POUR_EDGE_MARGIN_MIL
+  const polygon = outerPourPolygon(outline, pads, margin)
+  const side = { 1: 'TOP', 2: 'BOT' }
+  return outer.map((layer) => ({ net, layer, name: net + '_' + (side[layer] || ('L' + layer)), priority: 5, lineWidth: 10, polygon }))
+}
+
 /**
  * 平面层的编辑器层号（2026-12-24 T2 实测）：spec.pcb.planes[].layer 是板层序号
  * （1=顶层、2=内层1 …），编辑器 ELayerCode 内层从 15 起，正是 copperLayersFor 给的表。
@@ -443,6 +491,16 @@ try {
   const r = await eda.pcb_PrimitivePour.rebuildAllCopperRegions()
   out.rebuilt = Array.isArray(r) ? r.length : r
 } catch (e) { out.failures.push({ kind: 'rebuild-plane', error: String((e && e.message) || e).slice(0, 160) }) }
+// 2026-12-28：rebuildAllCopperRegions 只重建内电层，外层 POUR 不跟着重建（实测返回里只有内层 fills），
+// 必须再按 POUR 图元 id 逐个 rebuildCopperRegionsByIds。
+try {
+  const pours = (await eda.pcb_PrimitivePour.getAll()) || []
+  const ids = pours.map((p) => { try { return p.getState_PrimitiveId ? p.getState_PrimitiveId() : p.primitiveId } catch { return null } }).filter(Boolean)
+  if (ids.length) {
+    const rr = await eda.pcb_PrimitivePour.rebuildCopperRegionsByIds(ids)
+    out.rebuiltOuter = Array.isArray(rr) ? rr.map((x) => { try { return (x.getState_PourFills() || []).length } catch { return null } }) : rr
+  }
+} catch (e) { out.failures.push({ kind: 'rebuild-outer-pour', error: String((e && e.message) || e).slice(0, 160) }) }
 out.saved = await eda.pcb_Document.save()
 return out
 `
@@ -682,7 +740,7 @@ export function applyRoutesCode(plan, viaLimits = {}) {
   const code = `
 ${PRELUDE}
 await __openPcb()
-const out = { lines: 0, vias: 0, failures: [], cleared: { lines: 0, vias: 0 } }
+const out = { lines: 0, vias: 0, failures: [], cleared: { lines: 0, vias: 0 }, pours: [] }
 // 重跑幂等：先清掉上一次的走线与过孔（只动线，不动焊盘/板框/丝印）。
 // 删除是静态方法 + 图元 id（实例上没有 delete）。
 const idOf = (p) => { try { return p.getState_PrimitiveId ? p.getState_PrimitiveId() : p.primitiveId } catch { return null } }
@@ -721,7 +779,8 @@ for (const v of ${JSON.stringify(vias)}) {
 // 可用的路线是内电层（PLANE）：先删掉旧覆铜边框（不删 modifyLayer 返回 false），再把每个平面层
 // 转成 PLANE。内电层网络名要等关工程后改 epcb2 的 LAYER_FILL（见 patchPlaneLayerFillNets）。
 const planPlaneLayers = ${JSON.stringify(Array.isArray(plan.planeLayers) ? plan.planeLayers : [])}
-if (planPlaneLayers.length) {
+const outerPours = ${JSON.stringify(Array.isArray(plan.outerPours) ? plan.outerPours : [])}
+if (planPlaneLayers.length || outerPours.length) {
   for (let round = 0; round < 4; round++) {
     const olds = (await eda.pcb_PrimitivePour.getAll()) || []
     if (!olds.length) break
@@ -734,12 +793,43 @@ if (planPlaneLayers.length) {
     }
     await __sleep(200)
   }
+}
+if (planPlaneLayers.length) {
   out.planeLayers = []
   for (const pl of planPlaneLayers) {
     try {
       const ok = await eda.pcb_Layer.modifyLayer(Number(pl.layerId), { type: 'PLANE', name: String(pl.net) })
       out.planeLayers.push({ net: pl.net, layerId: pl.layerId, ok: Boolean(ok) })
     } catch (e) { out.failures.push({ kind: 'plane-layer', net: pl.net, error: String((e && e.message) || e).slice(0, 160) }) }
+  }
+}
+// 2026-12-28 外层 GND 铺铜（顶层/底层）：显式顶点多边形 + preserveSilos=false（只留连通铜，死铜岛由编辑器丢弃，
+// DRC 才不会报 No Connection(Copper Region(Filled))）。新建后必须直接 rebuildCopperRegionsByIds 并保存。
+if (outerPours.length) {
+  const made = []
+  for (const p of outerPours) {
+    try {
+      const poly = eda.pcb_MathPolygon.createPolygon(p.polygon)
+      const pr = await eda.pcb_PrimitivePour.create(String(p.net), Number(p.layer), poly, 'solid', false, String(p.name), Number(p.priority) || 5, Number(p.lineWidth) || 10, false)
+      const id = idOf(pr)
+      if (id) made.push({ id, net: p.net, layer: Number(p.layer), name: p.name })
+      else out.failures.push({ kind: 'pour', net: p.net, layer: p.layer, error: 'no-pour-id' })
+    } catch (e) { out.failures.push({ kind: 'pour', net: p.net, layer: p.layer, error: String((e && e.message) || e).slice(0, 200) }) }
+  }
+  if (made.length) {
+    await __sleep(300)
+    let rebuilt = []
+    try { rebuilt = (await eda.pcb_PrimitivePour.rebuildCopperRegionsByIds(made.map((x) => x.id))) || [] }
+    catch (e) { out.failures.push({ kind: 'pour-rebuild', error: String((e && e.message) || e).slice(0, 200) }) }
+    for (let i = 0; i < made.length; i++) {
+      let fills = null
+      const direct = Array.isArray(rebuilt) ? rebuilt[i] : null
+      if (direct) { try { fills = (direct.getState_PourFills() || []).length } catch {} }
+      if (fills === null) for (const rr of (Array.isArray(rebuilt) ? rebuilt : [])) { try { if (String(rr.getState_PourPrimitiveId()) === String(made[i].id)) { fills = (rr.getState_PourFills() || []).length; break } } catch {} }
+      out.pours.push({ ...made[i], fills })
+    }
+    await __sleep(300)
+    try { out.savedPours = await eda.pcb_Document.save(); await __sleep(200) } catch (e) { out.failures.push({ kind: 'pour-save', error: String((e && e.message) || e).slice(0, 160) }) }
   }
 }
 ${drcRuleSetCode(plan.clearanceMil, viaLimits)}
@@ -904,6 +994,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
       },
     })
     plan.pourRect = pourRectFor(outline, pads)
+    plan.outerPours = planOuterPours(spec, outline, pads, rules)
     plan.clearanceMil = Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL
     plan.planeLayers = planeLayers
     steps.push({ step: 'plan', stats: plan.stats, box })
@@ -978,6 +1069,11 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     steps,
     after,
     fabrication: fab,
+    pours: {
+      planned: (result.plan.outerPours || []).map((p) => ({ net: p.net, layer: p.layer, name: p.name })),
+      applied: (result.applied.pours || []).map((p) => ({ net: p.net, layer: p.layer, name: p.name, fills: p.fills })),
+      failures: (result.applied.failures || []).filter((f) => /pour/.test(String(f.kind || ''))),
+    },
     ok: Boolean(after?.drc && after.drc.state === 'passed' && after.drc.failedItems === 0 && result.plan.unrouted.length === 0),
   }
   writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias, planes: result.plan.planes || [] }, null, 2))
