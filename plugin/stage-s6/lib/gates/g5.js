@@ -1,9 +1,9 @@
-// G5 布线规则：S4 A1–A10 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
+// G5 布线规则：S4 A1–A11 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
 import { isObj, isNum, item, makeGate, idPart, round, pct, parseAmps } from '../util.js'
 import { railsOf, railOfName, railNetName, isGroundRail, isRailLike, netRail, partNets, pinNetSet, railVoltage } from './g2.js'
 import { ipc2221bSpacingMm, ipc2221bTightenedSpacingMm, ipc2221bColumnForLayer, ipc2221bBandOf } from './ipc2221b.js'
 
-const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']
+const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11']
 const IPC_K_EXTERNAL = 0.048
 const IPC_K_INTERNAL = 0.024
 const OZ_TO_MIL = 1.378
@@ -364,10 +364,10 @@ export function runG5(ctx) {
   const spec = ctx.spec
   const items = []
   const specVersion = ctx.specVersion
-  // 1) S4 A1–A10
+  // 1) S4 A1–A11
   if (!ctx.s4.ok) {
-    items.push(item('G5.s4', 'S4 布局检查 A1–A10 全过', 'undetermined',
-      '缺少/无法解析 board/project/s4-report.json（' + (ctx.s4.error || ctx.s4.path) + '），无法核对 A1–A10',
+    items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'undetermined',
+      '缺少/无法解析 board/project/s4-report.json（' + (ctx.s4.error || ctx.s4.path) + '），无法核对 A1–A11',
       [{ file: ctx.files.s4 }]))
   } else {
     const rep = ctx.s4.value
@@ -380,19 +380,19 @@ export function runG5(ctx) {
     const measured = { spec_version: rep.spec_version ?? null, expected_spec_version: specVersion, passed: S4_IDS.filter((id) => byId.has(id) && byId.get(id).verdict === 'pass').length, failed, skipped, missing }
     const ev = [{ file: ctx.files.s4 }]
     if (!versionOk) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A10 全过', 'undetermined',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'undetermined',
         's4-report.json 版本 ' + JSON.stringify(rep.spec_version) + ' 与当前规格 ' + specVersion + ' 不一致，不可采信', ev, { measured }))
     } else if (failed.length) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A10 全过', 'fail',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'fail',
         'S4 检查失败项：' + failed.map((id) => id + ' ' + (byId.get(id).detail || '')).join('；'), ev, { measured }))
     } else if (missing.length || skipped.length) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A10 全过', 'undetermined',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'undetermined',
         'S4 检查不完整：缺失 ' + (missing.join(',') || '无') + '；skipped ' + (skipped.join(',') || '无'), ev, { measured }))
     } else if (rep.ok === false) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A10 全过', 'fail', 's4-report.json ok=false', ev, { measured }))
+      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'fail', 's4-report.json ok=false', ev, { measured }))
     } else {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A10 全过', 'pass',
-        'S4 A1–A10 全部 pass（spec_version=' + specVersion + '）', ev, { measured }))
+      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'pass',
+        'S4 A1–A11 全部 pass（spec_version=' + specVersion + '）', ev, { measured }))
     }
   }
   // 2) S5 checks + B8 fabrication
@@ -401,13 +401,15 @@ export function runG5(ctx) {
   if (!s5rep) {
     items.push(item('G5.s5', 'S5 布线/DRC/制造文件检查通过', 'undetermined',
       '缺少/无法解析 board/route/s5-report.json，无法核对布线检查', [{ file: ctx.files.s5 }]))
-    items.push(item('G5.drc', 'DRC 0 违例且无未布通飞线', 'undetermined', '缺少 s5-report.json，DRC 状态未知', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.drc', 'DRC 0 违例', 'undetermined', '缺少 s5-report.json，DRC 状态未知', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'undetermined', '缺少 s5-report.json，飞线数未知', [{ file: ctx.files.s5 }]))
     items.push(item('G5.unrouted', '所有网络完全布通（unroutedEdges=0）', 'undetermined', '缺少 s5-report.json，未布通边数未知', [{ file: ctx.files.s5 }]))
   } else if (!s5VersionOk) {
     items.push(item('G5.s5', 'S5 布线/DRC/制造文件检查通过', 'undetermined',
       's5-report.json spec_version=' + JSON.stringify(s5rep.spec_version) + ' 与当前规格 ' + specVersion + ' 不一致，需重跑 S5',
       [{ file: ctx.files.s5 }]))
-    items.push(item('G5.drc', 'DRC 0 违例且无未布通飞线', 'undetermined', 's5-report 版本与当前规格不一致，DRC 不可采信', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.drc', 'DRC 0 违例', 'undetermined', 's5-report 版本与当前规格不一致，DRC 不可采信', [{ file: ctx.files.s5 }]))
+    items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'undetermined', 's5-report 版本与当前规格不一致，飞线数不可采信', [{ file: ctx.files.s5 }]))
     items.push(item('G5.unrouted', '所有网络完全布通（unroutedEdges=0）', 'undetermined', 's5-report 版本与当前规格不一致', [{ file: ctx.files.s5 }]))
   } else {
     // s5 checks: ok flag + B8 fabrication outputs (3 non-empty files)
@@ -444,7 +446,7 @@ export function runG5(ctx) {
     const after = isObj(s5rep.after) ? s5rep.after : {}
     const drc = isObj(after.drc) ? after.drc : null
     if (!drc) {
-      items.push(item('G5.drc', 'DRC 0 违例且无未布通飞线', 'undetermined', 's5-report.after.drc 缺失，DRC 结果未知', [{ file: ctx.files.s5 }]))
+      items.push(item('G5.drc', 'DRC 0 违例', 'undetermined', 's5-report.after.drc 缺失，DRC 结果未知', [{ file: ctx.files.s5 }]))
     } else {
       const fails = []
       const unknowns = []
@@ -455,18 +457,28 @@ export function runG5(ctx) {
       if (isNum(drc.failedItems)) { if (drc.failedItems > 0) fails.push('failedItems=' + drc.failedItems) }
       else unknowns.push('failedItems 未知')
       if (Array.isArray(drc.violations) && drc.violations.length) fails.push('violations=' + drc.violations.length)
-      if (after.ratlines === undefined) unknowns.push('ratlines 未知')
-      else if (Number(after.ratlines) > 0) fails.push('ratlines=' + after.ratlines)
-      const measured = { state: drc.state ?? null, failedItems: drc.failedItems ?? null, totalCount: drc.totalCount ?? null, violations: Array.isArray(drc.violations) ? drc.violations.length : null, ratlines: after.ratlines ?? null }
+      const measured = { state: drc.state ?? null, failedItems: drc.failedItems ?? null, totalCount: drc.totalCount ?? null, violations: Array.isArray(drc.violations) ? drc.violations.length : null }
       if (fails.length) {
-        items.push(item('G5.drc', 'DRC 0 违例且无未布通飞线', 'fail', 'DRC 未通过：' + fails.join('；'), [{ file: ctx.files.s5 }], { measured }))
+        items.push(item('G5.drc', 'DRC 0 违例', 'fail', 'DRC 未通过：' + fails.join('；'), [{ file: ctx.files.s5 }], { measured }))
       } else if (unknowns.length) {
-        items.push(item('G5.drc', 'DRC 0 违例且无未布通飞线', 'undetermined', 'DRC 结果不完整：' + unknowns.join('；'), [{ file: ctx.files.s5 }], { measured }))
+        items.push(item('G5.drc', 'DRC 0 违例', 'undetermined', 'DRC 结果不完整：' + unknowns.join('；'), [{ file: ctx.files.s5 }], { measured }))
       } else {
-        items.push(item('G5.drc', 'DRC 0 违例且无未布通飞线', 'pass',
-          'DRC state=' + state + '，failedItems=' + drc.failedItems + '，violations=' + (Array.isArray(drc.violations) ? drc.violations.length : 0) + '，ratlines=' + after.ratlines,
+        items.push(item('G5.drc', 'DRC 0 违例', 'pass',
+          'DRC state=' + state + '，failedItems=' + drc.failedItems + '，violations=' + (Array.isArray(drc.violations) ? drc.violations.length : 0),
           [{ file: ctx.files.s5 }], { measured }))
       }
+    }
+    // 飞线（ratlines）：EDA 的 getRatlines().total —— 未布通连接在画布上显示为飞线；
+    // 与 DRC 的 No Connection、plan.stats.unroutedEdges 是三条独立证据。
+    if (after.ratlines === undefined || after.ratlines === null || !isNum(Number(after.ratlines))) {
+      items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'undetermined',
+        's5-report.after.ratlines 缺失，飞线数未知', [{ file: ctx.files.s5 }]))
+    } else if (Number(after.ratlines) > 0) {
+      items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'fail',
+        '仍有 ' + after.ratlines + ' 条飞线（EDA getRatlines().total）', [{ file: ctx.files.s5 }], { measured: { ratlines: Number(after.ratlines) } }))
+    } else {
+      items.push(item('G5.ratlines', '无未布通飞线（ratlines=0）', 'pass',
+        '飞线 0（EDA getRatlines().total=0）', [{ file: ctx.files.s5 }], { measured: { ratlines: 0 } }))
     }
     // unrouted
     const stats = isObj(s5rep.plan) && isObj(s5rep.plan.stats) ? s5rep.plan.stats : null

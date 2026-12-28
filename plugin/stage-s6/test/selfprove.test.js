@@ -178,7 +178,7 @@ test('S7 S4 missing report: after s4-report.json deleted -> 10 checks undetermin
     const rep = await runSelfprove(before, after, { write: false })
     assert.equal(rep.verdict, 'undetermined')
     assert.equal(rep.ok, false)
-    assert.equal(rep.s4.undetermined.length, 10)
+    assert.equal(rep.s4.undetermined.length, 11)
     assert.ok(rep.s4.undetermined.includes('A5'))
     assert.equal(rep.s4.checks.A5.after, 'undetermined')
     assert.equal(rep.s4.checks.A5.before, 'pass')

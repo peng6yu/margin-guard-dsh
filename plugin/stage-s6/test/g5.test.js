@@ -10,11 +10,11 @@ async function run(specEdit, opts = {}) {
   try { return await runGates(ws, { write: false }) } finally { cleanup(ws) }
 }
 
-test('G5 baseline: S4 A1-A10 pass, S5/DRC/unrouted pass, IPC-2221 widths pass for 5V/3V3/1V8', async () => {
+test('G5 baseline: S4 A1-A11 pass, S5/DRC/ratlines/unrouted pass, IPC-2221 widths pass for 5V/3V3/1V8', async () => {
   const rep = await run(() => {})
   assert.equal(gateOf(rep, 'G5').verdict, 'pass')
-  for (const id of ['G5.s4', 'G5.s5', 'G5.drc', 'G5.unrouted']) assert.equal(findItem(rep, id).verdict, 'pass', id)
-  assert.equal(findItem(rep, 'G5.s4').measured.passed, 10)
+  for (const id of ['G5.s4', 'G5.s5', 'G5.drc', 'G5.ratlines', 'G5.unrouted']) assert.equal(findItem(rep, id).verdict, 'pass', id)
+  assert.equal(findItem(rep, 'G5.s4').measured.passed, 11)
   assert.equal(findItem(rep, 'G5.unrouted').measured.unroutedEdges, 0)
   assert.equal(findItem(rep, 'G5.ipc.GND'), null, 'GND is not a power net to size')
   const p5 = findItem(rep, 'G5.ipc.5V')
@@ -77,12 +77,24 @@ test('G5 DRC fail: s5 after.drc failedItems=2 -> G5.drc fail', async () => {
   assert.equal(gateOf(rep, 'G5').verdict, 'fail')
 })
 
-test('G5 DRC ratlines>0 -> G5.drc fail; missing drc state -> undetermined', async () => {
+test('G5 ratlines>0 -> G5.ratlines fail 且 G5.drc 仍 pass；缺 drc state -> G5.drc undetermined；缺 ratlines -> G5.ratlines undetermined', async () => {
   const rep = await run(() => {}, { s5: (s) => { s.after.ratlines = 3 } })
-  assert.equal(findItem(rep, 'G5.drc').verdict, 'fail')
+  assert.equal(findItem(rep, 'G5.drc').verdict, 'pass')
+  const rl = findItem(rep, 'G5.ratlines')
+  assert.equal(rl.verdict, 'fail')
+  assert.match(rl.detail, /仍有 3 条飞线/)
+  assert.equal(rl.measured.ratlines, 3)
+  assert.equal(gateOf(rep, 'G5').verdict, 'fail')
   const rep2 = await run(() => {}, { s5: (s) => { s.after.drc.state = undefined } })
   assert.equal(findItem(rep2, 'G5.drc').verdict, 'undetermined')
+  assert.equal(findItem(rep2, 'G5.ratlines').verdict, 'pass')
   assert.equal(gateOf(rep2, 'G5').verdict, 'undetermined')
+  const rep3 = await run(() => {}, { s5: (s) => { delete s.after.ratlines } })
+  const rl3 = findItem(rep3, 'G5.ratlines')
+  assert.equal(rl3.verdict, 'undetermined')
+  assert.match(rl3.detail, /ratlines 缺失/)
+  assert.equal(findItem(rep3, 'G5.drc').verdict, 'pass')
+  assert.equal(gateOf(rep3, 'G5').verdict, 'undetermined')
 })
 
 test('G5 unrouted edges 2 -> G5.unrouted fail', async () => {
@@ -121,6 +133,7 @@ test('G5 missing s4 report -> G5.s4 undetermined; missing s5 report -> s5/drc/un
     assert.equal(findItem(rep, 'G5.s4').verdict, 'undetermined')
     assert.equal(findItem(rep, 'G5.s5').verdict, 'undetermined')
     assert.equal(findItem(rep, 'G5.drc').verdict, 'undetermined')
+    assert.equal(findItem(rep, 'G5.ratlines').verdict, 'undetermined')
     assert.equal(findItem(rep, 'G5.unrouted').verdict, 'undetermined')
     assert.equal(gateOf(rep, 'G5').verdict, 'undetermined')
   } finally { cleanup(ws) }
