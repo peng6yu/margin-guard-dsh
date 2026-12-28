@@ -38,6 +38,7 @@ import { actorForTool, panelActor } from './domain/attribution.js'
 import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
 import { buildS4, checkS4, previewS4, s4State, projectDirFor, projectZipFile } from './s4.js'
 import { layoutPcbByBlocks } from '../../stage-s4/lib/pcbLayout.js'
+import { specFromLocked } from '../../stage-s4/lib/adapter.js'
 import { pathWithinScope } from './domain/change-request.js'
 import { routeS5, fabS5, s5State } from './s5.js'
 import { runGates, GatesError, runSelfprove, SelfproveError } from './s6.js'
@@ -572,7 +573,11 @@ export function apply(ctx, config = {}) {
         next: '先在 S1 用 mg_spec_patch 写 parts 与 blocks，再调用 mg_place_blocks。',
       })
     }
-    const layout = layoutPcbByBlocks(parts, spec)
+    // 按块布局要用 libgeo 解析后的封装几何（焊盘外沿）来量器件盒；草案里的 part
+    // 只有 footprint_name 字符串，直接算会退化成兜底尺寸，与 S4 校验用的盒不一致
+    // （2026-12-28 实测 t1_daq 离线 fit=true，MG 侧 fit=false/越界）。
+    const resolved = specFromLocked(spec)
+    const layout = layoutPcbByBlocks(resolved.parts, resolved)
     const placements = []
     for (const part of parts) {
       const desig = part?.desig
