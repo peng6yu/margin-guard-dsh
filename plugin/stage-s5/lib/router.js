@@ -350,6 +350,10 @@ class Grid {
     this.nx = Math.ceil((box.maxX + marginMil) / cell) - this.ox + 1
     this.ny = Math.ceil((box.maxY + marginMil) / cell) - this.oy + 1
     this.cells = new Map()
+    // 焊盘类占用（焊盘/平面过孔盘/焊盘外扇出线）的镜像计数：终端焊盘盒豁免
+    // 只能放过别的网焊盘 halo，不能放过走线/过孔/走廊（2026-12-28 t2_mcu：
+    // 内层走线从自家焊盘盒投影里横穿先布的走线，被误豁免成 DRC 交叉）。
+    this.padCells = new Map()
     this.box = box
     // 细间距引脚出线走廊预留（T2 2026-12-25，见 reserveEscapeLanes）：
     //   reserve    —— 格 → 走廊所属网（别的网走线不得进入）；
@@ -382,29 +386,34 @@ class Grid {
 
   /** 写入/移除一个矩形区块里某网络的占用计数（P4：rip-up 要能只撤掉走线，
    *  不能把同一网络上焊盘的占用一起清掉，所以按 (格, 网) 记引用次数）。 */
-  _addRect(rect, net, delta) {
+  _addRect(rect, net, delta, pad = false) {
     const [x0, y0] = this.cellOf(rect.minX, rect.minY)
     const [x1, y1] = this.cellOf(rect.maxX, rect.maxY)
     for (let cx = x0; cx <= x1; cx++) {
       for (let cy = y0; cy <= y1; cy++) {
-        this._addCell(this.key(cx, cy), net, delta)
+        this._addCell(this.key(cx, cy), net, delta, pad)
       }
     }
   }
 
-  _addCell(k, net, delta) {
-    let m = this.cells.get(k)
+  _addCell(k, net, delta, pad = false) {
+    this._bump(this.cells, k, net, delta)
+    if (pad) this._bump(this.padCells, k, net, delta)
+  }
+
+  _bump(map, k, net, delta) {
+    let m = map.get(k)
     if (!m) {
       if (delta <= 0) return
-      this.cells.set(k, (m = new Map()))
+      map.set(k, (m = new Map()))
     }
     const next = (m.get(net) || 0) + delta
     if (next <= 0) m.delete(net)
     else m.set(net, next)
-    if (m.size === 0) this.cells.delete(k)
+    if (m.size === 0) map.delete(k)
   }
 
-  markRect(rect, net) { this._addRect(rect, net, 1) }
+  markRect(rect, net, pad = false) { this._addRect(rect, net, 1, pad) }
   clearRect(rect, net) { this._addRect(rect, net, -1) }
 
   /** 按焊盘真实形状写入占用：90° 倍数用轴对齐矩形，其余角度逐格按旋转矩形判定
@@ -417,7 +426,7 @@ class Grid {
     const cy = Number(pad.y)
     if (rot % 90 === 0) {
       const r = padRect(pad)
-      this.markRect({ minX: r.minX - clearance, maxX: r.maxX + clearance, minY: r.minY - clearance, maxY: r.maxY + clearance }, net)
+      this.markRect({ minX: r.minX - clearance, maxX: r.maxX + clearance, minY: r.minY - clearance, maxY: r.maxY + clearance }, net, true)
       return
     }
     const rad = (rot * Math.PI) / 180
@@ -438,7 +447,7 @@ class Grid {
         const dy = py - cy
         const u = dx * cos + dy * sin
         const v = -dx * sin + dy * cos
-        if (Math.abs(u) <= halfW && Math.abs(v) <= halfH) this._addCell(this.key(ix, iy), net, 1)
+        if (Math.abs(u) <= halfW && Math.abs(v) <= halfH) this._addCell(this.key(ix, iy), net, 1, true)
       }
     }
   }
@@ -488,6 +497,33 @@ class Grid {
       if (rn !== undefined && rn !== net) return true
     }
     return false
+  }
+
+  /** 该点除别的网的焊盘类占用外是否还有硬障碍（走线/过孔/走廊预留/细间距过孔保留）。 */
+  hardConflictAt(x, y, net) {
+    const cx = Math.floor(x / this.cell) - this.ox
+    const cy = Math.floor(y / this.cell) - this.oy
+    const k = cx * 100003 + cy
+    const m = this.cells.get(k)
+    if (m) {
+      const pm = this.padCells.get(k)
+      for (const [n, c] of m) {
+        if (n === net) continue
+        if (c - (pm ? (pm.get(n) || 0) : 0) > 0) return true
+      }
+    }
+    if (this.reserve) {
+      const rn = this.reserve.get(k)
+      if (rn !== undefined && rn !== net) return true
+    }
+    return false
+  }
+
+  /** 冲突判定（含终端焊盘盒豁免）：豁免只放过焊盘 halo，走线/过孔/走廊一律不豁免。 */
+  blockedAt(x, y, net, exempt = null) {
+    if (!this.conflictAt(x, y, net)) return false
+    if (!exemptAt(exempt, x, y)) return true
+    return this.hardConflictAt(x, y, net)
   }
 
   /** 调试：某点被谁占用（cells 网名 / reserve 网名），无冲突返回空串。 */
@@ -658,7 +694,7 @@ class Grid {
     const { x1, y1, x2, y2 } = seg
     const len = Math.hypot(x2 - x1, y2 - y1)
     const half = Math.max(0, Number(widthMil) || 0) / 2
-    const bad = (sx, sy) => this.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy)
+    const bad = (sx, sy) => this.blockedAt(sx, sy, net, exempt)
     if (len === 0) return bad(x1, y1) ? 1 : 0
     const steps = Math.max(1, Math.ceil(len / 1))
     const nx = -(y2 - y1) / len
@@ -719,7 +755,7 @@ class Grid {
     const { x1, y1, x2, y2 } = seg
     const len = Math.hypot(x2 - x1, y2 - y1)
     const half = Math.max(0, Number(widthMil) || 0) / 2
-    const bad = (sx, sy) => this.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy)
+    const bad = (sx, sy) => this.blockedAt(sx, sy, net, exempt)
     if (len === 0) return !bad(x1, y1)
     const steps = Math.max(1, Math.ceil(len / 1))
     const nx = -(y2 - y1) / len
@@ -1105,7 +1141,7 @@ function exemptAt(ex, x, y) {
   return true
 }
 export function spotFreeAt(g, x, y, net, half, diag, exempt = null) {
-  const bad = (sx, sy) => g.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy)
+  const bad = (sx, sy) => g.blockedAt(sx, sy, net, exempt)
   if (!g.inside(x, y) || bad(x, y)) return false
   if (half > 0 && (
     bad(x + half, y) || bad(x - half, y) ||
@@ -1690,7 +1726,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     for (let k = -steps; k <= steps; k++) {
       const th = baseAngle + (k * Math.PI) / (2 * steps)
       const sx = ex + Math.cos(th) * half, sy = ey + Math.sin(th) * half
-      if (!g.inside(sx, sy) || (g.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy))) return false
+      if (!g.inside(sx, sy) || g.blockedAt(sx, sy, net, exempt)) return false
     }
     return true
   }

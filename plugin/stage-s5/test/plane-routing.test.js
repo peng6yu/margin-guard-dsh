@@ -9,8 +9,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os'
 import path from 'node:path'
 
-import { planRoutes, padRect, escapeLanes } from '../lib/router.js'
-import { planeViasFor, pourRectFor, drcRuleSetCode, applyRoutesCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets, loadFabCapability, viaSizeRuleLimits } from '../lib/pipeline.js'
+import { planRoutes, padRect, escapeLanes, Grid } from '../lib/router.js'
+import { planeViasFor, pourRectFor, drcRuleSetCode, applyRoutesCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets, loadFabCapability, viaSizeRuleLimits, fillCovers, fillBBoxArea, prunePlaneIslands } from '../lib/pipeline.js'
 
 const pad = (net, x, y, extra = {}) => ({ net, x, y, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin: '1', ...extra })
 const OUTLINE = { points: [[-100, -100], [-100, 500], [500, 500], [500, -100]] }
@@ -313,4 +313,67 @@ test('细间距终端焊盘豁免：邻盘 halo 侵进自家焊盘铜内不判�
   const r2 = planRoutes({ pads: pads2, outline, rules })
   assert.equal(r2.stats.unroutedEdges, 1)
   assert.equal(r2.unrouted[0].reason, 'blocked-terminal')
+})
+test('终端焊盘豁免只放过焊盘 halo：别的网先布走线穿过自家焊盘盒投影仍判冲突（t2_mcu v7 内层交叉 DRC）', () => {
+  // 实测：U7.39 LED5 焊盘 (1964.5,835.3) 11.8×59.1（SMD 在顶层，内层没有焊盘铜，但旧豁免仍按焊盘盒投影放行），
+  // RS485_DE 在 L18 沿 y=853.75 横穿两脚下方，LED5 内层竖线在自家焊盘盒内与之交叉 → DRC 2 条 Track↔Track。
+  const box = { minX: 1800, maxX: 2200, minY: 600, maxY: 1100 }
+  const g = new Grid(box, 2.5, 0, 6)
+  const padA = { net: 'LED5', x: 1964.5, y: 835.3, w: 11.8, h: 59.1, rot: 0, layer: 1 }
+  const rectA = padRect(padA)
+  const exempt = { own: [rectA], other: [] }
+  // 邻盘（非铜皮重叠，只 halo 侵进自家焊盘盒）→ 豁免放过
+  g.markPad({ x: 1979, y: 835.3, w: 11.8, h: 59.1, rot: 0 }, 6, 'OTHER')
+  assert.equal(g.conflictAt(1969, 835.3, 'LED5'), true, '邻盘 halo 应已标进自家焊盘盒')
+  assert.equal(g.blockedAt(1969, 835.3, 'LED5', exempt), false, '焊盘 halo 侵入仍应豁免')
+  assert.equal(g.hardConflictAt(1969, 835.3, 'LED5'), false)
+  // 别的网走线（内层）穿过自家焊盘盒投影：硬障碍，不豁免
+  g.markSegment({ x1: 1964.5, y1: 780, x2: 1964.5, y2: 900, widthMil: 10 }, 'RS485_DE')
+  assert.equal(g.conflictAt(1964.5, 853.75, 'LED5'), true)
+  assert.equal(g.hardConflictAt(1964.5, 853.75, 'LED5'), true)
+  assert.equal(g.blockedAt(1964.5, 853.75, 'LED5', exempt), true, '走线冲突不得被焊盘盒豁免')
+ assert.equal(g.blockedAt(1964.5, 853.75, 'RS485_DE', exempt), false, '自己的走线不算冲突')
+})
+test('prunePlaneIslands：按 DRC 岛中心删孤立 fill 条目，保留行尾 | 语义与最大主平面', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'mg-prune-'))
+  try {
+    mkdirSync(path.join(dir, 'pcb'), { recursive: true })
+    const sq = (x0, y0, x1, y1) => [x0, y0, 'L', x1, y0, x1, y1, x0, y1, x0, y0]
+    // 0..100 大填块内有一个 20..40 的孔，孔里 28..32 又有一块铜（奇偶=铜）→ 等价于「孔内小岛」
+    const islandFill = { netName: 'GND', layerId: 15, path: [sq(0, 0, 100, 100), sq(20, 20, 40, 40), sq(28, 28, 32, 32)] }
+    const big15 = { netName: 'GND', layerId: 15, path: [sq(120, 0, 400, 280)] }
+    const big16 = { netName: '3V3', layerId: 16, path: [sq(0, 0, 300, 300)] }
+    const small16 = { netName: '3V3', layerId: 16, path: [sq(400, 0, 440, 40)] }
+    const line = (layerId, fill) => JSON.stringify({ type: 'LAYER_FILL', ticket: 1, id: JSON.stringify(['LAYER_FILL', layerId]) }) + '||' + JSON.stringify({ fill })
+    // 第 1 行带 |，末行无 |（真实 epcb2 里就是这俩形态；给末行补 | 会丢最后一条 LAYER_FILL）
+    writeFileSync(path.join(dir, 'pcb', 'PCB1.epcb2'), [line(15, [big15, islandFill]) + '|', line(16, [big16, small16])].join('\n'))
+    // 奇偶判定：外环内=铜、孔内=空、孔中小岛=铜
+    assert.equal(fillCovers(islandFill, 30, 30), true)
+    assert.equal(fillCovers(islandFill, 25, 25), false)
+    assert.equal(fillCovers(islandFill, 150, 150), false)
+    assert.equal(fillBBoxArea(islandFill), 100 * 100)
+    const out = prunePlaneIslands(dir, [
+      { layerId: 15, x: 30, y: 30 }, // 岛中心 → 删岛
+      { layerId: 15, x: 200, y: 100 }, // 最大主平面 → 拒删
+      { layerId: 16, x: 420, y: 20 }, // 末行无 | 的小块 → 删除且行尾保持无 |
+      { layerId: 16, x: 10, y: 10 }, // 最大主平面 → 拒删
+    ])
+    assert.equal(out.removed.length, 2)
+    assert.deepEqual(out.removed.map((r) => [r.layerId, r.area]), [[15, 10000], [16, 1600]])
+    assert.equal(out.skipped.length, 2)
+    assert.ok(out.skipped.every((s) => s.reason === 'largest-fill'))
+    const after = readFileSync(path.join(dir, 'pcb', 'PCB1.epcb2'), 'utf8').split('\n')
+    assert.equal(after[0].endsWith('|'), true, '带 | 的行保留行尾 |')
+    assert.equal(after[1].endsWith('|'), false, '原末行无 | 不得补 |')
+    const parse = (l) => JSON.parse(l.slice(l.indexOf('||') + 2, l.endsWith('|') ? l.length - 1 : l.length))
+    assert.equal(parse(after[0]).fill.length, 1)
+    assert.equal(parse(after[0]).fill[0].netName, 'GND')
+    assert.equal(parse(after[1]).fill.length, 1)
+    assert.equal(parse(after[1]).fill[0].path[0][0], 0)
+    // 幂等：同一 target 再调不会误删
+    const again = prunePlaneIslands(dir, [{ layerId: 15, x: 30, y: 30 }])
+    assert.equal(again.removed.length, 0)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

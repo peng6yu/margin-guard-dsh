@@ -341,6 +341,99 @@ export function patchPlaneLayerFillNets(projectDir, planeLayers) {
 }
 
 /** 改完 LAYER_FILL 的网络名后重开工程重建内电层铜（不重建会暂报 Safe Spacing 225）。 */
+/** 解析 LAYER_FILL 的 ring 顶点：[x,y,'L',x,y,...,'ARC',angle,x,y,...] → 点列。 */
+function ringPoints(ring) {
+  const pts = []
+  const push = (x, y) => { if (Number.isFinite(x) && Number.isFinite(y)) pts.push([x, y]) }
+  if (!Array.isArray(ring)) return pts
+  let i = 0
+  push(ring[i], ring[i + 1]); i += 2
+  while (i < ring.length) {
+    const c = ring[i]
+    if (c === 'L' || c === 'ARC') {
+      i++
+      if (c === 'L') { while (i < ring.length && typeof ring[i] === 'number' && typeof ring[i + 1] === 'number') { push(ring[i], ring[i + 1]); i += 2 } }
+      else { if (typeof ring[i] === 'number') i++; if (typeof ring[i] === 'number' && typeof ring[i + 1] === 'number') { push(ring[i], ring[i + 1]); i += 2 } }
+    } else break
+  }
+  return pts
+}
+
+function pointInRing(x, y, pts) {
+  let inside = false
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i]
+    const [xj, yj] = pts[j]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
+/** 填充条目是否覆盖点：外环与孔环做奇偶判定（铜 = 落在奇数层环内）。 */
+export function fillCovers(fill, x, y) {
+  let n = 0
+  for (const ring of fill?.path || []) if (pointInRing(x, y, ringPoints(ring))) n++
+  return n % 2 === 1
+}
+
+/** 填充条目的 bbox 面积（用于区分主平面与边角碎铜）。 */
+export function fillBBoxArea(fill) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+  for (const ring of fill?.path || []) for (const [x, y] of ringPoints(ring)) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y) }
+  return Number.isFinite(minX) ? (maxX - minX) * (maxY - minY) : 0
+}
+
+/**
+ * 删除内电层 LAYER_FILL 里的孤立死铜岛（按 DRC 报出的 No Connection(Plane Zone) 位置定位）。
+ * 背景（2026-12-28 t1_pwr v8 实测）：熔断器两焊盘之间的平面铜被 clearance 挖空环围成一块 7×6mil
+ * 碎铜，EasyEDA rebuildAllCopperRegions 不删岛，DRC 报 No Connection(Plane Zone) 且 pos=岛中心；
+ * 按 pos 把该 fill 条目删掉后重开工程 DRC 0 错（30/32 fills 等连通性不变）。
+ * 防护：若命中的是整层最大的一块（主平面）则不删，记 skipped 交回 DRC 如实报错。
+ */
+export function prunePlaneIslands(projectDir, targets) {
+  const result = { removed: [], skipped: [], files: [] }
+  const pcbDir = join(projectDir, 'pcb')
+  if (!existsSync(pcbDir) || !Array.isArray(targets) || !targets.length) return result
+  for (const name of readdirSync(pcbDir)) {
+    if (!name.toLowerCase().endsWith('.epcb2')) continue
+    const file = join(pcbDir, name)
+    const lines = readFileSync(file, 'utf8').split('\n')
+    let changed = false
+    for (const t of targets) {
+      const x = Number(t?.x)
+      const y = Number(t?.y)
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+      const layerId = Number.isFinite(Number(t?.layerId)) ? Number(t.layerId) : null
+      for (let i = 0; i < lines.length; i++) {
+        if (!lines[i].includes('"type":"LAYER_FILL"')) continue
+        const sep = lines[i].indexOf('||')
+        if (sep < 0) continue
+        let head
+        try { head = JSON.parse(lines[i].slice(0, sep)) } catch { continue }
+        const m = /^\["LAYER_FILL",(\d+)\]$/.exec(String(head?.id || ''))
+        if (!m) continue
+        if (layerId !== null && Number(m[1]) !== layerId) continue
+        const hasPipe = lines[i].endsWith('|')
+        let body
+        try { body = JSON.parse(lines[i].slice(sep + 2, hasPipe ? lines[i].length - 1 : lines[i].length)) } catch { continue }
+        if (!Array.isArray(body?.fill)) continue
+        let hit = -1, hitArea = Infinity
+        body.fill.forEach((f, k) => { if (fillCovers(f, x, y)) { const a = fillBBoxArea(f); if (a < hitArea) { hitArea = a; hit = k } } })
+        if (hit < 0) continue
+        const maxArea = Math.max(...body.fill.map(fillBBoxArea))
+        if (hitArea >= maxArea * 0.5) { result.skipped.push({ file: name, layerId: Number(m[1]), x, y, area: hitArea, reason: 'largest-fill' }); continue }
+        const victim = body.fill[hit]
+        body.fill.splice(hit, 1)
+        lines[i] = lines[i].slice(0, sep + 2) + JSON.stringify(body) + (hasPipe ? '|' : '')
+        result.removed.push({ file: name, layerId: Number(m[1]), net: victim?.netName || '', x, y, area: hitArea })
+        changed = true
+      }
+    }
+    if (changed) { writeFileSync(file, lines.join('\n')); result.files.push(name) }
+  }
+  return result
+}
+
 export async function rebuildPlaneCopper(projectFile) {
   const code = `
 ${PRELUDE}
@@ -683,6 +776,7 @@ out.lines = (await eda.pcb_PrimitiveLine.getAll()).length
 out.vias = (await eda.pcb_PrimitiveVia.getAll()).length
 out.nets = await eda.pcb_Net.getAllNetsName()
 out.ratlines = (await eda.pcb_Document.getRatlines({}) || {}).total
+out.planeIslands = (drc.violations || []).filter((v) => v && v.errorType === 'No Connection' && v.obj1Type === 'Plane Zone').map((v) => ({ layerIds: v.layerIds, pos: v.position }))
 return out
 `
     return invoke(sessionId, code, { timeoutMs: 600_000 })
@@ -839,6 +933,27 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
       planeFix.rebuild = { error: String(error?.message || error) }
     }
     steps.push({ step: 'plane', ...planeFix })
+  }
+
+  // 内电层孤立死铜岛（2026-12-28 t1_pwr v8）：rebuild 后 DRC 会报 No Connection(Plane Zone)，
+  // 按报错位置删掉 LAYER_FILL 里的那块碎铜再重开复验，直到不再有 Plane Zone 孤立岛或删不动。
+  if (result.plan.planeLayers && result.plan.planeLayers.length) {
+    const planeIslands = { rounds: [], removed: [] }
+    for (let round = 0; round < 6; round++) {
+      const chk = await drcAfterSave(projectFile, { clearanceMil: result.plan.clearanceMil, viaLimits }).catch(() => null)
+      const islands = chk?.planeIslands || []
+      if (!islands.length) break
+      const targets = islands.map((p) => ({
+        layerId: Array.isArray(p.layerIds) && p.layerIds.length === 1 ? Number(p.layerIds[0]) : p.layerIds?.[0],
+        x: p.pos?.x,
+        y: p.pos?.y,
+      }))
+      const pruned = prunePlaneIslands(dirname(projectFile), targets)
+      planeIslands.rounds.push({ round, islands: islands.length, removed: pruned.removed.length, skipped: pruned.skipped.length })
+      planeIslands.removed.push(...pruned.removed)
+      if (!pruned.removed.length) break
+    }
+    steps.push({ step: 'plane-islands', ...planeIslands })
   }
 
   // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上（见 project.js）。
