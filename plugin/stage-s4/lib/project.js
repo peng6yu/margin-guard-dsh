@@ -31,6 +31,7 @@ import {
   footprintDoc,
   indexJson,
   lines,
+  padCopperBox,
   panelDoc,
   pcbDoc,
   rotateOffset,
@@ -572,11 +573,8 @@ function geometrySizeOf(part, mode = 'pcb') {
   }
   if (mode !== 'sheet') {
     for (const pad of part?.pads ?? []) {
-      const x = Number(pad.x) || 0
-      const y = Number(pad.y) || 0
-      const w = Number(pad.w ?? pad.width ?? 60)
-      const h = Number(pad.h ?? pad.height ?? 30)
-      add(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+      const box = padCopperBox(pad)
+      if (box) add(box.minX, box.minY, box.maxX, box.maxY)
     }
   }
   if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null

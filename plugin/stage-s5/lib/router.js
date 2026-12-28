@@ -654,11 +654,12 @@ class Grid {
   /** 走一条直线段（轴对齐或 45°）的冲突数；缺省 1mil 步进。
    *  2026-12-17：按线宽横向采样（±w/2），否则中心线不冲突、实际铜皮已经压线。
    *  P4：斜线也按法线方向采样 ±w/2（原来只查中心线，45° 走线会斜穿间距）。 */
-  segmentConflicts(seg, net, widthMil = DEFAULT_TRACK_MIL, noCap = false) {
+  segmentConflicts(seg, net, widthMil = DEFAULT_TRACK_MIL, noCap = false, exempt = null) {
     const { x1, y1, x2, y2 } = seg
     const len = Math.hypot(x2 - x1, y2 - y1)
     const half = Math.max(0, Number(widthMil) || 0) / 2
-    if (len === 0) return this.conflictAt(x1, y1, net) ? 1 : 0
+    const bad = (sx, sy) => this.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy)
+    if (len === 0) return bad(x1, y1) ? 1 : 0
     const steps = Math.max(1, Math.ceil(len / 1))
     const nx = -(y2 - y1) / len
     const ny = (x2 - x1) / len
@@ -678,7 +679,7 @@ class Grid {
         const k = this.key(cx, cy)
         if (counted.has(k)) continue
         counted.add(k)
-        if (this.conflictAt(sx, sy, net)) hits++
+        if (bad(sx, sy)) hits++
       }
     }
     // 2026-12-22：线端是半圆线帽，±half 正交采样漏掉端头斜向弧（焊盘角从缝里漏过，
@@ -700,7 +701,7 @@ class Grid {
           const kk = this.key(cx, cy)
           if (counted.has(kk)) continue
           counted.add(kk)
-          if (this.conflictAt(sx, sy, net)) hits++
+          if (bad(sx, sy)) hits++
         }
       }
     }
@@ -714,11 +715,12 @@ class Grid {
   }
 
   /** P4 性能：只判有没有冲突、碰到第一个就返回（不做去重与计数，不建 Set）。 */
-  segmentFree(seg, net, widthMil = DEFAULT_TRACK_MIL) {
+  segmentFree(seg, net, widthMil = DEFAULT_TRACK_MIL, exempt = null) {
     const { x1, y1, x2, y2 } = seg
     const len = Math.hypot(x2 - x1, y2 - y1)
     const half = Math.max(0, Number(widthMil) || 0) / 2
-    if (len === 0) return !this.conflictAt(x1, y1, net)
+    const bad = (sx, sy) => this.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy)
+    if (len === 0) return !bad(x1, y1)
     const steps = Math.max(1, Math.ceil(len / 1))
     const nx = -(y2 - y1) / len
     const ny = (x2 - x1) / len
@@ -732,7 +734,7 @@ class Grid {
         const sx = x + nx * off
         const sy = y + ny * off
         if (!this.inside(sx, sy)) return false
-        if (this.conflictAt(sx, sy, net)) return false
+        if (bad(sx, sy)) return false
       }
     }
     // 2026-12-22：与 segmentConflicts 镜像——线帽半圆弧也查（legacy 关闭）。
@@ -746,7 +748,7 @@ class Grid {
           const sx = ex + Math.cos(th) * half
           const sy = ey + Math.sin(th) * half
           if (!this.inside(sx, sy)) return false
-          if (this.conflictAt(sx, sy, net)) return false
+          if (bad(sx, sy)) return false
         }
       }
     }
@@ -972,14 +974,14 @@ export function defaultLayerWeight(layers) {
 
 /** 同层折线的贪心视线压缩：两点直连不碰障碍（segmentConflicts===0）就跳过去。
  *  把 A* 在 5mil 栅格上的一串短台阶压成长直段（可为任意角度/45°/轴向）。 */
-function simplifyLayerRun(pts, layer, grid, net, widthMil, axisMode = false) {
+function simplifyLayerRun(pts, layer, grid, net, widthMil, axisMode = false, exempt = null) {
   if (!pts || pts.length <= 2) return pts
   const out = [pts[0]]
   const octi = (dx, dy) => dx === 0 || dy === 0 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 1e-6
   // widthMil 可以是常数，也可以是 (layer, x, y) → 线宽（T2 颈部：焊盘附近按净间隙收窄）。
   const widthOf = typeof widthMil === 'function' ? widthMil : () => widthMil
   const free = (x1, y1, x2, y2) =>
-    grid.segmentFree({ x1, y1, x2, y2 }, net, widthOf(layer, (x1 + x2) / 2, (y1 + y2) / 2)) &&
+    grid.segmentFree({ x1, y1, x2, y2 }, net, widthOf(layer, (x1 + x2) / 2, (y1 + y2) / 2), exempt) &&
     !grid.viaNear({ x1, y1, x2, y2 }, net)
   // 八方向约束：直连只接受水平/垂直/45°；非八方向拆成「45°+HV」或「HV+45°」两段，
   // 两段都无碰撞才收（PCB 走线只能是八方向）。
@@ -1040,7 +1042,7 @@ function simplifyLayerRun(pts, layer, grid, net, widthMil, axisMode = false) {
 }
 
 /** 按「同层且首尾相接」切成折线，逐条做视线压缩，再展开成线段。 */
-function simplifyPathSegments(segments, net, grids, widthMil, axisMode = false) {
+function simplifyPathSegments(segments, net, grids, widthMil, axisMode = false, exempt = null) {
   const widthOf = typeof widthMil === 'function' ? widthMil : () => widthMil
   const out = []
   let pts = null
@@ -1048,7 +1050,7 @@ function simplifyPathSegments(segments, net, grids, widthMil, axisMode = false) 
   const flush = () => {
     if (!pts) return
     const g = grids.get(layer)
-    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthOf, axisMode) : pts
+    const simp = g ? simplifyLayerRun(pts, layer, g, net, widthOf, axisMode, exempt) : pts
     for (let i = 1; i < simp.length; i++) {
       const a = simp[i - 1]
       const b = simp[i]
@@ -1084,11 +1086,30 @@ const DIAG_STEPS = [[1, 1], [1, -1], [-1, 1], [-1, -1]]
 
 /** 格心可走判定（与 astarPath 的 isFree 同语义：同网不算冲突；diag 时加 45° 角点探测）。
  *  抽出来供 solveEdge 的"终端死边"判定复用，保证两侧口径一致。 */
-export function spotFreeAt(g, x, y, net, half, diag) {
-  if (!g.inside(x, y) || g.conflictAt(x, y, net)) return false
+/** 端点焊盘自身铜皮盒豁免：焊盘之间的间距由封装自身保证，走线在自家焊盘铜内不新增间距。
+ *  细间距焊盘（如 WSON 底部散热盘与 pin1 仅 0.35mil）邻盘 halo 会侵进焊盘中心，
+ *  不豁免时 A* 的起点/终点 spot 检查在任何合法线宽下都判死（真板 1V2_CORE U16.1 实测）。
+ *  豁免只覆盖焊盘铜盒内部点，焊盘外仍按正常净空检查。 */
+function inBoxes(boxes, x, y) {
+  if (!boxes) return false
+  for (const b of boxes) if (b && x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY) return true
+  return false
+}
+// exempt 可以是焊盘盒数组（只按 own 豁免），也可以是 { own, other }：other 是邻网焊盘的真实铜皮盒，
+// 落进 other 的点仍判冲突（异网焊盘把终端铜皮盖住的死边保持 blocked-terminal）。
+function exemptAt(ex, x, y) {
+  if (!ex) return false
+  const own = Array.isArray(ex) ? ex : ex.own
+  if (!inBoxes(own, x, y)) return false
+  if (!Array.isArray(ex) && ex.other && inBoxes(ex.other, x, y)) return false
+  return true
+}
+export function spotFreeAt(g, x, y, net, half, diag, exempt = null) {
+  const bad = (sx, sy) => g.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy)
+  if (!g.inside(x, y) || bad(x, y)) return false
   if (half > 0 && (
-    g.conflictAt(x + half, y, net) || g.conflictAt(x - half, y, net) ||
-    g.conflictAt(x, y + half, net) || g.conflictAt(x, y - half, net)
+    bad(x + half, y) || bad(x - half, y) ||
+    bad(x, y + half) || bad(x, y - half)
   )) return false
   if (diag && half > 0) {
     // 2026-12-25 T2 真板：线帽/拐角圆盘只在 8 个方向采样，宽线（69.5mil 5V_IN 内层）
@@ -1099,14 +1120,14 @@ export function spotFreeAt(g, x, y, net, half, diag) {
       const n = arcSampleCount(half)
       for (let i = 0; i < n; i++) {
         const t = (2 * Math.PI * i) / n
-        if (g.conflictAt(x + Math.cos(t) * half, y + Math.sin(t) * half, net)) return false
+        if (bad(x + Math.cos(t) * half, y + Math.sin(t) * half)) return false
       }
       return true
     }
     const q = half * 0.7071
     if (
-      g.conflictAt(x + q, y + q, net) || g.conflictAt(x + q, y - q, net) ||
-      g.conflictAt(x - q, y + q, net) || g.conflictAt(x - q, y - q, net)
+      bad(x + q, y + q) || bad(x + q, y - q) ||
+      bad(x - q, y + q) || bad(x - q, y - q)
     ) return false
   }
   return true
@@ -1203,6 +1224,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // TSSOP 脚，26.6mil 线过不去）时，若该格能打过孔且至少一层其它层该格可走，允许把起/终点格
   // 视为"可走"，由 A* 的第一步/最后一步换层过孔出去。缺省关闭，只影响两端格。
   const terminalVia = opts.terminalVia === true
+  const exempt = opts.exemptBoxes || null
   const isTerminalCell = (cx, cy) => (cx === ax && cy === ay) || (cx === bx && cy === by)
   const [ax, ay] = gTop.cellOf(a.x, a.y)
   const [bx, by] = gTop.cellOf(b.x, b.y)
@@ -1228,7 +1250,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const g = gAt(li)
     const x = cellX(g, cx)
     const y = cellY(g, cy)
-    let ok = spotFreeAt(g, x, y, net, widthAt(layers[li], x, y) / 2, diag)
+    let ok = spotFreeAt(g, x, y, net, widthAt(layers[li], x, y) / 2, diag, exempt)
     if (!ok && terminalVia && li === 0 && layers.length > 1 && isTerminalCell(cx, cy)) {
       // 终端格被占：能打过孔且某其它层该格可走 → 放行（换层由 A* 的 via 步完成）
       // 换层过孔落在焊盘中心（见 viaAllowed / pts 对齐），这里按焊盘坐标精确判，不按格心。
@@ -1240,7 +1262,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
           const gj = gAt(lj)
           const jx = cellX(gj, cx)
           const jy = cellY(gj, cy)
-          if (spotFreeAt(gj, jx, jy, net, widthAt(layers[lj], jx, jy) / 2, diag)) { ok = true; break }
+          if (spotFreeAt(gj, jx, jy, net, widthAt(layers[lj], jx, jy) / 2, diag, exempt)) { ok = true; break }
         }
       }
     }
@@ -1331,7 +1353,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     const g0 = gAt(0)
     const bx = cellX(g0, vx)
     const by = cellY(g0, vy)
-    return !spotFreeAt(g0, bx, by, net, widthAt(layers[0], bx, by) / 2, diag)
+    return !spotFreeAt(g0, bx, by, net, widthAt(layers[0], bx, by) / 2, diag, exempt)
   }
   // 终端逃逸格：顶层格被邻脚 halo 占住、只能靠焊盘中心打孔换层出去的格。
   // 这种格在 layer0 上只允许「换层」（起点的 via 出去 / 终点的 via 进来），不许在 layer0 上直接走线——
@@ -1531,7 +1553,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   let pathPts = pts
   if (allowDiag) {
     const segFree = (g, p0, p1, li) =>
-      g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthAt(layers[li], (p0.x + p1.x) / 2, (p0.y + p1.y) / 2)) === 0
+      g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthAt(layers[li], (p0.x + p1.x) / 2, (p0.y + p1.y) / 2), false, exempt) === 0
     const fixed = [pts[0]]
     for (let i = 1; i < pts.length; i++) {
       const prev = fixed[fixed.length - 1]
@@ -1668,7 +1690,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     for (let k = -steps; k <= steps; k++) {
       const th = baseAngle + (k * Math.PI) / (2 * steps)
       const sx = ex + Math.cos(th) * half, sy = ey + Math.sin(th) * half
-      if (!g.inside(sx, sy) || g.conflictAt(sx, sy, net)) return false
+      if (!g.inside(sx, sy) || (g.conflictAt(sx, sy, net) && !exemptAt(exempt, sx, sy))) return false
     }
     return true
   }
@@ -1676,7 +1698,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     for (let i = 0; i < segs.length; i++) {
       const seg = segs[i]
       const g = grids.get(seg.layer)
-      if (g.segmentConflicts(seg, net, seg.widthMil, true) > 0) return false
+      if (g.segmentConflicts(seg, net, seg.widthMil, true, exempt) > 0) return false
       if (viaTrackSegConflict(seg, net, placedVias, neckClear)) return false
       if (seg.neck === true) continue
       const half = seg.widthMil / 2
@@ -1689,7 +1711,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   }
   const checked = splitNeckSegments(segments)
   if (!segsFree(checked)) return null
-  const simplified = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt, axisPenalty > 1 || diagPenalty > 1) : segments
+  const simplified = opts.simplify === true ? simplifyPathSegments(segments, net, grids, widthAt, axisPenalty > 1 || diagPenalty > 1, exempt) : segments
   const finalSegments = splitNeckSegments(simplified)
   if (!segsFree(finalSegments)) return null
   return { segments: finalSegments, vias }
@@ -2475,6 +2497,24 @@ function planRoutesOnce(input = {}) {
     }
     const a = { x: Number(edge.from.x), y: Number(edge.from.y) }
     const b = { x: Number(edge.to.x), y: Number(edge.to.y) }
+    // 端点焊盘铜盒：细间距焊盘出口在自家焊盘铜内不判邻盘净空（见 inBoxes 注释）。
+    const termBoxes = []
+    for (const p of [edge.from, edge.to]) {
+      if (p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) termBoxes.push(padRect(p))
+    }
+    // 邻网焊盘真实铜皮盒（与任一端点焊盘盒相交者）：豁免只放过 halo 侵入，不放过铜皮重叠。
+    let termExempt = null
+    if (termBoxes.length) {
+      const other = []
+      for (const q of list) {
+        if (q.net && q.net === net) continue
+        const b = padRect(q)
+        for (const t of termBoxes) {
+          if (b.maxX > t.minX && b.minX < t.maxX && b.maxY > t.minY && b.minY < t.maxY) { other.push(b); break }
+        }
+      }
+      termExempt = { own: termBoxes, other }
+    }
     // T2 2026-12-25 颈部（neckdown）：焊盘出口被细间距邻盘限制（escapeCap < 载流线宽）时，
     // 允许在焊盘周围按邻盘净间隙收窄，离开焊盘区恢复载流线宽。通用规则：只看焊盘几何与净空，
     // 不认具体器件/网络。
@@ -2544,7 +2584,7 @@ function planRoutesOnce(input = {}) {
     const axisPenalty = qualityRelaxed ? 1 : qAxis
     const diagPenalty = qualityRelaxed ? 1 : qDiag
     const layerWeight = qualityRelaxed ? null : qLayerWeight
-    const astarOpts = { clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, holeSpace: viaHoleSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk, fineViaOk: (cx, cy) => fineViaCells.has(cy * 100003 + cx), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}), ...(axisPenalty > 1 ? { axisPenalty } : {}), ...(diagPenalty > 1 ? { diagPenalty } : {}), ...(layerWeight ? { layerWeight } : {}), ...(Number.isFinite(Number(rules.axisEscapeMil)) && Number(rules.axisEscapeMil) >= 0 ? { axisEscapeMil: Number(rules.axisEscapeMil) } : {}) }
+    const astarOpts = { ...(termBoxes.length ? { exemptBoxes: termExempt } : {}), clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, holeSpace: viaHoleSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk, fineViaOk: (cx, cy) => fineViaCells.has(cy * 100003 + cx), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}), ...(axisPenalty > 1 ? { axisPenalty } : {}), ...(diagPenalty > 1 ? { diagPenalty } : {}), ...(layerWeight ? { layerWeight } : {}), ...(Number.isFinite(Number(rules.axisEscapeMil)) && Number(rules.axisEscapeMil) >= 0 ? { axisEscapeMil: Number(rules.axisEscapeMil) } : {}) }
     if (sameNetPenalty > 1) astarOpts.ownPenalty = sameNetPenalty
     if (sameNetViaPenalty > 1) astarOpts.viaPenalty = sameNetViaPenalty
     const astarStats = { timedOut: false }
@@ -2562,7 +2602,7 @@ function planRoutesOnce(input = {}) {
       const direct = { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
       // 只在顶层直达：底层直达要打两个孔，让 A* 的 viaCost 与旧算法「同层能绕就不过孔」
       // 的偏好去决定（否则会为了少走几步从底层直穿，破坏旧测试的同层绕行语义）。
-      if (!neck.length && grids.get(top).segmentConflicts(direct, net, wAt(top)) === 0 &&
+      if (!neck.length && grids.get(top).segmentConflicts(direct, net, wAt(top), false, termExempt) === 0 &&
         !viaTrackSegConflict(direct, net, placedVias, clearance, wAt(top))) {
         // 同网近平行护栏（见 Grid._ownBand）：命中就放弃直达、交给 A* 绕开，
         // 否则写板后可能被编辑器同网合并改几何（板1 5V_IN 的 Safe Spacing）。
@@ -2581,7 +2621,7 @@ function planRoutesOnce(input = {}) {
         const [cx, cy] = g.cellOf(p.x, p.y)
         const x = (cx + g.ox) * g.cell + g.cell / 2
         const y = (cy + g.oy) * g.cell + g.cell / 2
-        if (!spotFreeAt(g, x, y, net, neckWidthAt(layer, x, y) / 2, false)) {
+        if (!spotFreeAt(g, x, y, net, neckWidthAt(layer, x, y) / 2, false, termExempt)) {
           // 终端逃逸：顶层终端格被邻脚 halo 占住时，若焊盘处能打过孔且某其它层该格可走 → 放行
           if (!terminalVia || layer !== top) return false
           if (!viaOkAtNet(p.x, p.y, net, viaSizeStd) && !viaOkAtNet(p.x, p.y, net, viaSizeFine)) return false
@@ -2592,7 +2632,7 @@ function planRoutesOnce(input = {}) {
             const [icx, icy] = gl.cellOf(p.x, p.y)
             const ix = (icx + gl.ox) * gl.cell + gl.cell / 2
             const iy = (icy + gl.oy) * gl.cell + gl.cell / 2
-            if (spotFreeAt(gl, ix, iy, net, neckWidthAt(l, ix, iy) / 2, false)) { inner = true; break }
+            if (spotFreeAt(gl, ix, iy, net, neckWidthAt(l, ix, iy) / 2, false, termExempt)) { inner = true; break }
           }
           if (!inner) return false
           return true
@@ -2651,7 +2691,7 @@ function planRoutesOnce(input = {}) {
         let score = 0
         let outOfBoard = false
         for (const s of cand.shape) {
-          const c = grid.segmentConflicts(s, net, wAt(layer))
+          const c = grid.segmentConflicts(s, net, wAt(layer), false, termExempt)
           if (!Number.isFinite(c)) { outOfBoard = true; break }
           if (viaTrackSegConflict(s, net, placedVias, clearance, wAt(layer))) { outOfBoard = true; break }
           score += c

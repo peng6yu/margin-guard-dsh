@@ -236,7 +236,7 @@ margin-guard-dsh/
 │   │   ├── lib/index.js       宿主：mg_* 工具 + /marginguard 接口
 │   │   ├── lib/domain/        schema / 锁定校验（S2 24 项、S3 27 项）/ 哈希 / 事件归属 / 规则 A
 │   │   └── test/              node:test 单测
-│   ├── stage-s4/              S4 出图：.eprj3 生成与 A1–A10 校验
+│   ├── stage-s4/              S4 出图：.eprj3 生成与 A1–A11 校验（A11 功能分区框）
 │   ├── stage-s5/              S5 布线 + DRC + BOM/坐标/Gerber
 │   └── stage-s6/              S6 六道闸门 G1–G6、规则 A/B/C 引擎、S7 自证
 ├── scripts/                   bootstrap/check/start、gates.mjs、import.mjs、fetch-dsh.sh 等

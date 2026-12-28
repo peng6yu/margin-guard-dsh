@@ -5,7 +5,8 @@ import path from 'node:path'
 import test from 'node:test'
 
 import { layoutPcbByBlocks } from '../lib/pcbLayout.js'
-import { pcbDoc } from '../lib/format.js'
+import { padCopperBox, pcbDoc, rotateOffset } from '../lib/format.js'
+import { symbolSizeOf } from '../lib/project.js'
 import { titleTextSize } from '../lib/schlayout.js'
 import { validateProject } from '../lib/validate.js'
 
@@ -359,4 +360,68 @@ test('A11：有 blocks 但工程里没有 PCB 文档 → undetermined（不把�
   const report = await validateProject({ spec, projectDir: dir })
   const a11 = a11Of(report)
   assert.equal(a11.verdict, 'undetermined')
+})
+
+// ── 2026-12-28：布局占位必须用编辑器口径的焊盘铜包围盒（padAngle 换轴 + 通孔椭圆盘取 max 见方）──
+// 背景：t1_daq v11 按块布局后 R11 压进 J2 屏蔽脚铜 2.75mil（CC1 焊盘被 __NC__ 占格，单网探针
+// 90ms blocked-terminal）。根因是布局用 spec 的 w/h 算 J2 占位比编辑器报的小 15.8mil/侧。
+const J2_SHIELD_PADS = [
+  { number: 'A5', x: -49.205, y: 93.505, w: 11.811, h: 43.307, shape: 'RECT', padAngle: 0, layerId: 1, hole: { holeType: 'ROUND', width: 11.811, height: 11.811 } },
+  { number: '13', x: -170.275, y: 71.855, w: 43.307, h: 74.803, shape: 'OVAL', padAngle: 0, layerId: 12, hole: { holeType: 'SLOT', width: 51.181, height: 23.622 } },
+  { number: '14', x: 170.275, y: 71.855, w: 43.307, h: 74.803, shape: 'OVAL', padAngle: 0, layerId: 12, hole: { holeType: 'SLOT', width: 51.181, height: 23.622 } },
+  { number: '13b', x: -170.275, y: -93.505, w: 47.244, h: 62.992, shape: 'OVAL', padAngle: 0, layerId: 12, hole: { holeType: 'SLOT', width: 39.37, height: 23.622 } },
+  { number: '14b', x: 170.275, y: -93.505, w: 47.244, h: 62.992, shape: 'OVAL', padAngle: 0, layerId: 12, hole: { holeType: 'SLOT', width: 39.37, height: 23.622 } },
+]
+const R11_PADS = [
+  { number: '1', x: -17.04, y: 0, w: 22.27, h: 21.26, shape: 'RECT', padAngle: 0, layerId: 1 },
+  { number: '2', x: 17.04, y: 0, w: 22.27, h: 21.26, shape: 'RECT', padAngle: 0, layerId: 1 },
+]
+
+test('padCopperBox：padAngle 90/270 换轴；通孔 OVAL 焊盘按 max(w,h) 见方（与 S5 readGeometry 一致）', () => {
+  const u5 = padCopperBox({ x: -40.49, y: 25.59, w: 23.898, h: 14.331, shape: 'OVAL', padAngle: 270, layerId: 1 })
+  assert.ok(Math.abs(u5.w - 14.331) < 1e-6)
+  assert.ok(Math.abs(u5.h - 23.898) < 1e-6)
+  const shield = padCopperBox(J2_SHIELD_PADS[1])
+  assert.equal(shield.w, 74.803)
+  assert.equal(shield.h, 74.803)
+  const lower = padCopperBox(J2_SHIELD_PADS[3])
+  assert.equal(lower.w, 62.992)
+  assert.equal(lower.h, 62.992)
+  // 通孔 RECT 不放大（J2 A5 在编辑器里仍是 11.811×43.307）
+  const rect = padCopperBox(J2_SHIELD_PADS[0])
+  assert.equal(rect.w, 11.811)
+  assert.equal(rect.h, 43.307)
+})
+
+test('symbolSizeOf(pcb)：连接器屏蔽脚按编辑器口径把占位框撑到真实铜边（J2 宽 415.35mil 而非 383.85）', () => {
+  const g = symbolSizeOf({ pads: J2_SHIELD_PADS }, 'pcb')
+  assert.ok(Math.abs(g.w - 415.351) < 0.01, `w=${g.w}`)
+  assert.ok(Math.abs(g.h - 240.16) < 0.05, `h=${g.h}`)
+})
+
+test('layoutPcbByBlocks：J2 与 R11 同块按块布局后，任意焊盘铜盒两两不重叠', () => {
+  const parts = [
+    { desig: 'J2', pads: J2_SHIELD_PADS },
+    { desig: 'R11', pads: R11_PADS },
+  ]
+  const spec = makeSpec(parts, [{ id: 'IN1', block: 'INPUT5V', slots: { J2: 'J2', R11: 'R11' } }], { width: 2000, height: 1500 })
+  const r = layoutPcbByBlocks(parts, spec)
+  assert.equal(r.fit, true)
+  const abs = []
+  for (const p of parts) {
+    const pl = r.placements.get(p.desig)
+    for (const pad of p.pads) {
+      const b = padCopperBox(pad)
+      const center = rotateOffset(pad.x, pad.y, pl.rotation)
+      const w = pl.rotation % 180 === 0 ? b.w : b.h
+      const h = pl.rotation % 180 === 0 ? b.h : b.w
+      abs.push({ desig: p.desig, minX: pl.x + center.x - w / 2, maxX: pl.x + center.x + w / 2, minY: pl.y + center.y - h / 2, maxY: pl.y + center.y + h / 2 })
+    }
+  }
+  for (let i = 0; i < abs.length; i++) for (let j = i + 1; j < abs.length; j++) {
+    if (abs[i].desig === abs[j].desig) continue
+    const ox = Math.min(abs[i].maxX, abs[j].maxX) - Math.max(abs[i].minX, abs[j].minX)
+    const oy = Math.min(abs[i].maxY, abs[j].maxY) - Math.max(abs[i].minY, abs[j].minY)
+    assert.ok(!(ox > 0.01 && oy > 0.01), `${abs[i].desig}/${abs[j].desig} 焊盘铜重叠 ${ox.toFixed(1)}×${oy.toFixed(1)}`)
+  }
 })

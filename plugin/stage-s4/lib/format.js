@@ -292,6 +292,36 @@ export function rotateOffset(x, y, rotation) {
   return { x: x * cos + y * sin, y: -x * sin + y * cos };
 }
 
+/**
+ * 单个焊盘在元件局部坐标里的铜包围盒（mil）。
+ *
+ * 口径与 S5 readGeometry 读到的编辑器几何一致（2026-12-28 t1_daq 实测）：
+ *  - padAngle 为 90/270 时编辑器报的 w/h 已经换轴（U5 OVAL SMD：spec w23.9×h14.3 → 14.3×23.9）；
+ *  - 通孔 OVAL/ELLIPSE 焊盘（J1/J2 屏蔽脚）编辑器报成 max(w,h) 见方的圆盘
+ *    （J2.13 spec 43.3×74.8 → 74.8×74.8，下排 47.2×63 → 63×63）。
+ * 布局估算占位、A11 检查、几何汇总都按这一口径，否则会像 R11 一样把器件算小、压进相邻连接器的铜里。
+ */
+export function padCopperBox(pad) {
+  if (!pad || typeof pad !== 'object') return null
+  const x = Number(pad.x) || 0
+  const y = Number(pad.y) || 0
+  let w = Number(pad.w ?? pad.width ?? 60)
+  let h = Number(pad.h ?? pad.height ?? 30)
+  if (![x, y, w, h].every(Number.isFinite)) return null
+  const ang = Number(pad.padAngle ?? 0)
+  const swapped = Math.abs((((ang % 180) + 180) % 180) - 90) < 1
+  if (swapped) { const t = w; w = h; h = t }
+  const shape = String(pad.shape ?? '').toUpperCase()
+  const hole = pad.hole
+  const hasHole = Number(pad.layerId) === 12 || Boolean(hole && (hole.holeType || Number(hole.width) > 0 || Number(hole.diameter) > 0))
+  if ((shape === 'OVAL' || shape === 'ELLIPSE') && hasHole) {
+    const d = Math.max(w, h)
+    w = d
+    h = d
+  }
+  return { x, y, w, h, minX: x - w / 2, maxX: x + w / 2, minY: y - h / 2, maxY: y + h / 2 }
+}
+
 /** PIN `rotation` on disk is (model rotation + 180) mod 360. */
 function pinFileRotation(rotation) {
   return ((Math.round(Number(rotation) || 0) + 180) % 360 + 360) % 360;

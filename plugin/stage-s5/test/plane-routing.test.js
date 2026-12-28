@@ -292,3 +292,25 @@ test('planeViasFor: 平面 via 不压别网细间距引脚的逃逸走廊（0.5m
   assert.equal(out2.length, 1)
   assert.ok(!out2[0].fanoutFrom, '稀疏排不应触发走廊扇出')
 })
+undefined
+
+test('细间距终端焊盘豁免：邻盘 halo 侵进自家焊盘铜内不判死（t2_daq U16.1 1V2_CORE 实测几何），异网铜皮重叠仍 blocked-terminal', () => {
+  // 实测：U16.1 1V2_CORE (3232.8,2458.9) 14.173×8.662，邻盘 U16.5 GND 热盘 (3249.7,2446.1) 18.9×18.9（间隙 0.35mil）
+  const rules = { layers: [1, 15, 16, 2], clearanceMil: 6, cellMil: 2.5, netMinWidths: { '1V2_CORE': 1.5 }, timeBudgetMs: 60000, terminalVia: false }
+  const outline = { points: [[3100, 2350], [3100, 2700], [3600, 2700], [3600, 2350]] }
+  const mk = () => [
+    { net: '1V2_CORE', x: 3232.8, y: 2458.9, w: 14.173, h: 8.662, rot: 0, layer: 1, desig: 'U16', pin: '1' },
+    { net: 'GND', x: 3249.7, y: 2446.1, w: 18.9, h: 18.9, rot: 0, layer: 1, desig: 'U16', pin: '5' },
+    { net: '1V2_CORE', x: 3408, y: 2562.1, w: 31.5, h: 35.4, rot: 0, layer: 1, desig: 'C27', pin: '1' },
+  ]
+  const r = planRoutes({ pads: mk(), outline, rules })
+  assert.equal(r.stats.unroutedEdges, 0, '邻盘 halo 只侵进自家焊盘内，走线应能逃出')
+  const segs = r.segments.filter((s) => s.net === '1V2_CORE')
+  assert.ok(segs.length >= 1 && segs.every((s) => s.widthMil >= 5), '逃逸线宽不低于最小线宽')
+  // 异网焊盘铜皮盖到终端中心：不是 halo 侵入，仍应 blocked-terminal
+  const pads2 = mk()
+  pads2[1] = { ...pads2[1], x: 3238, y: 2458.9 }
+  const r2 = planRoutes({ pads: pads2, outline, rules })
+  assert.equal(r2.stats.unroutedEdges, 1)
+  assert.equal(r2.unrouted[0].reason, 'blocked-terminal')
+})

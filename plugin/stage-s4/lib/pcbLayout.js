@@ -1302,10 +1302,13 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   // 原始 placements 常把同一块的器件摊满整板（块 bbox 相互交错），直接刚体
   // 平移放不下，所以块内也要收拢；组间再做货架装箱。
   const buildGroups = (scale) => {
-    const padding = round1(zonePadding * scale)
-    const innerGap = round1(partGapBase * scale)
+    // 2026-12-28：间隙不能跟着 scale 一起缩到 0——布线通道需要保底间距。
+    // 块间距/器件间距保底给走线留走廊（t1_daq U5/U6 之间 20mil 通道导致 3V3_D 逃逸失败）；
+    // 内边距/标题带/外边距仍可收紧。
+    const padding = round1(Math.max(12, zonePadding * scale))
+    const innerGap = round1(Math.max(40, partGapBase * scale))
     const band = round1(Math.max(72, titleBand * Math.max(scale, 0.5)))
-    const margin = round1(zoneMargin * scale)
+    const margin = round1(Math.max(20, zoneMargin * scale))
     const availW = Math.max(1, W - 2 * margin - 2 * padding)
     return rawGroups.map((g) => {
       const items = g.members.map((desig) => {
@@ -1389,8 +1392,8 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   let attempts = 0
   for (const scale of levels) {
     attempts += 1
-    const gap = round1(zoneGap * scale)
-    const margin = round1(zoneMargin * scale)
+    const gap = round1(Math.max(60, zoneGap * scale))
+    const margin = round1(Math.max(20, zoneMargin * scale))
     const groups = buildGroups(scale)
     // 装箱顺序：高块优先（货架效率），同高按宽、再按 key 稳定排序。
     const order = [...groups].sort((a, b) =>

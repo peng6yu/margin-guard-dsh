@@ -22,7 +22,7 @@ import path from 'node:path'
 import { unzipPngs } from './zip.js'
 import { titleTextSize } from './schlayout.js'
 import { loadFootprint } from './libgeo.js'
-import { rotateOffset } from './format.js'
+import { padCopperBox, rotateOffset } from './format.js'
 
 /** 检查编号的固定顺序：报告与 summary 顺序都按它，便于人读与 diff。 */
 export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11']
@@ -2036,7 +2036,7 @@ function pcbComponentsOf(docs) {
   return out
 }
 
-/** 焊盘集合的 bbox（与 layoutPcbByBlocks 的占位框同源：x±w/2, y±h/2）。 */
+/** 焊盘集合的 bbox（与 layoutPcbByBlocks 的占位框同源：format.padCopperBox，含 padAngle 与通孔椭圆盘）。 */
 function pcbPadBox(pads) {
   if (!Array.isArray(pads) || pads.length === 0) return null
   let minX = Infinity
@@ -2044,16 +2044,12 @@ function pcbPadBox(pads) {
   let minY = Infinity
   let maxY = -Infinity
   for (const pad of pads) {
-    if (!pad || typeof pad !== 'object') continue
-    const x = Number(pad.x) || 0
-    const y = Number(pad.y) || 0
-    const w = Number(pad.w ?? pad.width ?? 60)
-    const h = Number(pad.h ?? pad.height ?? 30)
-    if (![x, y, w, h].every(Number.isFinite)) continue
-    minX = Math.min(minX, x - w / 2)
-    maxX = Math.max(maxX, x + w / 2)
-    minY = Math.min(minY, y - h / 2)
-    maxY = Math.max(maxY, y + h / 2)
+    const box = padCopperBox(pad)
+    if (!box) continue
+    minX = Math.min(minX, box.minX)
+    maxX = Math.max(maxX, box.maxX)
+    minY = Math.min(minY, box.minY)
+    maxY = Math.max(maxY, box.maxY)
   }
   return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : null
 }
