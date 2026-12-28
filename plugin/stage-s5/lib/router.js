@@ -1011,13 +1011,21 @@ function simplifyLayerRun(pts, layer, grid, net, widthMil, axisMode = false) {
     return null
   }
   let i = 0
-  while (i < pts.length - 1) {
+  const lastIdx = pts.length - 1
+  while (i < lastIdx) {
     let picked = null
-    // 防 O(n²) 爆炸：最多回看 48 个顶点；正常 A* 折线每层拐点远多于这个也能连通，
-    // 走不动时下一轮从落点继续，最坏退化为原路径。
-    for (let j = Math.min(pts.length - 1, i + 48); j > i; j--) {
-      const c = connect(pts[i], pts[j])
-      if (c) { picked = { j, via: c }; break }
+    // 先试整段终点：视线压缩本就该贪心地取最远可达点。只看最近 48 个顶点会把长台阶
+    // 压成「每 48 格一折」的残留阶梯（2026-12-27 实测：400mil 直线走出 11 个 90° 拐角）。
+    if (lastIdx > i) {
+      const c = connect(pts[i], pts[lastIdx])
+      if (c) picked = { j: lastIdx, via: c }
+    }
+    // 终点 L 形被挡时再回看最近 48 个顶点（防 O(n²) 爆炸）；仍走不动就按原顶点前进一格。
+    if (!picked) {
+      for (let j = Math.min(lastIdx, i + 48); j > i; j--) {
+        const c = connect(pts[i], pts[j])
+        if (c) { picked = { j, via: c }; break }
+      }
     }
     if (!picked) {
       // 走不动就按原顶点前进一格，保证不丢点
@@ -1185,6 +1193,12 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // P4：允许 45° 八角步进（cost √2），并禁止穿角（两个相邻正交点都必须空）；
   // 缺省 false 以保持旧算法（rules.legacy）逐字节可比。
   const diag = opts.diag === true
+  // 2026-12-27 拐角治理：层方向偏好（axisPenalty>1）开启时 A* 只走正交步。
+  // 之前斜步（√2×diagPenalty≈1.91）比「逆主方向正交+顺主方向」两步（1.6+1=2.6）便宜，
+  // A* 于是走 45° 斜线，而 axisMode 化简又把斜线折成 H/V 台阶，最后每边 ~10 个
+  // 90° 拐角（LED2_GPIO 在 L2 上就是一串 H/V 交替的阶梯）。正交步进 + L 形化简
+  // 才能得到干净的长直段；个别必须斜走的边由单边 relaxed 兜底（axisPenalty=1）承担。
+  const allowDiag = diag && axisPenalty <= 1
   // T2 2026-12-24：终端逃逸（via-in-pad）。起/终点格在顶层被邻脚 halo 占住（如 0.65mm 间距的
   // TSSOP 脚，26.6mil 线过不去）时，若该格能打过孔且至少一层其它层该格可走，允许把起/终点格
   // 视为"可走"，由 A* 的第一步/最后一步换层过孔出去。缺省关闭，只影响两端格。
@@ -1400,7 +1414,9 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     void li
     const dx = Math.abs(cx - bx)
     const dy = Math.abs(cy - by)
-    if (!diag) return dx + dy
+    // 启发式必须与实际步进一致：默认轮只走正交步（allowDiag=false）时用曼哈顿距离，
+    // 用八方向 octile 会系统性低估剩余代价（dx=dy 时差 41%），正交搜索多展开几十个百分点。
+    if (!allowDiag) return dx + dy
     return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy)
   }
   push(h(startIdx) * hWeight, startIdx)
@@ -1450,7 +1466,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       if (axisOn && ((dy === 0) !== prefH)) c *= axisPenalty
       relax(idx(curLi, cx + dx, cy + dy), curLi, cx + dx, cy + dy, c)
     }
-    if (diag && !frozenTop) {
+    if (allowDiag && !frozenTop) {
       for (const [dx, dy] of DIAG_STEPS) {
         const nx = cx + dx
         const ny = cy + dy
@@ -1513,7 +1529,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 把它拆成「45° + 轴向」或「轴向 + 45°」两种顺序，取第一条全程零冲突的。
   // 中间步进本来就是 45°/轴向，不做改动。
   let pathPts = pts
-  if (diag) {
+  if (allowDiag) {
     const segFree = (g, p0, p1, li) =>
       g.segmentConflicts({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, net, widthAt(layers[li], (p0.x + p1.x) / 2, (p0.y + p1.y) / 2)) === 0
     const fixed = [pts[0]]
@@ -1559,7 +1575,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       const p1 = run[i]
       if (p0.x === p1.x && p0.y === p1.y) continue
       if (p0.x !== p1.x && p0.y !== p1.y) {
-        if (diag) {
+        if (allowDiag) {
           // P4：斜向模式保留 45° 段本身
           segments.push({ layer: layers[run[0].li], x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y })
           continue
