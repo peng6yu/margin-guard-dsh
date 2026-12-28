@@ -1304,7 +1304,7 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   const buildGroups = (scale) => {
     const padding = round1(zonePadding * scale)
     const innerGap = round1(partGapBase * scale)
-    const band = round1(Math.max(60, titleBand * Math.max(scale, 0.5)))
+    const band = round1(Math.max(72, titleBand * Math.max(scale, 0.5)))
     const margin = round1(zoneMargin * scale)
     const availW = Math.max(1, W - 2 * margin - 2 * padding)
     return rawGroups.map((g) => {

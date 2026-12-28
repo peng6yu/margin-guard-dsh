@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { layoutPcbByBlocks } from '../lib/pcbLayout.js'
 import { pcbDoc } from '../lib/format.js'
+import { titleTextSize } from '../lib/schlayout.js'
 import { validateProject } from '../lib/validate.js'
 
 /**
@@ -217,6 +218,7 @@ function makeProjectDoc(spec, frames, placements, board, opts = {}) {
   let doc = pcbDoc(pcb, { frames })
   if (opts.dropLine) doc = doc.filter((line) => !line.includes(opts.dropLine))
   if (opts.dropTitle) doc = doc.filter((line) => !line.includes('-title'))
+  if (opts.mutate) doc = opts.mutate(doc)
   fs.writeFileSync(path.join(dir, 'pcb', 'PCB1.epcb2'), `${doc.join('\n')}\n`, 'utf8')
   return dir
 }
@@ -263,6 +265,33 @@ test('A11：缺一条框边（框不闭合）即 fail', async () => {
   const a11 = a11Of(report)
   assert.equal(a11.verdict, 'fail')
   assert.match(a11.detail, /没有包含全部/)
+})
+
+test('pcbDoc：窄框里的长标题按框宽缩字号，标题文字盒不冲出框（A11 同款字宽）', () => {
+  const board = { width: 2000, height: 1500 }
+  const frames = [{ key: 'B1', block: 'USBESD', title: 'USBESD', members: ['U1'], frame: { minX: 100, minY: 100, maxX: 240, maxY: 400 } }]
+  const doc = pcbDoc(makePcb(board, [{ desig: 'U1', x: 170, y: 250 }]), { frames })
+  const recs = parseDoc(doc)
+  const title = recs.find((r) => r.head.type === 'STRING' && String(r.head.id).endsWith('-title'))
+  assert.ok(title.payload.fontSize < 50, '窄框标题字号必须收缩')
+  const { w } = titleTextSize(title.payload.text, title.payload.fontSize)
+  assert.ok(title.payload.x + w <= 240, '标题文字盒必须留在框内')
+})
+
+test('A11：标题文字压住元件即 fail（旧 bug：标题写在框的 maxY 侧、压到器件）', async () => {
+  const parts = makeParts(['U1', 'U2', 'C1', 'U3', 'C2'])
+  const spec = makeSpec(parts, INSTANCES, { width: 2000, height: 1500 })
+  const layout = layoutPcbByBlocks(parts, spec)
+  const placements = parts.map((p) => ({ desig: p.desig, ...layout.placements.get(p.desig) }))
+  const dir = makeProjectDoc(spec, layout.zones, placements, spec.pcb.board, {
+    mutate: (lines) => lines.map((line) => line.includes('-title')
+      ? line.replace(/"y":(-?[0-9.]+)/, (m, y) => `"y":${Number(y) + 120}`)
+      : line),
+  })
+  const report = await validateProject({ spec, projectDir: dir })
+  const a11 = a11Of(report)
+  assert.equal(a11.verdict, 'fail', a11.detail)
+  assert.match(a11.detail, /压住元件/)
 })
 
 test('A11：框内没有标题 STRING 即 fail', async () => {

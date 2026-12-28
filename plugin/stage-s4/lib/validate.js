@@ -2177,8 +2177,23 @@ function checkPcbBlocks({ spec, projectDir }) {
     const inFrame = (s) =>
       s.x >= candidate.minX - tol && s.x <= candidate.maxX + tol &&
       s.y >= candidate.minY - tol && s.y <= candidate.maxY + tol
-    const titled = strings.some((s) => inFrame(s))
-    if (!titled) problems.push(`块 ${block.key} 的框内没有标题文字`)
+    const titleStrings = strings.filter((s) => inFrame(s))
+    if (titleStrings.length === 0) problems.push(`块 ${block.key} 的框内没有标题文字`)
+    // 标题文字盒（Y-up、LEFT_BOTTOM：从锚点向上占 h）必须整个在框内、且不压住元件。
+    for (const s of titleStrings) {
+      const { w, h } = titleTextSize(s.text, s.fontSize || 50)
+      const tb = { x1: s.x, x2: s.x + w, y1: s.y, y2: s.y + h }
+      if (tb.x1 < candidate.minX - tol || tb.x2 > candidate.maxX + tol ||
+          tb.y1 < candidate.minY - tol || tb.y2 > candidate.maxY + tol) {
+        problems.push(`块 ${block.key} 的标题文字超出分区框`)
+      }
+      for (const { desig, box } of boxes) {
+        if (tb.x1 < box.maxX - tol && box.minX < tb.x2 - tol &&
+            tb.y1 < box.maxY - tol && box.minY < tb.y2 - tol) {
+          problems.push(`块 ${block.key} 的标题文字压住元件 ${desig}`)
+        }
+      }
+    }
   }
 
   // 框两两不重叠（严格相交才算；共边不算）。

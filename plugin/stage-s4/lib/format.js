@@ -937,15 +937,22 @@ export function pcbDoc(pcb, options = {}) {
     });
     const title = String(zone && (zone.title ?? zone.block ?? zone.key) || '').trim();
     if (title) {
+      // 标题字号按框宽收缩（A11 用 titleTextSize 同款字宽：CJK 1.05em、其余 0.62em），
+      // 避免窄框里标题文字冲出框外/压到框线。
+      const units = [...title].reduce((n, ch) => n + (/[\u2E80-\uFFFF]/.test(ch) ? 1.05 : 0.62), 0);
+      const availW = Math.max(1, maxX - minX - 30);
+      const titleFont = Math.max(16, Math.min(50, Math.floor(availW / Math.max(0.1, units))));
       out.push(rec('STRING', `${frameId}-title`, {
         partitionId: '',
         groupId: 0,
         layerId: 3, // Top Silkscreen
         x: minX + 15,
-        y: maxY - 55,
+        // 标题带在框的 minY 一侧（pcbLayout：originY = p.y + band + padding），
+        // PCB 文档坐标 Y-up，LEFT_BOTTOM 锚点 → 文字从 y 向上占 fontSize。
+        y: minY + 8,
         text: title,
         fontFamily: 'default',
-        fontSize: 50,
+        fontSize: titleFont,
         strokeWidth: 8,
         bold: true,
         italic: false,
