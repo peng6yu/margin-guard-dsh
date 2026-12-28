@@ -1366,22 +1366,58 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   const packFrames = (order, gap, margin) => {
     const innerW = Math.max(0, W - 2 * margin)
     const innerH = Math.max(0, H - 2 * margin)
-    let cursorX = margin
-    let cursorY = margin
-    let rowH = 0
-    let fits = true
+    // 2026-12-28：货架装箱换成「左下优先的 MaxRects」——t1_daq（10 块、43 件）的
+    // 10 个框总面积只占板面 58%，但货架按行排装不下，fitScale 会把元件相对位置压
+    // 缩、框却只缩坐标，结果 A11「成员不在框内」。MaxRects 在同样的保底间隙下能直接
+    // 放下（t1_daq 不再走缩放兜底）。
+    const free = [{ x: 0, y: 0, w: innerW, h: innerH }]
     const placed = []
+    let fits = true
     for (const g of order) {
-      if (g.frameW > innerW + EPS || g.frameH > innerH + EPS) fits = false
-      if (cursorX > margin + EPS && cursorX + g.frameW > margin + innerW + EPS) {
-        cursorX = margin
-        cursorY += rowH + gap
-        rowH = 0
+      let best = null
+      if (g.frameW <= innerW + EPS && g.frameH <= innerH + EPS) {
+        for (const r of free) {
+          if (r.w + EPS < g.frameW || r.h + EPS < g.frameH) continue
+          if (!best || r.y < best.y - EPS || (Math.abs(r.y - best.y) <= EPS && r.x < best.x - EPS)) {
+            best = { x: r.x, y: r.y }
+          }
+        }
       }
-      if (cursorY + g.frameH > margin + innerH + EPS) fits = false
-      placed.push({ group: g, x: cursorX, y: cursorY })
-      cursorX += g.frameW + gap
-      if (g.frameH > rowH) rowH = g.frameH
+      if (!best) {
+        // 放不下：仍按货架往下排，供调用方看到 fit=false 的具体摆位（不会悄悄裁板）。
+        fits = false
+        const below = placed.reduce((m, p) => Math.max(m, p.y + p.group.frameH), 0)
+        best = { x: margin, y: below > margin ? below + gap : margin }
+        placed.push({ group: g, x: best.x, y: best.y })
+        continue
+      }
+      placed.push({ group: g, x: margin + best.x, y: margin + best.y })
+      // 空闲矩形按「新框 ± gap」切分，并删掉被其他空闲矩形完全包含的碎片。
+      const px1 = margin + best.x - gap
+      const py1 = margin + best.y - gap
+      const px2 = margin + best.x + g.frameW + gap
+      const py2 = margin + best.y + g.frameH + gap
+      const next = []
+      for (const r of free) {
+        const rx1 = margin + r.x
+        const ry1 = margin + r.y
+        const rx2 = rx1 + r.w
+        const ry2 = ry1 + r.h
+        if (px2 <= rx1 + EPS || px1 >= rx2 - EPS || py2 <= ry1 + EPS || py1 >= ry2 - EPS) {
+          next.push(r)
+          continue
+        }
+        if (px1 > rx1 + EPS) next.push({ x: rx1 - margin, y: r.y, w: px1 - rx1, h: r.h })
+        if (px2 < rx2 - EPS) next.push({ x: px2 - margin, y: r.y, w: rx2 - px2, h: r.h })
+        if (py1 > ry1 + EPS) next.push({ x: r.x, y: ry1 - margin, w: r.w, h: py1 - ry1 })
+        if (py2 < ry2 - EPS) next.push({ x: r.x, y: py2 - margin, w: r.w, h: ry2 - py2 })
+      }
+      const kept = next.filter((r, i) => !next.some((o, j) =>
+        j !== i && o.x <= r.x + EPS && o.y <= r.y + EPS &&
+        o.x + o.w >= r.x + r.w - EPS && o.y + o.h >= r.y + r.h - EPS &&
+        (o.w * o.h > r.w * r.h + EPS || j < i)))
+      free.length = 0
+      free.push(...kept)
     }
     return { placed, fits }
   }
@@ -1403,21 +1439,10 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
     if (result.fits) break
   }
 
-  // 极端兜底：全部收到 0 仍放不下时整体等比缩小（相对位置等比保留）。
-  let scaled = false
-  let fitScale = 1
-  {
-    let usedW = 0
-    let usedH = 0
-    for (const p of chosen.placed) {
-      usedW = Math.max(usedW, p.x + p.group.frameW)
-      usedH = Math.max(usedH, p.y + p.group.frameH)
-    }
-    if (usedW > W + EPS || usedH > H + EPS) {
-      fitScale = Math.min(W / usedW, H / usedH) * 0.98
-      scaled = true
-    }
-  }
+  // 不再做「只缩坐标、不缩元件」的整体等比缩放：那会让元件探出框、A11 必挂。
+  // 放不下时 fit=false 如实返回（由 S4 报告/CR 处理），不悄悄造一个看起来 fit 的假布局。
+  const scaled = false
+  const fitScale = 1
 
   const zones = []
   for (const p of chosen.placed) {
@@ -1455,6 +1480,6 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   }
   const inBoard = zones.every((z) =>
     z.frame.minX >= -EPS && z.frame.minY >= -EPS && z.frame.maxX <= W + EPS && z.frame.maxY <= H + EPS)
-  const fit = overlaps.length === 0 && inBoard
+  const fit = chosen.fits && overlaps.length === 0 && inBoard
   return { placements, zones, overlaps, fit, gap: chosen.gap, margin: chosen.margin, attempts, scaled }
 }

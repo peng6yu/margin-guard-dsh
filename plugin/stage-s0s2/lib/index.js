@@ -864,7 +864,7 @@ export function apply(ctx, config = {}) {
     return pullLibgeo({ lcsc, libgeoDir, projectFile, hostTemplate: libgeoHostTemplate })
   }
 
-  // ---- S4 出图：把锁定的 vN 翻译成 .eprj3，并跑十一项检查（A1–A11） ----
+// ---- S4 出图：把锁定的 vN 翻译成 .eprj3，并跑十二项检查（A1–A12） ----
   async function s4Build({ workspace }, exec) {
     const ws = workspaceOf({ workspace }, exec)
     await ensured(ws)
@@ -1105,7 +1105,7 @@ export function apply(ctx, config = {}) {
     tool('mg_versions', '列出所有已锁定版本及完整性，附变更请求列表。等价于 git log。', WS, [], versions),
     tool('mg_audit', '验证事件哈希链、各版本完整性和当前草案是否等于最后一次 patch/lock 的哈希。只读。', WS, [], audit),
     tool('mg_build_project', '把锁定的 vN 方案生成嘉立创EDA工程（.eprj3）：原理图 + PCB 摆放 + 封装/符号。只读锁定版本，不改 spec。', WS, [], s4Build),
-    tool('mg_check_project', '对已生成的工程跑 S4 十一项检查（A1–A11：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/功能分区可读性/PCB 功能分区框）并导出预览图。有 fail/skipped/undetermined 都不算通过。', WS, [], s4Check),
+    tool('mg_check_project', '对已生成的工程跑 S4 十二项检查（A1–A12：结构/格式/打开/元件/网表/BOM/预览/三方脚号一致/质量几何/功能分区可读性/PCB 功能分区框/PCB 丝印）并导出预览图。有 fail/skipped/undetermined 都不算通过。', WS, [], s4Check),
     tool('mg_project_preview', '导出工程原理图预览 PNG（面板预览失败或想要新图时手动重跑）。只读。', WS, [], s4Preview),
     tool(
       'mg_route_board',

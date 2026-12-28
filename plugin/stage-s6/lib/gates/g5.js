@@ -1,9 +1,9 @@
-// G5 布线规则：S4 A1–A11 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
+// G5 布线规则：S4 A1–A12 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
 import { isObj, isNum, item, makeGate, idPart, round, pct, parseAmps } from '../util.js'
 import { railsOf, railOfName, railNetName, isGroundRail, isRailLike, netRail, partNets, pinNetSet, railVoltage } from './g2.js'
 import { ipc2221bSpacingMm, ipc2221bTightenedSpacingMm, ipc2221bColumnForLayer, ipc2221bBandOf } from './ipc2221b.js'
 
-const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11']
+const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12']
 const IPC_K_EXTERNAL = 0.048
 const IPC_K_INTERNAL = 0.024
 const OZ_TO_MIL = 1.378
@@ -364,10 +364,10 @@ export function runG5(ctx) {
   const spec = ctx.spec
   const items = []
   const specVersion = ctx.specVersion
-  // 1) S4 A1–A11
+  // 1) S4 A1–A12
   if (!ctx.s4.ok) {
-    items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'undetermined',
-      '缺少/无法解析 board/project/s4-report.json（' + (ctx.s4.error || ctx.s4.path) + '），无法核对 A1–A11',
+    items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'undetermined',
+      '缺少/无法解析 board/project/s4-report.json（' + (ctx.s4.error || ctx.s4.path) + '），无法核对 A1–A12',
       [{ file: ctx.files.s4 }]))
   } else {
     const rep = ctx.s4.value
@@ -380,19 +380,19 @@ export function runG5(ctx) {
     const measured = { spec_version: rep.spec_version ?? null, expected_spec_version: specVersion, passed: S4_IDS.filter((id) => byId.has(id) && byId.get(id).verdict === 'pass').length, failed, skipped, missing }
     const ev = [{ file: ctx.files.s4 }]
     if (!versionOk) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'undetermined',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'undetermined',
         's4-report.json 版本 ' + JSON.stringify(rep.spec_version) + ' 与当前规格 ' + specVersion + ' 不一致，不可采信', ev, { measured }))
     } else if (failed.length) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'fail',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'fail',
         'S4 检查失败项：' + failed.map((id) => id + ' ' + (byId.get(id).detail || '')).join('；'), ev, { measured }))
     } else if (missing.length || skipped.length) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'undetermined',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'undetermined',
         'S4 检查不完整：缺失 ' + (missing.join(',') || '无') + '；skipped ' + (skipped.join(',') || '无'), ev, { measured }))
     } else if (rep.ok === false) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'fail', 's4-report.json ok=false', ev, { measured }))
+      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'fail', 's4-report.json ok=false', ev, { measured }))
     } else {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A11 全过', 'pass',
-        'S4 A1–A11 全部 pass（spec_version=' + specVersion + '）', ev, { measured }))
+      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'pass',
+        'S4 A1–A12 全部 pass（spec_version=' + specVersion + '）', ev, { measured }))
     }
   }
   // 2) S5 checks + B8 fabrication

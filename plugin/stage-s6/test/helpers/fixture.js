@@ -120,8 +120,8 @@ export function baselineSpec() {
 
 export function baselineS4() {
   const checks = []
-  for (let i = 1; i <= 11; i++) checks.push({ id: 'A' + i, verdict: 'pass', detail: 'fixture pass' })
-  return { checked_at: '2026-12-20T00:00:00.000Z', spec_version: 'v1', ok: true, checks, summary: { pass: 11, fail: 0, skipped: 0 } }
+  for (let i = 1; i <= 12; i++) checks.push({ id: 'A' + i, verdict: 'pass', detail: 'fixture pass' })
+  return { checked_at: '2026-12-20T00:00:00.000Z', spec_version: 'v1', ok: true, checks, summary: { pass: 12, fail: 0, skipped: 0 } }
 }
 
 export function baselineS5() {

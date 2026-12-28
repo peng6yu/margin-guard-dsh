@@ -23,6 +23,7 @@
 const EOL = '\n';
 
 import { componentTextLayout } from './schlayout.js';
+import { layoutDesignators, SILK_FONT_SIZE } from './silk.js';
 
 /** Client id stamped into every DOCHEAD; must be 16 lowercase hex. */
 export const DEFAULT_CLIENT = '5a4f0000d0c0a1b2';
@@ -920,6 +921,14 @@ export function pcbDoc(pcb, options = {}) {
 
   const w = Number(pcb.board?.width) || 2000;
   const h = Number(pcb.board?.height) || 2000;
+  // 2026-12-28 用户反馈：位号丝印不能压焊盘。旧写法把 Designator ATTR 坐标放在器件中心；
+  // 这里统一由 layoutDesignators 求一个避开焊盘/位号/分区框标题与框线/板边的位置。
+  const designatorAt = layoutDesignators(pcb.placements || [], {
+    board: { width: w, height: h },
+    frames,
+    fontSize: SILK_FONT_SIZE,
+  });
+  const designatorFont = Number(designatorAt.fontSize) || SILK_FONT_SIZE;
   const outlineId = `${pcb.pcbUuid}-outline`.replace(/[^A-Za-z0-9_-]/g, '');
   out.push(rec('POLY', outlineId, {
     partitionId: '',
@@ -1034,19 +1043,20 @@ export function pcbDoc(pcb, options = {}) {
     ];
     let local = 1;
     for (const [key, value] of attrRows) {
+      const silk = key === 'Designator' ? designatorAt.get(String(placement.desig)) : null;
       out.push(rec('ATTR', `${compId}${local}`, {
         partitionId: '',
         groupID: 0,
         parentId: compId,
         layerId: 3, // Top Silkscreen
-        x: key === 'Designator' ? Number(placement.x) || 0 : null,
-        y: key === 'Designator' ? Number(placement.y) || 0 : null,
+        x: key === 'Designator' ? (silk ? silk.x : Number(placement.x) || 0) : null,
+        y: key === 'Designator' ? (silk ? silk.y : Number(placement.y) || 0) : null,
         key,
         value,
         keyVisible: false,
         valueVisible: key === 'Designator',
         fontFamily: 'default',
-        fontSize: 45,
+        fontSize: designatorFont,
         strokeWidth: 6,
         bold: 0,
         italic: 0,

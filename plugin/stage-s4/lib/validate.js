@@ -1,5 +1,5 @@
 /**
- * S4 出图检查 A1–A11 —— 把「S4 产出的工程」与「锁定的 vN 方案」逐条对照。
+ * S4 出图检查 A1–A12 —— 把「S4 产出的工程」与「锁定的 vN 方案」逐条对照。
  *
  * 判定四态（`docs/设计/检查清单.md` 一、）：`pass` 查过没问题 / `fail` 查过有问题 /
  * `skipped` 这类板没有这项数据、没查 / `undetermined` 该查但缺数据、无法判定。
@@ -10,7 +10,7 @@
  *
  * 检查编号以 `validateProject` 的调用方契约为准（A1 结构 / A2 格式 / A3 打开 /
  * A4 元件 / A5 网表 / A6 BOM / A7 预览图 / A8 三方脚号一致 / A9 质量几何 /
- * A10 功能分区可读性 / A11 PCB 功能分区框）。
+ * A10 功能分区可读性 / A11 PCB 功能分区框 / A12 PCB 丝印可读性）。
  * 2026-12-18（P1）：A8/A9 是纯磁盘解析（不依赖 bridge），把改造方案 P1 的判据
  * 「三方脚号一致、符号脚号可见、不再出现固定 40×40 本体内嵌 ±200 引脚、封装为
  * 两列/多列真实几何」落成可重复检查；A9 同时统计重叠/压线并作为门禁。它与 `docs/设计/检查清单.md:329-335`
@@ -23,9 +23,10 @@ import { unzipPngs } from './zip.js'
 import { titleTextSize } from './schlayout.js'
 import { loadFootprint } from './libgeo.js'
 import { padCopperBox, rotateOffset } from './format.js'
+import { silkTextBox, boxesOverlap, SILK_FONT_SIZE } from './silk.js'
 
 /** 检查编号的固定顺序：报告与 summary 顺序都按它，便于人读与 diff。 */
-export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11']
+export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12']
 
 /** PNG 文件头（8 字节魔数）。 */
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -2235,7 +2236,130 @@ function checkPcbBlocks({ spec, projectDir }) {
 }
 
 /**
- * 跑 A1–A11。
+ * A12：PCB 丝印可读性（位号不压焊盘、丝印不重叠）。
+ * 用户 2026-12-28 反馈「元件放置不整齐、丝印重叠」：旧 pcbDoc 把位号 ATTR 放在器件中心，
+ * 六板离线扫描 35/35、135/135、151/151 全部压自己的焊盘。A12 从生成的 epcb2 读
+ * 位号位置（ATTR Designator）与文字尺寸，再按与布局/A11 同源的焊盘铜盒判定：
+ *  - 每个元件都有可见位号；
+ *  - 位号文字不压任何焊盘（含自己的）、不与其他位号/分区框标题重叠、不压框线、不越板框。
+ */
+function checkPcbSilk({ spec, projectDir }) {
+  if (!spec?.pcb?.board) return check('A12', 'pass', 'N/A：方案没有 PCB 板配置，不要求丝印检查', { na: true })
+  if (!projectDir) return check('A12', 'undetermined', 'validateProject: 缺少 projectDir，无法读取 PCB 文档核对丝印', {})
+  const { docs } = loadPcbDocs(projectDir)
+  const pcbDocs = docs.filter((d) => d.docType === 'PCB')
+  if (pcbDocs.length === 0) return check('A12', 'undetermined', `工程里没读到 PCB 文档（pcb/*.epcb2，docs=${docs.length}），无法核对丝印`, {})
+  const outline = boardOutlineOf(pcbDocs, spec)
+  const comps = pcbComponentsOf(pcbDocs)
+  const compById = new Map(comps.map((c) => [c.id, c]))
+  const designators = []
+  const titles = []
+  const silkLines = []
+  for (const doc of pcbDocs) {
+    for (const [head, payload] of doc.recs) {
+      if (!payload) continue
+      if (head?.type === 'ATTR' && payload.key === 'Designator') {
+        const x = Number(payload.x)
+        const y = Number(payload.y)
+        designators.push({
+          parentId: payload.parentId,
+          text: String(payload.value ?? '').trim(),
+          x: Number.isFinite(x) ? x : null,
+          y: Number.isFinite(y) ? y : null,
+          fontSize: Number(payload.fontSize) || SILK_FONT_SIZE,
+          visible: payload.valueVisible !== false,
+        })
+      } else if (head?.type === 'STRING') {
+        const layer = Number(payload.layerId)
+        if (layer !== 3 && layer !== 13) continue
+        const x = Number(payload.x)
+        const y = Number(payload.y)
+        const text = String(payload.text ?? '').trim()
+        if (!text || !Number.isFinite(x) || !Number.isFinite(y)) continue
+        titles.push({ x, y, text, fontSize: Number(payload.fontSize) || 50 })
+      } else if (head?.type === 'LINE') {
+        const layer = Number(payload.layerId)
+        if (layer !== 3 && layer !== 13) continue
+        const x1 = Number(payload.startX), y1 = Number(payload.startY), x2 = Number(payload.endX), y2 = Number(payload.endY)
+        if (![x1, y1, x2, y2].every(Number.isFinite)) continue
+        silkLines.push({ minX: Math.min(x1, x2), maxX: Math.max(x1, x2), minY: Math.min(y1, y2), maxY: Math.max(y1, y2) })
+      }
+    }
+  }
+  if (comps.length === 0) {
+    return check('A12', 'undetermined', 'PCB 文档里没有 COMPONENT/Designator，无法核对丝印', {})
+  }
+  if (designators.length === 0) {
+    return check('A12', 'fail', 'PCB 文档里没有任何可见位号丝印（ATTR Designator 缺失）', { components: comps.length })
+  }
+  const partByDesig = new Map((Array.isArray(spec?.parts) ? spec.parts : []).map((p) => [p.desig, p]))
+  const fpCache = new Map()
+  const tol = 0.5
+  const compBoxes = []
+  for (const comp of comps) {
+    const part = partByDesig.get(comp.designator)
+    compBoxes.push({ id: comp.id, designator: comp.designator, box: pcbComponentBox(part, comp, fpCache) })
+  }
+  const problems = []
+  const boxes = []
+  for (const d of designators) {
+    const comp = compById.get(d.parentId)
+    if (!comp) continue
+    if (!d.visible) { problems.push(`位号 ${d.text || comp.designator} 被隐藏`); continue }
+    if (!d.text) { problems.push(`元件 ${comp.designator || comp.id} 的位号文字为空`); continue }
+    const x = d.x === null ? comp.x : d.x
+    const y = d.y === null ? comp.y : d.y
+    // 位号文字盒（Y-up、LEFT_BOTTOM）
+    const tb = silkTextBox(d.text, x, y, d.fontSize)
+    boxes.push({ text: d.text, tb })
+    if (outline) {
+      if (tb.minX < outline.minX - tol || tb.maxX > outline.maxX + tol || tb.minY < outline.minY - tol || tb.maxY > outline.maxY + tol) {
+        problems.push(`位号 ${d.text} 超出板框`)
+      }
+    }
+  }
+  // 位号压焊盘（含自己的）
+  for (const b of boxes) {
+    const hit = compBoxes.filter((c) => boxesOverlap(b.tb, c.box, tol))
+    if (hit.length) {
+      const names = hit.slice(0, 2).map((c) => c.designator || '?').join('/')
+      problems.push(`位号 ${b.text} 压焊盘 ${names}${hit.length > 2 ? ` 等${hit.length}个` : ''}`)
+    }
+  }
+  // 位号互相重叠 / 与分区框标题重叠
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      if (boxesOverlap(boxes[i].tb, boxes[j].tb, tol)) problems.push(`位号 ${boxes[i].text} 与 ${boxes[j].text} 重叠`)
+    }
+  }
+  const titleBoxes = titles.map((t) => ({ text: t.text, tb: silkTextBox(t.text, t.x, t.y, t.fontSize) }))
+  for (const b of boxes) {
+    for (const t of titleBoxes) {
+      if (boxesOverlap(b.tb, t.tb, tol)) problems.push(`位号 ${b.text} 压分区框标题 ${t.text}`)
+    }
+  }
+  // 位号压框线（线宽按 1mil 细线判，宁松勿错）
+  for (const b of boxes) {
+    for (const ln of silkLines) {
+      const s = { minX: ln.minX - 1, maxX: ln.maxX + 1, minY: ln.minY - 1, maxY: ln.maxY + 1 }
+      if (boxesOverlap(b.tb, s, tol)) problems.push(`位号 ${b.text} 压框线`)
+    }
+  }
+  const data = {
+    components: comps.length,
+    designators: boxes.length,
+    problems: problems.length,
+    samples: problems.slice(0, 12),
+  }
+  if (problems.length) {
+    // 同一条框线/标题可能重复命中，计数只用于展示
+    const uniq = [...new Set(problems)]
+    return check('A12', 'fail', `PCB 丝印未过：${uniq.slice(0, 4).join('；')}${uniq.length > 4 ? `（共 ${uniq.length} 项）` : ''}`, { ...data, problems: uniq.length, samples: uniq.slice(0, 12) })
+  }
+  return check('A12', 'pass', `PCB 丝印通过：${boxes.length} 个位号都不压焊盘、不重叠、不越板框`, data)
+}
+/**
+ * 跑 A1–A12。
  *
  * @param {object} params
  * @param {object} params.spec       锁定的 vN（`parts[]` / `nets[]`，见 docs/设计/数据契约.md）
@@ -2276,6 +2400,7 @@ export async function validateProject({ spec, projectDir, bridge, options = {} }
     results.push(checkQualityGeometry({ spec, projectDir }))
     results.push(checkReadability({ spec, projectDir }))
     results.push(checkPcbBlocks({ spec, projectDir }))
+    results.push(checkPcbSilk({ spec, projectDir }))
     checks.push(...results)
   } finally {
     if (sessionId && opts.keepSession !== true && bridge && typeof bridge.closeSession === 'function') {

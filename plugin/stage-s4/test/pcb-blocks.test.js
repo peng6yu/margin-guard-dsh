@@ -112,7 +112,7 @@ test('layoutPcbByBlocks：没有 placements 时走自动布局兜底，仍能按
 })
 
 test('layoutPcbByBlocks：options.placements 覆盖 spec.pcb.placements；空 parts 返回空结果', () => {
-  const parts = makeParts(['U1', 'U2'])
+  const parts = makePaddedParts(['U1', 'U2'])
   const spec = makeSpec(parts, [{ id: 'B1', block: 'POWER', slots: { U1: 'U1', U2: 'U2' } }])
   spec.pcb.placements = [{ desig: 'U1', x: 10, y: 10, rotation: 0 }, { desig: 'U2', x: 20, y: 10, rotation: 0 }]
   const override = [{ desig: 'U1', x: 900, y: 800, rotation: 0 }, { desig: 'U2', x: 950, y: 800, rotation: 0 }]
@@ -149,6 +149,7 @@ function makePcb(board, placements) {
       footprintTitle: 'FP',
       deviceUuid: 'dev-1',
       footprintUuid: 'fp-1',
+      pads: p.pads ?? [],
     })),
   }
 }
@@ -215,7 +216,10 @@ function makeProjectDoc(spec, frames, placements, board, opts = {}) {
     format: 'folder',
     profile: { schematics: {}, sheets: {}, pcbs: { b1: { uuid: 'b1', title: 'PCB1' } } },
   }), 'utf8')
-  const pcb = makePcb(board, placements)
+  const pcb = makePcb(board, placements.map((p) => ({
+    ...p,
+    pads: (spec.parts || []).find((q) => q.desig === p.desig)?.pads ?? [],
+  })))
   let doc = pcbDoc(pcb, { frames })
   if (opts.dropLine) doc = doc.filter((line) => !line.includes(opts.dropLine))
   if (opts.dropTitle) doc = doc.filter((line) => !line.includes('-title'))
@@ -308,7 +312,7 @@ test('A11：框内没有标题 STRING 即 fail', async () => {
 })
 
 test('A11：两个框互相重叠即 fail', async () => {
-  const parts = makeParts(['U1', 'U2'])
+  const parts = makePaddedParts(['U1', 'U2'])
   const spec = {
     parts,
     pcb: { board: { width: 2000, height: 1500 } },
@@ -424,4 +428,119 @@ test('layoutPcbByBlocks：J2 与 R11 同块按块布局后，任意焊盘铜盒�
     const oy = Math.min(abs[i].maxY, abs[j].maxY) - Math.max(abs[i].minY, abs[j].minY)
     assert.ok(!(ox > 0.01 && oy > 0.01), `${abs[i].desig}/${abs[j].desig} 焊盘铜重叠 ${ox.toFixed(1)}×${oy.toFixed(1)}`)
   }
+})
+
+/* ------------------------------------------------------------------ *
+ * A12：PCB 丝印可读性（位号不压焊盘、不重叠）
+ * ------------------------------------------------------------------ */
+
+function a12Of(report) {
+  const item = report.checks.find((c) => c.id === 'A12')
+  assert.ok(item, '报告里缺少 A12')
+  return item
+}
+
+/** 带两个真实焊盘的器件：A12 的焊盘障碍/器件铜盒都从 pads 算（真实工程里 part.pads 一定有）。 */
+function makePaddedParts(desigs) {
+  return desigs.map((desig) => ({
+    desig,
+    pads: [
+      { number: '1', x: -20, y: 0, w: 16, h: 16, shape: 'RECT', layerId: 1, padAngle: 0 },
+      { number: '2', x: 20, y: 0, w: 16, h: 16, shape: 'RECT', layerId: 1, padAngle: 0 },
+    ],
+  }))
+}
+
+function docFor(parts, instances, board = { width: 2000, height: 1500, unit: 'mil', layers: 2 }) {
+  const spec = makeSpec(parts, instances, board)
+  const layout = layoutPcbByBlocks(parts, spec)
+  const placements = [...layout.placements.entries()].map(([desig, p]) => ({ desig, x: p.x, y: p.y, rotation: p.rotation }))
+  return { spec, layout, placements }
+}
+
+test('A12：pcbDoc 按布局把位号放到焊盘外（不再放在器件中心压自己的焊盘）', async () => {
+  const parts = makePaddedParts(['U1', 'U2', 'C1'])
+  const { spec, layout, placements } = docFor(parts, [{ id: 'B1', block: 'POWER', slots: { U1: 'U1', U2: 'U2', C1: 'C1' } }])
+  const dir = makeProjectDoc(spec, layout.zones, placements, spec.pcb.board)
+  const report = await validateProject({ spec, projectDir: dir })
+  const a12 = a12Of(report)
+  assert.equal(a12.verdict, 'pass', a12.detail)
+  assert.equal(a12.data.designators, 3)
+  assert.equal(a12.data.problems, 0)
+  // 位号坐标不等于器件中心（旧 bug 是 x,y=placement.x,y）。
+  const doc = fs.readFileSync(path.join(dir, 'pcb', 'PCB1.epcb2'), 'utf8').trim().split('\n')
+  const recs = parseDoc(doc)
+  const desigAttrs = recs.filter((r) => r.head.type === 'ATTR' && r.payload.key === 'Designator')
+  assert.equal(desigAttrs.length, 3)
+  for (const a of desigAttrs) {
+    const comp = recs.find((r) => r.head.type === 'COMPONENT' && r.head.id === a.payload.parentId)
+    assert.ok(comp)
+    assert.ok(a.payload.x !== comp.payload.x || a.payload.y !== comp.payload.y, `${a.payload.value} 位号仍压在器件中心`)
+  }
+})
+
+test('A12：位号被移回器件中心（压焊盘）即 fail', async () => {
+  const parts = makePaddedParts(['U1', 'U2'])
+  const { spec, layout, placements } = docFor(parts, [{ id: 'B1', block: 'POWER', slots: { U1: 'U1', U2: 'U2' } }])
+  const dir = makeProjectDoc(spec, layout.zones, placements, spec.pcb.board, {
+    mutate: (lines) => lines.map((line) => {
+      const body = line.slice(0, -1)
+      const cut = body.indexOf('||')
+      const head = JSON.parse(body.slice(0, cut))
+      const payload = JSON.parse(body.slice(cut + 2))
+      if (head.type === 'ATTR' && payload.key === 'Designator') {
+        const lineComp = lines.find((l) => l.includes('"type":"COMPONENT"') && l.includes('"id":"' + payload.parentId + '"'))
+        const cbody = lineComp.slice(0, -1)
+        const ccut = cbody.indexOf('||')
+        const cpay = JSON.parse(cbody.slice(ccut + 2))
+        payload.x = cpay.x
+        payload.y = cpay.y
+      }
+      return JSON.stringify(head) + '||' + JSON.stringify(payload) + '|'
+    }),
+  })
+  const report = await validateProject({ spec, projectDir: dir })
+  const a12 = a12Of(report)
+  assert.equal(a12.verdict, 'fail')
+  assert.match(a12.detail, /压焊盘/)
+})
+
+test('A12：两个位号文字重叠即 fail', async () => {
+  const parts = makePaddedParts(['U1', 'U2'])
+  const { spec, layout, placements } = docFor(parts, [{ id: 'B1', block: 'POWER', slots: { U1: 'U1', U2: 'U2' } }])
+  const dir = makeProjectDoc(spec, layout.zones, placements, spec.pcb.board, {
+    mutate: (lines) => {
+      const attrs = lines.filter((l) => l.includes('"key":"Designator"'))
+      const first = attrs[0]
+      const fbody = first.slice(0, -1)
+      const fcut = fbody.indexOf('||')
+      const fpay = JSON.parse(fbody.slice(fcut + 2))
+      return lines.map((line) => {
+        const body = line.slice(0, -1)
+        const cut = body.indexOf('||')
+        const head = JSON.parse(body.slice(0, cut))
+        const payload = JSON.parse(body.slice(cut + 2))
+        if (head.type === 'ATTR' && payload.key === 'Designator' && head.id !== first.slice(0, fcut).split('"id":"')[1]?.split('"')[0]) {
+          payload.x = fpay.x
+          payload.y = fpay.y
+        }
+        return JSON.stringify(head) + '||' + JSON.stringify(payload) + '|'
+      })
+    },
+  })
+  const report = await validateProject({ spec, projectDir: dir })
+  const a12 = a12Of(report)
+  assert.equal(a12.verdict, 'fail')
+  assert.match(a12.detail, /重叠/)
+})
+
+test('A12：方案有 PCB 板但工程里没有 PCB 文档 → undetermined（不把没查当 pass）', async () => {
+  const spec = { parts: makeParts(['U1']), pcb: { board: { width: 1000, height: 800 } }, blocks: { definitions: {}, instances: [{ id: 'B1', block: 'POWER', slots: { U1: 'U1' } }] } }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-pcb-a12-'))
+  TMP.push(root)
+  const dir = path.join(root, 'Proj')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'Proj.eprj3'), JSON.stringify({ name: 'Proj', format: 'folder', profile: {} }), 'utf8')
+  const report = await validateProject({ spec, projectDir: dir })
+  assert.equal(a12Of(report).verdict, 'undetermined')
 })

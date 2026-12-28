@@ -10,11 +10,11 @@ async function run(specEdit, opts = {}) {
   try { return await runGates(ws, { write: false }) } finally { cleanup(ws) }
 }
 
-test('G5 baseline: S4 A1-A11 pass, S5/DRC/ratlines/unrouted pass, IPC-2221 widths pass for 5V/3V3/1V8', async () => {
+test('G5 baseline: S4 A1-A12 pass, S5/DRC/ratlines/unrouted pass, IPC-2221 widths pass for 5V/3V3/1V8', async () => {
   const rep = await run(() => {})
   assert.equal(gateOf(rep, 'G5').verdict, 'pass')
   for (const id of ['G5.s4', 'G5.s5', 'G5.drc', 'G5.ratlines', 'G5.unrouted']) assert.equal(findItem(rep, id).verdict, 'pass', id)
-  assert.equal(findItem(rep, 'G5.s4').measured.passed, 11)
+  assert.equal(findItem(rep, 'G5.s4').measured.passed, 12)
   assert.equal(findItem(rep, 'G5.unrouted').measured.unroutedEdges, 0)
   assert.equal(findItem(rep, 'G5.ipc.GND'), null, 'GND is not a power net to size')
   const p5 = findItem(rep, 'G5.ipc.5V')
