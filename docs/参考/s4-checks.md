@@ -1,12 +1,12 @@
-# S4 出图检查 A1–A10：原文对照、实现方法与盲区
+# S4 出图检查 A1–A11：原文对照、实现方法与盲区
 
-> 2026-12-15 起草；2026-12-18 更新到 A1–A10（P1 新增 A8/A9，P2 新增 A10）。本文件对照
+> 2026-12-15 起草；2026-12-18 更新到 A1–A10（P1 新增 A8/A9，P2 新增 A10）；2026-12-27 更新到 A1–A11（新增 A11 PCB 功能分区框）。本文件对照
 > `plugin/stage-s4/lib/validate.js` 的实现。
 > **只记录真跑过的**（真 CLI、真工程样本），没验证的地方单独标注。
 >
 > 一句话结论：**仓库里现在有两套编号**（`docs/设计/检查清单.md` 一套、`validateProject`
 > 的调用契约另一套），编号相同、含义不同。本文第 1 节把两者摆在一起，第 6 节列出
-> 因此**没有任何代码在查**的判据。P1/P2 之后 `validateProject` 是 10 条（A1–A10），
+> 因此**没有任何代码在查**的判据。P1/P2 之后 `validateProject` 是 10 条（A1–A10），2026-12-27 起是 11 条（A1–A11），
 > 原文档的 A1–A7 仍只有一部分被覆盖，见第 1 节映射表。
 
 ---
@@ -284,6 +284,15 @@ R1-1 0603WAF1002T5E-1 Input
 - `data.pages[]` 记录每页 components/frames/texts/netLabels/expectedNets/attrTexts 与
   textOnBody/textPairOn/labelPairOn/labelOnBody 计数；`wireMil` 统计 LINE 长度。
 
+### A11 PCB 功能分区框（纯磁盘，2026-12-27 新增）
+
+判据：`docs/设计/布线质量与功能分区规范.md` §4 F1–F3/F5/F6；实现 `validate.js` 的 A11 分支（`CHECK_IDS` 含 A11）：
+- `spec.blocks.instances` 不存在或无成员 → pass(N/A)（无分区块的板不受约束）；缺 PCB 文档 → undetermined；
+- 从 `pcb/*.epcb2` 按 `s4-build.pcb_zones` 的框线恢复每块矩形（层 3 丝印，`LINE` id `${frameId}-${k+1}`，`zIndex -1`）与标题（`STRING` id `${frameId}-title`，层 3，`fontSize 50`，`bold`，`LEFT_BOTTOM`）；
+- 每块必须有框有标题；框内包含该块全部成员器件的焊盘盒（`padCopperBox`：`padAngle` 90/270 换轴；通孔 OVAL/ELLIPSE 取见方；与 `project.js` 几何、`pcbLayout.js` 布局同源）；
+- 框与框不重叠、框在板框（`BOARD_OUTLINE`）内；标题不越框、不压元件；
+- 返回 `data.{frames, blocks, members, missing, outOfBoard, overlap, titleOut}` 等；失败码 `READABILITY_PCB_FAILED`。
+- 产物：`s4-build.pcb_zones`（`[{block, title, members, frame:{minX,minY,maxX,maxY}}]`）；A11 在 `s4-report.json.checks` 中与 A1–A10 同表，`ok` 要求 11/11。
 ---
 
 ## 四、真实 API 名字汇总（本机 `lceda-pro 4.1.123.e61f456f` 实测）
