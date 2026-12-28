@@ -155,6 +155,16 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 - T1 三块：`docs/evidence/2026-12-26-route-quality-t1p-before.png` / `-t1p-after.png`、`-t1d-before.png` / `-t1d-after.png`、`-t1i-before.png` / `-t1i-after.png`
 
 详细记录（基线/机制/限制）：`docs/evidence/2026-12-26-route-quality-upgrade.md`。
+
+## 布线拐角、飞线与 PCB 功能分区（2026-12-27/28 升级）
+
+**背景**：用户 2026-12-27 三点反馈（原话见 `docs/设计/布线质量与功能分区规范.md` §1）：①「线路怎么有这么多无意义的拐角而且线路排得还是很乱」②「我们的流程里有无飞线检查吗？」③「我们的设计是根据功能区设计的，那么原理图和 PCB 图应该都要框出来所有的所属功能区」。
+
+- **拐角/碎段**：`router.js` 在正交层方向下关闭斜步（`allowDiag = diag && axisPenalty <= 1`）、启发式改曼哈顿距离（`if (!allowDiag) return dx + dy`）、`simplifyLayerRun` 先试整段终点；细间距终端焊盘豁免（邻盘净空 halo 侵进自家焊盘铜内不判死，异网铜皮重叠仍 `blocked-terminal`）。`scripts/route-quality.mjs` 新增 `corners` 指标（拐角/边、90° 占比、折返、jog/边）。
+- **飞线**：`plugin/stage-s6/lib/gates/g5.js` 把飞线从 `G5.drc` 拆为独立项 `G5.ratlines`（`getRatlines().total` = 0 才 pass；缺字段/版本不符 undetermined），与 `G5.drc`、`G5.unrouted` 三项独立；若还有未连通的连接，飞线数 > 0 且 G5 不通过，流程不会放行。
+- **功能分区**：原理图已有 A10；PCB 新增 `A11`——S4 按 `spec.blocks.instances` 把器件成组布局（块内保留相对位置、块间不重叠、间隙保底），在 `pcbDoc` 的非铜层（TopSilkscreen，`layerId 3`）给每块画分区框 + 标题，产物 `s4-build.pcb_zones`；已锁 spec 改布局只能走 `mg_place_blocks`（提 `pcb.placements` CR → 面板确认 → 新版本锁定）。A1–A11 全 pass 才算 S4 `ok`。
+- **按块重排后的离线探针**（lead 离线验证，非 MG 阶段证据；六板 MG 重跑后以 `docs/evidence/2026-12-27-route-quality-and-zones.md` 交付数字为准）：六板全部 100% 布通——t2_daq 163/163、t2_mcu 151/151、t2_pwr 187/187、t1_pwr 78/78、t1_daq 111/111、t1_ind 108/108；拐角/边 2.59–4.23、jog/边 0.26–0.53、90° 占比 94–97%（对照 2026-12-26 基线：拐角/边 2.73–10.08、jog/边 0.33–1.15）；T2 三块按块重排后总长与过孔更省（t2_mcu 136011 mil / 311 vias vs 170710 / 383）。
+- 条款与基线：`docs/设计/布线质量与功能分区规范.md`（F1–F6 分区、R1–R4 飞线、Q1–Q9 布线质量；§6 前后基线表）；s4-checks A11 口径见 `docs/参考/s4-checks.md`。
 ## 目标验收表（摘要）
 
 完整表（逐条承诺、出处、证据行号、备注）见 [`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)。状态三档：已达成 / 部分 / 未达成；**无证据不写已达成**。
