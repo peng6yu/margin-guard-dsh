@@ -1,0 +1,399 @@
+{
+  "id": "EXT",
+  "title": "三块扩展能力板（中高速接口 / 精密模拟前端 / 48V 大电流电源）",
+  "updated": "2026-12-29",
+  "source": "docs/设计/扩展能力与三块新板方案.md",
+  "achieved": 0,
+  "total": 3,
+  "produced_by": "MG session via mg_* tools only (K14) — precondition for all boards, not a criterion number; lead provides tools/specs/data only",
+  "evidence_required": [
+    "board/checks/s4-report.json (A1-A13 pass)",
+    "board/route/s5-report.json (ok=true, unrouted=0, DRC=0, ratlines=0, 外层 GND 铺铜 applied 非空)",
+    "board/checks/s6-report.json (G1-G6 all pass, ok=true, 含该板要求的新闸门 item pass)",
+    "board/checks/selfprove.json",
+    "board/route/gerber/gerber.zip + pick-and-place.csv + bom.csv",
+    "eval/results/ext-injection-<board>.json (D5 注入用例全部预期 fail 命中)",
+    "docs/evidence/<date>-<board>.md (MG session, events seq)"
+  ],
+  "common": {
+    "s4": {
+      "checks": "A1-A13",
+      "pass_count": 13,
+      "a11": "PCB 功能分区框：每块一个框、成员在框内、框不重叠且在板内、有标题",
+      "a12": "位号丝印 0 problems",
+      "a13": "器件庭院间距 >= 40mil (tolerance 0.5mil)，0 problems"
+    },
+    "s5": {
+      "routed_pct": 100,
+      "drc_failed": 0,
+      "ratlines": 0,
+      "pours": "layer 1 与 layer 2 的 GND 铺铜 applied fills > 0、failures 空；epcb2 POUR/POURED 非空"
+    },
+    "s6": {
+      "gates": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "all_pass": true,
+      "g5_quality_default": {
+        "max_turns_per_edge": 6,
+        "max_bends_per_edge": 6,
+        "max_jogs_per_edge": 0.8,
+        "min_chamfer_pct": 70
+      }
+    },
+    "s7": "selfprove.ok == true；verdict improved 或 unchanged；若 regressed，regressions 只允许 BOM 成本（cost）项且 G4 pass",
+    "gerber": [
+      "gerber.zip",
+      "pick-and-place.csv",
+      "bom.csv"
+    ]
+  },
+  "criteria": {
+    "D1": {
+      "name": "层数/叠层/尺寸",
+      "rule": "按 boards[].D1；stackup 必须是结构化 spec.pcb.stackup（layers 含 ordinal/kind/net/copper_oz；相邻层对均有 dielectric 的 thickness_mil 与 er）；信号层必须相邻参考面（外层相邻 plane，内层上下皆 plane）"
+    },
+    "D2": {
+      "name": "规模",
+      "rule": "按 boards[].D2 的下限：位号数、原理图页数、库外件数（不在 data/parts 与 data/libgeo 的器件，且带手册/参数）、网数、布线边数（edges）、板宽高"
+    },
+    "D3": {
+      "name": "能力（协议/模拟链/功率轨）",
+      "rule": "按 boards[].D3；全部由 spec 声明并由 S6 闸门核算，不接受手写报告"
+    },
+    "D4": {
+      "name": "新闸门逐项 pass",
+      "rule": "按 boards[].D4 列出的闸门 item 前缀，在 s6-report.gates[*].items 中全部 verdict=pass（该项能力必须出现为 pass，不接受 N/A）；同时 s6 ok=true（G1–G6 全部通过）。D4 只列该板必须真计算的新闸门（其余新闸门在该板为 N/A pass 亦可）"
+    },
+    "D5": {
+      "name": "缺陷注入",
+      "rule": "按 boards[].D5 的注入清单，eval-ext.mjs 每条至少 1 例：对锁定 spec / routes 副本打补丁，runGates 后预期该闸门 fail；结果写 eval/results/ext-injection-<board>.json，check-ext 复核 passed=total"
+    },
+    "D6": {
+      "name": "无回归与制版",
+      "rule": "common.s7 + common.gerber 三件齐（Gerber G36 非零：外层铺铜与内层平面/铺铜均进入 Gerber）；全部 s4/s5/s6/s7 报告与锁定版本一致"
+    }
+  },
+  "boards": [
+    {
+      "id": "ext_hs_if_6l",
+      "name": "中高速接口板（USB 2.0 HS + 100BASE-TX RMII + CAN-FD）",
+      "workspace": "tests/cases/ext_hs_if_6l",
+      "status": "pending",
+      "D1": {
+        "layers": 6,
+        "stackup": [
+          {
+            "ordinal": 1,
+            "kind": "signal"
+          },
+          {
+            "ordinal": 2,
+            "kind": "plane",
+            "net": "GND"
+          },
+          {
+            "ordinal": 3,
+            "kind": "signal"
+          },
+          {
+            "ordinal": 4,
+            "kind": "plane",
+            "net": "PWR"
+          },
+          {
+            "ordinal": 5,
+            "kind": "plane",
+            "net": "GND"
+          },
+          {
+            "ordinal": 6,
+            "kind": "signal"
+          }
+        ],
+        "min_width_mm": 100,
+        "min_height_mm": 70,
+        "max_width_mm": 120,
+        "max_height_mm": 80
+      },
+      "D2": {
+        "min_parts": 80,
+        "min_pages": 3,
+        "min_lib_outside": 8,
+        "min_nets": 60,
+        "min_edges": 120
+      },
+      "D3": {
+        "interfaces": [
+          {
+            "protocol": "usb2-hs"
+          },
+          {
+            "protocol": "ethernet-100base-tx",
+            "mode": "rmii"
+          },
+          {
+            "protocol": "can-fd"
+          }
+        ],
+        "min_diff_pairs": 3,
+        "min_length_groups": 1,
+        "length_group_min_nets": 7,
+        "rules": {
+          "tol_pct": 10,
+          "max_intra_pair_skew_mil": 50,
+          "max_group_skew_mil": 100,
+          "max_uncoupled_mil": 150
+        }
+      },
+      "D4": [
+        "G1.protocol",
+        "G5.impedance",
+        "G5.length_match",
+        "G5.pour",
+        "G5.quality",
+        "G5.drc",
+        "G2.E"
+      ],
+      "D5": [
+        {
+          "id": "prot_missing_signal",
+          "gate": "G1.protocol",
+          "summary": "删掉某协议接口必需信号映射或映射到不存在的网 → fail"
+        },
+        {
+          "id": "impedance_width",
+          "gate": "G5.impedance",
+          "summary": "把一条受控网/差分段的宽度改到目标阻抗 ±tol 之外 → fail"
+        },
+        {
+          "id": "length_skew",
+          "gate": "G5.length_match",
+          "summary": "把对/组内某网长度改到 skew 超限 → fail"
+        },
+        {
+          "id": "uncoupled",
+          "gate": "G5.length_match",
+          "summary": "删除差分对一条网的耦合主干使未耦合长度超 max_uncoupled → fail"
+        }
+      ]
+    },
+    {
+      "id": "ext_afe_4l",
+      "name": "精密模拟前端板（2 通道 INA333 + 精密运放 + 16 位 ΔΣ ADC + 外部 2.5V 基准）",
+      "workspace": "tests/cases/ext_afe_4l",
+      "status": "pending",
+      "D1": {
+        "layers": 4,
+        "stackup": [
+          {
+            "ordinal": 1,
+            "kind": "signal"
+          },
+          {
+            "ordinal": 2,
+            "kind": "plane",
+            "net": "GND"
+          },
+          {
+            "ordinal": 3,
+            "kind": "plane",
+            "net": "PWR"
+          },
+          {
+            "ordinal": 4,
+            "kind": "signal"
+          }
+        ],
+        "min_width_mm": 60,
+        "min_height_mm": 40
+      },
+      "D2": {
+        "min_parts": 40,
+        "min_pages": 2,
+        "min_lib_outside": 3,
+        "min_nets": 30,
+        "min_edges": 40
+      },
+      "D3": {
+        "analog_chains": {
+          "min_chains": 2,
+          "require_topologies": [
+            "instrumentation"
+          ],
+          "require_adc": true,
+          "require_vref_rail": true,
+          "targets": {
+            "max_total_error_uv": 500,
+            "max_noise_uv_rms": 30
+          }
+        },
+        "rule": "每条链声明 full_scale_input_uv、signal_bandwidth_hz、source{impedance_ohm,common_mode_v}、amplifiers[]（至少 1 级 instrumentation，后接 non_inverting/inverting 可选）、adc{desig,vref_rail}、targets；G3.analog.<chain>.dc/.noise/.bandwidth 全 pass，且实测预算 <= targets（dc<=500µV, noise<=30µVrms）"
+      },
+      "D4": [
+        "G3.analog",
+        "G2.E",
+        "G5.pour",
+        "G5.quality",
+        "G5.drc"
+      ],
+      "D5": [
+        {
+          "id": "analog_dc_vos",
+          "gate": "G3.analog",
+          "summary": "把某级放大器 Vos 或电阻容差改大 → dc fail"
+        },
+        {
+          "id": "analog_noise",
+          "gate": "G3.analog",
+          "summary": "把 en_nv_rtHz 或源阻抗改大 → noise fail"
+        },
+        {
+          "id": "analog_bandwidth",
+          "gate": "G3.analog",
+          "summary": "把 GBW 改小到 GBW/NG < signal_bandwidth_hz → bandwidth fail"
+        }
+      ]
+    },
+    {
+      "id": "ext_pwrdc_6l",
+      "name": "48V 大电流直流电源板（外层 2oz、母线电容纹波/寿命、PI 核算）",
+      "workspace": "tests/cases/ext_pwrdc_6l",
+      "status": "pending",
+      "D1": {
+        "layers": 6,
+        "stackup": [
+          {
+            "ordinal": 1,
+            "kind": "signal",
+            "copper_oz": 2
+          },
+          {
+            "ordinal": 2,
+            "kind": "plane",
+            "net": "GND",
+            "copper_oz": 1
+          },
+          {
+            "ordinal": 3,
+            "kind": "signal",
+            "copper_oz": 1
+          },
+          {
+            "ordinal": 4,
+            "kind": "plane",
+            "net": "PWR",
+            "copper_oz": 1
+          },
+          {
+            "ordinal": 5,
+            "kind": "plane",
+            "net": "GND",
+            "copper_oz": 1
+          },
+          {
+            "ordinal": 6,
+            "kind": "signal",
+            "copper_oz": 2
+          }
+        ],
+        "min_width_mm": 100,
+        "min_height_mm": 70
+      },
+      "D2": {
+        "min_parts": 60,
+        "min_pages": 3,
+        "min_lib_outside": 8,
+        "min_nets": 40,
+        "min_edges": 100
+      },
+      "D3": {
+        "input_voltage_v": 48,
+        "min_switching_rails": 2,
+        "min_rails": 4,
+        "min_rail_current_a": 5,
+        "required_rails": [
+          {
+            "vout_v": 12,
+            "iout_a_min": 5
+          },
+          {
+            "vout_v": 5,
+            "iout_a_min": 3
+          },
+          {
+            "vout_v": 3.3,
+            "iout_a_min": 0.3
+          }
+        ],
+        "switching_rail_declarations": [
+          "topology:\"buck\"",
+          "inductor",
+          "ripple_max_mv",
+          "capacitor_life_hours>=20000",
+          "bus_capacitors{input[],output[]}"
+        ],
+        "power_integrity_nets_min": 3,
+        "power_integrity_rule": "声明含 48V 输入网与 12V、5V 网的 power_integrity（source_desig + max_drop_mv 或默认 2%）；至少一网声明 48V 间距档（spacing_class3）",
+        "copper": {
+          "outer_oz": 2,
+          "inner_oz": 1
+        }
+      },
+      "D4": [
+        "G2.E",
+        "G2.F",
+        "G5.ir_drop",
+        "G5.via_current",
+        "G5.ipc",
+        "G5.spacing",
+        "G2.D",
+        "G5.pour",
+        "G5.quality",
+        "G5.drc"
+      ],
+      "D5": [
+        {
+          "id": "cap_ripple_current",
+          "gate": "G2.F",
+          "summary": "减小电容 ripple_current_rating 或减少并联颗数 → ripple_in/out fail"
+        },
+        {
+          "id": "cap_ripple_voltage",
+          "gate": "G2.F",
+          "summary": "减小 ripple_max_mv 或增大电感/增大 fsw → ripple_v fail"
+        },
+        {
+          "id": "cap_life",
+          "gate": "G2.F",
+          "summary": "降低电容 max_temp_c 或 life_hours 或抬高温升 → life fail"
+        },
+        {
+          "id": "ir_drop",
+          "gate": "G5.ir_drop",
+          "summary": "把某声明网走线宽砍半或把预算改小 → fail"
+        },
+        {
+          "id": "via_current",
+          "gate": "G5.via_current",
+          "summary": "删掉某声明网过孔或改小孔径（holeMil）→ fail"
+        },
+        {
+          "id": "copper_2oz",
+          "gate": "G5.ipc",
+          "summary": "把外层铜厚改回 1oz → 2oz 载流检查 fail（或 G6 工艺不符）"
+        },
+        {
+          "id": "spacing_48v",
+          "gate": "G5.spacing",
+          "summary": "把 48V 网与其他网间距改小到 IPC 档位之下 → fail"
+        }
+      ]
+    }
+  ]
+}
