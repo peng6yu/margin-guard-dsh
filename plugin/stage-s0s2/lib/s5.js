@@ -113,6 +113,8 @@ export function effectiveRouteRules(spec, rules = {}) {
   if (out.highSpeed === undefined && pcbExt.high_speed && typeof pcbExt.high_speed === 'object') out.highSpeed = pcbExt.high_speed
   if (out.powerIntegrity === undefined && pcbExt.power_integrity && typeof pcbExt.power_integrity === 'object') out.powerIntegrity = pcbExt.power_integrity
   if (out.fabVendor === undefined && typeof pcbExt.fab_vendor === 'string' && pcbExt.fab_vendor) out.fabVendor = pcbExt.fab_vendor
+  // 只有声明了叠层/受控阻抗时才把布层表交给 router（未声明的板保持既有 rules 形状不变）
+  if (out.copperLayers === undefined && (spec?.pcb?.stackup || spec?.pcb?.high_speed)) out.copperLayers = copperLayersFor(spec)
   return out
 }
 

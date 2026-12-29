@@ -1231,6 +1231,18 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     power_integrity: spec?.pcb?.power_integrity && typeof spec.pcb.power_integrity === 'object' && spec.pcb.power_integrity.enabled !== false && Array.isArray(spec.pcb.power_integrity.nets) && spec.pcb.power_integrity.nets.length
       ? { enabled: true, nets: spec.pcb.power_integrity.nets.filter((x) => x && x.net).map((x) => ({ net: String(x.net), source_desig: x.source_desig ?? null, max_drop_mv: x.max_drop_mv ?? null })), copper_temp_c: spec.pcb.power_integrity.copper_temp_c ?? 25, via_derating: spec.pcb.power_integrity.via_derating ?? 0.6 }
       : null,
+    // 2026-12-29 W3：S5 侧记录本次用到的受控阻抗线宽/差分对/等长组与蛇形结果（G5 自算，不采信本字段）。
+    signal_integrity: spec?.pcb?.high_speed && typeof spec.pcb.high_speed === 'object' && !Array.isArray(spec.pcb.high_speed) && rules.high_speed !== false
+      ? {
+          models: result.plan.stats.highSpeed?.models || {},
+          netWidthByLayer: result.plan.stats.netWidthByLayer || {},
+          pairs: result.plan.stats.highSpeed?.pairs || [],
+          lengthGroups: result.plan.stats.highSpeed?.lengthGroups || result.plan.stats.lengthGroups || [],
+          meanders: result.plan.stats.meanders || 0,
+          addedLengthMil: result.plan.stats.addedLengthMil || 0,
+          problems: result.plan.stats.highSpeed?.problems || [],
+        }
+      : null,
     ok: Boolean(after?.drc && after.drc.state === 'passed' && after.drc.failedItems === 0 && result.plan.unrouted.length === 0),
   }
   writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias, planes: result.plan.planes || [], pads: result.routePads || [] }, null, 2))

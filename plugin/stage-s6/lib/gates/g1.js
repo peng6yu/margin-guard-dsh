@@ -2,6 +2,7 @@
 import {
   isObj, item, makeGate, idPart, evidenceFrom, uniq, parseFarads as parseF,
 } from '../util.js'
+import { protocolItems } from './highspeed.js'
 
 function makePinNetIndex(spec) {
   // key: desig + '\u0000' + pin -> Set(net names)
@@ -387,5 +388,6 @@ function sheetItem(ctx, ev) {
 export function runG1(ctx) {
   const ev = { file: ctx.files.spec }
   const items = [pinCoverageItem(ctx, ev), sheetItem(ctx, ev), ...blockItems(ctx, ev)]
+  protocolItems(ctx, items)
   return makeGate('G1', '功能正确', items)
 }

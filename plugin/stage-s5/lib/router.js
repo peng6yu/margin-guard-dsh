@@ -16,6 +16,8 @@
 // 0.1524mm ≈ 6mil；SOT-23-5（间距 19.7mil）/ TSSOP-20（25.6mil）细间距引脚在 22mil 余量下
 // halo 互相封死（顶层 21 个焊盘出不来线）。6mil 是 DRC 下限，配合 2.5mil 栅格与逐边缩颈
 // （edgeWidth）后 74/74 全布通；线宽 10/15mil、过孔 12/24 仍满足 DRC 默认值。
+import { resolveHighSpeedPlan } from './impedance.js'
+
 export const DEFAULT_CELL_MIL = 2.5
 export const DEFAULT_CLEARANCE_MIL = 6
 // rules.legacy === true 走旧轴对齐算法时保留 5mil / 22mil 的旧参数，保证新旧对比可比。
@@ -1437,6 +1439,8 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
   // 视为"可走"，由 A* 的第一步/最后一步换层过孔出去。缺省关闭，只影响两端格。
   const terminalVia = opts.terminalVia === true
   const exempt = opts.exemptBoxes || null
+  // W3（ext-hs）：差分对跟随吸引掩码（吸引掩码上每步代价 × attract.factor，见 planRoutesOnce 的差分对 pass）。
+  const attract = opts.attract && opts.attract.mask instanceof Uint8Array ? opts.attract : null
   const isTerminalCell = (cx, cy) => (cx === ax && cy === ay) || (cx === bx && cy === by)
   const [ax, ay] = gTop.cellOf(a.x, a.y)
   const [bx, by] = gTop.cellOf(b.x, b.y)
@@ -1677,7 +1681,7 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
       }
       if (nextLi === 0 && escapedTerminal(0, nx, ny) && !(curLi !== 0 && cx === nx && cy === ny)) return
       const ci = nextIdx - nextLi * K
-      const nd = d0 + cost * (zoneMask && zoneMask[ci] ? zonePenalty : 1) * (ownBands && ownBands[nextLi] && ownBands[nextLi].has(ci) ? ownPenalty : 1) * (viaBands && viaBands[nextLi] && viaBands[nextLi].has(ci) ? viaPenalty : 1)
+      const nd = d0 + cost * (zoneMask && zoneMask[ci] ? zonePenalty : 1) * (ownBands && ownBands[nextLi] && ownBands[nextLi].has(ci) ? ownPenalty : 1) * (viaBands && viaBands[nextLi] && viaBands[nextLi].has(ci) ? viaPenalty : 1) * (attract && attract.mask[ci] && layers[nextLi] === attract.layer ? attract.factor : 1)
       if (nd < dist[nextIdx]) {
         dist[nextIdx] = nd
         parent[nextIdx] = cur
@@ -2255,8 +2259,14 @@ export function routeOrderSequence(rules = {}) {
 }
 
 export function planRoutes(input = {}) {
-  const rules = input.rules && typeof input.rules === 'object' ? input.rules : {}
-  if (rules.legacy === true) return planRoutesLegacy(input)
+  const rules0 = input.rules && typeof input.rules === 'object' ? input.rules : {}
+  if (rules0.legacy === true) return planRoutesLegacy(input)
+  // W3（ext-hs）：从 stackup + high_speed 解析受控线宽 / 差分对 / 等长组；rules 显式给了的优先。
+  const hs = resolveHighSpeedPlan({ stackup: rules0.stackup, copperLayers: rules0.copperLayers, highSpeed: rules0.highSpeed, rules: rules0 })
+  const rules = hs && !hs.skipped
+    ? { ...rules0, netWidthByLayer: rules0.netWidthByLayer ?? hs.netWidthByLayer, diffPairs: rules0.diffPairs ?? hs.diffPairs, lengthGroups: rules0.lengthGroups ?? hs.lengthGroups, highSpeedPlan: hs }
+    : rules0
+  input = { ...input, rules }
   const { attempts, totalBudget, multi } = routeOrderSequence(rules)
   if (!multi) return planRoutesOnce(input)
   const nLayers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers.length : 2
@@ -2299,6 +2309,17 @@ function planRoutesOnce(input = {}) {
   const layers = Array.isArray(rules.layers) && rules.layers.length ? rules.layers : [1, 2]
   const top = layers[0]
   const bottom = layers[layers.length - 1]
+  // W3（ext-hs）：受控阻抗线宽表（{net:{layerId:widthMil}}）、差分对、等长组。
+  const diffPairs = Array.isArray(rules.diffPairs) ? rules.diffPairs.filter((p) => p && p.p && p.n && p.p !== p.n && Number(p.gapMil) > 0) : []
+  const lengthGroups = Array.isArray(rules.lengthGroups) ? rules.lengthGroups.filter((g) => g && Array.isArray(g.nets) && g.nets.length >= 2) : []
+  const controlledWidth = (net, layer) => {
+    const table = rules.netWidthByLayer && typeof rules.netWidthByLayer === 'object' ? rules.netWidthByLayer : null
+    if (!table) return 0
+    const row = table[String(net ?? '')]
+    if (!row || typeof row !== 'object') return 0
+    const v = Number(row[layer])
+    return Number.isFinite(v) && v > 0 ? v : 0
+  }
   const timeBudgetMs = Number.isFinite(Number(rules.timeBudgetMs)) && Number(rules.timeBudgetMs) > 0
     ? Number(rules.timeBudgetMs)
     : DEFAULT_TIME_BUDGET_MS
@@ -2448,7 +2469,7 @@ function planRoutesOnce(input = {}) {
     return pick(rules.netMinWidths)
   }
   const edgeWidthForLayer = (edge, netWidth, net, layer) => {
-    const floor = Math.max(MIN_TRACK_MIL, netMinWidth(net, layer))
+    const floor = Math.max(MIN_TRACK_MIL, netMinWidth(net, layer), controlledWidth(net, layer))
     // 基准线宽低于 IPC 载流下限时，整条线抬到下限（板 3 v3：5V 电源基准 15mil，
     // IPC 要求 15.207mil → 15.5mil；出口缩线只能在下限之上收窄）。
     let w = Math.max(netWidth, floor)
@@ -2541,6 +2562,8 @@ function planRoutesOnce(input = {}) {
     const promo = new Set(rules.promoteNets.map(String))
     netNames = [...netNames].sort((a, b) => Number(promo.has(b)) - Number(promo.has(a)))
   }
+  // W3（ext-hs）：差分对的 n 端不主循环里单独布——留到配对 pass 贴着 p 一起走；p 失败时由配对 pass 兜底独立布。
+  const pairN = new Set(diffPairs.filter((p) => (byNet.get(p.p) || []).length >= 2 && (byNet.get(p.n) || []).length >= 2).map((p) => p.n))
 
   const viaSpace = viaSpacingMil(rules, clearance)
   const viaCells = Math.ceil((VIA_DIAMETER_MIL / 2 + clearance) / cell)
@@ -2736,6 +2759,8 @@ function planRoutesOnce(input = {}) {
   const qDiag = rules.diagPenalty === 0 || rules.diagPenalty === false ? 1 : (Number(rules.diagPenalty) > 1 ? Number(rules.diagPenalty) : 1.35)
   const qLayerWeight = Array.isArray(rules.layerWeight) && rules.layerWeight.length === layers.length ? rules.layerWeight : defaultLayerWeight(layers)
   let qualityRelaxed = false
+  // W3（ext-hs）：差分对 n 端的「贴着 p 等距」吸引场（{layer, mask, factor}），仅配对 pass 期间设置。
+  let pairAttract = null
 
   /** 单条边的候选求解（不落盘）：返回 {segs,vias,kind} 或 {reason}。 */
   const solveEdgeRaw = (net, edge, width) => {
@@ -2750,7 +2775,7 @@ function planRoutesOnce(input = {}) {
     const reqCache = new Map()
     const reqAt = (layer) => {
       let v = reqCache.get(layer)
-      if (v === undefined) { v = Math.max(width, netMinWidth(net, layer)); reqCache.set(layer, v) }
+      if (v === undefined) { v = Math.max(width, netMinWidth(net, layer), controlledWidth(net, layer)); reqCache.set(layer, v) }
       return v
     }
     const wAt = (layer) => {
@@ -2784,7 +2809,8 @@ function planRoutesOnce(input = {}) {
     // 颈部规则：spec.pcb.rules.neckdown 显式开启（对象可给 minRatio/maxLenMil）；缺省关闭 →
     // 出口线宽仍受 netMinWidths 硬下限约束（T1 行为不变）。
     const neck = []
-    for (const p of neckOn ? [edge.from, edge.to] : []) {
+    const controlledNet = layers.some((l) => controlledWidth(net, l) > 0)
+    for (const p of (neckOn && !controlledNet) ? [edge.from, edge.to] : []) {
       if (!p || !Number.isFinite(Number(p.x)) || !Number.isFinite(Number(p.y))) continue
       const cap = escapeCap(p)
       if (!Number.isFinite(cap)) continue
@@ -2850,6 +2876,7 @@ function planRoutesOnce(input = {}) {
     const astarOpts = { ...(termBoxes.length ? { exemptBoxes: termExempt } : {}), clearance, viaRadius: VIA_DIAMETER_MIL / 2, placedVias, viaSpace, holeSpace: viaHoleSpace, viaBlocked, viaLaneBlocked: (x, y) => laneBlocked(x, y, net), terminalVia, terminalViaOk, fineViaOk: (cx, cy) => fineViaCells.has(cy * 100003 + cx), ...(astarWeight > 1 ? { hWeight: astarWeight } : {}), ...(neck.length ? { neck } : {}), ...(Number(rules.viaCost) > 0 ? { viaCost: Number(rules.viaCost) } : {}), ...(escapeZone ? { zoneMask: escapeZone, zonePenalty: escapeZonePenalty } : {}), ...(axisPenalty > 1 ? { axisPenalty } : {}), ...(diagPenalty > 1 ? { diagPenalty } : {}), ...(layerWeight ? { layerWeight } : {}), ...(Number.isFinite(Number(rules.axisEscapeMil)) && Number(rules.axisEscapeMil) >= 0 ? { axisEscapeMil: Number(rules.axisEscapeMil) } : {}) }
     if (sameNetPenalty > 1) astarOpts.ownPenalty = sameNetPenalty
     if (sameNetViaPenalty > 1) astarOpts.viaPenalty = sameNetViaPenalty
+    if (pairAttract) astarOpts.attract = pairAttract
     const astarStats = { timedOut: false }
     // 单次 A* 的墙钟上限可被 rules 覆盖（测试/调参用）：缺省用模块常量。
     const dlMulti = Number(rules.astarDeadlineMultiMs) > 0 ? Number(rules.astarDeadlineMultiMs) : ASTAR_DEADLINE_MULTI_MS
@@ -3147,6 +3174,7 @@ function planRoutesOnce(input = {}) {
     netEdges.set(net, edges)
     netRouted.set(net, 0)
     netUnrouted.set(net, [])
+    if (pairN.has(net)) continue
     for (let i = 0; i < edges.length; i++) {
       if (budgetOver()) {
         netUnrouted.get(net).push({
@@ -3174,6 +3202,95 @@ function planRoutesOnce(input = {}) {
         })
       }
     }
+  }
+
+  // W3（ext-hs）：差分对 pass —— p 已按受控线宽布通（单边、单层、无过孔）时，
+  // 直接把 p 的折线沿法向等距偏移 d=(wp+wn)/2+gap 生成 n 的主干（保证平行耦合），
+  // n 焊盘到主干两端用短逃逸段接入；校验不通过（间距/障碍）则整对退回 n 独立 A*。
+  const buildOffsetPair = (pSegs, pLayer, wp, widthN, gapMil, nPads) => {
+    if (!pSegs.length || !nPads || nPads.length !== 2) return null
+    const chain = pSegs.map((s) => ({ x1: Number(s.x1), y1: Number(s.y1), x2: Number(s.x2), y2: Number(s.y2) }))
+    const first = chain[0]
+    const dx0 = first.x2 - first.x1
+    const dy0 = first.y2 - first.y1
+    const L0 = Math.hypot(dx0, dy0)
+    if (!(L0 > 1e-9)) return null
+    const n0x = -dy0 / L0
+    const n0y = dx0 / L0
+    let side = 0
+    for (const pad of nPads) side += (pad.x - first.x1) * n0x + (pad.y - first.y1) * n0y >= 0 ? 1 : -1
+    const sign = side >= 0 ? 1 : -1
+    const d = (wp + widthN) / 2 + gapMil
+    const out = []
+    let prevEnd = null
+    for (const s of chain) {
+      const dx = s.x2 - s.x1
+      const dy = s.y2 - s.y1
+      const L = Math.hypot(dx, dy)
+      if (!(L > 1e-9)) continue
+      const nx = (-dy / L) * sign
+      const ny = (dx / L) * sign
+      const ox1 = s.x1 + nx * d
+      const oy1 = s.y1 + ny * d
+      const ox2 = s.x2 + nx * d
+      const oy2 = s.y2 + ny * d
+      if (prevEnd && Math.hypot(prevEnd.x - ox1, prevEnd.y - oy1) > 0.05) out.push({ x1: prevEnd.x, y1: prevEnd.y, x2: ox1, y2: oy1, layer: pLayer })
+      out.push({ x1: ox1, y1: oy1, x2: ox2, y2: oy2, layer: pLayer })
+      prevEnd = { x: ox2, y: oy2 }
+    }
+    if (!out.length) return null
+    const ends = [{ x: out[0].x1, y: out[0].y1 }, { x: out[out.length - 1].x2, y: out[out.length - 1].y2 }]
+    const p0 = { x: Number(nPads[0].x), y: Number(nPads[0].y) }
+    const p1 = { x: Number(nPads[1].x), y: Number(nPads[1].y) }
+    const d00 = Math.hypot(p0.x - ends[0].x, p0.y - ends[0].y) + Math.hypot(p1.x - ends[1].x, p1.y - ends[1].y)
+    const d01 = Math.hypot(p0.x - ends[1].x, p0.y - ends[1].y) + Math.hypot(p1.x - ends[0].x, p1.y - ends[0].y)
+    const pairs = d00 <= d01 ? [[p0, ends[0]], [p1, ends[1]]] : [[p0, ends[1]], [p1, ends[0]]]
+    const segs = []
+    for (const [pad, end] of pairs) {
+      if (Math.hypot(pad.x - end.x, pad.y - end.y) > 0.05) segs.push({ x1: pad.x, y1: pad.y, x2: end.x, y2: end.y, layer: pLayer })
+    }
+    for (const s of out) segs.push(s)
+    return segs
+  }
+  const routePairFallback = (pair, nEdges, widthN) => {
+    if ((netUnrouted.get(pair.n) || []).length || (netRoutes.get(pair.n) || []).length) return
+    for (let i = 0; i < nEdges.length; i += 1) {
+      if (budgetOver()) {
+        netUnrouted.get(pair.n).push({ net: pair.n, from: `${nEdges[i].from.desig ?? '?'}.${nEdges[i].from.pin ?? '?'}`, to: `${nEdges[i].to.desig ?? '?'}.${nEdges[i].to.pin ?? '?'}`, reason: 'time-budget', edgeIdx: i })
+        continue
+      }
+      const r = routeEdgeWithRipup(pair.n, nEdges[i], widthN, i, 0)
+      if (r.segs) {
+        if (!r.committed) commitRoute(pair.n, { segs: r.segs, vias: r.vias, kind: r.kind })
+      } else {
+        netUnrouted.get(pair.n).push({ net: pair.n, from: `${nEdges[i].from.desig ?? '?'}.${nEdges[i].from.pin ?? '?'}`, to: `${nEdges[i].to.desig ?? '?'}.${nEdges[i].to.pin ?? '?'}`, reason: r.reason, timedOut: r.timedOut === true, edgeIdx: i })
+      }
+    }
+  }
+  for (const pair of diffPairs) {
+    if (!pairN.has(pair.n)) continue
+    const nEdges = netEdges.get(pair.n) || []
+    const widthN = netWidths.get(pair.n) ?? trackWidthFor(pair.n, rules)
+    const pPads = byNet.get(pair.p) || []
+    const pEdges = netEdges.get(pair.p) || []
+    const pEntries = netRoutes.get(pair.p) || []
+    let optimized = false
+    if (pPads.length === 2 && pEdges.length === 1 && pEntries.length === 1 && !(netUnrouted.get(pair.p) || []).length) {
+      const pSegs = pEntries[0].segs || []
+      const pLayer = pSegs.length ? pSegs[0].layer : null
+      const g = pLayer !== null ? grids.get(pLayer) : null
+      const nPads = byNet.get(pair.n) || []
+      if (g && pSegs.length && nPads.length === 2 && !(pEntries[0].vias || []).length && pSegs.every((s) => s.layer === pLayer)) {
+        const wp = Number(pSegs[0].widthMil) > 0 ? Number(pSegs[0].widthMil) : (netWidths.get(pair.p) ?? trackWidthFor(pair.p, rules))
+        const widthNL = controlledWidth(pair.n, pLayer) > 0 ? controlledWidth(pair.n, pLayer) : widthN
+        const ns = buildOffsetPair(pSegs, pLayer, wp, widthNL, Number(pair.gapMil), nPads)
+        if (ns && ns.every((s) => g.inside(s.x1, s.y1) && g.inside(s.x2, s.y2) && g.segmentConflicts({ ...s, net: pair.n }, pair.n, widthNL) === 0)) {
+          commitRoute(pair.n, { segs: ns.map((s) => ({ ...s, widthMil: widthNL })), vias: [], kind: 'diff' })
+          optimized = true
+        }
+      }
+    }
+    if (!optimized) routePairFallback(pair, nEdges, widthN)
   }
 
   // P5：收尾修复轮——主循环/重布后仍剩的未布边，在最终占用状态下再试一次（允许再次 rip-up）。
@@ -3229,6 +3346,112 @@ function planRoutesOnce(input = {}) {
     break
   }
   qualityRelaxed = false
+
+  // W3（ext-hs）：等长（蛇形 / trombone）——对差分对与等长组里较短的网，在空位处插 U 形弯（每弯 +2A）。
+  // A ≥ max(20, 2×(clearance+width))，B = 2A，最多 200 弯/网；每弯全网格碰撞检查，失败恢复原段、换下一条段。
+  let meanders = 0
+  let addedLengthMil = 0
+  const segLenOf = (s) => Math.hypot(s.x2 - s.x1, s.y2 - s.y1)
+  const netLengthOf = (net) => {
+    let sum = 0
+    for (const e of netRoutes.get(net) || []) for (const s of e.segs || []) sum += segLenOf(s)
+    return sum
+  }
+  const meanderNet = (net, A, width) => {
+    const entries = netRoutes.get(net) || []
+    const cands = []
+    for (const e of entries) {
+      for (let i = 0; i < (e.segs || []).length; i += 1) {
+        const s = e.segs[i]
+        if (s.neck || s.planeFanout) continue
+        const L = segLenOf(s)
+        if (L >= 6 * width + 8) cands.push({ e, i, s, L })
+      }
+    }
+    cands.sort((a, b) => b.L - a.L)
+    const B = 2 * A
+    for (const c of cands) {
+      const s = c.s
+      const L = c.L
+      const dx = s.x2 - s.x1
+      const dy = s.y2 - s.y1
+      const ux = dx / L
+      const uy = dy / L
+      const room = L - B
+      if (!(room > 4 * width)) continue
+      const s0 = Math.min(Math.max(room / 2, 2 * width), room - 2 * width)
+      if (!(s0 > 0) || s0 + B > L) continue
+      const x0 = s.x1 + ux * s0
+      const y0 = s.y1 + uy * s0
+      const w = s.widthMil ?? width
+      const layer = s.layer
+      const g = grids.get(layer)
+      if (!g) continue
+      for (const sign of [1, -1]) {
+        const nx = -uy * sign
+        const ny = ux * sign
+        const pts = [
+          { x: x0, y: y0 },
+          { x: x0 + nx * A, y: y0 + ny * A },
+          { x: x0 + nx * A + ux * B, y: y0 + ny * A + uy * B },
+          { x: x0 + ux * B, y: y0 + uy * B },
+        ]
+        const segs = [
+          { layer, x1: s.x1, y1: s.y1, x2: pts[0].x, y2: pts[0].y, widthMil: w },
+          { layer, x1: pts[0].x, y1: pts[0].y, x2: pts[1].x, y2: pts[1].y, widthMil: w },
+          { layer, x1: pts[1].x, y1: pts[1].y, x2: pts[2].x, y2: pts[2].y, widthMil: w },
+          { layer, x1: pts[2].x, y1: pts[2].y, x2: pts[3].x, y2: pts[3].y, widthMil: w },
+          { layer, x1: pts[3].x, y1: pts[3].y, x2: s.x2, y2: s.y2, widthMil: w },
+        ].filter((sg) => Math.hypot(sg.x2 - sg.x1, sg.y2 - sg.y1) > 0.01)
+        g.clearSegment(s, net)
+        let ok = true
+        for (const ns of segs) {
+          if (!g.inside(ns.x1, ns.y1) || !g.inside(ns.x2, ns.y2) || !Number.isFinite(g.segmentConflicts(ns, net, w))) { ok = false; break }
+          if (g.segmentConflicts(ns, net, w) > 0) { ok = false; break }
+        }
+        if (ok) {
+          for (const ns of segs) g.markSegment(ns, net)
+          c.e.segs.splice(c.i, 1, ...segs)
+          return 2 * A
+        }
+        g.markSegment(s, net)
+      }
+    }
+    return 0
+  }
+  const addLength = (net, need) => {
+    let added = 0
+    for (let k = 0; k < 200 && need > 0.5 && !budgetOver(); k += 1) {
+      const width = netWidths.get(net) ?? trackWidthFor(net, rules)
+      const A = Math.max(20, 2 * (clearance + width), Math.min(need / 2, 400))
+      const got = meanderNet(net, A, width)
+      if (!got) break
+      added += got
+      need -= got
+      meanders += 1
+      addedLengthMil += got
+    }
+    return added
+  }
+  const routedNetsOf = (nets) => nets.filter((n) => (byNet.get(n) || []).length >= 2 && (netUnrouted.get(n) || []).length === 0 && (netRoutes.get(n) || []).length > 0)
+  const matchers = []
+  for (const pair of diffPairs) {
+    if (pairN.has(pair.n) && routedNetsOf([pair.p, pair.n]).length === 2) matchers.push({ id: pair.id, p: pair.p, n: pair.n, maxSkewMil: Number(pair.maxSkewMil) > 0 ? Number(pair.maxSkewMil) : 50 })
+  }
+  for (const grp of lengthGroups) {
+    const routed = routedNetsOf(grp.nets.map(String))
+    if (routed.length >= 2 && routed.length === grp.nets.length) matchers.push({ id: grp.id, nets: routed, maxSkewMil: Number(grp.maxSkewMil) > 0 ? Number(grp.maxSkewMil) : 100 })
+  }
+  for (const m of matchers) {
+    if (budgetOver()) break
+    const nets = m.nets || [m.p, m.n]
+    const lens = nets.map((n) => ({ net: n, len: netLengthOf(n) }))
+    const maxLen = Math.max(...lens.map((x) => x.len))
+    for (const x of lens) {
+      const need = maxLen - x.len - m.maxSkewMil * 0.5
+      if (need > 1 && !budgetOver()) addLength(x.net, need)
+    }
+  }
 
   // 汇总：按网络顺序输出，合并同网共线碎段
   const segments = []
@@ -3312,6 +3535,14 @@ function planRoutesOnce(input = {}) {
       writeLengthMil: totalLengthMil,
       ripups,
       vias: vias.length,
+      meanders,
+      addedLengthMil: Math.round(addedLengthMil * 100) / 100,
+      diffPairs: diffPairs.map((p) => ({ id: p.id, p: p.p, n: p.n, gapMil: p.gapMil, widthN: netWidths.get(p.n) ?? trackWidthFor(p.n, rules) })),
+      lengthGroups: lengthGroups.map((g) => ({ id: g.id, nets: g.nets.map(String), maxSkewMil: g.maxSkewMil })),
+      netWidthByLayer: rules.netWidthByLayer && typeof rules.netWidthByLayer === 'object' ? rules.netWidthByLayer : {},
+      highSpeed: rules.highSpeedPlan && typeof rules.highSpeedPlan === 'object'
+        ? { models: rules.highSpeedPlan.models, problems: rules.highSpeedPlan.problems, lengthGroups: rules.highSpeedPlan.lengthGroups, pairs: rules.highSpeedPlan.diffPairs.map((p) => ({ id: p.id, p: p.p, n: p.n, gapMil: p.gapMil, targetOhm: p.targetOhm, tolPct: p.tolPct, maxSkewMil: p.maxSkewMil, maxUncoupledMil: p.maxUncoupledMil, widthByLayer: p.widthByLayer })) }
+        : null,
       timeBudgetMs,
       budgetExhausted: budgetOver(),
       elapsedMs: Date.now() - startedAt,

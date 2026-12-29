@@ -5,6 +5,7 @@ import { isObj, isNum, item, makeGate, idPart, round, pct, parseAmps, pathForEvi
 import { railsOf, railOfName, railNetName, isGroundRail, isRailLike, netRail, partNets, pinNetSet, railVoltage } from './g2.js'
 import { ipc2221bSpacingMm, ipc2221bTightenedSpacingMm, ipc2221bColumnForLayer, ipc2221bBandOf } from './ipc2221b.js'
 import { analyzeCorners } from './quality.js'
+import { highSpeedGateItems } from './highspeed.js'
 
 const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13']
 const IPC_K_EXTERNAL = 0.048
@@ -1341,6 +1342,8 @@ export function runG5(ctx) {
   const piCfg = powerIntegrityOf(spec)
   irDropItems(ctx, items, routes, th, piCfg)
   viaCurrentItems(ctx, items, routes, th, piCfg)
+  // 6) 2026-12-29 扩展：中高速接口（G5.impedance / G5.length_match）
+  highSpeedGateItems(ctx, items, routes)
   return makeGate('G5', '布线规则', items, {
     params: {
       ipc2221: { k_external: IPC_K_EXTERNAL, k_internal: IPC_K_INTERNAL, dT_c: th.dT, dT_source: th.dTSource, copper_oz: th.copperOz, thickness_mil: round(th.thicknessMil, 4) },

@@ -93,6 +93,7 @@ test('effectiveRouteRules：扩展字段 stackup / highSpeed / powerIntegrity / 
   const out = effectiveRouteRules(spec, {})
   assert.deepEqual(out.stackup, spec.pcb.stackup)
   assert.deepEqual(out.highSpeed, spec.pcb.high_speed)
+  assert.deepEqual(out.copperLayers, [1, 2], '声明叠层后补 copperLayers 给 router')
   assert.deepEqual(out.powerIntegrity, spec.pcb.power_integrity)
   assert.equal(out.fabVendor, 'pcbway')
   // 显式传入优先
@@ -101,4 +102,5 @@ test('effectiveRouteRules：扩展字段 stackup / highSpeed / powerIntegrity / 
   const plain = effectiveRouteRules({ pcb: { rules: {} } }, {})
   assert.equal('stackup' in plain, false)
   assert.equal('powerIntegrity' in plain, false)
+  assert.equal('copperLayers' in plain, false, '未声明叠层/high_speed 不注入 copperLayers')
 })
