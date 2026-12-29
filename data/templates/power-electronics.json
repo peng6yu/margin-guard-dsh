@@ -1,0 +1,118 @@
+{
+  "template": "power-electronics",
+  "schema_version": 1,
+  "spec": null,
+  "goal": null,
+  "origin": null,
+  "constraints": {
+    "board": {
+      "value": {
+        "width_mm": null,
+        "height_mm": null,
+        "layers": null,
+        "stackup": null
+      }
+    },
+    "environment": {
+      "value": {
+        "temp_min": 0,
+        "temp_max": 40
+      }
+    },
+    "thermal": {
+      "value": {
+        "ambient_c": 25,
+        "max_temp_rise_c": 10,
+        "copper_weight_oz": 1
+      }
+    }
+  },
+  "acceptance": {
+    "G2": {
+      "derating": 0.8,
+      "cap_voltage_derating": 0.5,
+      "current_derating": 0.6,
+      "input_protection_derating": 0.75,
+      "capacitor_ripple_derating": 0.8
+    },
+    "G3": {
+      "vout_tolerance_pct": 5
+    },
+    "G6": {
+      "allow_discontinued": false
+    }
+  },
+  "power_tree": {
+    "rails": {},
+    "net_voltages": {}
+  },
+  "blocks": {
+    "definitions": {},
+    "instances": []
+  },
+  "interfaces": [],
+  "parts": [],
+  "nets": [],
+  "sheets": [],
+  "pcb": {
+    "board": {
+      "width": null,
+      "height": null,
+      "unit": "mm",
+      "layers": null
+    },
+    "rules": {
+      "min_spacing_mil": 6,
+      "min_track_mil": 6,
+      "time_budget_ms": 3600000,
+      "cell_mil": 2.5,
+      "spacing_class3": false
+    },
+    "fab_vendor": "jlc",
+    "stackup": {
+      "layers": [
+        {
+          "ordinal": 1,
+          "kind": "signal",
+          "copper_oz": 2
+        },
+        {
+          "ordinal": 2,
+          "kind": "plane",
+          "net": "GND",
+          "copper_oz": 1
+        },
+        {
+          "ordinal": 3,
+          "kind": "signal",
+          "copper_oz": 1
+        },
+        {
+          "ordinal": 4,
+          "kind": "plane",
+          "net": null,
+          "copper_oz": 1
+        },
+        {
+          "ordinal": 5,
+          "kind": "plane",
+          "net": "GND",
+          "copper_oz": 1
+        },
+        {
+          "ordinal": 6,
+          "kind": "signal",
+          "copper_oz": 2
+        }
+      ],
+      "dielectrics": [],
+      "via_plating_um": 25,
+      "board_thickness_mm": 1.6
+    },
+    "placements": [],
+    "power_integrity": {
+      "enabled": false,
+      "nets": []
+    }
+  }
+}

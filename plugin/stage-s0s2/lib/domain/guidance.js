@@ -279,6 +279,7 @@ mg_reverse_check 写四问、risks 和 followups；不要只写一个时间戳�
 - 功率电子 DC：开关轨在 power_tree.rails[r] 声明 topology: "buck"、inductor、ripple_max_mv、capacitor_life_hours、
   bus_capacitors: {input: [位号], output: [位号]} 后，G2.F 才算母线电容纹波与寿命；外层 2oz 写在 stackup.layers[].copper_oz。
 - 板厂：pcb.fab_vendor 取 jlc（默认）/ pcbway / hqpcb，G6 按它选 data/fab/capability-<vendor>.json。
+- 起点模板：data/templates/ 下有 pi-dc / hs-interface / precision-analog / power-electronics 四份骨架 spec（字段形状 + 默认规则；板相关字段为 null），新板可先照模板选一份再填真实数据，字段说明见 docs/设计/spec模板.md。
 `
 
 /**
