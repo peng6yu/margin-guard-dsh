@@ -47,6 +47,12 @@ export function emptySpec(goalRaw = '') {
     // PCB 机械约束（2026-12-16 加）：板框宽高/单位/层数，S4 生成工程时读它。
     // 与 constraints.board（板级约束，含 layers 等）并行：constraints 是"约束声明"，
     // pcb 是"物理尺寸"，S4 buildProject 优先读 pcb.board。
+    // 2026-12-29 扩展能力字段（全部可选，不升 schema_version，由 validateLock 26 项检查结构）：
+    //   pcb.stackup（结构化叠层）/ pcb.high_speed（差分对/等长组/受控阻抗网）
+    //   pcb.power_integrity（IR drop 网）/ pcb.fab_vendor（板厂 id，默认 jlc）
+    //   pcb.rules（含 high_speed:false 关闭开关）；顶层 analog_chains（精密模拟链）。
+    //   rails[r] 可加 topology/inductor/ripple_max_mv/capacitor_life_hours/bus_capacitors；
+    //   interfaces[] 可加 protocol/signals/mode。形状与口径见 docs/设计/扩展能力与三块新板方案.md §3。
     pcb: { board: null },
     acceptance: { G1: null, G2: null, G3: null, G4: null, G5: null, G6: null },
     unresolved: [],

@@ -41,6 +41,8 @@ const CONTAINER_RULES = [
   // 设计层网络工作电压（不在 rails 里的网络，如 USB-C CC1/CC2）：每项 {value, unit?, source}
   { pattern: /^power_tree\.net_voltages(\.[^.]+)?$/, allow: ['object', 'null'], note: 'net_voltages 是对象 {value, unit, source}' },
   { pattern: /^interfaces$/, allow: ['array', 'null'], note: 'interfaces 是数组' },
+  // 2026-12-29 扩展能力（精密模拟）：模拟链数组，元素形状由 validateLock 26 项检查。
+  { pattern: /^analog_chains$/, allow: ['array', 'null'], note: 'analog_chains 是模拟链数组（见扩展能力方案 §6.1）' },
   { pattern: /^blocks$/, allow: ['object', 'null'], note: 'blocks 是对象' },
   { pattern: /^blocks\.instances$/, allow: ['array', 'null'], note: 'instances 是数组' },
   { pattern: /^parts$/, allow: ['array', 'null'], note: 'parts 是数组' },
@@ -88,6 +90,7 @@ const KNOWN_ROOTS = new Set([
   'sheets',
   'nets',
   'pcb',
+  'analog_chains',
   // fields this project writes during locking / rendering
   'locked_at', 'locked_by',
 ])

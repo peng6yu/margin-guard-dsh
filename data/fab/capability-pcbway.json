@@ -1,0 +1,194 @@
+{
+  "id": "pcbway",
+  "vendor": "PCBWay 公开工艺能力页",
+  "fetched_at": "2026-12-29",
+  "source": {
+    "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+    "note": "PCBWay PCB Capabilities 页面（2026-12-29 抓取，标准工艺；>14 层/厚铜属 Advanced PCB，需联系销售）",
+    "fetched_at": "2026-12-29"
+  },
+  "capabilities": {
+    "layer_range": {
+      "value": {
+        "min": 1,
+        "max": 14
+      },
+      "unit": "layers",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Number of Layers - 1-14 layers For orders above 14 layers, please view the below \"Advanced PCB\" or contact our sales rep.",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_layers": {
+      "value": 14,
+      "unit": "layers",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Number of Layers - 1-14 layers",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_trace_width_mil": {
+      "value": 4,
+      "unit": "mil",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Min Trace 0.1mm/4mil Min manufacturable trace is 4mil(0.1mm)",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_trace_spacing_mil": {
+      "value": 4,
+      "unit": "mil",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Min Spacing Min manufacturable spacing is 4mil(0.1mm)",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_drill_mm": {
+      "value": 0.15,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Drill Sizes (CNC) 0.15-6.0mm Min drill size is 0.15mm, max drill is 6.0mm.",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_via_diameter_mm": {
+      "value": 0.45,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Min drill size is 0.15mm ... Min Width of Annular Ring 0.15mm(6mil)",
+        "fetched_at": "2026-12-29",
+        "derived": true,
+        "note": "页面未直接给最小过孔直径；按最小机械孔 0.15mm + 2×最小焊环 0.15mm = 0.45mm 推导"
+      }
+    },
+    "min_annular_ring_mm": {
+      "value": 0.15,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Min Width of Annular Ring 0.15mm(6mil)",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "board_thickness_mm": {
+      "value": {
+        "min": 0.2,
+        "max": 3.2,
+        "standard_mm": [
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1,
+          1.2,
+          1.6,
+          2,
+          2.4,
+          2.6,
+          2.8,
+          3,
+          3.2
+        ]
+      },
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Board Thickness 0.2-3.2mm 0.2,0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0, 2.4, 2.6, 2.8, 3.0, 3.2mm.",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_board_thickness_mm": {
+      "value": 0.2,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Board Thickness 0.2-3.2mm",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_board_thickness_mm": {
+      "value": 3.2,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Board Thickness 0.2-3.2mm",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "copper_options": {
+      "value": {
+        "outer_oz": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "inner_oz": [
+          1,
+          1.5,
+          2,
+          3,
+          4
+        ],
+        "inner_note": "内层 1–4oz 适用于 4–10 层（按客户要求）"
+      },
+      "unit": "oz",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Outer Layer Copper Thickness 1oz/2oz/3oz/4oz/5oz/6oz/7oz/8oz (35um/70um/105um/140um/175um/210um/245um/280um) ... Inner Layer Copper Thickness 1oz/1.5oz/2oz/3oz/4oz (35μm/50μm/70um/105um/140um)",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "copper_weight_oz": {
+      "value": 1,
+      "unit": "oz",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Outer Layer Copper Thickness 1oz/2oz/3oz/4oz/5oz/6oz/7oz/8oz",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "controlled_impedance": {
+      "value": {
+        "supported": true,
+        "tolerance_pct": null,
+        "min_layers": null,
+        "note": "页面列出 Impedance Control 服务/质量项，但未给公差与层数档位数值；按不可判定处理"
+      },
+      "unit": null,
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Quality Control Design Rule Check A.O.I. E-Test X-RAY Impedance Control",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_board_width_mm": {
+      "value": 1150,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Maximum PCB Size(Dimension) - Single-sided PCB and double-sided PCB: 600*1200mm Multilayer PCB: 560*1150mm (min 3*3mm)",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_board_height_mm": {
+      "value": 1200,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.pcbway.com/pcb_prototype/PCB_Capabilities.html",
+        "quote": "Maximum PCB Size(Dimension) - Single-sided PCB and double-sided PCB: 600*1200mm Multilayer PCB: 560*1150mm (min 3*3mm)",
+        "fetched_at": "2026-12-29"
+      }
+    }
+  }
+}

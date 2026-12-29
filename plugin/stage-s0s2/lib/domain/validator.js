@@ -604,6 +604,277 @@ export function checkInterfaceLevels(spec) {
   return { details, compared }
 }
 
+/**
+ * 扩展能力字段（2026-12-29，四类电气能力扩展）的结构与引用检查。
+ *
+ * 只判「字段写成什么样、引用的位号/网/轨在不在」；阻抗公式、DC 误差/噪声预算、
+ * 母线电容纹波与寿命这些**语义**在 S6 闸门按 spec 自算（G3.analog / G5.impedance /
+ * G2.F / G5.ir_drop …），不在这里判。
+ *
+ * 返回 `{ declared, problems }`：`declared=false`（旧板没有任何扩展字段）时
+ * validateLock 不追加检查项，这样 S2 24 项 / S3 27 项的旧口径不变。
+ */
+export function pcbExtensionProblems(maybeSpec) {
+  const spec = maybeSpec ?? {}
+  const pcb = spec.pcb && typeof spec.pcb === 'object' && !Array.isArray(spec.pcb) ? spec.pcb : {}
+  const problems = []
+  let declared = false
+  const isNum = value => typeof value === 'number' && Number.isFinite(value)
+  const pos = value => isNum(value) && value > 0
+  const nonEmpty = value => typeof value === 'string' && value.trim() !== ''
+  const isObj = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+  const partDesigs = new Set((Array.isArray(spec.parts) ? spec.parts : []).map(part => part?.desig).filter(Boolean))
+  const netNames = new Set((Array.isArray(spec.nets) ? spec.nets : []).map(net => net?.name).filter(Boolean))
+  const rails = spec.power_tree?.rails && isObj(spec.power_tree.rails) ? spec.power_tree.rails : {}
+
+  if (pcb.fab_vendor !== undefined && pcb.fab_vendor !== null) {
+    declared = true
+    if (!nonEmpty(pcb.fab_vendor) || !/^[a-z0-9_-]+$/.test(pcb.fab_vendor)) {
+      problems.push(`pcb.fab_vendor=${JSON.stringify(pcb.fab_vendor)} 非法（应为 jlc / pcbway / hqpcb 这类板厂 id）`)
+    }
+  }
+
+  // ---- stackup ----
+  const st = pcb.stackup
+  if (st !== undefined && st !== null) {
+    declared = true
+    if (!isObj(st)) problems.push('pcb.stackup 必须是对象')
+    else {
+      let layerCount = null
+      if (!Array.isArray(st.layers) || st.layers.length === 0) problems.push('pcb.stackup.layers 必须是非空数组')
+      else {
+        layerCount = st.layers.length
+        const ordinals = []
+        st.layers.forEach((layer, i) => {
+          const at = `pcb.stackup.layers[${i}]`
+          if (!isObj(layer)) { problems.push(`${at} 必须是对象`); return }
+          if (!Number.isInteger(layer.ordinal) || layer.ordinal < 1) problems.push(`${at}.ordinal 必须是 ≥1 的整数`)
+          else ordinals.push(layer.ordinal)
+          if (layer.kind !== 'signal' && layer.kind !== 'plane') problems.push(`${at}.kind 必须是 signal 或 plane`)
+          if (layer.copper_oz !== undefined && !pos(layer.copper_oz)) problems.push(`${at}.copper_oz 必须是正数（oz）`)
+          if (layer.kind === 'plane' && !nonEmpty(layer.net)) problems.push(`${at}.net：plane 层必须声明网名`)
+        })
+        const unique = new Set(ordinals)
+        if (unique.size !== ordinals.length) problems.push('pcb.stackup.layers 的 ordinal 重复')
+        else if (ordinals.length === layerCount) {
+          const sorted = [...ordinals].sort((a, b) => a - b)
+          if (sorted.some((value, i) => value !== i + 1)) problems.push('pcb.stackup.layers 的 ordinal 必须从 1 连续到 N')
+        }
+        const boardLayers = pcb.board?.layers
+        if (Number.isInteger(boardLayers) && boardLayers > 0 && layerCount !== boardLayers) {
+          problems.push(`pcb.stackup.layers 数量 ${layerCount} 与 pcb.board.layers ${boardLayers} 不一致`)
+        }
+      }
+      if (!Array.isArray(st.dielectrics)) {
+        problems.push('pcb.stackup.dielectrics 必须是数组（单层板可为空）')
+      } else {
+        const seenPairs = new Set()
+        st.dielectrics.forEach((d, i) => {
+          const at = `pcb.stackup.dielectrics[${i}]`
+          if (!isObj(d)) { problems.push(`${at} 必须是对象`); return }
+          const between = d.between
+          if (!Array.isArray(between) || between.length !== 2 || !between.every(Number.isInteger) || between[1] !== between[0] + 1 || between[0] < 1) {
+            problems.push(`${at}.between 必须是相邻两层 [k, k+1]（k≥1）`)
+          } else {
+            const key = `${between[0]}-${between[1]}`
+            if (seenPairs.has(key)) problems.push(`${at}.between 重复：${key}`)
+            seenPairs.add(key)
+            if (layerCount !== null && between[1] > layerCount) problems.push(`${at}.between 超出层数 ${layerCount}`)
+          }
+          if (!pos(d.thickness_mil)) problems.push(`${at}.thickness_mil 必须是正数（mil）`)
+          if (!isNum(d.er) || d.er < 1) problems.push(`${at}.er 必须是 ≥1 的数`)
+        })
+      }
+      if (st.via_plating_um !== undefined && !pos(st.via_plating_um)) problems.push('pcb.stackup.via_plating_um 必须是正数（µm）')
+      if (st.board_thickness_mm !== undefined && !pos(st.board_thickness_mm)) problems.push('pcb.stackup.board_thickness_mm 必须是正数（mm）')
+    }
+  }
+
+  // ---- high_speed ----
+  const hs = pcb.high_speed
+  if (hs !== undefined && hs !== null && hs !== false) {
+    declared = true
+    if (!isObj(hs)) problems.push('pcb.high_speed 必须是对象（或 false 关闭）')
+    else {
+      const pairIds = new Set()
+      if (hs.pairs !== undefined && !Array.isArray(hs.pairs)) problems.push('pcb.high_speed.pairs 必须是数组')
+      for (const [i, pair] of (Array.isArray(hs.pairs) ? hs.pairs : []).entries()) {
+        const at = `pcb.high_speed.pairs[${i}]`
+        if (!isObj(pair)) { problems.push(`${at} 必须是对象`); continue }
+        if (!nonEmpty(pair.id)) problems.push(`${at}.id 必填`)
+        else if (pairIds.has(pair.id)) problems.push(`${at}.id=${pair.id} 重复`)
+        else pairIds.add(pair.id)
+        if (!nonEmpty(pair.p) || !nonEmpty(pair.n)) problems.push(`${at} 必须给 p / n 两个网名`)
+        else if (pair.p === pair.n) problems.push(`${at} 的 p 与 n 不能是同一个网`)
+        if (!pos(pair.target_ohm)) problems.push(`${at}.target_ohm 必须是正数`)
+        if (!pos(pair.gap_mil)) problems.push(`${at}.gap_mil 必填且为正数（边到边间距 mil）`)
+        if (pair.tol_pct !== undefined && !pos(pair.tol_pct)) problems.push(`${at}.tol_pct 必须是正数`)
+        if (pair.max_skew_mil !== undefined && !pos(pair.max_skew_mil)) problems.push(`${at}.max_skew_mil 必须是正数`)
+        if (pair.max_uncoupled_mil !== undefined && !(isNum(pair.max_uncoupled_mil) && pair.max_uncoupled_mil >= 0)) problems.push(`${at}.max_uncoupled_mil 必须是非负数`)
+        for (const key of ['p', 'n']) {
+          if (nonEmpty(pair[key]) && netNames.size > 0 && !netNames.has(pair[key])) problems.push(`${at}.${key}=${pair[key]} 不在 spec.nets 里`)
+        }
+      }
+      const groupIds = new Set()
+      if (hs.groups !== undefined && !Array.isArray(hs.groups)) problems.push('pcb.high_speed.groups 必须是数组')
+      for (const [i, group] of (Array.isArray(hs.groups) ? hs.groups : []).entries()) {
+        const at = `pcb.high_speed.groups[${i}]`
+        if (!isObj(group)) { problems.push(`${at} 必须是对象`); continue }
+        if (!nonEmpty(group.id)) problems.push(`${at}.id 必填`)
+        else if (groupIds.has(group.id)) problems.push(`${at}.id=${group.id} 重复`)
+        else groupIds.add(group.id)
+        if (!Array.isArray(group.nets) || group.nets.length < 2 || !group.nets.every(nonEmpty)) problems.push(`${at}.nets 必须是 ≥2 个网名的数组`)
+        else for (const net of group.nets) if (netNames.size > 0 && !netNames.has(net)) problems.push(`${at}.nets 含未知网 ${net}`)
+        if (group.max_skew_mil !== undefined && !pos(group.max_skew_mil)) problems.push(`${at}.max_skew_mil 必须是正数`)
+      }
+      if (hs.nets !== undefined && !Array.isArray(hs.nets)) problems.push('pcb.high_speed.nets 必须是数组')
+      for (const [i, entry] of (Array.isArray(hs.nets) ? hs.nets : []).entries()) {
+        const at = `pcb.high_speed.nets[${i}]`
+        if (!isObj(entry)) { problems.push(`${at} 必须是对象`); continue }
+        if (!nonEmpty(entry.net)) problems.push(`${at}.net 必填`)
+        else if (netNames.size > 0 && !netNames.has(entry.net)) problems.push(`${at}.net=${entry.net} 不在 spec.nets 里`)
+        if (!pos(entry.target_ohm)) problems.push(`${at}.target_ohm 必须是正数`)
+        if (entry.tol_pct !== undefined && !pos(entry.tol_pct)) problems.push(`${at}.tol_pct 必须是正数`)
+      }
+    }
+  }
+
+  // ---- power_integrity ----
+  const pi = pcb.power_integrity
+  if (pi !== undefined && pi !== null) {
+    declared = true
+    if (!isObj(pi)) problems.push('pcb.power_integrity 必须是对象')
+    else {
+      if (pi.enabled !== undefined && typeof pi.enabled !== 'boolean') problems.push('pcb.power_integrity.enabled 必须是布尔值')
+      if (pi.nets !== undefined && !Array.isArray(pi.nets)) problems.push('pcb.power_integrity.nets 必须是数组')
+      for (const [i, entry] of (Array.isArray(pi.nets) ? pi.nets : []).entries()) {
+        const at = `pcb.power_integrity.nets[${i}]`
+        if (!isObj(entry)) { problems.push(`${at} 必须是对象`); continue }
+        if (!nonEmpty(entry.net)) problems.push(`${at}.net 必填`)
+        else if (netNames.size > 0 && !netNames.has(entry.net)) problems.push(`${at}.net=${entry.net} 不在 spec.nets 里`)
+        if (!nonEmpty(entry.source_desig)) problems.push(`${at}.source_desig 必填`)
+        else if (partDesigs.size > 0 && !partDesigs.has(entry.source_desig)) problems.push(`${at}.source_desig=${entry.source_desig} 不是已选位号`)
+        if (entry.max_drop_mv !== undefined && !pos(entry.max_drop_mv)) problems.push(`${at}.max_drop_mv 必须是正数（mV）`)
+      }
+      if (pi.copper_temp_c !== undefined && !isNum(pi.copper_temp_c)) problems.push('pcb.power_integrity.copper_temp_c 必须是数（°C）')
+      if (pi.via_derating !== undefined && !(isNum(pi.via_derating) && pi.via_derating > 0 && pi.via_derating <= 1)) problems.push('pcb.power_integrity.via_derating 必须在 (0, 1] 内')
+    }
+  }
+
+  // ---- interfaces: protocol / signals / mode ----
+  for (const [i, itf] of (Array.isArray(spec.interfaces) ? spec.interfaces : []).entries()) {
+    if (!isObj(itf)) continue
+    if (itf.protocol === undefined && itf.signals === undefined && itf.mode === undefined) continue
+    declared = true
+    const at = `interfaces[${i}]`
+    if (itf.protocol !== undefined && !nonEmpty(itf.protocol)) problems.push(`${at}.protocol 必须是非空协议名`)
+    if (itf.signals !== undefined) {
+      if (!isObj(itf.signals)) problems.push(`${at}.signals 必须是 {信号名: 网名} 对象`)
+      else {
+        for (const [signal, net] of Object.entries(itf.signals)) {
+          if (!nonEmpty(signal) || !nonEmpty(net)) problems.push(`${at}.signals.${signal} 必须是非空网名`)
+          else if (netNames.size > 0 && !netNames.has(net)) problems.push(`${at}.signals.${signal}=${net} 不在 spec.nets 里`)
+        }
+      }
+    }
+    if (itf.mode !== undefined && !nonEmpty(itf.mode)) problems.push(`${at}.mode 必须是非空字符串`)
+  }
+
+  // ---- analog_chains ----
+  if (spec.analog_chains !== undefined && spec.analog_chains !== null) {
+    declared = true
+    if (!Array.isArray(spec.analog_chains)) problems.push('analog_chains 必须是数组')
+    else {
+      const chainIds = new Set()
+      const topologies = new Set(['instrumentation', 'non_inverting', 'inverting'])
+      for (const [i, chain] of spec.analog_chains.entries()) {
+        const at = `analog_chains[${i}]`
+        if (!isObj(chain)) { problems.push(`${at} 必须是对象`); continue }
+        if (!nonEmpty(chain.id)) problems.push(`${at}.id 必填`)
+        else if (chainIds.has(chain.id)) problems.push(`${at}.id=${chain.id} 重复`)
+        else chainIds.add(chain.id)
+        if (!pos(chain.full_scale_input_uv)) problems.push(`${at}.full_scale_input_uv 必须是正数（µV）`)
+        if (!pos(chain.signal_bandwidth_hz)) problems.push(`${at}.signal_bandwidth_hz 必须是正数（Hz）`)
+        const source = chain.source
+        if (!isObj(source)) problems.push(`${at}.source 必须是对象`)
+        else {
+          if (!nonEmpty(source.desig)) problems.push(`${at}.source.desig 必填`)
+          else if (partDesigs.size > 0 && !partDesigs.has(source.desig)) problems.push(`${at}.source.desig=${source.desig} 不是已选位号`)
+          if (!nonEmpty(String(source.pin ?? ''))) problems.push(`${at}.source.pin 必填`)
+          if (!(isNum(source.impedance_ohm) && source.impedance_ohm >= 0)) problems.push(`${at}.source.impedance_ohm 必须是非负数（Ω）`)
+          if (!isNum(source.common_mode_v)) problems.push(`${at}.source.common_mode_v 必须是数（V）`)
+        }
+        if (!Array.isArray(chain.amplifiers) || chain.amplifiers.length === 0) {
+          problems.push(`${at}.amplifiers 必须是非空数组`)
+        } else {
+          chain.amplifiers.forEach((stage, k) => {
+            const sat = `${at}.amplifiers[${k}]`
+            if (!isObj(stage)) { problems.push(`${sat} 必须是对象`); return }
+            if (!nonEmpty(stage.desig)) problems.push(`${sat}.desig 必填`)
+            else if (partDesigs.size > 0 && !partDesigs.has(stage.desig)) problems.push(`${sat}.desig=${stage.desig} 不是已选位号`)
+            if (!topologies.has(stage.topology)) problems.push(`${sat}.topology 必须是 instrumentation / non_inverting / inverting 之一`)
+            if (!pos(stage.gain)) problems.push(`${sat}.gain 必须是正数（设计名义增益必填）`)
+            if (!nonEmpty(stage.rg) && !pos(stage.rg)) problems.push(`${sat}.rg 必填（电阻位号或阻值 Ω）`)
+            if (stage.topology === 'non_inverting' || stage.topology === 'inverting') {
+              if (!nonEmpty(stage.rf) && !pos(stage.rf)) problems.push(`${sat}.rf 必填（${stage.topology} 需要）`)
+            }
+            if (stage.gain_constant_ohm !== undefined && !pos(stage.gain_constant_ohm)) problems.push(`${sat}.gain_constant_ohm 必须是正数`)
+          })
+        }
+        const adc = chain.adc
+        if (!isObj(adc)) problems.push(`${at}.adc 必须是对象`)
+        else {
+          if (!nonEmpty(adc.desig)) problems.push(`${at}.adc.desig 必填`)
+          else if (partDesigs.size > 0 && !partDesigs.has(adc.desig)) problems.push(`${at}.adc.desig=${adc.desig} 不是已选位号`)
+          if (adc.channel === undefined || String(adc.channel).trim() === '') problems.push(`${at}.adc.channel 必填`)
+          if (!nonEmpty(adc.vref_rail)) problems.push(`${at}.adc.vref_rail 必填（电源轨名）`)
+          else if (Object.keys(rails).length > 0 && !rails[adc.vref_rail]) problems.push(`${at}.adc.vref_rail=${adc.vref_rail} 不在 power_tree.rails 里`)
+        }
+        const targets = chain.targets
+        if (!isObj(targets)) problems.push(`${at}.targets 必须是对象`)
+        else {
+          if (!pos(targets.max_total_error_uv)) problems.push(`${at}.targets.max_total_error_uv 必须是正数（µV）`)
+          if (!pos(targets.max_noise_uv_rms)) problems.push(`${at}.targets.max_noise_uv_rms 必须是正数（µV RMS）`)
+        }
+        if (chain.supply_ripple_mv !== undefined && !(isNum(chain.supply_ripple_mv) && chain.supply_ripple_mv >= 0)) problems.push(`${at}.supply_ripple_mv 必须是非负数（mV）`)
+      }
+    }
+  }
+
+  // ---- power_tree.rails: 开关电源母线电容/纹波/寿命声明 ----
+  for (const [railName, rail] of Object.entries(rails)) {
+    if (!isObj(rail)) continue
+    const declaredKeys = ['topology', 'inductor', 'ripple_max_mv', 'capacitor_life_hours', 'bus_capacitors'].filter(key => rail[key] !== undefined)
+    if (declaredKeys.length === 0) continue
+    declared = true
+    const at = `power_tree.rails.${railName}`
+    if (rail.topology !== undefined && !nonEmpty(rail.topology)) problems.push(`${at}.topology 必须是非空字符串`)
+    if (rail.inductor !== undefined) {
+      if (!isObj(rail.inductor) || (!nonEmpty(rail.inductor.desig) && !pos(rail.inductor.inductance_uh))) {
+        problems.push(`${at}.inductor 必须是 {desig} 或 {inductance_uh}`)
+      }
+    }
+    if (rail.ripple_max_mv !== undefined && !pos(rail.ripple_max_mv)) problems.push(`${at}.ripple_max_mv 必须是正数（mV）`)
+    if (rail.capacitor_life_hours !== undefined && !pos(rail.capacitor_life_hours)) problems.push(`${at}.capacitor_life_hours 必须是正数（h）`)
+    if (rail.bus_capacitors !== undefined) {
+      const bc = rail.bus_capacitors
+      if (!isObj(bc)) problems.push(`${at}.bus_capacitors 必须是 {input:[], output:[]}`)
+      else {
+        for (const side of ['input', 'output']) {
+          const list = bc[side]
+          if (!Array.isArray(list) || list.length === 0) { problems.push(`${at}.bus_capacitors.${side} 必须是非空位号数组`); continue }
+          for (const desig of list) {
+            if (!nonEmpty(desig)) problems.push(`${at}.bus_capacitors.${side} 含空位号`)
+            else if (partDesigs.size > 0 && !partDesigs.has(desig)) problems.push(`${at}.bus_capacitors.${side} 含未知位号 ${desig}`)
+          }
+        }
+      }
+    }
+  }
+
+  return { declared, problems }
+}
+
 function checkNets(spec) {
   const details = []
   for (const itf of spec.interfaces ?? []) {
@@ -1380,6 +1651,20 @@ export function validateLock(maybeSpec, manifest = null, reverseCheck = null, li
       : result('22.interface_level_mismatch', levelCheck.details.length === 0,
         levelCheck.details.length ? `${levelCheck.details.length} 个接口电平不在所连电源轨窗口内` : '接口电平与所连电源轨一致',
         levelCheck.details, true, ['interfaces.voltage', 'interfaces.pins', 'power_tree.rails']))
+
+  // 26：扩展能力字段的结构检查（2026-12-29）。只在声明了扩展字段时追加，
+  // 旧板的检查项数（S2 24 / S3 27）不变。
+  const extension = pcbExtensionProblems(spec)
+  if (extension.declared) {
+    checks.push(result(
+      '26.pcb_extension_fields',
+      extension.problems.length === 0,
+      extension.problems.length ? `${extension.problems.length} 处扩展能力字段不合法` : '扩展能力字段结构合法',
+      extension.problems,
+      true,
+      ['pcb.stackup', 'pcb.high_speed', 'pcb.power_integrity', 'pcb.fab_vendor', 'interfaces.protocol', 'interfaces.signals', 'analog_chains', 'power_tree.rails'],
+    ))
+  }
 
   // 17 / 19 / 25：S3 选型完成后的判据（2026-12-14 实现）。
   // 只在 stage=S3（第二次锁定）时跑：S2 首次锁定允许"只有 requirement"，

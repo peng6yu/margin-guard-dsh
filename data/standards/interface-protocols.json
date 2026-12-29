@@ -1,0 +1,92 @@
+{
+  "version": "2026-12-29",
+  "note": "项目自定的接口信号清单（不放标准原文）；G1.protocol 按此核对 spec.interfaces[].protocol / signals / mode 与 spec.pcb.high_speed。",
+  "protocols": {
+    "usb2-hs": {
+      "title": "USB 2.0 High-Speed",
+      "required_signals": [
+        "D_PLUS",
+        "D_MINUS",
+        "VBUS"
+      ],
+      "pairs": [
+        {
+          "p_signal": "D_PLUS",
+          "n_signal": "D_MINUS",
+          "target_ohm": 90,
+          "tol_pct": 10
+        }
+      ],
+      "modes": {}
+    },
+    "ethernet-100base-tx": {
+      "title": "100BASE-TX 以太网（MII/RMII）",
+      "required_signals": [
+        "TX_P",
+        "TX_N",
+        "RX_P",
+        "RX_N"
+      ],
+      "pairs": [
+        {
+          "p_signal": "TX_P",
+          "n_signal": "TX_N",
+          "target_ohm": 100,
+          "tol_pct": 10
+        },
+        {
+          "p_signal": "RX_P",
+          "n_signal": "RX_N",
+          "target_ohm": 100,
+          "tol_pct": 10
+        }
+      ],
+      "modes": {
+        "rmii": {
+          "additional_signals": [
+            "TXD0",
+            "TXD1",
+            "TX_EN",
+            "RXD0",
+            "RXD1",
+            "RX_CRS_DV",
+            "REF_CLK",
+            "MDC",
+            "MDIO"
+          ],
+          "length_groups": [
+            {
+              "id": "RMII",
+              "signals": [
+                "TXD0",
+                "TXD1",
+                "TX_EN",
+                "RXD0",
+                "RXD1",
+                "RX_CRS_DV",
+                "REF_CLK"
+              ],
+              "max_skew_mil": 100
+            }
+          ]
+        }
+      }
+    },
+    "can-fd": {
+      "title": "CAN-FD",
+      "required_signals": [
+        "CAN_H",
+        "CAN_L"
+      ],
+      "pairs": [
+        {
+          "p_signal": "CAN_H",
+          "n_signal": "CAN_L",
+          "target_ohm": 120,
+          "tol_pct": 10
+        }
+      ],
+      "modes": {}
+    }
+  }
+}

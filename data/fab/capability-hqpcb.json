@@ -1,0 +1,206 @@
+{
+  "id": "hqpcb",
+  "vendor": "华秋电路（HQPCB）公开制程能力页",
+  "fetched_at": "2026-12-29",
+  "source": {
+    "url": "https://www.hqpcb.com/ability.html",
+    "note": "华秋电路制程能力页（2026-12-29 用直连 curl 抓取，服务端渲染表格；FR-4 标准工艺）",
+    "fetched_at": "2026-12-29"
+  },
+  "capabilities": {
+    "layer_range": {
+      "value": {
+        "min": 1,
+        "max": 32
+      },
+      "unit": "layers",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "层数 1-32层",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_layers": {
+      "value": 32,
+      "unit": "layers",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "层数 1-32层",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "board_thickness_mm": {
+      "value": {
+        "min": 0.6,
+        "max": 3.2
+      },
+      "unit": "mm",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "板厚 0.6-3.2mm",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_board_thickness_mm": {
+      "value": 0.6,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "板厚 0.6-3.2mm",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_board_thickness_mm": {
+      "value": 3.2,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "板厚 0.6-3.2mm",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_drill_mm": {
+      "value": 0.15,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "圆形孔 机械钻孔 0.15mm≤孔径≤6.35mm",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_via_diameter_mm": {
+      "value": null,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "最小焊环 铜厚1OZ（35μm） 过孔 ≥3.5mil",
+        "fetched_at": "2026-12-29",
+        "note": "页面只给最小焊环（1oz 过孔 ≥3.5mil）与机械钻孔下限 0.15mm，未给标准最小过孔直径"
+      }
+    },
+    "min_annular_ring_mil_by_copper": {
+      "value": {
+        "1oz_via": 3.5,
+        "2oz_via": 4.5,
+        "1oz_component_hole": 8,
+        "2oz_component_hole": 10
+      },
+      "unit": "mil",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "最小焊环 铜厚1OZ（35μm） 过孔 ≥3.5mil ... 器件孔 ≥8mil 铜厚2OZ（70μm） 过孔 ≥4.5mil 器件孔 ≥10mil",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "copper_options": {
+      "value": {
+        "outer_oz": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "inner_oz": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "unit": "oz",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "基材铜厚度（OZ） 内层 0.5-4 外层 1-4",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "copper_weight_oz": {
+      "value": 1,
+      "unit": "oz",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "基材铜厚度（OZ） 内层 0.5-4 外层 1-4",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_trace_width_mil_by_copper": {
+      "value": {
+        "0_5oz_inner": 2.5,
+        "1oz": 3,
+        "2oz": 5.5
+      },
+      "unit": "mil",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "内层最小线宽/间距 铜厚0.5OZ（18μm） ≥2.5/3.0 mil ... 铜厚1OZ（35μm） ≥3.0/3.0 mil 铜厚2OZ（70μm） ≥5.5/5.5 mil 外层最小线宽/间距 铜厚1OZ（35μm） ≥3.0/3.0 mil 铜厚2OZ（70μm） ≥5.5/5.5 mil",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_trace_spacing_mil_by_copper": {
+      "value": {
+        "0_5oz_inner": 3,
+        "1oz": 3,
+        "2oz": 5.5
+      },
+      "unit": "mil",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "内层最小线宽/间距 铜厚0.5OZ（18μm） ≥2.5/3.0 mil ... 铜厚1OZ（35μm） ≥3.0/3.0 mil 铜厚2OZ（70μm） ≥5.5/5.5 mil 外层最小线宽/间距 铜厚1OZ（35μm） ≥3.0/3.0 mil 铜厚2OZ（70μm） ≥5.5/5.5 mil",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_trace_width_mil": {
+      "value": 3,
+      "unit": "mil",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "内层最小线宽/间距 铜厚1OZ（35μm） ≥3.0/3.0 mil",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "min_trace_spacing_mil": {
+      "value": 3,
+      "unit": "mil",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "内层最小线宽/间距 铜厚1OZ（35μm） ≥3.0/3.0 mil",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "controlled_impedance": {
+      "value": {
+        "supported": true,
+        "tolerance_pct": 10,
+        "tolerance_note": "＞50Ω 公差 ±10%；≤50Ω 公差 ±5Ω（按阻抗值分段）",
+        "single_ended_max_ohm": 75,
+        "differential_max_ohm": 150,
+        "min_layers": null
+      },
+      "unit": null,
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "阻抗 ＞50Ω公差 ±10% ≤50Ω公差 ±5Ω 单端阻抗 ≤75Ω 差分阻抗 ≤150Ω",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_board_width_mm": {
+      "value": 600,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "最大成品板尺寸 单/双面、四层板 520×600mm ≥6层板 400×500mm",
+        "fetched_at": "2026-12-29"
+      }
+    },
+    "max_board_height_mm": {
+      "value": 600,
+      "unit": "mm",
+      "source": {
+        "url": "https://www.hqpcb.com/ability.html",
+        "quote": "最大成品板尺寸 单/双面、四层板 520×600mm ≥6层板 400×500mm",
+        "fetched_at": "2026-12-29"
+      }
+    }
+  }
+}

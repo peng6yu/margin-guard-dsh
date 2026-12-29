@@ -260,7 +260,26 @@ mg_reverse_check 写四问、risks 和 followups；不要只写一个时间戳�
   每条必须写 {what, stage(S3-S7), owner, affects}。
   器件选型属于 S3：S2 允许带着"已声明的选型待办"锁定，但要写清它影响哪条验收
   （例如"G2 降额按需求值核算"）。
-- 不要为了凑一条风险，把待办或使用边界塞进 risks；边界写进 exclusions 或 architecture 的 reason。`
+- 不要为了凑一条风险，把待办或使用边界塞进 risks；边界写进 exclusions 或 architecture 的 reason。
+## 扩展能力字段（可选，2026-12-29）
+
+默认什么都不用写；用到哪类能力才声明哪类字段，形状写错会被 mg_lock_check 的 26.pcb_extension_fields 拒掉。
+未声明 → 对应闸门判「不适用 pass」；声明了缺数据 → undetermined（必须补数据，不能靠不写混过去）。
+
+- 电源预算降额（G2.E）对所有板自动生效：稳压轨要有 iout_max（L）与器件额定电流 R（L ≤ 0.6R）；
+  输入轨要有串联保险丝/保护器件的额定电流（L ≤ 0.75R），否则报告缺哪个字段。
+- 电源完整性 DC：pcb.power_integrity = {enabled: true, nets: [{net, source_desig, max_drop_mv}], copper_temp_c, via_derating}
+  声明网点压降与过孔载流；缺省 → G5.ir_drop / G5.via_current 不适用。
+- 中高速接口：pcb.stackup = {layers: [{ordinal, kind: "signal"|"plane", net?, copper_oz}], dielectrics: [{between: [k, k+1], thickness_mil, er}], via_plating_um, board_thickness_mm}
+  与 pcb.high_speed = {pairs: [{id, p, n, target_ohm, tol_pct, gap_mil, max_skew_mil, max_uncoupled_mil}], groups: [{id, nets, max_skew_mil}], nets: [{net, target_ohm, tol_pct}]}；
+  interface 加 protocol（usb2-hs / ethernet-100base-tx / can-fd）、signals（协议信号名→网名）、mode（如 rmii）。
+  pcb.rules.high_speed = false 可关闭该能力。协议模板在 data/standards/interface-protocols.json。
+- 精密模拟：顶层 analog_chains = [{id, full_scale_input_uv, signal_bandwidth_hz, source: {desig, pin, impedance_ohm, common_mode_v}, amplifiers: [{desig, topology: "instrumentation"|"non_inverting"|"inverting", gain, rg, rf?, gain_constant_ohm?}], adc: {desig, channel, vref_rail}, targets: {max_total_error_uv, max_noise_uv_rms}, supply_ripple_mv?}]。
+  gain 必须给出且与拓扑公式一致（±1%）；电阻/运放参数从器件库或 parts[].params 取。
+- 功率电子 DC：开关轨在 power_tree.rails[r] 声明 topology: "buck"、inductor、ripple_max_mv、capacitor_life_hours、
+  bus_capacitors: {input: [位号], output: [位号]} 后，G2.F 才算母线电容纹波与寿命；外层 2oz 写在 stackup.layers[].copper_oz。
+- 板厂：pcb.fab_vendor 取 jlc（默认）/ pcbway / hqpcb，G6 按它选 data/fab/capability-<vendor>.json。
+`
 
 /**
  * S2：定稿检查（不锁；全程唯一一次锁定在 S3）。
