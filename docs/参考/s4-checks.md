@@ -1,12 +1,12 @@
-# S4 出图检查 A1–A12：原文对照、实现方法与盲区
+# S4 出图检查 A1–A13：原文对照、实现方法与盲区
 
-> 2026-12-15 起草；2026-12-18 更新到 A1–A10（P1 新增 A8/A9，P2 新增 A10）；2026-12-27 更新到 A1–A11（新增 A11 PCB 功能分区框）；2026-12-28 更新到 A1–A12（新增 A12 PCB 丝印可读性：位号不压焊盘/不重叠/不越板框）。本文件对照
+> 2026-12-15 起草；2026-12-18 更新到 A1–A10（P1 新增 A8/A9，P2 新增 A10）；2026-12-27 更新到 A1–A11（新增 A11 PCB 功能分区框）；2026-12-28 更新到 A1–A12（新增 A12 PCB 丝印可读性：位号不压焊盘/不重叠/不越板框）；2026-12-29 更新到 A1–A13（新增 A13 PCB 器件庭院间距）。本文件对照
 > `plugin/stage-s4/lib/validate.js` 的实现。
 > **只记录真跑过的**（真 CLI、真工程样本），没验证的地方单独标注。
 >
 > 一句话结论：**仓库里现在有两套编号**（`docs/设计/检查清单.md` 一套、`validateProject`
 > 的调用契约另一套），编号相同、含义不同。本文第 1 节把两者摆在一起，第 6 节列出
-> 因此**没有任何代码在查**的判据。P1/P2 之后 `validateProject` 是 10 条（A1–A10），2026-12-27 起是 11 条（A1–A11），2026-12-28 起是 12 条（A1–A12），
+> 因此**没有任何代码在查**的判据。P1/P2 之后 `validateProject` 是 10 条（A1–A10），2026-12-27 起是 11 条（A1–A11），2026-12-28 起是 12 条（A1–A12），2026-12-29 起是 13 条（A1–A13），
 > 原文档的 A1–A7 仍只有一部分被覆盖，见第 1 节映射表。
 
 ---
@@ -292,7 +292,7 @@ R1-1 0603WAF1002T5E-1 Input
 - 每块必须有框有标题；框内包含该块全部成员器件的焊盘盒（`padCopperBox`：`padAngle` 90/270 换轴；通孔 OVAL/ELLIPSE 取见方；与 `project.js` 几何、`pcbLayout.js` 布局同源）；
 - 框与框不重叠、框在板框（`BOARD_OUTLINE`）内；标题不越框、不压元件；
 - 返回 `data.{frames, blocks, members, missing, outOfBoard, overlap, titleOut}` 等；失败码 `READABILITY_PCB_FAILED`。
-- 产物：`s4-build.pcb_zones`（`[{block, title, members, frame:{minX,minY,maxX,maxY}}]`）；A11 在 `s4-report.json.checks` 中与 A1–A10 同表，`ok` 要求 12/12（含 A12）。
+- 产物：`s4-build.pcb_zones`（`[{block, title, members, frame:{minX,minY,maxX,maxY}}]`）；A11 在 `s4-report.json.checks` 中与 A1–A10 同表，`ok` 要求 13/13（含 A12/A13）。
 
 ### A12 PCB 丝印可读性（纯磁盘，2026-12-28 新增）
 
@@ -301,8 +301,25 @@ R1-1 0603WAF1002T5E-1 Input
 - 从 `pcb/*.epcb2` 读 `ATTR key=Designator`（`parentId` → COMPONENT 位号）、`STRING` / `LINE`（层 3/13，分区框标题与框线）；位号坐标缺省回落到元件中心；
 - 位号文字盒用 `silk.js` 的 `silkTextBox`（Y-up、`LEFT_BOTTOM`，宽 = CJK 1.05em / 其余 0.62em）；器件障碍盒用 `pcbComponentBox`（与 A11 / 布局 / `padCopperBox` 同源）；
 - 判定：位号可见且非空；在板框（`BOARD_OUTLINE`）内；不压任何器件焊盘盒（含自己的）；位号两两不重叠；不压分区框标题；不压框线（线宽按 ±1mil 判）；
-- 返回 `data.{components,designators,problems,samples}`；A12 在 `s4-report.json.checks` 中与 A1–A11 同表，`ok` 要求 12/12。
+- 返回 `data.{components,designators,problems,samples}`；A12 在 `s4-report.json.checks` 中与 A1–A11 同表，`ok` 要求 13/13（含 A13）。
 - 生成侧：`silk.js` 的 `layoutDesignators` 在器件四周（先近后远：上/下/左/右 + 对齐变体）选代价最小的位置，避开所有焊盘、已放位号、分区框标题/框线与板边；整板无冲突字号从 45 逐级降到 36/30/24/20；`pcbDoc` 用该结果写 `ATTR Designator` 的 `x/y/fontSize`（旧写法放器件中心，六板离线扫描 100% 压自己的焊盘）。
+
+### A13 PCB 器件庭院间距（纯磁盘，2026-12-29 新增）
+
+判据：用户 2026-12-29 反馈「器件和布线有一些间隔太近了感觉还有重叠」；实现 `validate.js` 的 `checkPcbCourtyard`（`CHECK_IDS` 含 A13）：
+- 无 `spec.pcb.board` → pass(N/A)；缺 `projectDir` 或无 PCB 文档 / 无 COMPONENT / 无板框 → undetermined；
+- 从实际工程 `pcb/*.epcb2` 读 COMPONENT 坐标与 `ATTR Designator`（与 A11/A12 同一来源，不信 `spec.pcb.placements`——buildProject 会按块重排）；
+- 每个器件的「庭院」= 焊盘铜盒 ∪ 封装本体丝印图形盒（`pcbComponentBox`，与 A11/A12/layout 同源）；按器件旋转角把盒转到板坐标；
+- 判定：庭院不越出板框；两两不重叠（容差 0.01mil），间距 ≥ `min_part_gap_mil`（默认 40mil，可由 `spec.pcb.rules.layout.min_part_gap_mil` 或 `spec.pcb.min_part_gap_mil` 覆盖，容差 0.5mil；与 `layoutPcbByBlocks` 间隙保底同口径）；
+- 返回 `data.{components,pairs,minGapMil,measuredMinGapMil,problems,samples}`；A13 在 `s4-report.json.checks` 中与 A1–A12 同表，`ok` 要求 13/13。
+- 生成侧：`layoutPcbByBlocks` 的器件占位/间隙已按同一「焊盘铜盒 ∪ 本体图形盒」计算；六板离线 A13 实测最小间距 39.9–59.9mil、problems 0。
+
+### 布局与布线间距/倒角规则（2026-12-29 同一轮反馈）
+
+- 布局：`layoutPcbByBlocks` 间隙保底（块距 ≥60、器件距 ≥40、边距 ≥20）；块间装箱启发式失败时做确定性乱序 MaxRects 搜索（最多 400 次，固定 LCG 种子，不依赖随机时钟）；
+- 走线间距：S5 默认 `route_clearance_margin_mil=2`，即走线-走线用 `clearanceMil = 规则下限 + 2`（默认 6+2=8mil）；焊盘仍按下限（`padClearanceMil`）——0.5mm QFP 焊盘若也加 2mil，邻盘 halo 会盖住本盘中心导致全部 blocked-terminal；`spec.pcb.rules.route_clearance_margin_mil=0` 可关；
+- 器件庭院 keepout：`pipeline.js` 的 `componentKeepouts(spec, projectFile)` 从 `pcb/*.epcb2` 读实际器件位置，按庭院盒（焊盘铜盒 ∪ 本体图形盒）在顶层（通孔器件顶层+底层）阻挡其它网络的走线/过孔，自身网络的焊盘可进出自己的庭院；内层不受限；`spec.pcb.rules.keepout=false` 可关；
+- 45° 倒角：`router.js` 的 `chamferPathSegments` 对同层相邻且正交的拐角切 `chamfer_mil`（默认 10mil，最多腿长 40%；被邻线挡住时按 0.6/0.35 缩小切口重试；`spec.pcb.rules.chamfer_mil=0` 可关）；`quality.js` 把 45° 短斜段识别为倒角（`chamfers`），不计入 jog/短段/90°；G5.quality 新增 `minChamferPct`（默认 70，`spec.pcb.rules.quality` 可覆盖）；`turn90Pct` 口径改为不含折返的 90° 占比。
 
 ### A12 之外的布局整齐（2026-12-28）
 
@@ -396,5 +413,5 @@ R1-1 0603WAF1002T5E-1 Input
 | --- | --- |
 | 真工程样本（只读） | `/tmp/s4-ref/MGBoard/`（`MGBoard.eprj3`、`sch/Schematic1/P1.esch2`、`pcb/PCB1.epcb2`、`panel/Panel1.epan2`、`eprj3-intro.md`） |
 | 探查脚本 | `/tmp/s4probe/`（`p1..p9.js` 为 API 探查片段，`integ.mjs`/`i2.mjs` 为走 `lib/bridge.js` 的组合探查，`out.png` 为真实 PNG 输出） |
-| 测试 | `node --test plugin/stage-s4/test/validate.test.js`（A1–A12，全绿）+ `p2-layout.test.js` + `pcb-blocks.test.js`（A11/A12、按块布局、位号避让），无真 CLI 依赖 |
+| 测试 | `node --test plugin/stage-s4/test/validate.test.js`（A1–A13，全绿）+ `p2-layout.test.js` + `pcb-blocks.test.js`（A11/A12/A13、按块布局、位号避让），无真 CLI 依赖 |
 | 隔离 v4 构建（P2，lead 代跑样本，仅参考） | `/tmp/p2-out`：2 页（main/power）、A1–A10 全 pass、预览分页 `/tmp/p2-main-new.png`/`/tmp/p2-power-new.png` |

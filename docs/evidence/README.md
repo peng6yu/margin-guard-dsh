@@ -29,7 +29,7 @@
 | `board-agnostic.md` | 12-13 | 板型无关性核查 | — | 核查记录 |
 | `s0-s2-*.md`（audit/impl/completion/acceptance/doc-consistency/top-level） | 12-13–12-14 | S0–S2 审计/实现/完成/验收/文档一致性 | S0–S2 完成 | 历史验收记录 |
 | `s3-impl.md`、`s3-doc-consistency.md` | 12-14 | S3 选型与锁定实现/文档一致性 | 27 项锁定 | 历史验收记录 |
-| `s4-impl.md` | 12-15 | S4 出图实现与首轮实测 | A1–A7 时期的实现记录（现行判据 A1–A12，见检查清单 §十） | 历史记录 |
+| `s4-impl.md` | 12-15 | S4 出图实现与首轮实测 | A1–A7 时期的实现记录（现行判据 A1–A13，见检查清单 §十） | 历史记录 |
 | `s4-live-view.md` + png/svg、`s4-panel.png`、`s4-viewer-*.png` | 12-15 | 面板实时预览/官方 viewer 渲染 | 出图可看 | 历史记录 |
 | `s5-route-fab.md` | 12-16 | S5 布线 + DRC + 导出首次实测 | 布通、DRC、三件导出 | 历史记录（12-16 事件无 tool/session，不算 K14） |
 | `2026-12-16-M级项目全流程-观察记录.md` | 12-16 | 31 器件板（ui-check2）全流程观察 O-13…O-22：拉取通道、字段修复、间距根因、27 项全绿等 | 教训与根因记录 | 观察记录，非阶段验收 |
@@ -88,7 +88,7 @@
 - 工具：`plugin/stage-s5/lib/router.js`（`0cf08ad` 质量代价 + 事务回滚 + 多网序重试）、`scripts/route-quality.mjs`、`scripts/route-preview.mjs`、`scripts/route-geo.mjs`；单测 `plugin/stage-s5/test/p12–p14`。
 - 六块板（T2×3 + T1×3）由 MG 用同一份已锁 spec 重跑 S4–S9：S5 100% 布通、DRC 0，S6 6/6，Gerber 三件重导出；斜段占比 48–50% → 0–17%。
 - 前后预览：`docs/evidence/2026-12-26-route-quality-{b1,b2,b3,t1p,t1d,t1i}-{before,after}.png`（before=升级前 routes，after=当前交付 routes；`scripts/route-preview.mjs` + inkscape 渲染）。
-- 测试基线（2026-12-26 历史）：`npm test` 781 tests / 775 pass / 6 skip / 0 fail；`node scripts/check-t1.mjs` 125 项 PASS；`node scripts/check-t2.mjs` 799 项 PASS（2026-12-29 当前：822/816/6、check-t1 161 项、check-t2 832 项，见 §九）。
+- 测试基线（2026-12-26 历史）：`npm test` 781 tests / 775 pass / 6 skip / 0 fail；`node scripts/check-t1.mjs` 125 项 PASS；`node scripts/check-t2.mjs` 799 项 PASS（2026-12-29 最终：841/835/6、check-t1 161 项、check-t2 832 项，见 §十）。
 
 ## 八、2026-12-28 布线拐角 / 飞线 / 功能分区框 / 摆放丝印 / 铺铜收尾重跑（六板 MG 自跑）
 
@@ -97,11 +97,20 @@
 - 六板均 S4 A1–A12 **12/12**（A11 功能分区框 7/10/8/20/18/13 个、A12 位号 35/43/52/135/131/151 个 problems 0）、S5 100% 布通（34/34、59/59、54/54、151/151、163/163、187/187）、DRC 0、飞线 0、S6 6/6、Gerber 三件、内层平面铺铜（`LAYER_FILL` + 内层 Gerber G36 > 0）。2026-12-29 外层 GND 铺铜与 `G5.pour`/`G5.quality` 硬闸门落地后，六板同锁版本再次 MG 重跑，见 §九。
 - S7 自证：t1_pwr/t1_daq/t2_daq/t2_pwr improved；t1_ind 与 t2_mcu regressed（仅 BOM 成本相对旧快照 v1/v2 上升 +3.5952 / +1.0788 CNY，均为新增去耦/储能电容且 G4 pass；t2_mcu 另有 1 条 3V3_SYS 精度 undetermined），快照未改、按原样记录。
 - 工具提交：`db1d0ed`、`4e7ed0c`、`d7da50e`/`0f48a53`、`8537e89`、`d950d23`、`e77eceb`、`f13d012`、`4c65a16`；`TMPDIR=/tmp npm test` 822/816/6；`check-t1.mjs`（161 项）、`check-t2.mjs`（832 项）全过。
-- 预览：`docs/evidence/2026-12-28-zones-*.png`（六板分区框离线预览，由 `scripts/route-preview.mjs` + epcb2 框叠加渲染；非 MG 阶段证据）。
+- 预览：`docs/evidence/2026-12-29-zones-*.png`（六板分区框离线预览，由 `scripts/route-preview.mjs` + epcb2 框叠加渲染；非 MG 阶段证据）。
 
-## 九、2026-12-29 外层 GND 铺铜 + 硬闸门（G5.pour/G5.quality）+ check 断言 六板 MG 重跑
+## 九、2026-12-29 外层 GND 铺铜 + 硬闸门（G5.pour/G5.quality）+ check 断言 六板 MG 重跑（第一轮，已被 §十 第二轮取代）
 
 - 记录：`docs/evidence/2026-12-27-route-quality-and-zones.md` §1–§7（2026-12-29 最终重跑）。
 - 工具提交：`4c65a16`（S5 外层 GND 铺铜 `planOuterPours`/`outerPourPolygon`/`rebuildCopperRegionsByIds`/`s5-report.pours`；S6 `G5.pour`/`G5.quality`；`check-t1`/`check-t2` 报告字段断言）。
 - 六板同锁版本（T1 v8/v14/v5、T2 v7/v4/v3）由 MG 阶段 B 重跑：S4 A1–A12 12/12、S5 100% 布通、DRC 0、飞线 0、S6 6/6（G5.pour/G5.quality pass）、外层 GND 铺铜 applied fills 95/20、103/31、97/17、290/34、296/57、318/60，epcb2 各 2 `POUR` + 2 非空 `POURED`，Gerber GTL/GBL G36 > 0（7/1、11/2、14/1、32/2、32/1、34/6），Gerber 三件齐；S7：t1_pwr/t1_daq/t2_daq/t2_pwr improved，t1_ind/t2_mcu regressed 仅 BOM 成本（+3.5952/+1.0788 CNY，G4 pass）。
 - 测试：`TMPDIR=/tmp npm test` 822/816/6；`check-t1` 161 项、`check-t2` 832 项全过。
+
+## 十、2026-12-29 第二轮 间距余量/keepout/45° 倒角/A13 庭院 + 六板 MG 重跑（最终交付态）
+
+- 记录：`docs/evidence/2026-12-27-route-quality-and-zones.md` §1–§8（12-29 第二轮为交付态）。
+- 工具提交：`f55c43b`（`pipeline.js effectivePlanRules` 8mil 余量生效；`router.js` `route_clearance_margin_mil` 2（6+2=8mil） / `Grid.markKeepout` / `chamferPathSegments` 10mil / 板边过孔 23.62 / 拐点帽精判；`quality.js` 倒角口径；`g5.js` `G5.quality` 折弯/边≤6、尖角/边≤6、jog/边≤0.8、倒角覆盖≥70%；S4 `geometrySizeOf` 并封装本体轮廓、`footprintGraphicsBox`、`placementBodyBox`、A13 庭院≥40mil、块布局后重算 `scorePcbLayout`；`check-t1/t2` 断言 A1–A13 与 plan 间距字段）。
+- 六板最终交付态（同锁 v8/v14/v5/v7/v4/v3；MG 阶段 B，事件 seq t1_pwr 296–299、t1_daq 347–350、t1_ind 201–204、t2_mcu 677–680、t2_daq 143–146、t2_pwr 452–455）：S4 A1–A13 13/13（A11 框 7/10/8/20/18/13、A12 problems 0、A13 最小间距 59.94/39.92/39.94/59.94/59.92/39.91mil）、S5 34/34·59/59·54/54·151/151·163/163·187/187、DRC 0、飞线 0、S6 6/6、内层平面 + 外层 GND 铺铜（applied 97/21、117/39、102/18、307/35、302/56、330/62）、Gerber 三件（88,086 / 103,781 / 113,642 / 302,459 / 308,514 / 308,081 B）；`G5.quality` pass（折弯/边 2.74–4.01、尖角/边 0.59–2.47、jog/边 0.07–0.22、倒角覆盖 76.3–82.7%）；S7 同前（t1_pwr/t1_daq/t2_daq/t2_pwr improved，t1_ind/t2_mcu regressed 仅 BOM 成本）。
+- 间距实测：routes 同层异网最小 8.5–11.4mil（T1 10.5+，t1_ind 无 <20mil 邻对），via-via ≥8.0、via-track 6.2–7.5；经编辑器同网平行线合并复核（`merge-check`）六板 0 条 gap<6mil。
+- 测试：`TMPDIR=/tmp npm test` **841/835/6**；`check-t1` 161 项、`check-t2` 832 项全过；`stage-s6` 206 tests 全过。
+- 预览：`docs/evidence/2026-12-29-zones-*.png`（2026-12-29 第二轮最终布局重生成，基于真实板 epcb2 分区框 + MG 输出 routes）。
