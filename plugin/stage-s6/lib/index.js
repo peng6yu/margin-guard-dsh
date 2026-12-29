@@ -99,11 +99,21 @@ export function selectSpec(ws) {
   throw new GatesError('SPEC_NOT_FOUND', 'board/spec 下没有可用的锁定规格或未锁定草稿', { workspace: ws, versions: versions.map((v) => v.n) })
 }
 
-function resolveData(ws, options) {
+function fabCandidate(dir, spec) {
+  const vendor = spec && isObj(spec.pcb) && typeof spec.pcb.fab_vendor === 'string' ? spec.pcb.fab_vendor.trim().toLowerCase() : ''
+  const legacy = join(dir, 'capability.json')
+  if (vendor && vendor !== 'jlc') return { path: join(dir, 'capability-' + vendor + '.json'), vendor }
+  // jlc 或未声明：优先旧名 capability.json（工作区/夹具常见），否则用 data/fab/capability-jlc.json
+  const jlc = join(dir, 'capability-jlc.json')
+  if (!fileExists(legacy) && fileExists(jlc)) return { path: jlc, vendor: vendor || 'jlc' }
+  return { path: legacy, vendor: vendor || null }
+}
+function resolveData(ws, spec, options) {
   const explicit = { partsDir: options.partsDir, prices: options.prices, fab: options.fab, pcbPrice: options.pcbPrice }
   const wsParts = join(ws, 'data', 'parts')
   const wsPrices = join(ws, 'data', 'prices', 'cny-latest.json')
-  const wsFab = join(ws, 'data', 'fab', 'capability.json')
+  const wsFabDir = join(ws, 'data', 'fab')
+  const wsFab = join(wsFabDir, 'capability.json')
   const wsPcbPrice = join(ws, 'data', 'fab', 'pcb-price.json')
   let partsDir, pricesPath, fabPath, pcbPricePath
   if (options.dataDir) {
@@ -111,7 +121,7 @@ function resolveData(ws, options) {
     if (!dirExists(d)) throw new GatesError('DATA_DIR_NOT_FOUND', '数据目录不存在: ' + d, { dataDir: d })
     partsDir = explicit.partsDir ? resolve(String(explicit.partsDir)) : join(d, 'parts')
     pricesPath = explicit.prices ? resolve(String(explicit.prices)) : join(d, 'prices', 'cny-latest.json')
-    fabPath = explicit.fab ? resolve(String(explicit.fab)) : join(d, 'fab', 'capability.json')
+    fabPath = explicit.fab ? resolve(String(explicit.fab)) : fabCandidate(join(d, 'fab'), spec).path
     pcbPricePath = explicit.pcbPrice ? resolve(String(explicit.pcbPrice)) : join(d, 'fab', 'pcb-price.json')
   } else {
     let wsHints = 0
@@ -120,8 +130,15 @@ function resolveData(ws, options) {
       : (wsHints > 0 ? wsParts : join(DEFAULT_DATA_DIR, 'parts'))
     pricesPath = explicit.prices ? resolve(String(explicit.prices))
       : (fileExists(wsPrices) ? wsPrices : join(DEFAULT_DATA_DIR, 'prices', 'cny-latest.json'))
-    fabPath = explicit.fab ? resolve(String(explicit.fab))
-      : (fileExists(wsFab) ? wsFab : join(DEFAULT_DATA_DIR, 'fab', 'capability.json'))
+    const vendored = spec && isObj(spec.pcb) && typeof spec.pcb.fab_vendor === 'string' ? spec.pcb.fab_vendor.trim().toLowerCase() : ''
+    if (explicit.fab) {
+      fabPath = resolve(String(explicit.fab))
+    } else if (vendored && vendored !== 'jlc') {
+      const wsVendor = join(wsFabDir, 'capability-' + vendored + '.json')
+      fabPath = fileExists(wsVendor) ? wsVendor : fabCandidate(join(DEFAULT_DATA_DIR, 'fab'), spec).path
+    } else {
+      fabPath = dirExists(wsFabDir) && fileExists(wsFab) ? wsFab : fabCandidate(join(DEFAULT_DATA_DIR, 'fab'), spec).path
+    }
     pcbPricePath = explicit.pcbPrice ? resolve(String(explicit.pcbPrice))
       : (fileExists(wsPcbPrice) ? wsPcbPrice : join(DEFAULT_DATA_DIR, 'fab', 'pcb-price.json'))
   }
@@ -129,7 +146,7 @@ function resolveData(ws, options) {
 }
 
 function readDataForWs(ws, specSelection, options) {
-  const { partsDir, pricesPath, fabPath, pcbPricePath } = resolveData(ws, options)
+  const { partsDir, pricesPath, fabPath, pcbPricePath } = resolveData(ws, specSelection.spec, options)
   const prices = readJson(pricesPath)
   const fab = readJson(fabPath)
   const pcbPrice = readJson(pcbPricePath)

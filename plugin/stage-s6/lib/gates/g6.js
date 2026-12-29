@@ -53,6 +53,20 @@ function specBoardThicknessMm(spec) {
   }
   return null
 }
+function designStackupOzs(spec) {
+  const st = isObj(spec) && isObj(spec.pcb) && isObj(spec.pcb.stackup) ? spec.pcb.stackup : null
+  if (!st || !Array.isArray(st.layers)) return null
+  const rows = []
+  for (const l of st.layers) {
+    if (!isObj(l)) continue
+    const o = Number(l.ordinal)
+    const oz = Number(l.copper_oz)
+    if (Number.isFinite(o) && o > 0 && Number.isFinite(oz) && oz > 0) {
+      rows.push({ ordinal: o, copper_oz: oz, kind: l.kind || null, net: l.net || null })
+    }
+  }
+  return rows.length ? { rows, source: 'spec.pcb.stackup.layers[].copper_oz' } : null
+}
 function parseStock(v) {
   if (isNum(v)) return v
   if (typeof v === 'string') {
@@ -222,6 +236,66 @@ export function runG6(ctx) {
   check('G6.fab.thickness', '板厚', thick ? { value: thick.mm, file: ctx.files.spec, source: thick.source } : { value: null, file: ctx.files.spec, missing: 'spec 未给出板厚（pcb.board.thickness_mm 或 constraints.pcb.thickness_mm）' }, 'min_board_thickness_mm', 'ge', 'mm')
   const layers = specBoardLayers(spec)
   check('G6.fab.layers', '层数', layers !== null ? { value: layers, file: ctx.files.spec, source: 'spec.pcb.board.layers' } : { value: null, file: ctx.files.spec, missing: 'spec 未给出层数（pcb.board.layers）' }, 'max_layers', 'le', '层')
+  {
+    const stackupOzs = designStackupOzs(spec)
+    const title = '板厂铜厚选项覆盖设计叠层'
+    if (!stackupOzs) {
+      items.push(item('G6.fab.copper_oz', title, 'pass',
+        'spec.pcb.stackup 未声明各层 copper_oz，本项不适用（铜厚按板厂默认工艺；声明 stackup 后按逐层核对）',
+        [{ file: ctx.files.spec }], { measured: { declared: false } }))
+    } else {
+      const nLayers = layers !== null ? layers : stackupOzs.rows.length
+      const rows = stackupOzs.rows.map((r) => ({ ...r, side: (r.ordinal === 1 || r.ordinal === nLayers) ? 'outer' : 'inner' }))
+      const measured = { declared: true, layer_count: nLayers, layers: rows, source: stackupOzs.source }
+      const cap = fab ? fabCapability(fab) : null
+      const opts = cap && isObj(cap.copper_options) ? cap.copper_options : null
+      if (!fab) {
+        items.push(item('G6.fab.copper_oz', title, 'undetermined', '缺少 ' + ctx.fabRel + '，无法核对铜厚档位', fabEv, { measured }))
+      } else if (!opts) {
+        items.push(item('G6.fab.copper_oz', title, 'undetermined', '板厂能力文件 ' + ctx.fabRel + ' 未给 copper_options，无法核对铜厚档位', fabEv, { measured }))
+      } else {
+        const pick = (side) => {
+          const keys = side === 'outer'
+            ? (nLayers <= 2 ? ['outer_oz_2layer', 'outer_oz', 'outer_oz_multilayer'] : ['outer_oz_multilayer', 'outer_oz', 'outer_oz_2layer'])
+            : ['inner_oz', 'inner_oz_multilayer']
+          for (const k of keys) {
+            if (Array.isArray(opts[k]) && opts[k].length) return { key: k, allowed: opts[k].map(Number).filter((x) => Number.isFinite(x)) }
+          }
+          return null
+        }
+        const outer = pick('outer')
+        const inner = rows.some((r) => r.side === 'inner') ? pick('inner') : null
+        measured.outer = outer
+        measured.inner = inner
+        if (!outer) {
+          items.push(item('G6.fab.copper_oz', title, 'undetermined', '板厂 copper_options 未给外层铜厚档位（outer_oz / outer_oz_multilayer）', fabEv, { measured }))
+        } else if (rows.some((r) => r.side === 'inner') && !inner) {
+          items.push(item('G6.fab.copper_oz', title, 'undetermined', '板厂 copper_options 未给内层铜厚档位（inner_oz）', fabEv, { measured }))
+        } else {
+          const allowedFor = (r) => (r.side === 'outer' ? outer : inner)
+          const bad = rows.filter((r) => {
+            const a = allowedFor(r)
+            return !a || !a.allowed.some((x) => Math.abs(x - r.copper_oz) < 1e-9)
+          })
+          measured.bad = bad.map((r) => ({ ordinal: r.ordinal, side: r.side, copper_oz: r.copper_oz }))
+          const fmt = (r) => 'L' + r.ordinal + ' ' + r.copper_oz + 'oz'
+          if (bad.length) {
+            items.push(item('G6.fab.copper_oz', title, 'fail',
+              '设计叠层铜厚 ' + bad.map((r) => fmt(r) + '（' + r.side + '）').join('、') + ' 不在板厂档位内（外层 ' + outer.key + '=[' + outer.allowed.join(',') + ']，内层 ' + (inner ? inner.key + '=[' + inner.allowed.join(',') + ']' : '—') + '）',
+              [{ file: ctx.fabRel, quote: JSON.stringify({ [outer.key]: outer.allowed, ...(inner ? { [inner.key]: inner.allowed } : {}) }) }, { file: ctx.files.spec, quote: stackupOzs.source }],
+              { measured }))
+          } else {
+            items.push(item('G6.fab.copper_oz', title, 'pass',
+              '叠层 ' + nLayers + ' 层：外层 ' + rows.filter((r) => r.side === 'outer').map(fmt).join('/') + ' ∈ ' + outer.key + ' [' + outer.allowed.join(',') + ']' +
+                (inner ? '；内层 ' + rows.filter((r) => r.side === 'inner').map(fmt).join('/') + ' ∈ ' + inner.key + ' [' + inner.allowed.join(',') + ']' : '') +
+                '（板厂 ' + (ctx.fabRel || '') + '，' + fabSourceText(fab) + '）',
+              [{ file: ctx.fabRel, quote: JSON.stringify({ [outer.key]: outer.allowed, ...(inner ? { [inner.key]: inner.allowed } : {}) }) }, { file: ctx.files.spec, quote: stackupOzs.source }],
+              { measured }))
+          }
+        }
+      }
+    }
+  }
   if (fab && thick) {
     const maxT = capEntry(fab, 'max_board_thickness_mm')
     if (maxT && maxT.source) {
@@ -241,6 +315,7 @@ export function runG6(ctx) {
         min_trace_width_mil: capParam('min_trace_width_mil'), min_trace_spacing_mil: capParam('min_trace_spacing_mil'),
         min_drill_mm: capParam('min_drill_mm'), min_board_thickness_mm: capParam('min_board_thickness_mm'),
         max_board_thickness_mm: capParam('max_board_thickness_mm'), max_layers: capParam('max_layers'),
+        copper_options: fab && isObj(fabCapability(fab).copper_options) ? fabCapability(fab).copper_options : null,
       } : null,
     },
   })

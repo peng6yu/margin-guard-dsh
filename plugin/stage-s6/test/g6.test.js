@@ -219,3 +219,69 @@ test('G6 stock: string stock "0" parsed -> fail; "有货" parsed as in-stock pas
   assert.equal(it.verdict, 'pass', it.detail)
   assert.equal(it.measured.stock, 1)
 })
+
+test('G6 fab copper: 叠层 6 层 外层 2oz/内层 1oz 对齐板厂档位 pass；越档 fail；缺 copper_options undetermined；未声明 stackup N/A pass', async () => {
+  const six = (s) => {
+    s.pcb.board.layers = 6
+    s.pcb.stackup = {
+      layers: [
+        { ordinal: 1, kind: 'signal', copper_oz: 2 },
+        { ordinal: 2, kind: 'plane', net: 'GND', copper_oz: 1 },
+        { ordinal: 3, kind: 'signal', copper_oz: 1 },
+        { ordinal: 4, kind: 'plane', net: '3V3', copper_oz: 1 },
+        { ordinal: 5, kind: 'plane', net: 'GND', copper_oz: 1 },
+        { ordinal: 6, kind: 'signal', copper_oz: 2 },
+      ],
+    }
+  }
+  const withOpts = (f) => {
+    f.capabilities.copper_options = {
+      outer_oz_2layer: [1, 2], outer_oz_multilayer: [1, 2], inner_oz: [0.5, 1],
+      source: { url: 'https://example.invalid/copper', note: 'fixture' },
+    }
+  }
+  const rep = await run(six, { fab: withOpts })
+  const it = findItem(rep, 'G6.fab.copper_oz')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.outer.key, 'outer_oz_multilayer')
+  assert.equal(it.measured.inner.key, 'inner_oz')
+  assert.equal(it.measured.bad.length, 0)
+  // 外层 3oz 越档
+  const rep2 = await run((s) => { six(s); s.pcb.stackup.layers[0].copper_oz = 3 }, { fab: withOpts })
+  const it2 = findItem(rep2, 'G6.fab.copper_oz')
+  assert.equal(it2.verdict, 'fail', it2.detail)
+  assert.match(it2.detail, /L1 3oz/)
+  assert.deepEqual(it2.measured.bad, [{ ordinal: 1, side: 'outer', copper_oz: 3 }])
+  // 内层 2oz 越档
+  const rep3 = await run((s) => { six(s); s.pcb.stackup.layers[1].copper_oz = 2 }, { fab: withOpts })
+  const it3 = findItem(rep3, 'G6.fab.copper_oz')
+  assert.equal(it3.verdict, 'fail', it3.detail)
+  assert.match(it3.detail, /L2 2oz（inner）/)
+  // 板厂文件缺 copper_options -> undetermined
+  const rep4 = await run(six)
+  const it4 = findItem(rep4, 'G6.fab.copper_oz')
+  assert.equal(it4.verdict, 'undetermined')
+  assert.match(it4.detail, /copper_options/)
+  // 未声明 stackup -> N/A pass
+  const rep5 = await run(() => {})
+  const it5 = findItem(rep5, 'G6.fab.copper_oz')
+  assert.equal(it5.verdict, 'pass')
+  assert.match(it5.detail, /不适用/)
+})
+
+test('G6 fab_vendor: pcbway/hqpcb 选用对应 capability-<vendor>.json；未知厂商 -> snapshot undetermined', async () => {
+  const rep = await run((s) => { s.pcb.fab_vendor = 'pcbway' })
+  const snap = findItem(rep, 'G6.fab.snapshot')
+  assert.equal(snap.verdict, 'pass', snap.detail)
+  assert.match(snap.detail, /PCBWay/)
+  // pcbway 最大 14 层：8 层板应通过（夹具默认 4 层 capability 会 fail）
+  const rep8 = await run((s) => { s.pcb.fab_vendor = 'pcbway'; s.pcb.board.layers = 8 })
+  assert.equal(findItem(rep8, 'G6.fab.layers').verdict, 'pass')
+  assert.equal(findItem(rep8, 'G6.fab.layers').measured.required, 14)
+  const rep2 = await run((s) => { s.pcb.fab_vendor = 'hqpcb' })
+  assert.equal(findItem(rep2, 'G6.fab.snapshot').verdict, 'pass', findItem(rep2, 'G6.fab.snapshot').detail)
+  assert.match(findItem(rep2, 'G6.fab.snapshot').detail, /HQPCB|华秋/i)
+  const rep3 = await run((s) => { s.pcb.fab_vendor = 'nope' })
+  assert.equal(findItem(rep3, 'G6.fab.snapshot').verdict, 'undetermined')
+  assert.match(findItem(rep3, 'G6.fab.snapshot').detail, /capability-nope\.json/)
+})

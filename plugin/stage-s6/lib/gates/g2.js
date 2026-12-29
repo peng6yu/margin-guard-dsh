@@ -1518,19 +1518,423 @@ function ruleEItems(ctx) {
   return items
 }
 
+// ------------------------------ Rule F ------------------------------
+// G2.F：开关电源（buck）母线电容纹波电流 / 输出电压纹波 / 寿命。只有声明了
+// topology/inductor/bus_capacitors 等字段的开关轨才核算；其余记单条 pass N/A。
+const DEFAULT_CAP_RIPPLE_DERATE = 0.8
+const FREQ_SWITCH_KEYS = ['frequency_switching', 'switching_frequency', 'fsw', 'sw_frequency', 'frequency_switch']
+const INDUCTANCE_KEYS = ['inductance_uh', 'inductance', 'inductance_h']
+const ESR_KEYS = ['esr', 'esr_ohm', 'equivalent_series_resistance', 'esr_mohm']
+const CAP_RIPPLE_KEYS = ['ripple_current_rating', 'ripple_current_a', 'ripple_current', 'rated_ripple_current', 'rated_ripple_current_a']
+const CAP_LIFE_KEYS = ['life_hours', 'load_life_hours', 'endurance_hours', 'lifetime_hours']
+const CAP_MAXTEMP_KEYS = ['max_temp_c', 'max_temperature_c', 'temperature_max_c', 'max_operating_temp_c']
+const CAP_RIPPLE_TEMP_KEYS = ['ripple_temp_rise_c', 'ripple_temp_rise', 'temperature_rise_c']
+function normUnitLocal(u) {
+  return String(u === undefined || u === null ? '' : u)
+    .trim()
+    .replace(/[µμ]/g, 'u')
+    .replace(/℃/g, 'c')
+    .replace(/°c/gi, 'c')
+    .replace(/°/g, '')
+    .replace(/\s+/g, '')
+    .toLowerCase()
+}
+function splitQty(raw) {
+  if (raw === null || raw === undefined) return null
+  if (isNum(raw)) return { n: raw, unit: '' }
+  if (typeof raw === 'string') {
+    const s = raw.trim().replace(/,/g, '')
+    if (!s) return null
+    const m = s.match(/^[≈~±+\-\s]*([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([^\s\d]*)/)
+    if (!m) return null
+    const n = Number(m[1])
+    if (!Number.isFinite(n)) return null
+    return { n, unit: m[2] || '' }
+  }
+  if (isObj(raw)) {
+    if (raw.value === undefined || raw.value === null) return null
+    const inner = splitQty(raw.value)
+    if (!inner) return null
+    return { n: inner.n, unit: inner.unit || (raw.unit || '') }
+  }
+  return null
+}
+function parseQtyKind(raw, kind, key = '') {
+  const q = splitQty(raw)
+  if (!q) return null
+  const n = q.n
+  if (!Number.isFinite(n)) return null
+  const unitRaw = String(q.unit || '')
+  const unit = normUnitLocal(unitRaw)
+  if (kind === 'inductance') {
+    const def = /_uh$/.test(key) ? 1e-6 : (/_h$/.test(key) ? 1 : 1e-6)
+    const tbl = { '': def, h: 1, mh: 1e-3, uh: 1e-6, nh: 1e-9, ph: 1e-12 }
+    if (tbl[unit] === undefined) return null
+    return n * tbl[unit]
+  }
+  if (kind === 'frequency') {
+    const tbl = { '': 1, hz: 1, khz: 1e3, mhz: 1e6, ghz: 1e9, k: 1e3, m: 1e6 }
+    if (tbl[unit] === undefined) return null
+    return n * tbl[unit]
+  }
+  if (kind === 'resistance') {
+    if (unit === '') return key === 'esr_mohm' ? n * 1e-3 : n
+    if (unit === 'ω' || unit === 'ohm' || unit === 'ohms') return /[A-Z]/.test(unitRaw.replace(/Ω/g, '')) ? n * 1e6 : n
+    if (unit === 'kω' || unit === 'kohm' || unit === 'k') return n * 1e3
+    if (unit === 'mω' || unit === 'mohm') return n * 1e-3
+    if (unit === 'meg' || unit === 'megohm') return n * 1e6
+    return null
+  }
+  if (kind === 'temp') {
+    const tbl = { '': 1, c: 1 }
+    if (tbl[unit] === undefined) return null
+    return n
+  }
+  if (kind === 'hours') {
+    const tbl = { '': 1, h: 1, hr: 1, hrs: 1, hour: 1, hours: 1, kh: 1e3, khr: 1e3, khrs: 1e3 }
+    if (tbl[unit] === undefined) return null
+    return n * tbl[unit]
+  }
+  if (kind === 'current') return parseAmps(raw)
+  if (kind === 'capacitance') return parseFarads(raw)
+  if (kind === 'voltage') return parseVolts(raw)
+  if (kind === 'percent') return parsePercent(raw)
+  return null
+}
+function qtyParam(ctx, part, lib, keys, kind, opts = {}) {
+  for (const src of ['spec', 'lib']) {
+    const p = src === 'spec' ? specParam(part, keys) : libParam(lib, keys)
+    if (!p) continue
+    const v = parseQtyKind(p.entry, kind, p.key)
+    if (v === null) continue
+    if (opts.min !== undefined && !(v >= opts.min)) continue
+    return { value: v, key: p.key, source: src, entry: p.entry }
+  }
+  return null
+}
+function partOfDesig(spec, desig) {
+  const parts = Array.isArray(spec.parts) ? spec.parts : []
+  return parts.find((p) => isObj(p) && p.desig === desig) || null
+}
+function parseMillivolts(raw) {
+  if (raw === null || raw === undefined) return null
+  if (isNum(raw)) return raw
+  if (isObj(raw)) return parseMillivolts(raw.value)
+  if (typeof raw === 'string') {
+    const m = raw.trim().match(/^[≈~±\s]*([+-]?\d+(?:\.\d+)?)\s*(mv|v|uv|µv)?$/i)
+    if (!m) return null
+    const n = Number(m[1])
+    const u = (m[2] || 'mv').toLowerCase()
+    if (u === 'v') return n * 1000
+    if (u === 'mv') return n
+    if (u === 'uv' || u === 'µv') return n / 1000
+  }
+  return null
+}
+function resolveCapRippleDerate(spec) {
+  const acc = isObj(spec.acceptance) ? spec.acceptance : {}
+  const g2 = isObj(acc.G2) ? acc.G2 : {}
+  const d = g2.capacitor_ripple_derating
+  if (isNum(d) && d > 0 && d <= 1) return { value: d, source: 'acceptance.G2.capacitor_ripple_derating' }
+  return { value: DEFAULT_CAP_RIPPLE_DERATE, source: 'default' }
+}
+function capData(ctx, desig) {
+  const spec = ctx.spec
+  const part = partOfDesig(spec, desig)
+  if (!part) return { desig, error: 'spec.parts 无器件 ' + desig }
+  const lib = part.lcsc ? ctx.lib(part.lcsc) : null
+  const libPath = part.lcsc ? ctx.libRel(part.lcsc) : null
+  const cap = capNominalF(part, lib)
+  const esr = qtyParam(ctx, part, lib, ESR_KEYS, 'resistance', { min: 0 })
+  const ripple = qtyParam(ctx, part, lib, CAP_RIPPLE_KEYS, 'current', { min: 0 })
+  const life = qtyParam(ctx, part, lib, CAP_LIFE_KEYS, 'hours', { min: 0 })
+  const maxTemp = qtyParam(ctx, part, lib, CAP_MAXTEMP_KEYS, 'temp')
+  const rippleTemp = qtyParam(ctx, part, lib, CAP_RIPPLE_TEMP_KEYS, 'temp', { min: 0 })
+  return {
+    desig, part, lib, libPath,
+    f: cap ? cap.f : null, fSource: cap ? cap.source + ':' + cap.key : null,
+    esr, ripple, life, maxTemp, rippleTemp,
+  }
+}
+function ruleFItems(ctx) {
+  const spec = ctx.spec
+  const items = []
+  const evSpec = [{ file: ctx.files.spec }]
+  const capDerate = resolveCapRippleDerate(spec)
+  const rails = railsOf(spec)
+  const regRails = regulatorRails(spec)
+  const declared = []
+  const seen = new Set()
+  const declares = (rail) => isObj(rail) && (rail.topology !== undefined || rail.inductor !== undefined ||
+    rail.ripple_max_mv !== undefined || rail.capacitor_life_hours !== undefined || isObj(rail.bus_capacitors))
+  for (const { name, rail } of regRails) {
+    if (!declares(rail) || seen.has(name)) continue
+    declared.push({ name, rail })
+    seen.add(name)
+  }
+  for (const [name, rail] of Object.entries(rails)) {
+    if (!isObj(rail) || isGroundRail(name, rail) || seen.has(name)) continue
+    if (!declares(rail)) continue
+    declared.push({ name, rail })
+    seen.add(name)
+  }
+  if (!declared.length) {
+    items.push(item('G2.F', '规则 F：开关电源母线电容纹波与寿命（声明 topology/inductor/bus_capacitors 后核算）', 'pass',
+      '没有开关轨声明 G2.F 母线电容核算字段（topology / inductor / ripple_max_mv / capacitor_life_hours / bus_capacitors），不适用',
+      evSpec, { rule: 'F', target: null }))
+    return items
+  }
+  for (const { name, rail } of declared) {
+    const found = findRegulatorPart(spec, name, rail)
+    const regPart = found && found.part
+    const regLib = regPart && regPart.lcsc ? ctx.lib(regPart.lcsc) : null
+    const regLibPath = regPart && regPart.lcsc ? ctx.libRel(regPart.lcsc) : null
+    const baseId = 'G2.F.' + name
+    const checks = {
+      ripple_in: '规则 F：输入母线电容纹波电流 Σ 额定 ≥ I_Cin / ' + capDerate.value,
+      ripple_out: '规则 F：输出母线电容纹波电流 Σ 额定 ≥ I_Cout / ' + capDerate.value,
+      ripple_v: '规则 F：输出电压纹波 ΔV ≤ ripple_max_mv',
+      life: '规则 F：母线电容寿命（取输入/输出银行最小）≥ capacitor_life_hours',
+    }
+    const sharedEv = [...evSpec, ...(regLibPath ? [{ file: regLibPath }] : [])]
+    const measuredBase = {
+      topology: rail.topology === undefined ? null : rail.topology,
+      regulator: regPart ? regPart.desig : null,
+      regulator_how: found ? found.how : null,
+    }
+    const pushAll = (verdict, detail, measuredExtra = {}) => {
+      for (const k of ['ripple_in', 'ripple_out', 'ripple_v', 'life']) {
+        items.push(item(baseId + '.' + k, checks[k], verdict, detail, sharedEv,
+          { rule: 'F', target: name, measured: { ...measuredBase, ...measuredExtra } }))
+      }
+    }
+    const topology = rail.topology === undefined ? null : String(rail.topology).toLowerCase()
+    if (topology !== 'buck') {
+      pushAll('undetermined', '轨 ' + name + (topology === null ? ' 未声明 topology' : ' 声明 topology=' + JSON.stringify(rail.topology)) + '；G2.F 只支持 topology="buck"')
+      continue
+    }
+    if (!regPart) {
+      pushAll('undetermined', '未找到轨 ' + name + ' 的稳压器器件（' + (found ? found.how : '未找到') + '），无法取 fsw 与 Vin')
+      continue
+    }
+    const vinName = isNonEmptyString(rail.vin) ? rail.vin : null
+    const vinObj = vinName ? railOfName(vinName, spec) : null
+    const vin = vinObj ? railVoltage(vinObj) : null
+    const vout = parseVolts(rail.vout)
+    const iout = railLoadCurrent(rail)
+    if (vinName === null || vin === null || vin <= 0) {
+      pushAll('undetermined', '轨 ' + name + ' 找不到上游轨电压（rail.vin=' + JSON.stringify(rail.vin || null) + '），无法算占空比 D', { vin_v: vin })
+      continue
+    }
+    if (vout === null || vout <= 0 || vout >= vin) {
+      pushAll('undetermined', '轨 ' + name + ' 的 vout=' + JSON.stringify(rail.vout) + ' 或上游 Vin=' + vin + 'V 无效（buck 需 0 < Vout < Vin）', { vin_v: vin, vout_v: vout })
+      continue
+    }
+    if (!iout) {
+      pushAll('undetermined', '轨 ' + name + ' 缺负载电流（iout_max / current_max_a 等），无法算纹波与 CCM', { vin_v: vin, vout_v: vout })
+      continue
+    }
+    const fsw = qtyParam(ctx, regPart, regLib, FREQ_SWITCH_KEYS, 'frequency', { min: 0 })
+    if (!fsw || !(fsw.value > 0)) {
+      pushAll('undetermined', regPart.desig + '（' + (regPart.lcsc || '无 lcsc') + '）缺开关频率（' + FREQ_SWITCH_KEYS.join(' / ') + '），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value })
+      continue
+    }
+    if (!isNonEmptyString(rail.inductor)) {
+      pushAll('undetermined', '轨 ' + name + ' 未声明 inductor（功率电感位号），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
+      continue
+    }
+    const indPart = partOfDesig(spec, rail.inductor)
+    if (!indPart) {
+      pushAll('undetermined', '轨 ' + name + ' 的 inductor=' + rail.inductor + ' 不在 spec.parts 中', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
+      continue
+    }
+    const indLib = indPart.lcsc ? ctx.lib(indPart.lcsc) : null
+    const indLibPath = indPart.lcsc ? ctx.libRel(indPart.lcsc) : null
+    const Lval = qtyParam(ctx, indPart, indLib, INDUCTANCE_KEYS, 'inductance', { min: 0 })
+    if (!Lval || !(Lval.value > 0)) {
+      pushAll('undetermined', indPart.desig + '（' + (indPart.lcsc || '无 lcsc') + '）缺电感量（' + INDUCTANCE_KEYS.join(' / ') + '），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
+      continue
+    }
+    const evAll = [...sharedEv, ...(indLibPath ? [{ file: indLibPath }] : [])]
+    const D = vout / vin
+    const dIL = ((vin - vout) * D) / (Lval.value * fsw.value)
+    const common = {
+      ...measuredBase,
+      vin_v: vin, vout_v: vout, load_a: iout.value, load_key: iout.key,
+      fsw_hz: fsw.value, fsw_source: fsw.source + ':' + fsw.key,
+      inductor: indPart.desig, inductance_uh: round(Lval.value * 1e6, 4), inductance_source: Lval.source + ':' + Lval.key,
+      duty: round(D, 5), delta_il_a: round(dIL, 5),
+    }
+    if (dIL / 2 > iout.value + EPS) {
+      pushAll('undetermined', '轨 ' + name + ' 的 ΔI_L/2 = ' + round(dIL / 2, 4) + 'A > Iout ' + iout.value + 'A，进入 DCM，G2.F 按 CCM 公式不适用', common)
+      continue
+    }
+    const iCin = iout.value * Math.sqrt(D * (1 - D))
+    const iCout = dIL / Math.sqrt(12)
+    const banks = isObj(rail.bus_capacitors) ? rail.bus_capacitors : {}
+    const bankList = (k) => (Array.isArray(banks[k]) ? banks[k].filter((x) => isNonEmptyString(x)) : [])
+
+    // 纹波电流（输入 / 输出）
+    for (const [k, iCx, label] of [['input', iCin, '输入'], ['output', iCout, '输出']]) {
+      const itemId = baseId + '.ripple_' + (k === 'input' ? 'in' : 'out')
+      const checkText = checks['ripple_' + (k === 'input' ? 'in' : 'out')]
+      const list = bankList(k)
+      const measured = { ...common, i_cap_a: round(iCx, 4), bank: label, derating: capDerate.value, derating_source: capDerate.source, caps: [] }
+      if (!list.length) {
+        items.push(item(itemId, checkText, 'undetermined', '轨 ' + name + ' 未声明 bus_capacitors.' + k + '（' + label + '母线电容位号列表）', evAll, { rule: 'F', target: name, measured }))
+        continue
+      }
+      const rows = list.map((d) => capData(ctx, d))
+      const rowText = []
+      let missing = null
+      for (const r of rows) {
+        if (r.error) { missing = r.error; break }
+        if (!r.ripple) { missing = r.desig + ' 缺额定纹波电流（' + CAP_RIPPLE_KEYS.join(' / ') + '）'; break }
+        rowText.push({ desig: r.desig, i_ripple_rated_a: r.ripple.value, key: r.ripple.key, source: r.ripple.source })
+      }
+      measured.caps = rowText
+      if (missing) {
+        items.push(item(itemId, checkText, 'undetermined', missing, evAll, { rule: 'F', target: name, measured }))
+        continue
+      }
+      const sumRated = rowText.reduce((a, r) => a + r.i_ripple_rated_a, 0)
+      const need = iCx / capDerate.value
+      measured.sum_rated_a = round(sumRated, 4)
+      measured.need_sum_rated_a = round(need, 4)
+      const ok = sumRated + EPS >= need
+      const detail = '轨 ' + name + ' ' + label + '母线：I_C=' + round(iCx, 4) + 'A，需 Σ额定 ≥ I_C/' + capDerate.value + ' = ' + round(need, 4) + 'A，实际 Σ额定 ' + round(sumRated, 4) + 'A（' + rowText.map((r) => r.desig + ' ' + r.i_ripple_rated_a + 'A').join(' + ') + '，降额来源 ' + capDerate.source + '）'
+      items.push(item(itemId, checkText, ok ? 'pass' : 'fail', detail, evAll, { rule: 'F', target: name, measured }))
+    }
+
+    // 纹波电压
+    {
+      const itemId = baseId + '.ripple_v'
+      const checkText = checks.ripple_v
+      const measured = { ...common, caps: [] }
+      const maxMv = parseMillivolts(rail.ripple_max_mv)
+      measured.ripple_max_mv = maxMv
+      const list = bankList('output')
+      if (maxMv === null || maxMv <= 0) {
+        items.push(item(itemId, checkText, 'undetermined', '轨 ' + name + ' 缺/无效 ripple_max_mv（' + JSON.stringify(rail.ripple_max_mv ?? null) + '）', evAll, { rule: 'F', target: name, measured }))
+        continue
+      }
+      if (!list.length) {
+        items.push(item(itemId, checkText, 'undetermined', '轨 ' + name + ' 未声明 bus_capacitors.output', evAll, { rule: 'F', target: name, measured }))
+        continue
+      }
+      const rows = list.map((d) => capData(ctx, d))
+      let missing = null
+      let cBank = 0
+      let invEsr = 0
+      let esrZero = false
+      let esrMissing = []
+      const rowsOut = []
+      for (const r of rows) {
+        if (r.error) { missing = r.error; break }
+        if (r.f === null || !(r.f > 0)) { missing = r.desig + ' 缺电容量（capacitance / capacitance_f）'; break }
+        cBank += r.f
+        let esr = null
+        if (r.esr) {
+          esr = r.esr.value
+          if (esr === 0) esrZero = true
+          else invEsr += 1 / esr
+        } else {
+          esrMissing.push(r.desig)
+        }
+        rowsOut.push({ desig: r.desig, capacitance_uf: round(r.f * 1e6, 4), esr_ohm: esr })
+      }
+      measured.caps = rowsOut
+      if (missing) {
+        items.push(item(itemId, checkText, 'undetermined', missing, evAll, { rule: 'F', target: name, measured }))
+        continue
+      }
+      const esrBank = esrZero ? 0 : (invEsr > 0 ? 1 / invEsr : 0)
+      const dv = dIL * (esrBank + 1 / (8 * fsw.value * cBank))
+      const dvMv = dv * 1000
+      measured.c_bank_uf = round(cBank * 1e6, 4)
+      measured.esr_bank_ohm = round(esrBank, 6)
+      measured.esr_missing = esrMissing
+      measured.dv_mv = round(dvMv, 4)
+      const ok = dvMv <= maxMv + EPS
+      const detail = '轨 ' + name + '：ΔI_L ' + round(dIL, 4) + 'A × (ESR_bank ' + round(esrBank, 5) + 'Ω + 1/(8·' + fsw.value + 'Hz·' + round(cBank * 1e6, 3) + 'µF)) = ΔV ' + round(dvMv, 3) + 'mV ' + (ok ? '≤' : '>') + ' 目标 ' + maxMv + 'mV' +
+        (esrMissing.length ? '（' + esrMissing.join('/') + ' 缺 ESR，按 0 计；ESR 为 0 时仅电容项）' : '')
+      items.push(item(itemId, checkText, ok ? 'pass' : 'fail', detail, evAll, { rule: 'F', target: name, measured }))
+    }
+
+    // 寿命
+    {
+      const itemId = baseId + '.life'
+      const checkText = checks.life
+      const amb = thermalAmbient(spec)
+      const measured = { ...common, ambient_c: amb.ta, ambient_source: amb.source, banks: {}, bank_life_min_hours: {} }
+      const target = rail.capacitor_life_hours === undefined ? null : parseQtyKind(rail.capacitor_life_hours, 'hours')
+      measured.target_hours = target
+      if (target === null || !(target > 0)) {
+        items.push(item(itemId, checkText, 'undetermined', '轨 ' + name + ' 缺/无效 capacitor_life_hours（' + JSON.stringify(rail.capacitor_life_hours ?? null) + '）', evAll, { rule: 'F', target: name, measured }))
+        continue
+      }
+      const iC = { input: iCin, output: iCout }
+      let missing = null
+      let minLife = Infinity
+      for (const k of ['input', 'output']) {
+        const list = bankList(k)
+        if (!list.length) { missing = '轨 ' + name + ' 未声明 bus_capacitors.' + k; break }
+        const rows = list.map((d) => capData(ctx, d))
+        if (rows.some((r) => r.error)) { missing = rows.find((r) => r.error).error; break }
+        const n = rows.length
+        const iCap = iC[k] / n
+        const bankRows = []
+        for (const r of rows) {
+          const needKeys = []
+          if (!r.ripple) needKeys.push('额定纹波电流（' + CAP_RIPPLE_KEYS.join(' / ') + '）')
+          if (!r.life) needKeys.push('寿命小时数（' + CAP_LIFE_KEYS.join(' / ') + '）')
+          if (!r.maxTemp) needKeys.push('最高温度（' + CAP_MAXTEMP_KEYS.join(' / ') + '）')
+          if (needKeys.length) { missing = r.desig + ' 缺 ' + needKeys.join('、'); break }
+          const dT = r.rippleTemp ? r.rippleTemp.value : 5
+          const deltaTcap = Math.pow(iCap / r.ripple.value, 2) * dT
+          const tCap = amb.ta + deltaTcap
+          const lifeH = r.life.value * Math.pow(2, (r.maxTemp.value - tCap) / 10)
+          bankRows.push({
+            desig: r.desig, i_cap_a: round(iCap, 4), ripple_rated_a: r.ripple.value,
+            ripple_temp_rise_c: dT, ripple_temp_source: r.rippleTemp ? r.rippleTemp.source + ':' + r.rippleTemp.key : 'default 5 °C',
+            delta_t_c: round(deltaTcap, 4), t_cap_c: round(tCap, 3),
+            life_rated_h: r.life.value, max_temp_c: r.maxTemp.value, life_hours: round(lifeH, 1),
+          })
+          if (lifeH < minLife) minLife = lifeH
+        }
+        if (missing) break
+        measured.banks[k] = bankRows
+        measured.bank_life_min_hours[k] = round(Math.min(...bankRows.map((b) => b.life_hours)), 1)
+      }
+      if (missing) {
+        items.push(item(itemId, checkText, 'undetermined', missing, evAll, { rule: 'F', target: name, measured }))
+        continue
+      }
+      measured.min_life_hours = round(minLife, 1)
+      const ok = minLife + EPS >= target
+      const bankText = ['input', 'output'].map((k) => k + ' 银行最小 ' + measured.bank_life_min_hours[k] + 'h').join('；')
+      const detail = '轨 ' + name + '：环境 ' + amb.ta + '°C（' + amb.source + '），' + bankText + ' → 最短 ' + round(minLife, 1) + 'h ' + (ok ? '≥' : '<') + ' 目标 ' + target + 'h'
+      items.push(item(itemId, checkText, ok ? 'pass' : 'fail', detail, evAll, { rule: 'F', target: name, measured }))
+    }
+  }
+  return items
+}
+
 export function runG2(ctx) {
   const spec = ctx.spec
   const derating = resolveDerating(spec)
   const capDerate = resolveCapDerating(spec)
   const curDerate = resolveCurrentDerating(spec, 'current_derating', DEFAULT_CURRENT_DERATING)
   const protDerate = resolveCurrentDerating(spec, 'input_protection_derating', DEFAULT_INPUT_PROTECTION_DERATING)
-  const items = [...ruleAItems(ctx, derating), ...ruleBItems(ctx), ...ruleCItems(ctx), ...ruleDItems(ctx), ...ruleEItems(ctx)]
+  const capRippleDerate = resolveCapRippleDerate(spec)
+  const items = [...ruleAItems(ctx, derating), ...ruleBItems(ctx), ...ruleCItems(ctx), ...ruleDItems(ctx), ...ruleEItems(ctx), ...ruleFItems(ctx)]
   return makeGate('G2', '电气裕量', items, {
     params: {
       derating: derating.value, derating_source: derating.source,
       cap_voltage_derating: capDerate.value, cap_voltage_derating_source: capDerate.source,
       current_derating: curDerate.value, current_derating_source: curDerate.source,
       input_protection_derating: protDerate.value, input_protection_derating_source: protDerate.source,
+      capacitor_ripple_derating: capRippleDerate.value, capacitor_ripple_derating_source: capRippleDerate.source,
       default_min_capacitors: DEFAULT_MIN_CAPS, default_min_effective_capacitance_f: DEFAULT_MIN_EFFECTIVE_F,
     },
   })
