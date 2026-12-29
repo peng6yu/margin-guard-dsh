@@ -6,7 +6,7 @@ MarginGuard 以 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harne
 
 ## 它做什么 / 不做什么
 
-- **做**：电源树小系统板（稳压/LDO/去耦/MCU/分压/ADC 等**功能块库内**组合）——从愿望出发产出方案与嘉立创EDA工程；对已锁定的方案做电气安全裕量体检（规则 A 电压域/绝对最大额定、B 去耦与电容降额/DC-Bias、C 电源树时序与 LDO dropout）；出图（原理图+PCB 摆放）、布线、DRC、BOM/坐标/Gerber 导出；六道闸门核验、改法生成与写回自证。
+- **做**：电源树小系统板（稳压/LDO/去耦/MCU/分压/ADC 等**功能块库内**组合）——从愿望出发产出方案与嘉立创EDA工程；对已锁定的方案做电气安全裕量体检（规则 A 电压域/绝对最大额定、B 去耦与电容降额/DC-Bias、C 电源树时序与 LDO dropout、D 稳压器结温算术估算 Tj=Ta+P·θJA）；出图（原理图+PCB 摆放）、布线、DRC、BOM/坐标/Gerber 导出；六道闸门核验、改法生成与写回自证。
 - **不做**（完整清单见「能力限制」）：SI/PI 电磁、环路稳定性、EMI、热仿真、SPICE；任意拓扑生成；自动布线到可制造水准的保证；成本涨跌预测；器件手册自动爬取全覆盖。
 
 ## 快速开始
@@ -77,7 +77,7 @@ npm start
 | 闸门 | 查什么 | 判不了时 |
 | --- | --- | --- |
 | G1 功能 | 引脚覆盖 + 跨页归属（器件↔页绑定、多页板跨页网络 scope=global）+ 典型应用同构（datasheet Typical Application DSL） | 无 `sheets[]` 或无典型应用定义 → `undetermined` |
-| G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout（`vin_min − vout_max − Iout×R_drop ≥ dropout`）与上电时序（EN 链） | 缺手册数值/缺 R_drop 出处 → `undetermined` |
+| G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout（`vin_min − vout_max − Iout×R_drop ≥ dropout`）与上电时序（EN 链）；规则 D 稳压器结温 `Tj = Ta + P·θJA ≤ tj_max`（线性 `P=(Vin_max−Vout)×Iout`，开关 `P=Vout×Iout×(1/η−1)`；算术估算，非热仿真） | 缺手册数值/缺 R_drop 出处/缺 θJA 或 η → `undetermined` |
 | G3 精度 | 最坏情况法 + RSS 双口径 vs 输出精度目标 | 缺容差 → `undetermined` |
 | G4 成本 | 阶梯价×数量 + 板面积×单价（`data/fab/pcb-price.json`）≤ 预算；显式 `cost_candidates` 候选比价；跨候选解空间搜索由 `plugin/stage-s6/lib/search.js`（`scripts/search.mjs`，逐闸剪枝取最小成本）提供 | 价格/面积/单价缺失 → `undetermined`；板面积单价为官网起步价 ¥20/5片 ÷ 100cm² 的假设推导（0.04 CNY/cm²，见文件内 `assumptions`），属低置信度估算 |
 | G5 布线规范 | S4 A1–A13 + S5 B1–B8 + DRC 0 + 飞线 0（G5.ratlines）+ 外层 GND 铺铜已填充（G5.pour）+ 布线质量（G5.quality：折弯/边、尖角/边、jog/边、倒角覆盖率）+ IPC-2221 载流线宽 | — |
@@ -220,7 +220,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 
 - **立项 §三 不支持**：SI/PI 电磁分析、环路稳定性、EMI、热仿真、SPICE 仿真。
 - **目标-v2 §五 边界**：不保证自动布局布线到可制造水准（只做 G5 检查与 S5 布线，不做自动布线保证）。2026-12-26 起 S5 布线器带质量代价（层方向偏好、斜步惩罚、层权重、正交化简化、多网序重试），**能布通且更整洁**；「可制造水准」仍由 G5 规则闸与 DRC 把关，不是设计签核；不生成功能块库之外的任意拓扑（库外拒绝）；不做 SPICE/时序仿真/环路稳定性；不做 SI/PI 电磁、EMI、热仿真；不自动爬取全部器件手册（手工入库+出处，覆盖不到报无法判定）；不预测成本涨跌（只报抓取当日价）。
-- **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）；爬电距离/电气隔离/保护器件/结温/电池曲线等不在当前自动化范围，相关检查报「无法判定」或不在清单。
+- **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）、D（稳压器结温算术估算 `Tj = Ta + P·θJA`，需器件库 `theta_ja`/`efficiency` 出处；**不是热仿真**），另有 G3 输出轨直流精度、G5 IPC-2221 载流线宽；爬电距离/电气隔离/保护器件/电池曲线等不在当前自动化范围，相关检查报「无法判定」或不在清单。射频/频率计算（阻抗、S 参数、纹波、环路带宽、时序等）也不在自动化范围。
 - **外部导入是 review-mode**：`scripts/import.mjs` 把公开 .eprj3 抽成未锁定草稿工作区；多原理图工程只取首张、页归属缺失、器件库外器件报 undetermined；4 块公开板上 G1 因真实悬空脚 fail、G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined，不代表这些板子设计错误（库覆盖有限）。限制与库缺口见 `docs/设计/外部导入.md`、`tests/imported/library-gaps.md`。
 - **C3『不支持此功能块』拒绝已代码级**：S0 功能域白名单（`plugin/stage-s0s2/lib/domain/function-domain.js`）+ 拒绝码 `UNSUPPORTED_FUNCTION_DOMAIN`，在 patchDraft（写 goal）与 advanceStage（S0→S1）两处拒绝；agent 级对话实测仍被网关 402 阻塞（未验证）。A（参数不足 `INTENT_INCOMPLETE`）/B（24V 直驱 `LOCK_BLOCKED`）同样是代码级。
 - **DC-Bias 曲线**：库内 4 颗 MLCC（C15850/C106858/C14663/C100042）已从厂商官方产品页内嵌 datasheetData / K-SIM 仿真工具补入真实 DC-Bias 曲线数据点（带 URL、抓取时间与引文写入 `data/parts`，非 PDF 页码）；C6119868、C15849 仍无曲线，用到它们的槽位按「容值未知、只增不减」处理或保持 `undetermined`，不编造数据。C2 因此六道全过。
@@ -231,7 +231,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 
 ## 方法论声明
 
-- **模型不碰数字**：设计意图翻译、解释与候选选择可由模型参与；阈值、余量、成本、精度等数字只来自器件手册出处、价格抓取或实测。六道闸门与规则 A/B/C 是确定性代码，不调 LLM。
+- **模型不碰数字**：设计意图翻译、解释与候选选择可由模型参与；阈值、余量、成本、精度等数字只来自器件手册出处、价格抓取或实测。六道闸门与规则 A/B/C/D 是确定性代码，不调 LLM。
 - **未入库的数值拒绝使用**：知识层记录必须带出处（文件/页码/引文）；缺出处即「无法判定」，不当通过。
 - **held-out**：评测集与注入样本不作为规则/模型输入。
 - **全流程自跑（K14）**：板子相关构建/检查/布线/导出必须由 MG 会话经 `mg_*` 工具触发，事件记录真实触发者；脚本代跑只作对照，不作阶段证据。
@@ -253,7 +253,7 @@ margin-guard-dsh/
 │   │   └── test/              node:test 单测
 │   ├── stage-s4/              S4 出图：.eprj3 生成与 A1–A13 校验（A11 功能分区框、A12 丝印可读性、A13 器件庭院）
 │   ├── stage-s5/              S5 布线 + DRC + BOM/坐标/Gerber
-│   └── stage-s6/              S6 六道闸门 G1–G6、规则 A/B/C 引擎、S7 自证
+│   └── stage-s6/              S6 六道闸门 G1–G6、规则 A/B/C/D 引擎、S7 自证
 ├── scripts/                   bootstrap/check/start、gates.mjs、import.mjs、fetch-dsh.sh 等
 ├── data/                      器件库（26 份 json，均带 source）、价格（cny-latest.json）、工艺能力（data/fab/capability.json，2026-12-21 入库）、datasheets
 ├── eval/                      缺陷注入评测（fixtures / inject / run / results）
