@@ -5,6 +5,7 @@ import {
   parsePercent, parseVolts, parseAmps, parseQuantity, readParam,
 } from '../util.js'
 import { regulatorRails, findRegulatorPart, railOfName } from './g2.js'
+import { analogItems } from './analog.js'
 
 const OVER_TEMP_KEYS = ['vout_accuracy_over_temp_pct', 'vout_accuracy_over_temp', 'output_accuracy_over_temp_pct', 'accuracy_over_temp_pct', 'output_voltage_accuracy_over_temp_pct']
 const INITIAL_KEYS = ['vout_initial_accuracy_pct', 'vout_accuracy_pct', 'initial_accuracy_pct', 'output_voltage_accuracy_pct', 'vout_accuracy']
@@ -17,7 +18,7 @@ const TEMP_TOTAL_PCT_KEYS = ['tempco_pct', 'temperature_stability_pct', 'temp_st
 const TEMP_PPM_C_KEYS = ['tempco_ppm_per_c', 'tempco_ppm', 'temperature_coefficient_ppm_per_c', 'temperature_coefficient_ppm', 'temperature_coefficient']
 const TEMP_PCT_C_KEYS = ['tempco_pct_per_c', 'temperature_coefficient_pct', 'tempco_pct_per_celsius', 'tempco']
 
-function lookup(ctx, part, lib, keys, parser) {
+export function lookup(ctx, part, lib, keys, parser) {
   // spec.parts.params overrides ALL library keys (two-pass: spec first, then library).
   // Without the two-pass order, a library pct key (e.g. line_reg_pct) would shadow a
   // spec mV key (line_regulation_mv) and silently change the measured value.
@@ -38,7 +39,7 @@ function lookup(ctx, part, lib, keys, parser) {
   }
   return null
 }
-function entryEv(ctx, part, lib, found) {
+export function entryEv(ctx, part, lib, found) {
   if (!found) return []
   if (found.source === 'lib' && lib) {
     const e = evidenceFrom(found.entry, ctx.libRel(part.lcsc), null)
@@ -54,7 +55,7 @@ function libFor(part, lib, keys) {
   if (part && isObj(part.params) && keys.some((k) => part.params[k] !== undefined)) return null
   return lib
 }
-function tempRangeOf(spec) {
+export function tempRangeOf(spec) {
   const c = isObj(spec.constraints) ? spec.constraints : {}
   const env = isObj(c.environment) ? (isObj(c.environment.value) ? c.environment.value : c.environment) : null
   if (env && isNum(env.temp_min) && isNum(env.temp_max) && env.temp_max >= env.temp_min) {
@@ -82,7 +83,7 @@ function loadCurrentOf(spec, rail) {
   }
   return null
 }
-function baseTolerance(ctx, part, lib) {
+export function baseTolerance(ctx, part, lib) {
   // returns {pct, mode:'over_temp'|'initial'|'both', contributors, evidence, notes, missing}
   const notes = []
   const evidence = []
@@ -101,7 +102,7 @@ function baseTolerance(ctx, part, lib) {
   if (init) return { pct: init.value, mode: 'initial', notes, evidence, missing: '温度精度/温漂' }
   return { pct: null, notes, evidence, missing: '基准精度（vout_accuracy_over_temp_pct / vout_initial_accuracy_pct）' }
 }
-function tempDrift(ctx, part, lib, spec) {
+export function tempDrift(ctx, part, lib, spec) {
   // Only needed when base is initial (or absent). over_temp already includes temperature.
   const notes = []
   const evidence = []
@@ -171,7 +172,7 @@ function tempDrift(ctx, part, lib, spec) {
   }
   return { pct: null, notes: ['未找到温度精度/温漂参数（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct + 温度范围）'], evidence, missing: '温度精度/温漂（vout_accuracy_over_temp_pct 或 tempco_ppm_per_c/tempco_pct）', requiresEnv: false }
 }
-function lineTolerance(ctx, part, lib, vout) {
+export function lineTolerance(ctx, part, lib, vout) {
   const notes = []
   const evidence = []
   lib = libFor(part, lib, [...LINE_PCT_KEYS, ...LINE_V_KEYS, 'line_regulation', 'line_reg'])
@@ -217,7 +218,7 @@ function lineTolerance(ctx, part, lib, vout) {
   }
   return { pct: null, notes: ['未找到线性调整率参数（line_reg_pct / line_regulation_mv / line_regulation）'], evidence, missing: '线性调整率（line_reg_pct 或 line_regulation_mv）' }
 }
-function loadTolerance(ctx, part, lib, vout, spec, rail) {
+export function loadTolerance(ctx, part, lib, vout, spec, rail) {
   const notes = []
   const evidence = []
   lib = libFor(part, lib, [...LOAD_PCT_KEYS, ...LOAD_V_KEYS, ...LOAD_VA_KEYS])
@@ -306,7 +307,7 @@ function partTolerancePct(ctx, ref) {
   if (sp) return { pct: sp.value, source: desig + ' ' + sp.key + '/' + sp.source, evidence: entryEv(ctx, part, lib, sp) }
   return null
 }
-function customAccuracyModel(ctx, part, lib, model, rail) {
+export function customAccuracyModel(ctx, part, lib, model, rail) {
   // returns {worst, rss, notes, evidence, missing, contributors}
   const notes = []
   const evidence = []
@@ -414,6 +415,7 @@ export function runG3(ctx) {
   if (!regRails.length) {
     items.push(item('G3.rails', '稳压输出轨的直流精度满足容差', 'pass',
       '电源树无稳压输出轨，G3 精度无适用对象', [{ file: ctx.files.spec }]))
+    analogItems(ctx, items)
     return makeGate('G3', '精度', items, { params: { tolerance_pct: tolerance } })
   }
   for (const { name, rail } of regRails) {
@@ -525,5 +527,6 @@ export function runG3(ctx) {
         evDedup, { target: name, measured }))
     }
   }
+  analogItems(ctx, items)
   return makeGate('G3', '精度', items, { params: { tolerance_pct: tolerance } })
 }

@@ -313,7 +313,7 @@ export async function runSelfprove(beforeDir, afterDir, options = {}) {
   const railItems = (side) => {
     const out = new Map()
     for (const [id, it] of side.items) {
-      if (!id.startsWith('G3.') || id === 'G3.tolerance' || id === 'G3.rails') continue
+      if (!id.startsWith('G3.') || id === 'G3.tolerance' || id === 'G3.rails' || id === 'G3.analog' || id.startsWith('G3.analog.')) continue
       out.set(id.slice(3), it)
     }
     return out
