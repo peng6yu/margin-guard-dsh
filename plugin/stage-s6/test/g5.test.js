@@ -212,7 +212,9 @@ test('G5 IPC plane: spec.pcb.planes 指定的功率网走内层平面载流（�
   const it = findItem(rep, 'G5.ipc.3V3')
   assert.equal(it.verdict, 'pass', it.detail)
   assert.equal(it.measured.plane, true)
-  assert.equal(it.measured.plane_width_mil, 3000)
+  assert.equal(it.measured.plane_width_mil, 2940, '3000 − 2×30mil 铺铜边距')
+  assert.equal(it.measured.plane_width_raw_mil, 3000)
+  assert.equal(it.measured.pour_edge_margin_mil, 30)
   assert.equal(it.measured.external, false)
   assert.equal(it.measured.plane_vias, 1)
 

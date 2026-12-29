@@ -79,3 +79,26 @@ test('effectiveRouteRules：neckdown 板级规则透传（true / 对象），缺
   assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: 0 } } }, {}), { edgeClearanceMil: 23.62 })
 })
 
+
+test('effectiveRouteRules：扩展字段 stackup / highSpeed / powerIntegrity / fabVendor 透传给 S5（仅 undefined 时补）', () => {
+  const spec = {
+    pcb: {
+      stackup: { layers: [{ ordinal: 1, kind: 'signal', copper_oz: 1 }] },
+      high_speed: { pairs: [] },
+      power_integrity: { nets: [] },
+      fab_vendor: 'pcbway',
+      rules: { min_spacing_mil: 6 },
+    },
+  }
+  const out = effectiveRouteRules(spec, {})
+  assert.deepEqual(out.stackup, spec.pcb.stackup)
+  assert.deepEqual(out.highSpeed, spec.pcb.high_speed)
+  assert.deepEqual(out.powerIntegrity, spec.pcb.power_integrity)
+  assert.equal(out.fabVendor, 'pcbway')
+  // 显式传入优先
+  assert.equal(effectiveRouteRules(spec, { fabVendor: 'jlc' }).fabVendor, 'jlc')
+  // 未声明时不注入键
+  const plain = effectiveRouteRules({ pcb: { rules: {} } }, {})
+  assert.equal('stackup' in plain, false)
+  assert.equal('powerIntegrity' in plain, false)
+})

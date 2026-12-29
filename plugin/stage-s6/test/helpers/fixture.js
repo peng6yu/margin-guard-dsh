@@ -66,6 +66,10 @@ export function baselineSpec() {
       },
       { desig: 'U3', sheet: 'main', lcsc: 'C2977777', pins: { VCC: { kind: 'power' }, V3: { kind: 'power' } } },
       {
+        desig: 'F1', sheet: 'main', lcsc: 'C3167176', // 输入保险丝（1A/1206）：G2.E 输入保护降额检查用
+        pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } },
+      },
+      {
         desig: 'CIN', sheet: 'main', lcsc: 'C15850',
         pins: { 1: { kind: 'passive' }, 2: { kind: 'passive' } },
         params: {
@@ -98,10 +102,11 @@ export function baselineSpec() {
         },
       },
     ],
-    sheets: [{ name: 'main', title: '主图（S6 测试基线）', instances: ['U1', 'U2', 'U3', 'CIN', 'C1', 'C2', 'C3'] }],
+    sheets: [{ name: 'main', title: '主图（S6 测试基线）', instances: ['U1', 'U2', 'U3', 'F1', 'CIN', 'C1', 'C2', 'C3'] }],
     nets: [
       { name: 'GND', members: [{ desig: 'U2', pin: 'GND' }, { desig: 'CIN', pin: '2' }, { desig: 'C1', pin: '2' }, { desig: 'C2', pin: '2' }, { desig: 'C3', pin: '2' }] },
-      { name: '5V', members: [{ desig: 'U1', pin: 'VIN' }, { desig: 'CIN', pin: '1' }] },
+      { name: '5V', members: [{ desig: 'U1', pin: 'VIN' }, { desig: 'CIN', pin: '1' }, { desig: 'F1', pin: '1' }] },
+      { name: 'VIN_5V', members: [{ desig: 'F1', pin: '2' }] },
       { name: '3V3', members: [{ desig: 'U1', pin: 'VOUT' }, { desig: 'U2', pin: 'IN' }, { desig: 'U2', pin: 'EN' }, { desig: 'U3', pin: 'VCC' }, { desig: 'U3', pin: 'V3' }, { desig: 'C1', pin: '1' }, { desig: 'C2', pin: '1' }] },
       { name: '1V8', members: [{ desig: 'U2', pin: 'OUT' }, { desig: 'C3', pin: '1' }] },
     ],

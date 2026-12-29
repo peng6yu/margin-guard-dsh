@@ -1099,6 +1099,11 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     steps.push({ step: 'geometry', pads: geo.pads.length, outlines: geo.polylines.length })
 
     const pads = padsForPlan(geo.pads, spec)
+    // 2026-12-29 W2：routes.json 导出焊盘坐标（电平压降 G5.ir_drop 需要源/汇焊盘位置与所在层）。
+    const routePads = pads.filter((p) => p && p.net).map((p) => ({
+      desig: p.desig, pin: p.pin, net: p.net, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot,
+      layer: p.layer === 'both' ? 12 : p.layer, holeDia: p.holeDia || 0,
+    }))
     const fitted = fitOutline(outlineFromPolyline(geo.polylines), pads)
     const outline = fitted.outline
     const box = { ...routingBox(outline, pads), mirrored: fitted.mirrored }
@@ -1140,7 +1145,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
 
     const applied = await applyRoutes(sessionId, plan, viaLimits)
     steps.push({ step: 'apply', ...applied })
-    return { plan, applied, box, lineCount: applied.lines, viaCount: applied.vias }
+    return { plan, applied, box, lineCount: applied.lines, viaCount: applied.vias, routePads }
   })
 
   // 平面层（2026-12-24 T2）：内电层网络名不在扩展 API 里（modifyLayer 只认 name/type/color/transparency），
@@ -1221,9 +1226,14 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
       applied: (result.applied.pours || []).map((p) => ({ net: p.net, layer: p.layer, name: p.name, fills: p.fills })),
       failures: (result.applied.failures || []).filter((f) => /pour/.test(String(f.kind || ''))),
     },
+    // 2026-12-29 W2：S5 侧记录扩展能力实际用到的叠层/电源完整性声明（G5 自算，不采信本字段）。
+    stackup_used: spec?.pcb?.stackup && typeof spec.pcb.stackup === 'object' && !Array.isArray(spec.pcb.stackup) ? { layers: (spec.pcb.stackup.layers || []).length, board_thickness_mm: spec.pcb.stackup.board_thickness_mm ?? null, via_plating_um: spec.pcb.stackup.via_plating_um ?? null } : null,
+    power_integrity: spec?.pcb?.power_integrity && typeof spec.pcb.power_integrity === 'object' && spec.pcb.power_integrity.enabled !== false && Array.isArray(spec.pcb.power_integrity.nets) && spec.pcb.power_integrity.nets.length
+      ? { enabled: true, nets: spec.pcb.power_integrity.nets.filter((x) => x && x.net).map((x) => ({ net: String(x.net), source_desig: x.source_desig ?? null, max_drop_mv: x.max_drop_mv ?? null })), copper_temp_c: spec.pcb.power_integrity.copper_temp_c ?? 25, via_derating: spec.pcb.power_integrity.via_derating ?? 0.6 }
+      : null,
     ok: Boolean(after?.drc && after.drc.state === 'passed' && after.drc.failedItems === 0 && result.plan.unrouted.length === 0),
   }
-  writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias, planes: result.plan.planes || [] }, null, 2))
+  writeFileSync(join(outDir, ROUTES_FILE), JSON.stringify({ segments: result.plan.segments, vias: result.plan.vias, planes: result.plan.planes || [], pads: result.routePads || [] }, null, 2))
   writeFileSync(join(outDir, REPORT_FILE), JSON.stringify(report, null, 2))
   return { ok: report.ok, report, dir: outDir, routesFile: join(outDir, ROUTES_FILE) }
 }

@@ -188,9 +188,9 @@ test('G1 sheet: sheet instances referencing unknown part -> fail', async () => {
 
 test('G1 sheet: multi-sheet board cross-page net must be scope=global', async () => {
   const edit = (scope) => (s) => {
-    s.parts.forEach((p) => { if (['U1', 'U2', 'CIN', 'C1', 'C2', 'C3'].includes(p.desig)) p.sheet = 'power' })
+    s.parts.forEach((p) => { if (['U1', 'U2', 'F1', 'CIN', 'C1', 'C2', 'C3'].includes(p.desig)) p.sheet = 'power' })
     s.sheets = [
-      { name: 'power', instances: ['U1', 'U2', 'CIN', 'C1', 'C2', 'C3'] },
+      { name: 'power', instances: ['U1', 'U2', 'F1', 'CIN', 'C1', 'C2', 'C3'] },
       { name: 'main', instances: ['U3'] },
     ]
     s.nets.find((n) => n.name === '3V3').scope = scope

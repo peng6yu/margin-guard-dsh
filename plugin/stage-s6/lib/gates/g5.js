@@ -401,6 +401,489 @@ function computeDrcClearance(routes, spec) {
   return designMinSpacingMil(routes, spec)
 }
 
+// ===== 2026-12-29 扩展：电源完整性 DC（G5.ir_drop / G5.via_current）与叠层铜厚（G5.ipc） =====
+const CU_RHO20 = 1.724e-8 // Ω·m，退火铜 20°C
+const CU_ALPHA = 0.00393 // 1/K
+const MIL_TO_M = 25.4e-6
+const UM_TO_M = 1e-6
+const POUR_EDGE_MARGIN_MIL = 30
+
+/** 铜层编辑器层 id，顺序 = 叠层 1..N（同 s5 copperLayersFor）。 */
+export function copperLayerIdsOf(spec) {
+  const n = boardLayers(spec)
+  if (!Number.isFinite(n) || n < 2 || n > 32 || Math.floor(n) !== n || n % 2 !== 0) return [1, 2]
+  const ids = [1]
+  for (let i = 0; i < n - 2; i++) ids.push(15 + i)
+  ids.push(2)
+  return ids
+}
+
+/** 某铜层的铜厚（oz）与来源；无 spec.pcb.stackup 时返回 null（调用方回退 thermalConfig）。 */
+export function stackupCopperOz(spec, layerId) {
+  const st = isObj(spec?.pcb?.stackup) ? spec.pcb.stackup : null
+  if (!st || !Array.isArray(st.layers)) return null
+  const ids = copperLayerIdsOf(spec)
+  const idx = ids.indexOf(Number(layerId))
+  if (idx < 0) return null
+  const rec = st.layers.find((l) => isObj(l) && Number(l.ordinal) === idx + 1)
+  const oz = rec ? Number(rec.copper_oz) : NaN
+  if (!(oz > 0)) return null
+  return { oz, ordinal: idx + 1, source: 'spec.pcb.stackup.layers[' + (idx + 1) + '].copper_oz' }
+}
+
+function copperRho(tempC) {
+  return CU_RHO20 * (1 + CU_ALPHA * (tempC - 20))
+}
+
+function powerIntegrityOf(spec) {
+  const pi = isObj(spec?.pcb?.power_integrity) ? spec.pcb.power_integrity : null
+  if (!pi || pi.enabled === false) return null
+  const nets = Array.isArray(pi.nets) ? pi.nets.filter((n) => isObj(n) && typeof n.net === 'string' && n.net.trim()) : []
+  if (!nets.length) return null
+  return pi
+}
+
+function planeNetSet(spec, routes) {
+  const out = new Set()
+  for (const p of Array.isArray(spec?.pcb?.planes) ? spec.pcb.planes : []) if (p && p.net) out.add(String(p.net))
+  for (const p of Array.isArray(routes?.planes) ? routes.planes : []) if (p && p.net) out.add(String(p.net))
+  return out
+}
+
+// 并查集（0Ω 边合并）
+function dsuMake(n) {
+  const p = new Int32Array(n)
+  for (let i = 0; i < n; i++) p[i] = i
+  const find = (x) => { while (p[x] !== x) { p[x] = p[p[x]]; x = p[x] } return x }
+  const union = (a, b) => { a = find(a); b = find(b); if (a !== b) p[b] = a }
+  return { find, union }
+}
+
+function cholFactor(A, n) {
+  for (let j = 0; j < n; j++) {
+    let sum = A[j * n + j]
+    for (let k = 0; k < j; k++) sum -= A[j * n + k] * A[j * n + k]
+    if (!(sum > 0)) return false
+    const d = Math.sqrt(sum)
+    A[j * n + j] = d
+    for (let i = j + 1; i < n; i++) {
+      let s = A[i * n + j]
+      for (let k = 0; k < j; k++) s -= A[i * n + k] * A[j * n + k]
+      A[i * n + j] = s / d
+    }
+  }
+  return true
+}
+
+function cholSolve(L, n, b) {
+  const y = new Float64Array(n)
+  for (let i = 0; i < n; i++) {
+    let s = b[i]
+    for (let k = 0; k < i; k++) s -= L[i * n + k] * y[k]
+    y[i] = s / L[i * n + i]
+  }
+  const x = new Float64Array(n)
+  for (let i = n - 1; i >= 0; i--) {
+    let s = y[i]
+    for (let k = i + 1; k < n; k++) s -= L[k * n + i] * x[k]
+    x[i] = s / L[i * n + i]
+  }
+  return x
+}
+
+function cgSolve(adj, n, b, maxIter = 4000) {
+  const x = new Float64Array(n)
+  const diag = new Float64Array(n)
+  for (let i = 0; i < n; i++) for (const [, g] of adj[i]) diag[i] += g
+  const r = new Float64Array(n)
+  for (let i = 0; i < n; i++) r[i] = b[i]
+  const z = new Float64Array(n)
+  for (let i = 0; i < n; i++) z[i] = diag[i] > 0 ? r[i] / diag[i] : 0
+  const p = Float64Array.from(z)
+  const Ap = new Float64Array(n)
+  let rz = 0
+  for (let i = 0; i < n; i++) rz += r[i] * z[i]
+  const bnorm = Math.sqrt(b.reduce((s, v) => s + v * v, 0)) || 1
+  for (let it = 0; it < maxIter; it++) {
+    for (let i = 0; i < n; i++) {
+      let s = 0
+      for (const [j, g] of adj[i]) s += g * p[j]
+      Ap[i] = s
+    }
+    let pAp = 0
+    for (let i = 0; i < n; i++) pAp += p[i] * Ap[i]
+    if (!(Math.abs(pAp) > 1e-30)) break
+    const alpha = rz / pAp
+    for (let i = 0; i < n; i++) { x[i] += alpha * p[i]; r[i] -= alpha * Ap[i] }
+    const rn = Math.sqrt(r.reduce((s, v) => s + v * v, 0))
+    if (rn <= 1e-11 * bnorm) break
+    for (let i = 0; i < n; i++) z[i] = diag[i] > 0 ? r[i] / diag[i] : 0
+    let rz2 = 0
+    for (let i = 0; i < n; i++) rz2 += r[i] * z[i]
+    const beta = rz2 / rz
+    for (let i = 0; i < n; i++) p[i] = z[i] + beta * p[i]
+    rz = rz2
+  }
+  return x
+}
+
+/**
+ * 对 net 建电阻网络（焊盘中心 / 走线段 / 过孔贯通），按 Laplacian 解每个负载焊盘对源焊盘的有效电阻。
+ * 返回 {error, ...} 或缺字段时给出可读原因；成功返回 {ok, rEffBySink:[{desig,pin,r_eff_ohm}], nodes, segments, vias, edges}
+ */
+export function solveNetResistance({ netPads, segs, vias, sourceDesig, layerIds, thicknessByLayer, rho, boardThicknessM, platingM }) {
+  const nodeKey = new Map()
+  const keys = []
+  const getNode = (key) => {
+    let i = nodeKey.get(key)
+    if (i === undefined) { i = keys.length; nodeKey.set(key, i); keys.push(key) }
+    return i
+  }
+  const edges = []
+  const addEdge = (a, b, R) => { if (a !== b) edges.push({ a, b, R }) }
+  const pt = (x, y) => x.toFixed(2) + '|' + y.toFixed(2)
+  const padNodes = []
+  for (const p of netPads) {
+    const x = Number(p.x); const y = Number(p.y)
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+    const layer = Number(p.layer)
+    let node
+    if (layer === 12 || !Number.isFinite(layer) || layer === 0) {
+      node = getNode('h|' + pt(x, y))
+      for (const L of layerIds) addEdge(node, getNode('p|' + pt(x, y) + '|' + L), 0)
+    } else {
+      node = getNode('p|' + pt(x, y) + '|' + layer)
+    }
+    padNodes.push({ node, desig: String(p.desig ?? ''), pin: String(p.pin ?? ''), x, y, layer })
+  }
+  let segCount = 0
+  for (const s of segs) {
+    const x1 = Number(s.x1); const y1 = Number(s.y1); const x2 = Number(s.x2); const y2 = Number(s.y2)
+    const layer = Number(s.layer ?? 1)
+    if (![x1, y1, x2, y2].every(Number.isFinite)) continue
+    const t = thicknessByLayer.get(layer)
+    if (!(t > 0)) return { error: 'NO_LAYER_THICKNESS', layer }
+    const w = Number(s.widthMil) > 0 ? Number(s.widthMil) : 10
+    const lenMil = Math.hypot(x2 - x1, y2 - y1)
+    if (lenMil <= 1e-9) continue
+    const R = (rho * lenMil * MIL_TO_M) / (w * MIL_TO_M * t)
+    addEdge(getNode('p|' + pt(x1, y1) + '|' + layer), getNode('p|' + pt(x2, y2) + '|' + layer), R)
+    segCount += 1
+  }
+  let viaCount = 0
+  for (const v of vias) {
+    const x = Number(v.x); const y = Number(v.y)
+    const holeMil = Number(v.holeMil)
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+    if (!(holeMil > 0)) return { error: 'VIA_HOLE_MISSING', x, y }
+    const dMean = holeMil * MIL_TO_M + platingM
+    const Rv = (rho * boardThicknessM) / (Math.PI * dMean * platingM)
+    const hub = getNode('h|' + pt(x, y))
+    const viaNode = getNode('vh|' + pt(x, y))
+    addEdge(hub, viaNode, Rv / 2)
+    for (const L of layerIds) addEdge(viaNode, getNode('p|' + pt(x, y) + '|' + L), Rv / 2)
+    viaCount += 1
+  }
+  if (!padNodes.length) return { error: 'NO_NET_PADS' }
+  if (!segCount) return { error: 'NO_SEGMENTS' }
+  const sourcePads = padNodes.filter((p) => p.desig === sourceDesig)
+  if (!sourcePads.length) return { error: 'NO_SOURCE_PAD' }
+  const sinkPads = padNodes.filter((p) => p.desig !== sourceDesig)
+  // 0Ω 边合并（THT/过孔 hub、重合端点）
+  const dsu = dsuMake(keys.length)
+  for (const e of edges) if (e.R <= 1e-13) dsu.union(e.a, e.b)
+  const comps = new Map()
+  for (let i = 0; i < keys.length; i++) {
+    const r = dsu.find(i)
+    if (!comps.has(r)) comps.set(r, comps.size)
+  }
+  const compIdx = new Map()
+  for (const [r, ci] of comps) compIdx.set(r, ci)
+  const nc = comps.size
+  const agg = new Map()
+  for (const e of edges) {
+    if (e.R <= 1e-13) continue
+    const a = compIdx.get(dsu.find(e.a)); const b = compIdx.get(dsu.find(e.b))
+    if (a === b) continue
+    const key = a < b ? a + ',' + b : b + ',' + a
+    const g = 1 / e.R
+    agg.set(key, (agg.get(key) || 0) + g)
+  }
+  const adj = Array.from({ length: nc }, () => new Map())
+  for (const [key, g] of agg) {
+    const [a, b] = key.split(',').map(Number)
+    adj[a].set(b, (adj[a].get(b) || 0) + g)
+    adj[b].set(a, (adj[b].get(a) || 0) + g)
+  }
+  const sourceComps = new Set(sourcePads.map((p) => compIdx.get(dsu.find(p.node))))
+  // 连通性（从源 comps BFS）
+  const seen = new Set([...sourceComps])
+  const queue = [...sourceComps]
+  while (queue.length) {
+    const u = queue.shift()
+    for (const v of adj[u].keys()) if (!seen.has(v)) { seen.add(v); queue.push(v) }
+  }
+  const sinkByComp = new Map()
+  const unreachable = []
+  for (const p of sinkPads) {
+    const c = compIdx.get(dsu.find(p.node))
+    if (!seen.has(c)) { unreachable.push(p.desig + '.' + p.pin); continue }
+    if (!sinkByComp.has(c)) sinkByComp.set(c, p)
+  }
+  if (!sinkPads.length) return { ok: true, rEffBySink: [], nodes: nc, segments: segCount, vias: viaCount, edges: agg.size, sources: sourcePads.map((p) => p.desig + '.' + p.pin) }
+  if (unreachable.length && !sinkByComp.size) return { error: 'SINKS_UNREACHABLE', unreachable }
+  const unknown = new Map()
+  for (let c = 0; c < nc; c++) if (!sourceComps.has(c) && seen.has(c)) unknown.set(c, unknown.size)
+  const n = unknown.size
+  const sinkComps = [...sinkByComp.keys()]
+  const b = (c) => { const v = new Float64Array(n); v[unknown.get(c)] = 1; return v }
+  if (n <= 900) {
+    const A = new Float64Array(n * n)
+    for (let c = 0; c < nc; c++) {
+      if (sourceComps.has(c) || !unknown.has(c)) continue
+      const i = unknown.get(c)
+      let diagV = 0
+      for (const [d, g] of adj[c]) {
+        // 与源（地）相连的边只进对角，不进非对角
+        diagV += g
+        if (sourceComps.has(d)) continue
+        const j = unknown.get(d)
+        if (j === undefined) continue
+        if (j !== i) A[i * n + j] -= g
+      }
+      A[i * n + i] = diagV
+    }
+    if (!cholFactor(A, n)) return { error: 'SINGULAR', n, nc }
+    const rEffBySink = []
+    for (const c of sinkComps) {
+      const x = cholSolve(A, n, b(c))
+      const p = sinkByComp.get(c)
+      rEffBySink.push({ desig: p.desig, pin: p.pin, r_eff_ohm: x[unknown.get(c)] })
+    }
+    return { ok: true, rEffBySink, unreachable, nodes: nc, segments: segCount, vias: viaCount, edges: agg.size, sources: sourcePads.map((p) => p.desig + '.' + p.pin) }
+  }
+  const adjArr = Array.from({ length: nc }, () => [])
+  for (let c = 0; c < nc; c++) {
+    if (!unknown.has(c)) continue
+    const i = unknown.get(c)
+    for (const [d, g] of adj[c]) {
+      // 接地边以自环 [i, g] 进入，使 CG 的对角同样含源电导
+      if (sourceComps.has(d) || !unknown.has(d)) { adjArr[i].push([i, g]); continue }
+      adjArr[i].push([unknown.get(d), g])
+    }
+  }
+  const rEffBySink = []
+  for (const c of sinkComps) {
+    const x = cgSolve(adjArr, n, b(c))
+    const p = sinkByComp.get(c)
+    rEffBySink.push({ desig: p.desig, pin: p.pin, r_eff_ohm: x[unknown.get(c)] })
+  }
+  return { ok: true, rEffBySink, unreachable, nodes: nc, segments: segCount, vias: viaCount, edges: agg.size, sources: sourcePads.map((p) => p.desig + '.' + p.pin), solver: 'cg' }
+}
+
+/** G5.ir_drop.<net>：按 spec.pcb.power_integrity.nets 声明，用 routes.json 的 pads/segments/vias 算 DC 压降。 */
+function irDropItems(ctx, items, routes, th, pi) {
+  const checkText = '电源完整性：直流压降（IR drop）满足预算'
+  if (!pi) {
+    items.push(item('G5.ir_drop', checkText, 'pass', '规格未声明 pcb.power_integrity.nets，不适用', [{ file: ctx.files.spec }]))
+    return
+  }
+  const spec = ctx.spec
+  const stackup = isObj(spec?.pcb?.stackup) ? spec.pcb.stackup : null
+  const layerIds = copperLayerIdsOf(spec)
+  const planes = planeNetSet(spec, routes)
+  const tempC = Number.isFinite(Number(pi.copper_temp_c)) ? Number(pi.copper_temp_c) : 25
+  const rho = copperRho(tempC)
+  const boardThicknessMm = Number(stackup?.board_thickness_mm) > 0 ? Number(stackup.board_thickness_mm) : 1.6
+  const platingUm = Number(stackup?.via_plating_um) > 0 ? Number(stackup.via_plating_um) : 25
+  const rails = railsOf(spec)
+  for (const cfg of pi.nets) {
+    const net = String(cfg.net).trim()
+    const itemId = 'G5.ir_drop.' + idPart(net)
+    const ev = [{ file: ctx.files.routes }, { file: ctx.files.spec }]
+    if (!routes) {
+      items.push(item(itemId, checkText, 'undetermined', '缺少 board/route/routes.json，无法计算 ' + net + ' 的直流压降', ev))
+      continue
+    }
+    if (planes.has(net)) {
+      items.push(item(itemId, checkText, 'undetermined',
+        net + ' 是内层平面网（PLANE），平面铜皮的直流压降未建模；请改用显式布线网或移除该声明',
+        ev, { target: net, measured: { plane: true } }))
+      continue
+    }
+    const pads = Array.isArray(routes.pads) ? routes.pads : null
+    if (!pads) {
+      items.push(item(itemId, checkText, 'undetermined',
+        'routes.json 缺 pads 数组（旧版 S5 未导出焊盘坐标），需重跑 S5', ev, { target: net }))
+      continue
+    }
+    const netPads = pads.filter((p) => isObj(p) && String(p.net ?? '') === net)
+    if (!netPads.length) {
+      items.push(item(itemId, checkText, 'undetermined', 'routes.json pads 中没有网 ' + net + ' 的焊盘', ev, { target: net }))
+      continue
+    }
+    if (!stackup || !Array.isArray(stackup.layers) || !stackup.layers.some((l) => isObj(l) && Number(l.copper_oz) > 0)) {
+      items.push(item(itemId, checkText, 'undetermined',
+        'spec.pcb.stackup 缺失或无 copper_oz，无法确定每层铜厚与板厚', ev, { target: net }))
+      continue
+    }
+    const sourceDesig = typeof cfg.source_desig === 'string' && cfg.source_desig.trim() ? cfg.source_desig.trim() : null
+    if (!sourceDesig) {
+      items.push(item(itemId, checkText, 'undetermined', 'power_integrity.nets 中 ' + net + ' 未给 source_desig，无法确定源焊盘', ev, { target: net }))
+      continue
+    }
+    if (!netPads.some((p) => String(p.desig ?? '') === sourceDesig)) {
+      items.push(item(itemId, checkText, 'undetermined', '网 ' + net + ' 上没有 desig=' + sourceDesig + ' 的焊盘，源焊盘未找到', ev, { target: net }))
+      continue
+    }
+    const hint = powerNetsOf(spec).get(net)
+    const cur = currentForNet(net, spec, hint ? hint.rail : null)
+    if (!cur) {
+      items.push(item(itemId, checkText, 'undetermined',
+        '网 ' + net + ' 缺负载电流（power_tree.rails.*.iout_max / power_tree.net_currents["' + net + '"]）', ev, { target: net }))
+      continue
+    }
+    let maxDropMv = Number(cfg.max_drop_mv)
+    let maxDropSource = 'power_integrity.nets[' + net + '].max_drop_mv'
+    if (!(maxDropMv > 0)) {
+      const railName = hint ? hint.rail : Object.keys(rails).find((rn) => isObj(rails[rn]) && (rn === net || rails[rn].net === net || net.startsWith(rn + '_') || rails[rn].net === net))
+      const rail = railName ? rails[railName] : null
+      const v = rail ? railVoltage(rail) : null
+      if (v === null || !Number.isFinite(v)) {
+        items.push(item(itemId, checkText, 'undetermined',
+          '网 ' + net + ' 未给 max_drop_mv，且没有可对应的电源轨电压（默认 2%）', ev, { target: net }))
+        continue
+      }
+      maxDropMv = 0.02 * v * 1000
+      maxDropSource = '默认 2% × 轨 ' + railName + ' 电压 ' + v + 'V'
+    }
+    const thicknessByLayer = new Map()
+    for (const L of layerIds) {
+      const rec = stackupCopperOz(spec, L)
+      if (rec) thicknessByLayer.set(L, rec.oz * OZ_TO_MIL * MIL_TO_M)
+    }
+    if (!thicknessByLayer.size) {
+      items.push(item(itemId, checkText, 'undetermined', 'spec.pcb.stackup 未给任何铜层的 copper_oz，无法算走线电阻', ev, { target: net }))
+      continue
+    }
+    const segs = segsOf(routes).filter((s) => s.net === net)
+    const vias = viasOf(routes).filter((v) => v.net === net)
+    const solved = solveNetResistance({
+      netPads, segs, vias, sourceDesig, layerIds, thicknessByLayer, rho,
+      boardThicknessM: boardThicknessMm / 1000, platingM: platingUm * UM_TO_M,
+    })
+    if (solved.error) {
+      const errText = solved.error === 'NO_LAYER_THICKNESS' ? '走线层 ' + solved.layer + ' 未在 spec.pcb.stackup 声明 copper_oz'
+        : solved.error === 'VIA_HOLE_MISSING' ? '过孔缺 holeMil（无法算过孔电阻）'
+        : solved.error === 'NO_SEGMENTS' ? 'routes.json 没有该网的走线段，无法建模'
+        : solved.error === 'NO_SOURCE_PAD' ? '源焊盘未找到'
+        : solved.error === 'SINKS_UNREACHABLE' ? '负载焊盘在电阻网络中与源不连通：' + (solved.unreachable || []).slice(0, 6).join(',')
+        : solved.error === 'SINGULAR' ? '电阻网络奇异，无法求解'
+        : String(solved.error)
+      items.push(item(itemId, checkText, 'undetermined', net + ' 的压降无法计算：' + errText, ev, { target: net, measured: { error: solved.error } }))
+      continue
+    }
+    const measuredBase = {
+      net, source_desig: sourceDesig, current_a: cur.a, current_source: cur.source,
+      max_drop_mv: round(maxDropMv, 4), max_drop_source: maxDropSource,
+      copper_temp_c: tempC, rho_ohm_m: rho, stackup: true,
+      board_thickness_mm: boardThicknessMm, via_plating_um: platingUm,
+      nodes: solved.nodes, segments: solved.segments, vias: solved.vias, sources: solved.sources,
+    }
+    if (!solved.rEffBySink.length) {
+      items.push(item(itemId, checkText, 'pass',
+        '网 ' + net + ' 只有源焊盘、无负载焊盘，无需压降计算', ev, { target: net, measured: { ...measuredBase, sinks: 0 } }))
+      continue
+    }
+    const worst = solved.rEffBySink.slice().sort((a, b) => b.r_eff_ohm - a.r_eff_ohm)[0]
+    const rMax = worst.r_eff_ohm
+    const dropMv = cur.a * rMax * 1000
+    const measured = {
+      ...measuredBase,
+      sinks: solved.rEffBySink.length, unreachable_sinks: solved.unreachable || [],
+      r_eff_max_ohm: round(rMax, 6), drop_mv: round(dropMv, 4),
+      worst_sink: worst.desig + '.' + worst.pin,
+    }
+    if (solved.unreachable && solved.unreachable.length) {
+      items.push(item(itemId, checkText, 'undetermined',
+        net + ' 有 ' + solved.unreachable.length + ' 个负载焊盘在电阻网络中未连通（' + solved.unreachable.slice(0, 6).join(',') + '），压降只覆盖已连通焊盘',
+        ev, { target: net, measured }))
+      continue
+    }
+    if (dropMv > maxDropMv + 1e-9) {
+      items.push(item(itemId, checkText, 'fail',
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），最坏负载 ' + worst.desig + '.' + worst.pin + ' 有效电阻 ' + round(rMax, 5) + 'Ω，压降 ' + round(dropMv, 3) + 'mV > 预算 ' + round(maxDropMv, 3) + 'mV',
+        ev, { target: net, measured }))
+    } else {
+      items.push(item(itemId, checkText, 'pass',
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），最坏负载 ' + worst.desig + '.' + worst.pin + ' 有效电阻 ' + round(rMax, 5) + 'Ω，压降 ' + round(dropMv, 3) + 'mV ≤ 预算 ' + round(maxDropMv, 3) + 'mV（' + maxDropSource + '）',
+        ev, { target: net, measured }))
+    }
+  }
+}
+
+/** G5.via_current.<net>：过孔载流按 IPC-2221 内层系数（A = π·d_hole·t_plate）。 */
+function viaCurrentItems(ctx, items, routes, th, pi) {
+  const checkText = '电源完整性：过孔载流满足降额'
+  if (!pi) {
+    items.push(item('G5.via_current', checkText, 'pass', '规格未声明 pcb.power_integrity.nets，不适用', [{ file: ctx.files.spec }]))
+    return
+  }
+  const spec = ctx.spec
+  const stackup = isObj(spec?.pcb?.stackup) ? spec.pcb.stackup : null
+  const platingUm = Number(stackup?.via_plating_um) > 0 ? Number(stackup.via_plating_um) : 25
+  const platingMil = platingUm / 25.4
+  const deratingRaw = Number(pi.via_derating)
+  const derating = deratingRaw > 0 && deratingRaw <= 1 ? deratingRaw : 0.6
+  for (const cfg of pi.nets) {
+    const net = String(cfg.net).trim()
+    const itemId = 'G5.via_current.' + idPart(net)
+    const ev = [{ file: ctx.files.routes }, { file: ctx.files.spec }]
+    if (!routes) {
+      items.push(item(itemId, checkText, 'undetermined', '缺少 board/route/routes.json，无法核对 ' + net + ' 的过孔载流', ev))
+      continue
+    }
+    const vias = viasOf(routes).filter((v) => v.net === net)
+    if (!vias.length) {
+      items.push(item(itemId, checkText, 'pass', '网 ' + net + ' 没有过孔（via），过孔载流不适用', ev, { target: net, measured: { vias: 0 } }))
+      continue
+    }
+    const holes = vias.map((v) => Number(v.holeMil))
+    if (holes.some((h) => !(h > 0))) {
+      items.push(item(itemId, checkText, 'undetermined',
+        '网 ' + net + ' 有过孔缺 holeMil（routes.json vias），无法算过孔载流能力', ev, { target: net }))
+      continue
+    }
+    const hint = powerNetsOf(spec).get(net)
+    const cur = currentForNet(net, spec, hint ? hint.rail : null)
+    if (!cur) {
+      items.push(item(itemId, checkText, 'undetermined',
+        '网 ' + net + ' 缺负载电流（power_tree.rails.*.iout_max / net_currents["' + net + '"]）', ev, { target: net }))
+      continue
+    }
+    const per = holes.map((h) => IPC_K_INTERNAL * Math.pow(th.dT, 0.44) * Math.pow(Math.PI * h * platingMil, 0.725))
+    const total = per.reduce((s, v) => s + v, 0)
+    const allowed = derating * total
+    const measured = {
+      net, current_a: cur.a, current_source: cur.source, vias: vias.length,
+      hole_mils: [...new Set(holes)].sort((a, b) => a - b),
+      hole_mil_max: Math.max(...holes),
+      per_via_a: round(Math.max(...per), 4), total_capacity_a: round(total, 4), allowed_a: round(allowed, 4),
+      derating, dT_c: th.dT, dT_source: th.dTSource, plating_um: platingUm, plating_mil: round(platingMil, 4),
+      k_internal: IPC_K_INTERNAL, stackup: Boolean(stackup),
+    }
+    if (cur.a > allowed + 1e-9) {
+      items.push(item(itemId, checkText, 'fail',
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），' + vias.length + ' 个过孔（最小孔径 ' + Math.min(...holes) + 'mil，镀铜 ' + round(platingMil, 3) + 'mil）总载流 ' + round(total, 3) + 'A，降额 ' + derating + ' 后允许 ' + round(allowed, 3) + 'A',
+        ev, { target: net, measured }))
+    } else {
+      items.push(item(itemId, checkText, 'pass',
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），' + vias.length + ' 个过孔总载流 ' + round(total, 3) + 'A，降额 ' + derating + ' 后允许 ' + round(allowed, 3) + 'A',
+        ev, { target: net, measured }))
+    }
+  }
+}
+
 export function runG5(ctx) {
   const spec = ctx.spec
   const items = []
@@ -697,13 +1180,31 @@ export function runG5(ctx) {
         ipcItems += 1
         continue
       }
-      const planeWidth = Math.min(bw, bh)
-      const req = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, false)
+      // 2026-12-29 叠层铜厚：spec.pcb.stackup 给了各层 copper_oz 时，平面网按所有声明该网的平面层累计铜厚
+      // 与有效宽度 W_eff = min(boardW, boardH) − 2×30mil（铺铜边距）算；无叠层时回退全局铜厚。
+      const planeRaw = Math.min(bw, bh)
+      const planeWidth = Math.max(1, planeRaw - 2 * POUR_EDGE_MARGIN_MIL)
+      const stLayers = isObj(spec?.pcb?.stackup) && Array.isArray(spec.pcb.stackup.layers) ? spec.pcb.stackup.layers : null
+      const idsL = copperLayerIdsOf(spec)
+      const planeCopper = []
+      if (stLayers) {
+        for (const pp of Array.isArray(spec?.pcb?.planes) ? spec.pcb.planes : []) {
+          if (!pp || String(pp.net) !== net) continue
+          const o = Number(pp.layer)
+          if (!(o >= 1 && o <= idsL.length)) continue
+          const rec = stLayers.find((l) => isObj(l) && Number(l.ordinal) === o)
+          if (rec && Number(rec.copper_oz) > 0) planeCopper.push({ ordinal: o, layer: idsL[o - 1], copper_oz: Number(rec.copper_oz), thickness_mil: Number(rec.copper_oz) * OZ_TO_MIL })
+        }
+      }
+      const tTotal = planeCopper.length ? planeCopper.reduce((a, c) => a + c.thickness_mil, 0) : th.thicknessMil
+      const ozTotal = planeCopper.length ? planeCopper.reduce((a, c) => a + c.copper_oz, 0) : th.copperOz
+      const req = ipcRequiredWidthMil(cur.a, th.dT, tTotal, false)
       const planeVias = (Array.isArray(routes.vias) ? routes.vias : []).filter((v) => v && String(v.net) === net && v.plane).length
       const measured = {
         current_a: cur.a, current_source: cur.source, dT_c: th.dT, dT_source: th.dTSource,
-        copper_oz: th.copperOz, thickness_mil: round(th.thicknessMil, 4),
-        required_mil: round(req, 3), plane_width_mil: planeWidth, plane_layer: planeRec.layer ?? planeDef.layer,
+        copper_oz: ozTotal, copper_source: planeCopper.length ? 'spec.pcb.stackup' : th.copperSource, thickness_mil: round(tTotal, 4),
+        copper_layers: planeCopper, stackup_used: planeCopper.length > 0,
+        required_mil: round(req, 3), plane_width_mil: planeWidth, plane_width_raw_mil: planeRaw, pour_edge_margin_mil: POUR_EDGE_MARGIN_MIL, plane_layer: planeRec.layer ?? planeDef.layer,
         plane_vias: planeVias, external: false, k: IPC_K_INTERNAL, plane: true,
       }
       if (planeVias < 1) {
@@ -712,11 +1213,11 @@ export function runG5(ctx) {
           [{ file: ctx.files.routes }], { target: net, measured }))
       } else if (planeWidth < req - 1e-6) {
         items.push(item(itemId, checkText, 'fail',
-          net + ' 平面网：电流 ' + cur.a + 'A，要求平面有效宽度 ≥ ' + round(req, 3) + 'mil，板框短边仅 ' + planeWidth + 'mil',
+          net + ' 平面网：电流 ' + cur.a + 'A，要求平面有效宽度 ≥ ' + round(req, 3) + 'mil（累计铜厚 ' + round(tTotal, 3) + 'mil），可用宽度仅 ' + planeWidth + 'mil（板框短边 ' + planeRaw + ' − 2×' + POUR_EDGE_MARGIN_MIL + 'mil）',
           [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
       } else {
         items.push(item(itemId, checkText, 'pass',
-          net + ' 平面网（层 ' + measured.plane_layer + '）：电流 ' + cur.a + 'A，要求有效宽度 ≥ ' + round(req, 3) + 'mil，板框短边 ' + planeWidth + 'mil，via-in-pad ' + planeVias + ' 个',
+          net + ' 平面网（层 ' + measured.plane_layer + '）：电流 ' + cur.a + 'A，累计铜厚 ' + round(tTotal, 3) + 'mil，要求有效宽度 ≥ ' + round(req, 3) + 'mil，可用宽度 ' + planeWidth + 'mil，via-in-pad ' + planeVias + ' 个',
           [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
       }
       ipcItems += 1
@@ -737,8 +1238,12 @@ export function runG5(ctx) {
     let neckMaxLen = 0
     for (const s of segList) {
       const external = layers ? (s.layer === 1 || s.layer === 2) : true
-      const req = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, external)
-      const row = { layer: s.layer, width_mil: s.widthMil, required_mil: round(req, 3), external }
+      // 2026-12-29 叠层铜厚：每段按所在层的 stackup.layers[ordinal].copper_oz 算；无叠层回退全局铜厚。
+      const rec = stackupCopperOz(spec, s.layer)
+      const segOz = rec ? rec.oz : th.copperOz
+      const segThick = segOz * OZ_TO_MIL
+      const req = ipcRequiredWidthMil(cur.a, th.dT, segThick, external)
+      const row = { layer: s.layer, width_mil: s.widthMil, required_mil: round(req, 3), external, copper_oz: segOz, thickness_mil: round(segThick, 4), copper_source: rec ? rec.source : th.copperSource }
       if (!worst || req / s.widthMil > worst.ratio || (req / s.widthMil === worst.ratio && req > worst.required_mil)) {
         worst = { ...row, ratio: req / s.widthMil }
       }
@@ -759,7 +1264,8 @@ export function runG5(ctx) {
     }
     const measured = {
       current_a: cur.a, current_source: cur.source, dT_c: th.dT, dT_source: th.dTSource,
-      copper_oz: th.copperOz, copper_source: th.copperSource, thickness_mil: round(th.thicknessMil, 4),
+      copper_oz: worst.copper_oz, copper_source: worst.copper_source, thickness_mil: worst.thickness_mil,
+      stackup_used: segList.some((s) => Boolean(stackupCopperOz(spec, s.layer))),
       min_width_mil: Math.min(...segList.map((s) => s.widthMil)),
       required_mil: worst.required_mil, external: worst.external, layer: worst.layer,
       k: worst.external ? IPC_K_EXTERNAL : IPC_K_INTERNAL, segments: segList.length, failed_segments: fails,
@@ -772,11 +1278,11 @@ export function runG5(ctx) {
     const neckNote = neckCount ? '；颈部 ' + neckCount + ' 段（最短 ' + neckMinWidth + 'mil，最长 ' + round(neckMaxLen, 3) + 'mil，按 rules.neckdown 接受）' : ''
     if (fails > 0) {
       items.push(item(itemId, checkText, 'fail',
-        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，铜厚 ' + th.copperOz + 'oz，要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil（' + fails + ' 段不足）' + neckNote,
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，最薄层铜厚 ' + measured.copper_oz + 'oz，要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil（' + fails + ' 段不足）' + neckNote,
         [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
     } else {
       items.push(item(itemId, checkText, 'pass',
-        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，铜厚 ' + th.copperOz + 'oz（' + th.thicknessMil.toFixed(3) + 'mil），要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil' + neckNote,
+        net + ' 电流 ' + cur.a + 'A（' + cur.source + '），ΔT=' + th.dT + '°C，最薄层铜厚 ' + measured.copper_oz + 'oz（' + measured.thickness_mil.toFixed(3) + 'mil），要求线宽 ≥ ' + worst.required_mil + 'mil，实际最小 ' + measured.min_width_mil + 'mil' + neckNote,
         [{ file: ctx.files.routes }, { file: ctx.files.spec }], { target: net, measured }))
     }
     ipcItems += 1
@@ -831,10 +1337,15 @@ export function runG5(ctx) {
       }
     }
   }
+  // 5) 2026-12-29 扩展：电源完整性 DC（G5.ir_drop / G5.via_current）
+  const piCfg = powerIntegrityOf(spec)
+  irDropItems(ctx, items, routes, th, piCfg)
+  viaCurrentItems(ctx, items, routes, th, piCfg)
   return makeGate('G5', '布线规则', items, {
     params: {
       ipc2221: { k_external: IPC_K_EXTERNAL, k_internal: IPC_K_INTERNAL, dT_c: th.dT, dT_source: th.dTSource, copper_oz: th.copperOz, thickness_mil: round(th.thicknessMil, 4) },
       s4_expected: S4_IDS,
+      power_integrity: piCfg ? { nets: piCfg.nets.map((x) => String(x.net)), copper_temp_c: Number.isFinite(Number(piCfg.copper_temp_c)) ? Number(piCfg.copper_temp_c) : 25, via_derating: Number(piCfg.via_derating) > 0 && Number(piCfg.via_derating) <= 1 ? Number(piCfg.via_derating) : 0.6 } : null,
     },
   })
 }

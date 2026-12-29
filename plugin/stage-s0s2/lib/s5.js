@@ -106,6 +106,13 @@ export function effectiveRouteRules(spec, rules = {}) {
       }
     }
   }
+  // 2026-12-29 扩展能力：叠层/中高速/电源完整性声明透传给布线器（W2 透传 stackup/powerIntegrity；
+  // highSpeed/fabVendor 先原样带上，W3/W6 的布线器/闸门会消费）。
+  const pcbExt = spec && spec.pcb && typeof spec.pcb === 'object' ? spec.pcb : {}
+  if (out.stackup === undefined && pcbExt.stackup && typeof pcbExt.stackup === 'object') out.stackup = pcbExt.stackup
+  if (out.highSpeed === undefined && pcbExt.high_speed && typeof pcbExt.high_speed === 'object') out.highSpeed = pcbExt.high_speed
+  if (out.powerIntegrity === undefined && pcbExt.power_integrity && typeof pcbExt.power_integrity === 'object') out.powerIntegrity = pcbExt.power_integrity
+  if (out.fabVendor === undefined && typeof pcbExt.fab_vendor === 'string' && pcbExt.fab_vendor) out.fabVendor = pcbExt.fab_vendor
   return out
 }
 

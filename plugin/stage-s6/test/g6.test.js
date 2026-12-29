@@ -13,7 +13,7 @@ test('G6 baseline: stock/lifecycle pass from prices snapshot; fab capability che
   assert.equal(gateOf(rep, 'G6').verdict, 'pass')
   const g6 = gateOf(rep, 'G6')
   const stockIds = g6.items.filter((i) => i.id.startsWith('G6.stock.')).map((i) => i.id).sort()
-  assert.deepEqual(stockIds, ['G6.stock.C14663', 'G6.stock.C15850', 'G6.stock.C2877863', 'G6.stock.C2977777', 'G6.stock.C6186'])
+  assert.deepEqual(stockIds, ['G6.stock.C14663', 'G6.stock.C15850', 'G6.stock.C2877863', 'G6.stock.C2977777', 'G6.stock.C3167176', 'G6.stock.C6186'])
   for (const id of ['G6.fab.snapshot', 'G6.fab.trace_width', 'G6.fab.trace_spacing', 'G6.fab.min_drill', 'G6.fab.thickness', 'G6.fab.layers', 'G6.fab.thickness_max']) {
     const it = findItem(rep, id)
     assert.ok(it, id)

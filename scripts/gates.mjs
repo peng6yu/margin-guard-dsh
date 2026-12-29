@@ -80,6 +80,7 @@ if (args.json) {
     }
   }
 }
-if (fatal) process.exit(2)
+// 用 exitCode 而不是 process.exit：多工作区 JSON 可能超过管道缓冲，立即退出会截断 stdout。
 const allOk = results.every((r) => r && r.ok === true)
-process.exit(allOk ? 0 : 1)
+if (fatal) process.exitCode = 2
+else if (!allOk) process.exitCode = 1

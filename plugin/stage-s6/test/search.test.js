@@ -120,9 +120,9 @@ test('search 1: 最小成本解 — 候选全部过六道闸门时取 G4.bom 成
   // C15849 (1uF/50V, 0.0529 @qty1) 比 C106858 (1uF/25V, 0.1103) 便宜
   assert.ok(res.survivors[0].cost_cny < res.survivors[1].cost_cny)
   assert.equal(res.solution.cost_cny, res.survivors[0].cost_cny)
-  // 合计 = BOM（C6186 1.2297 + C2877863 1.2379 + C2977777 3.64 + C15850×3 0.4047 + C15849 0.0529 = 6.5652）
+  // 合计 = BOM（C6186 1.2297 + C2877863 1.2379 + C2977777 3.64 + F1 C3167176 2.67 + C15850×3 0.4047 + C15849 0.0529 = 9.2352）
   //      + 板面积成本（fixture 板 1000×800 mil = 5.16128 cm² × 0.04 CNY/cm² = 0.20645）= 6.77165
-  assert.ok(Math.abs(res.solution.cost_cny - 6.7717) < 1e-4, 'cost=' + res.solution.cost_cny)
+  assert.ok(Math.abs(res.solution.cost_cny - 9.4417) < 1e-4, 'cost=' + res.solution.cost_cny)
   assert.deepEqual(res.solution.changed_slots, [{ desig: 'C1', from: 'C106858', to: 'C15849' }])
   assert.equal(res.solution.gate_verdicts.G2, 'pass')
   assert.equal(res.solution.gate_verdicts.G4, 'pass')
@@ -250,8 +250,8 @@ test('search 5: 确定性 — 重复调用、库记录倒序结果一致，输�
   assert.deepEqual(c, a)
   // 候选顺序稳定（lcsc 升序）；幸存解按成本升序（C15849 比 C106858 便宜，故排第一）
   assert.equal(a.slots.find((s) => s.desig === 'C1').candidates[0].lcsc, 'C106858')
-  assert.equal(a.survivors[0].assignment_key, 'U1=C6186;U2=C2877863;U3=C2977777;CIN=C15850;C1=C15849;C2=C15850;C3=C15850')
-  assert.equal(a.survivors[1].assignment_key, 'U1=C6186;U2=C2877863;U3=C2977777;CIN=C15850;C1=C106858;C2=C15850;C3=C15850')
+  assert.equal(a.survivors[0].assignment_key, 'U1=C6186;U2=C2877863;U3=C2977777;F1=C3167176;CIN=C15850;C1=C15849;C2=C15850;C3=C15850')
+  assert.equal(a.survivors[1].assignment_key, 'U1=C6186;U2=C2877863;U3=C2977777;F1=C3167176;CIN=C15850;C1=C106858;C2=C15850;C3=C15850')
   // 枚举函数本身也确定
   const e1 = enumerateCandidates(spec, libWithCurves())
   const e2 = enumerateCandidates(spec, [...libWithCurves()].reverse())

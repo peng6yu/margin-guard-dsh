@@ -299,7 +299,7 @@ function absMaxCandidates(part, lib) {
   }
   // 3) rated voltage fallbacks (documented; lower confidence, marked in origin)
   if (!out.length) {
-    for (const k of ['voltage_rating', 'voltage_rating_v', 'voltage_rated', 'rated_voltage', 'rating_voltage', 'voltage_max', 'vin_max', 'vdd_max', 'vcc_max']) {
+    for (const k of ['voltage_rating', 'voltage_rating_v', 'voltage_rating_dc', 'voltage_rated', 'rated_voltage', 'rating_voltage', 'voltage_max', 'vin_max', 'vdd_max', 'vcc_max']) {
       if (params[k] !== undefined) push(params[k], 'parameters.' + k + ' (rated)')
     }
   }
@@ -1283,15 +1283,254 @@ function ruleDItems(ctx) {
   return items
 }
 
+// ------------------------------ Rule E（2026-12-29 扩展：电源预算与带载能力） ------------------------------
+// 规则 E1 稳压输出降额 / E2 输入保护降额 / E3 父轨需求一致性；缺数据一律 undetermined（不默认额定、不默认保险丝）。
+const DEFAULT_CURRENT_DERATING = 0.6
+const DEFAULT_INPUT_PROTECTION_DERATING = 0.75
+const RATED_OUTPUT_KEYS = ['iout_max', 'output_current', 'rated_current_a', 'rated_current', 'max_output_current', 'current_rating']
+const FUSE_RATING_KEYS = ['current_rating', 'rated_current_a', 'current_rating_a', 'rated_current']
+function resolveCurrentDerating(spec, key, def) {
+  const acc = isObj(spec.acceptance) ? spec.acceptance : {}
+  const g2 = isObj(acc.G2) ? acc.G2 : {}
+  const d = g2[key]
+  if (isNum(d) && d > 0 && d <= 1) return { value: d, source: 'acceptance.G2.' + key }
+  return { value: def, source: 'default' }
+}
+function entryAmps(e) {
+  if (e === null || e === undefined) return null
+  const entry = isObj(e) && isObj(e.entry) ? e.entry : e
+  const a = parseAmps(entry)
+  return a !== null && a >= 0 ? a : null
+}
+// 从 net 向上游找保护器件：先找直接在本网（或串联保险丝下游网）上的保险丝；
+// 若保险丝被串联保护/开关器件（高边 MOSFET、二极管、电感/磁珠、负载开关）隔开，沿这些器件向上游 BFS（限 4 跳，不穿 IC/电阻/TVS/栅极驱动网）。
+// 多只取最小额定。
+const SERIES_TRAVERSE_RE = /mosfet|场效应|晶体管|transistor|三极管|二极管|diode|肖特基|整流|电感|inductor|磁珠|ferrite|负载开关|load.?switch/
+const SERIES_EXCLUDE_RE = /tvs|esd|浪涌|稳压|zener|齐纳|变容|发光|led/
+function traverseNetsOfPart(spec, part) {
+  const pins = isObj(part.pins) ? Object.keys(part.pins) : []
+  const out = new Set()
+  for (const pin of pins) {
+    // 栅极 / 基极是驱动网，不属于串联主通路
+    if (/^(G\d*|gate|B\d*|base)$/i.test(pin) || /栅|基极/.test(pin)) continue
+    for (const n of pinNetSet(spec, part.desig, pin)) out.add(n)
+  }
+  // 无引脚表时退回 partNets（兼容没写 pins 的夹具）
+  if (!pins.length) for (const n of partNets(spec, part.desig)) out.add(n)
+  return out
+}
+function fusePartsOnNet(spec, net, ctx) {
+  const parts = Array.isArray(spec.parts) ? spec.parts : []
+  const info = []
+  for (const p of parts) {
+    if (!isObj(p) || !p.desig) continue
+    const lib = p.lcsc ? ctx.lib(p.lcsc) : null
+    const cat = partCategory(p, lib)
+    const isFuse = /保险丝|fuse/.test(cat)
+    const series = !isFuse && SERIES_TRAVERSE_RE.test(cat) && !SERIES_EXCLUDE_RE.test(cat)
+    const nets = isFuse ? partNets(spec, p.desig) : traverseNetsOfPart(spec, p)
+    if (!isFuse && !series) continue
+    info.push({ part: p, isFuse, series, nets })
+  }
+  const MAX_HOPS = 4
+  const reached = new Map([[net, []]])
+  const queue = [net]
+  const found = new Map()
+  while (queue.length) {
+    const cur = queue.shift()
+    const chain = reached.get(cur)
+    if (chain.length > MAX_HOPS) continue
+    for (const pi of info) {
+      if (!pi.nets.has(cur)) continue
+      if (pi.isFuse) {
+        if (!found.has(pi.part.desig)) found.set(pi.part.desig, { part: pi.part, via: cur === net ? [] : [...chain] })
+        for (const n of pi.nets) if (!reached.has(n)) { reached.set(n, chain); queue.push(n) }
+      } else if (pi.series && chain.length < MAX_HOPS) {
+        for (const n of pi.nets) {
+          if (n === cur || reached.has(n) || isGndNet(n)) continue
+          reached.set(n, [...chain, pi.part.desig])
+          queue.push(n)
+        }
+      }
+    }
+  }
+  return [...found.values()]
+}
+function pairAmpsWithSource(part, lib, keys) {
+  const le = libParam(lib, keys)
+  const se = specParam(part, keys)
+  if (le && entryAmps(le) !== null) return { value: entryAmps(le), source: 'lib:' + le.key, entry: le }
+  if (se && entryAmps(se) !== null) return { value: entryAmps(se), source: 'part.' + se.key, entry: se }
+  if (le) return { value: null, source: 'lib:' + le.key, entry: le }
+  if (se) return { value: null, source: 'part.' + se.key, entry: se }
+  return null
+}
+function ruleEItems(ctx) {
+  const spec = ctx.spec
+  const items = []
+  const curDerate = resolveCurrentDerating(spec, 'current_derating', DEFAULT_CURRENT_DERATING)
+  const protDerate = resolveCurrentDerating(spec, 'input_protection_derating', DEFAULT_INPUT_PROTECTION_DERATING)
+  const evSpec = [{ file: ctx.files.spec }]
+  const rails = railsOf(spec)
+  const regRails = regulatorRails(spec)
+
+  // E1 稳压输出降额：每个稳压轨 L = railLoadCurrent(rail) ≤ curDerate × R（器件额定）
+  for (const { name, rail } of regRails) {
+    const itemId = 'G2.E.' + name + '.out'
+    const checkText = '规则 E1：稳压输出负载电流 L ≤ ' + curDerate.value + ' × 额定输出 R'
+    const L = railLoadCurrent(rail)
+    const found = findRegulatorPart(spec, name, rail)
+    const part = found && found.part
+    const lib = part && part.lcsc ? ctx.lib(part.lcsc) : null
+    const libPath = part && part.lcsc ? ctx.libRel(part.lcsc) : null
+    const ev = [...evSpec, ...(libPath ? [{ file: libPath }] : [])]
+    const rated = part ? pairAmpsWithSource(part, lib, RATED_OUTPUT_KEYS) : null
+    const measured = {
+      regulator: part ? part.desig : null, regulator_how: found ? found.how : null,
+      load_a: L ? L.value : null, load_key: L ? L.key : null,
+      rated_a: rated ? rated.value : null, rated_source: rated ? rated.source : null,
+      derating: curDerate.value, derating_source: curDerate.source,
+    }
+    if (!part) {
+      items.push(item(itemId, checkText, 'undetermined', '未找到轨 ' + name + ' 的稳压器器件（' + (found ? found.how : '未找到') + '），无法取额定输出电流', ev, { rule: 'E', target: name, measured }))
+      continue
+    }
+    if (!L) {
+      items.push(item(itemId, checkText, 'undetermined', part.desig + '：轨 ' + name + ' 缺负载电流（iout_max / current_max_a 等），无法判降额', ev, { rule: 'E', target: name, measured }))
+      continue
+    }
+    if (!rated || rated.value === null) {
+      items.push(item(itemId, checkText, 'undetermined', part.desig + '（' + (part.lcsc || '无 lcsc') + '）缺额定输出电流（' + RATED_OUTPUT_KEYS.join(' / ') + ' 皆无可用值）', ev, { rule: 'E', target: name, measured }))
+      continue
+    }
+    const allowed = curDerate.value * rated.value
+    const ratio = L.value / rated.value
+    measured.allowed_a = round(allowed, 4)
+    measured.ratio_pct = pct(ratio * 100, 1)
+    const ok = L.value <= allowed + EPS
+    const detail = part.desig + '：L ' + L.value + 'A（' + L.key + '）vs 额定 ' + rated.value + 'A（' + rated.source + '）× ' + curDerate.value + ' = ' + round(allowed, 4) + 'A（占比 ' + measured.ratio_pct + '%，降额来源 ' + curDerate.source + '）'
+    items.push(item(itemId, checkText, ok ? 'pass' : 'fail', detail, ev, { rule: 'E', target: name, measured }))
+  }
+
+  // E2 输入保护降额：每个输入轨（kind=input/source/external 且无 vin）沿保险丝找保护器件；无保险丝用 rail.source_rating_a
+  for (const [name, rail] of Object.entries(rails)) {
+    if (!isObj(rail) || isGroundRail(name, rail)) continue
+    const kind = String(rail.kind || '').toLowerCase()
+    if (!/^(input|source|external)$/.test(kind) || rail.vin) continue
+    const itemId = 'G2.E.' + name + '.in'
+    const checkText = '规则 E2：输入轨电流 L ≤ ' + protDerate.value + ' × 保护器件额定 R'
+    const net = railNetName(name, rail)
+    const L = railLoadCurrent(rail)
+    const fuses = fusePartsOnNet(spec, net, ctx)
+    let best = null
+    const fuseRows = []
+    for (const f of fuses) {
+      const fp = f.part
+      const lib = fp.lcsc ? ctx.lib(fp.lcsc) : null
+      const r = pairAmpsWithSource(fp, lib, FUSE_RATING_KEYS)
+      const row = { desig: fp.desig, lcsc: fp.lcsc || null, rated_a: r ? r.value : null, rated_source: r ? r.source : null, upstream_path: f.via }
+      fuseRows.push(row)
+      if (r && r.value !== null && (best === null || r.value < best.rated_a)) best = { desig: fp.desig, rated_a: r.value, rated_source: r.source, upstream_path: f.via }
+    }
+    let rated = best ? { value: best.rated_a, source: best.desig + ' ' + best.rated_source + (best.upstream_path && best.upstream_path.length ? '（经 ' + best.upstream_path.join('→') + ' 上游）' : '') } : null
+    if (!rated && rail.source_rating_a !== undefined && rail.source_rating_a !== null) {
+      const a = parseAmps(rail.source_rating_a)
+      if (a !== null && a >= 0) rated = { value: a, source: 'power_tree.rails.' + name + '.source_rating_a' }
+    }
+    const measured = {
+      net, load_a: L ? L.value : null, load_key: L ? L.key : null,
+      fuse: best ? best.desig : null, upstream_path: best ? best.upstream_path : [], fuses: fuseRows,
+      rated_a: rated ? rated.value : null, rated_source: rated ? rated.source : null,
+      derating: protDerate.value, derating_source: protDerate.source,
+    }
+    if (!L) {
+      items.push(item(itemId, checkText, 'undetermined', '输入轨 ' + name + ' 缺负载电流（iout_max / current_max_a 等）', evSpec, { rule: 'E', target: name, measured }))
+      continue
+    }
+    if (!rated) {
+      const why = fuses.length
+        ? '保险丝 ' + fuses.map((f) => f.part.desig).join('/') + ' 缺电流额定（' + FUSE_RATING_KEYS.join(' / ') + '）且 rail.source_rating_a 未给'
+        : '输入轨 ' + name + '（网 ' + net + '）及其上游串联通路未找到保险丝且 rail.source_rating_a 未给'
+      items.push(item(itemId, checkText, 'undetermined', why, evSpec, { rule: 'E', target: name, measured }))
+      continue
+    }
+    const allowed = protDerate.value * rated.value
+    const ratio = L.value / rated.value
+    measured.allowed_a = round(allowed, 4)
+    measured.ratio_pct = pct(ratio * 100, 1)
+    const ok = L.value <= allowed + EPS
+    const detail = '输入轨 ' + name + '：L ' + L.value + 'A（' + L.key + '）vs 保护额定 ' + rated.value + 'A（' + rated.source + '）× ' + protDerate.value + ' = ' + round(allowed, 4) + 'A（占比 ' + measured.ratio_pct + '%，降额来源 ' + protDerate.source + '）'
+    items.push(item(itemId, checkText, ok ? 'pass' : 'fail', detail, evSpec, { rule: 'E', target: name, measured }))
+  }
+
+  // E3 父轨需求一致性：对每个有子轨 vin==r 的轨，Σ I_in(c) ≤ Σ L_c + 1e-9
+  let anyParent = false
+  for (const [name, rail] of Object.entries(rails)) {
+    if (!isObj(rail) || isGroundRail(name, rail)) continue
+    const kids = Object.entries(rails).filter(([cn, c]) => isObj(c) && c.vin === name)
+    if (!kids.length) continue
+    anyParent = true
+    const itemId = 'G2.E.' + name + '.budget'
+    const checkText = '规则 E3：父轨负载 ≥ 子轨输入需求（Σ I_in(c) ≤ Σ L_c）'
+    const parentV = parseVolts(rail.vout) ?? railVoltage(rail)
+    const childRows = []
+    let unknown = null
+    let sumIn = 0
+    let sumL = 0
+    for (const [cn, c] of kids) {
+      const L = railLoadCurrent(c)
+      if (!L) { unknown = '子轨 ' + cn + ' 缺负载电流（iout_max 等）'; break }
+      const found = findRegulatorPart(spec, cn, c)
+      const part = found && found.part
+      const lib = part && part.lcsc ? ctx.lib(part.lcsc) : null
+      let switching = false
+      if (part) switching = isSwitchingPart(part, lib)
+      else switching = /buck|boost|dcdc|dc-dc|converter|开关/.test(String(c.kind || ''))
+      let iIn = L.value
+      let how = 'linear: I_in = L'
+      let eta = null
+      if (switching) {
+        const voutC = parseVolts(c.vout)
+        if (voutC === null) { unknown = '开关子轨 ' + cn + ' 缺 vout，无法算 I_in'; break }
+        if (parentV === null || !(parentV > 0)) { unknown = '父轨 ' + name + ' 缺电压，无法算子轨 ' + cn + ' 的 I_in'; break }
+        const effE = libParam(lib, EFF_KEYS) || (part ? specParam(part, EFF_KEYS) : null)
+        eta = paramRatio(effE)
+        if (eta === null) { unknown = '开关子轨 ' + cn + ' 缺 efficiency（η），无法算 I_in'; break }
+        iIn = (voutC * L.value) / (parentV * eta)
+        how = 'switching: I_in = Vout ' + voutC + 'V × L ' + L.value + 'A / (Vin ' + parentV + 'V × η ' + eta + ')'
+      }
+      sumIn += iIn
+      sumL += L.value
+      childRows.push({ rail: cn, load_a: L.value, input_a: round(iIn, 4), switching, efficiency: eta, how })
+    }
+    const measured = { parent_v: parentV, parent_load_a: (railLoadCurrent(rail) || {}).value ?? null, children: childRows, sum_in_a: round(sumIn, 4), sum_L_a: round(sumL, 4) }
+    if (unknown) {
+      items.push(item(itemId, checkText, 'undetermined', unknown, evSpec, { rule: 'E', target: name, measured }))
+      continue
+    }
+    const ok = sumIn <= sumL + 1e-9
+    const detail = '父轨 ' + name + '：' + childRows.map((r) => r.rail + ' I_in ' + r.input_a + 'A / L ' + r.load_a + 'A').join('；') + ' → Σ I_in ' + round(sumIn, 4) + 'A ' + (ok ? '≤' : '>') + ' Σ L ' + round(sumL, 4) + 'A'
+    items.push(item(itemId, checkText, ok ? 'pass' : 'fail', detail, evSpec, { rule: 'E', target: name, measured }))
+  }
+  if (!anyParent) {
+    items.push(item('G2.E.budget', '规则 E3：父轨负载覆盖子轨输入需求', 'pass', '电源树没有带子轨（vin 依赖）的父轨，无预算需核对', evSpec, { rule: 'E', target: null }))
+  }
+  return items
+}
+
 export function runG2(ctx) {
   const spec = ctx.spec
   const derating = resolveDerating(spec)
   const capDerate = resolveCapDerating(spec)
-  const items = [...ruleAItems(ctx, derating), ...ruleBItems(ctx), ...ruleCItems(ctx), ...ruleDItems(ctx)]
+  const curDerate = resolveCurrentDerating(spec, 'current_derating', DEFAULT_CURRENT_DERATING)
+  const protDerate = resolveCurrentDerating(spec, 'input_protection_derating', DEFAULT_INPUT_PROTECTION_DERATING)
+  const items = [...ruleAItems(ctx, derating), ...ruleBItems(ctx), ...ruleCItems(ctx), ...ruleDItems(ctx), ...ruleEItems(ctx)]
   return makeGate('G2', '电气裕量', items, {
     params: {
       derating: derating.value, derating_source: derating.source,
       cap_voltage_derating: capDerate.value, cap_voltage_derating_source: capDerate.source,
+      current_derating: curDerate.value, current_derating_source: curDerate.source,
+      input_protection_derating: protDerate.value, input_protection_derating_source: protDerate.source,
       default_min_capacitors: DEFAULT_MIN_CAPS, default_min_effective_capacitance_f: DEFAULT_MIN_EFFECTIVE_F,
     },
   })
