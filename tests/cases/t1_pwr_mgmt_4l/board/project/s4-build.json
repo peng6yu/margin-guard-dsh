@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-29T03:50:44.283Z",
+  "built_at": "2026-12-29T09:13:23.930Z",
   "spec_version": "v8",
   "spec_hash": "sha256:7a8279619cbd0728",
   "project": "board/project/Board/Board.eprj3",
@@ -25,24 +25,34 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 15541.504,
+    "hpwl_mil": 17044.36,
     "crossings": 0,
-    "constraint_violations": 3,
+    "constraint_violations": 8,
     "constraint_violation_items": [
       {
         "desig": "J1",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 406.6mil > 边缘带 400mil"
+      },
+      {
+        "desig": "J2",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 502.5mil > 边缘带 400mil"
+      },
+      {
+        "desig": "J1",
         "rule": "connector-mouth",
-        "detail": "连接器开口面距板边 131.6mil > 容差 30mil（负值为外伸）"
+        "detail": "连接器开口方向 (-1, 0) 未朝向最近板边（外法线 (0, -1)）"
       },
       {
-        "desig": "C3",
+        "desig": "C1",
         "rule": "decoupling-distance",
-        "detail": "去耦电容距 U1 中心 950.5mil > 阈值 600mil（网络 5V_IN）"
+        "detail": "去耦电容距 U1 中心 1956.9mil > 阈值 600mil（网络 5V_IN）"
       },
       {
-        "desig": "U2",
-        "rule": "power-order",
-        "detail": "电源链路第 4 级（regulator）中心 x=347.7 比第 3 级起点 x=973.9 左移超过容差 300mil"
+        "desig": "C2",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U1 中心 1464.6mil > 阈值 600mil（网络 5V_IN）"
       }
     ],
     "baseline": {
@@ -51,12 +61,12 @@
       "constraint_violations": 3
     },
     "improvements": {
-      "hpwl_delta_mil": 0,
-      "hpwl_pct": 0,
+      "hpwl_delta_mil": 1502.9,
+      "hpwl_pct": 9.7,
       "crossings_delta": 0,
-      "violations_delta": 0
+      "violations_delta": 5
     },
-    "improvement_pct": 0
+    "improvement_pct": 9.7
   },
   "pcb_zones": [
     {
@@ -76,8 +86,8 @@
       "frame": {
         "minX": 75,
         "minY": 75,
-        "maxX": 798.74,
-        "maxY": 729.41
+        "maxX": 869.12,
+        "maxY": 989.34
       }
     },
     {
@@ -94,10 +104,10 @@
         "TP6"
       ],
       "frame": {
-        "minX": 873.74,
+        "minX": 944.12,
         "minY": 75,
-        "maxX": 1534.61,
-        "maxY": 587.97
+        "maxX": 1612.58,
+        "maxY": 1007.5
       }
     },
     {
@@ -111,10 +121,10 @@
         "U1"
       ],
       "frame": {
-        "minX": 1609.61,
+        "minX": 1687.58,
         "minY": 75,
-        "maxX": 2175.35,
-        "maxY": 585.06
+        "maxX": 2286.55,
+        "maxY": 746.08
       }
     },
     {
@@ -128,10 +138,10 @@
         "U5"
       ],
       "frame": {
-        "minX": 1609.61,
-        "minY": 660.06,
-        "maxX": 1992.28,
-        "maxY": 1053.98
+        "minX": 75,
+        "minY": 1082.5,
+        "maxX": 494.61,
+        "maxY": 1496.9
       }
     },
     {
@@ -145,10 +155,10 @@
         "U3"
       ],
       "frame": {
-        "minX": 873.74,
-        "minY": 662.97,
-        "maxX": 1268.23,
-        "maxY": 1045.09
+        "minX": 569.61,
+        "minY": 1082.5,
+        "maxX": 1014.39,
+        "maxY": 1488
       }
     },
     {
@@ -162,10 +172,10 @@
         "U2"
       ],
       "frame": {
-        "minX": 75,
-        "minY": 804.41,
-        "maxX": 426.18,
-        "maxY": 1166.84
+        "minX": 1089.39,
+        "minY": 1082.5,
+        "maxX": 1478.85,
+        "maxY": 1471.66
       }
     },
     {
@@ -179,10 +189,10 @@
         "U4"
       ],
       "frame": {
-        "minX": 501.18,
-        "minY": 1120.09,
-        "maxX": 833.47,
-        "maxY": 1441.17
+        "minX": 1553.85,
+        "minY": 1082.5,
+        "maxX": 1922.74,
+        "maxY": 1442.06
       }
     }
   ],

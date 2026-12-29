@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v4",
   "spec_hash": "sha256:701edf2981f6b96b",
-  "computed_at": "2026-12-29T03:31:10.424Z",
+  "computed_at": "2026-12-29T09:04:20.912Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v4.json",
@@ -12758,9 +12758,9 @@
       "items": [
         {
           "id": "G5.s4",
-          "check": "S4 布局检查 A1–A12 全过",
+          "check": "S4 布局检查 A1–A13 全过",
           "verdict": "pass",
-          "detail": "S4 A1–A12 全部 pass（spec_version=v4）",
+          "detail": "S4 A1–A13 全部 pass（spec_version=v4）",
           "evidence": [
             {
               "file": "board/project/s4-report.json"
@@ -12769,7 +12769,7 @@
           "measured": {
             "spec_version": "v4",
             "expected_spec_version": "v4",
-            "passed": 12,
+            "passed": 13,
             "failed": [],
             "skipped": [],
             "missing": []
@@ -12788,7 +12788,7 @@
           ],
           "measured": {
             "spec_version": "v4",
-            "ran_at": "2026-12-29T03:30:57.799Z",
+            "ran_at": "2026-12-29T09:04:16.168Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_daq_mix_6l/board/route/gerber/gerber.zip",
@@ -12836,7 +12836,7 @@
           "id": "G5.pour",
           "check": "外层（顶层/底层）GND 铺铜已生成并填充",
           "verdict": "pass",
-          "detail": "顶层/底层 GND 铺铜已填充（L1=296, L2=57），epcb2 POURED 非空",
+          "detail": "顶层/底层 GND 铺铜已填充（L1=302, L2=56），epcb2 POURED 非空",
           "evidence": [
             {
               "file": "board/route/s5-report.json"
@@ -12854,26 +12854,26 @@
                 "net": "GND",
                 "layer": 1,
                 "name": "GND_TOP",
-                "fills": 296
+                "fills": 302
               },
               {
                 "net": "GND",
                 "layer": 2,
                 "name": "GND_BOT",
-                "fills": 57
+                "fills": 56
               }
             ],
             "disk": {
               "found": true,
               "pours": [
                 {
-                  "id": "562b48dfbf9cecf2",
+                  "id": "e3f5b02454f8557d",
                   "net": "GND",
                   "layer": 1,
                   "keepIsland": false
                 },
                 {
-                  "id": "8836096dfc72d0f1",
+                  "id": "635fbda4fc6e6928",
                   "net": "GND",
                   "layer": 2,
                   "keepIsland": false
@@ -12881,12 +12881,12 @@
               ],
               "poured": [
                 {
-                  "id": "562b48dfbf9cecf2",
-                  "fills": 314
+                  "id": "e3f5b02454f8557d",
+                  "fills": 323
                 },
                 {
-                  "id": "8836096dfc72d0f1",
-                  "fills": 58
+                  "id": "635fbda4fc6e6928",
+                  "fills": 57
                 }
               ]
             }
@@ -12897,7 +12897,7 @@
           "id": "G5.quality",
           "check": "布线质量：平均拐角/碎段不超标（Q4）",
           "verdict": "pass",
-          "detail": "拐角/边 3.99 ≤ 6，jog/边 0.39 ≤ 0.8，90° 占比 94.8% ≥ 90%（折返 16 条 2.5% 仅记录）",
+          "detail": "折弯/边 4.01 ≤ 6，尖拐角/边 0.94 ≤ 6，jog/边 0.13 ≤ 0.8，倒角覆盖率 77.8% ≥ 70%（chamfers=500, turn90=143, foldbacks=0），未倒角 90° 占比 92.9% 仅记录（折返 0 条 0% 仅记录）",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -12908,17 +12908,25 @@
           ],
           "measured": {
             "edges": 163,
-            "segments": 929,
-            "turns": 650,
-            "jogs": 63,
-            "foldbacks": 16,
-            "turnsPerEdge": 3.99,
-            "jogsPerEdge": 0.39,
-            "turn90Pct": 94.8,
+            "segments": 1469,
+            "turns": 154,
+            "turn90": 143,
+            "turn45": 11,
+            "chamfers": 500,
+            "bends": 654,
+            "jogs": 22,
+            "foldbacks": 0,
+            "turnsPerEdge": 0.94,
+            "bendsPerEdge": 4.01,
+            "chamferPct": 77.8,
+            "jogsPerEdge": 0.13,
+            "turn90Pct": 92.9,
             "thresholds": {
               "maxTurnsPerEdge": 6,
+              "maxBendsPerEdge": 6,
               "maxJogsPerEdge": 0.8,
-              "minTurn90Pct": 90
+              "minChamferPct": 70,
+              "minTurn90Pct": null
             }
           },
           "required": true
@@ -12968,7 +12976,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 21,
+            "segments": 48,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -12986,7 +12994,7 @@
           "id": "G5.ipc.1V8_D",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "1V8_D 电流 0.15A（power_tree.rails.1V8_D.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 5mil",
+          "detail": "1V8_D 电流 0.15A（power_tree.rails.1V8_D.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.864mil，实际最小 5mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -13005,11 +13013,11 @@
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
             "min_width_mil": 5,
-            "required_mil": 2.247,
-            "external": false,
-            "layer": 16,
-            "k": 0.024,
-            "segments": 54,
+            "required_mil": 0.864,
+            "external": true,
+            "layer": 1,
+            "k": 0.048,
+            "segments": 71,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -13027,7 +13035,7 @@
           "id": "G5.ipc.2V5_VREF",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "2V5_VREF 电流 0.05A（power_tree.rails.2V5_VREF.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.494mil，实际最小 15mil",
+          "detail": "2V5_VREF 电流 0.05A（power_tree.rails.2V5_VREF.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 0.494mil，实际最小 14.5mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -13045,12 +13053,12 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
-            "min_width_mil": 15,
+            "min_width_mil": 14.5,
             "required_mil": 0.494,
             "external": false,
             "layer": 16,
             "k": 0.024,
-            "segments": 21,
+            "segments": 41,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -13068,7 +13076,7 @@
           "id": "G5.ipc.3V3_A",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "3V3_A 电流 0.15A（power_tree.rails.3V3_A.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 10.5mil",
+          "detail": "3V3_A 电流 0.15A（power_tree.rails.3V3_A.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 6.5mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -13086,12 +13094,12 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
-            "min_width_mil": 10.5,
+            "min_width_mil": 6.5,
             "required_mil": 2.247,
             "external": false,
             "layer": 18,
             "k": 0.024,
-            "segments": 112,
+            "segments": 178,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -13140,7 +13148,7 @@
           "id": "G5.ipc.5V_IN",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "5V_IN 电流 1.4A（power_tree.rails.5V_IN.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 48.933mil，实际最小 19mil",
+          "detail": "5V_IN 电流 1.4A（power_tree.rails.5V_IN.iout_max），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 18.81mil，实际最小 15.5mil；颈部 9 段（最短 15.5mil，最长 32.7mil，按 rules.neckdown 接受）",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -13158,17 +13166,17 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
-            "min_width_mil": 19,
-            "required_mil": 48.933,
-            "external": false,
-            "layer": 18,
-            "k": 0.024,
-            "segments": 65,
+            "min_width_mil": 15.5,
+            "required_mil": 18.81,
+            "external": true,
+            "layer": 1,
+            "k": 0.048,
+            "segments": 106,
             "failed_segments": 0,
-            "neck_segments": 0,
-            "neck_min_width_mil": null,
-            "neck_max_len_mil": null,
-            "neck_total_len_mil": null,
+            "neck_segments": 9,
+            "neck_min_width_mil": 15.5,
+            "neck_max_len_mil": 32.7,
+            "neck_total_len_mil": 134.594,
             "neckdown_rule": {
               "minRatio": 0.5,
               "maxLenMil": 60,
@@ -13181,7 +13189,7 @@
           "id": "G5.ipc.VBUS_RAW",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "VBUS_RAW 电流 1.4A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 18.81mil，实际最小 19mil",
+          "detail": "VBUS_RAW 电流 1.4A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 18.81mil，实际最小 18mil；颈部 11 段（最短 18mil，最长 38.85mil，按 rules.neckdown 接受）",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -13199,17 +13207,17 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
-            "min_width_mil": 19,
+            "min_width_mil": 18,
             "required_mil": 18.81,
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 6,
+            "segments": 15,
             "failed_segments": 0,
-            "neck_segments": 0,
-            "neck_min_width_mil": null,
-            "neck_max_len_mil": null,
-            "neck_total_len_mil": null,
+            "neck_segments": 11,
+            "neck_min_width_mil": 18,
+            "neck_max_len_mil": 38.85,
+            "neck_total_len_mil": 155.278,
             "neckdown_rule": {
               "minRatio": 0.5,
               "maxLenMil": 60,
@@ -13222,7 +13230,7 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 182748 对，最紧：层 1 上 OSC_IN/LED4 间距 0.1689mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=5.25V 档 0–15V）；板压范围 0–5.25V",
+          "detail": "共 423436 对，最紧：层 1 上 CH1_IN/CH2_IN 间距 0.254mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=5.25V 档 0–15V）；板压范围 0–5.25V",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -13245,43 +13253,43 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 182748,
+            "pairs": 423436,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 160792,
-                "min_spacing_mm": 0.1689,
+                "pairs": 354355,
+                "min_spacing_mm": 0.254,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 1596,
-                "min_spacing_mm": 0.1841,
+                "pairs": 3472,
+                "min_spacing_mm": 0.8141,
                 "required_mm": 0.1
               },
               {
                 "layer": 16,
                 "column": "B1",
-                "pairs": 7597,
-                "min_spacing_mm": 0.1892,
+                "pairs": 44703,
+                "min_spacing_mm": 0.2476,
                 "required_mm": 0.05
               },
               {
                 "layer": 18,
                 "column": "B1",
-                "pairs": 12763,
-                "min_spacing_mm": 0.1676,
+                "pairs": 20906,
+                "min_spacing_mm": 0.2578,
                 "required_mm": 0.05
               }
             ],
             "worst": {
               "layer": 1,
-              "a": "OSC_IN",
-              "b": "LED4",
-              "spacing_mm": 0.1689,
+              "a": "CH1_IN",
+              "b": "CH2_IN",
+              "spacing_mm": 0.254,
               "required_mm": 0.1,
               "diff_v": 5.25,
               "tightened": false,
@@ -13313,7 +13321,8 @@
           "A9",
           "A10",
           "A11",
-          "A12"
+          "A12",
+          "A13"
         ]
       }
     },

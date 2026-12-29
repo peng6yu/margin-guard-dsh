@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-29T03:54:51.121Z",
+  "built_at": "2026-12-29T09:17:11.056Z",
   "spec_version": "v14",
   "spec_hash": "sha256:e10d4f5254284174",
   "project": "board/project/Board/Board.eprj3",
@@ -25,19 +25,14 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 28264.343,
+    "hpwl_mil": 29629.885,
     "crossings": 0,
     "constraint_violations": 8,
     "constraint_violation_items": [
       {
-        "desig": "J1",
-        "rule": "connector-edge",
-        "detail": "连接器中心距板边 534.6mil > 边缘带 400mil"
-      },
-      {
         "desig": "J2",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 458.4mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 574.1mil > 边缘带 400mil"
       },
       {
         "desig": "J2",
@@ -45,30 +40,151 @@
         "detail": "连接器开口方向 (0, 1) 未朝向最近板边（外法线 (0, -1)）"
       },
       {
-        "desig": "C15",
-        "rule": "decoupling-distance",
-        "detail": "去耦电容距 U3 中心 980.6mil > 阈值 600mil（网络 5V_IN）"
-      },
-      {
         "desig": "C16",
         "rule": "decoupling-distance",
-        "detail": "去耦电容距 U3 中心 990.5mil > 阈值 600mil（网络 5V_IN）"
+        "detail": "去耦电容距 U3 中心 655.5mil > 阈值 600mil（网络 5V_IN）"
+      },
+      {
+        "desig": "U1",
+        "rule": "power-order",
+        "detail": "电源链路第 6 级（load）中心 x=149.8 比第 5 级起点 x=1750.9 左移超过容差 300mil"
+      },
+      {
+        "desig": "U2",
+        "rule": "power-order",
+        "detail": "电源链路第 6 级（load）中心 x=147 比第 5 级起点 x=1750.9 左移超过容差 300mil"
       }
     ],
     "baseline": {
       "hpwl_mil": 28264.343,
       "crossings": 0,
-      "constraint_violations": 8
+      "constraint_violations": 10
     },
     "improvements": {
-      "hpwl_delta_mil": 0,
-      "hpwl_pct": 0,
+      "hpwl_delta_mil": 1365.5,
+      "hpwl_pct": 4.8,
       "crossings_delta": 0,
-      "violations_delta": 0
+      "violations_delta": -2
     },
-    "improvement_pct": 0
+    "improvement_pct": 4.8
   },
   "pcb_zones": [
+    {
+      "key": "USB1",
+      "block": "USBUART",
+      "title": "USBUART",
+      "members": [
+        "C17",
+        "U8"
+      ],
+      "frame": {
+        "minX": 20,
+        "minY": 20,
+        "maxX": 405.99,
+        "maxY": 400.65
+      }
+    },
+    {
+      "key": "IO1",
+      "block": "TPIO",
+      "title": "TPIO",
+      "members": [
+        "J3",
+        "J4"
+      ],
+      "frame": {
+        "minX": 465.99,
+        "minY": 20,
+        "maxX": 889.99,
+        "maxY": 356
+      }
+    },
+    {
+      "key": "IN1",
+      "block": "INPUT5V",
+      "title": "INPUT5V",
+      "members": [
+        "C15",
+        "C16",
+        "D2",
+        "F1",
+        "J2",
+        "R11",
+        "R12"
+      ],
+      "frame": {
+        "minX": 949.99,
+        "minY": 20,
+        "maxX": 1504.28,
+        "maxY": 741.58
+      }
+    },
+    {
+      "key": "PWR3V3A",
+      "block": "REG3V3A",
+      "title": "REG3V3A",
+      "members": [
+        "C4",
+        "C5",
+        "U3"
+      ],
+      "frame": {
+        "minX": 1564.28,
+        "minY": 20,
+        "maxX": 1742.89,
+        "maxY": 407.8
+      }
+    },
+    {
+      "key": "PWR1V8D",
+      "block": "REG1V8D",
+      "title": "REG1V8D",
+      "members": [
+        "C13",
+        "C14",
+        "U6"
+      ],
+      "frame": {
+        "minX": 465.99,
+        "minY": 416,
+        "maxX": 779.6,
+        "maxY": 740.24
+      }
+    },
+    {
+      "key": "PWR3V3D",
+      "block": "REG3V3D",
+      "title": "REG3V3D",
+      "members": [
+        "C10",
+        "C11",
+        "C12",
+        "U5"
+      ],
+      "frame": {
+        "minX": 20,
+        "minY": 460.65,
+        "maxX": 353.47,
+        "maxY": 737.3
+      }
+    },
+    {
+      "key": "PWR2V5",
+      "block": "REF2V5",
+      "title": "REF2V5",
+      "members": [
+        "C7",
+        "C8",
+        "C9",
+        "U4"
+      ],
+      "frame": {
+        "minX": 1607.92,
+        "minY": 467.8,
+        "maxX": 1894.89,
+        "maxY": 1087.55
+      }
+    },
     {
       "key": "AFE1",
       "block": "AFE",
@@ -87,29 +203,9 @@
       ],
       "frame": {
         "minX": 20,
-        "minY": 20,
-        "maxX": 471.27,
-        "maxY": 696.95
-      }
-    },
-    {
-      "key": "IN1",
-      "block": "INPUT5V",
-      "title": "INPUT5V",
-      "members": [
-        "C15",
-        "C16",
-        "D2",
-        "F1",
-        "J2",
-        "R11",
-        "R12"
-      ],
-      "frame": {
-        "minX": 531.27,
-        "minY": 20,
-        "maxX": 1044.72,
-        "maxY": 590.51
+        "minY": 800.24,
+        "maxX": 553.86,
+        "maxY": 1350.54
       }
     },
     {
@@ -122,58 +218,10 @@
         "U7"
       ],
       "frame": {
-        "minX": 1104.72,
-        "minY": 20,
-        "maxX": 1504.45,
-        "maxY": 484.66
-      }
-    },
-    {
-      "key": "USB1",
-      "block": "USBUART",
-      "title": "USBUART",
-      "members": [
-        "C17",
-        "U8"
-      ],
-      "frame": {
-        "minX": 1564.45,
-        "minY": 20,
-        "maxX": 1889.87,
-        "maxY": 400.65
-      }
-    },
-    {
-      "key": "PWR3V3A",
-      "block": "REG3V3A",
-      "title": "REG3V3A",
-      "members": [
-        "C4",
-        "C5",
-        "U3"
-      ],
-      "frame": {
-        "minX": 1576.21,
-        "minY": 460.65,
-        "maxX": 1734.46,
-        "maxY": 800.31
-      }
-    },
-    {
-      "key": "PWR2V5",
-      "block": "REF2V5",
-      "title": "REF2V5",
-      "members": [
-        "C7",
-        "C8",
-        "C9",
-        "U4"
-      ],
-      "frame": {
-        "minX": 1104.72,
-        "minY": 544.66,
-        "maxX": 1516.21,
-        "maxY": 958.22
+        "minX": 613.86,
+        "minY": 801.58,
+        "maxX": 1063.92,
+        "maxY": 1284.23
       }
     },
     {
@@ -188,58 +236,10 @@
         "R2"
       ],
       "frame": {
-        "minX": 531.27,
-        "minY": 650.51,
-        "maxX": 922.2,
-        "maxY": 1027.29
-      }
-    },
-    {
-      "key": "PWR1V8D",
-      "block": "REG1V8D",
-      "title": "REG1V8D",
-      "members": [
-        "C13",
-        "C14",
-        "U6"
-      ],
-      "frame": {
-        "minX": 20,
-        "minY": 756.95,
-        "maxX": 280.86,
-        "maxY": 1060.28
-      }
-    },
-    {
-      "key": "PWR3V3D",
-      "block": "REG3V3D",
-      "title": "REG3V3D",
-      "members": [
-        "C10",
-        "C11",
-        "C12",
-        "U5"
-      ],
-      "frame": {
-        "minX": 1576.21,
-        "minY": 860.31,
-        "maxX": 1869.77,
-        "maxY": 1106.82
-      }
-    },
-    {
-      "key": "IO1",
-      "block": "TPIO",
-      "title": "TPIO",
-      "members": [
-        "J3",
-        "J4"
-      ],
-      "frame": {
-        "minX": 982.2,
-        "minY": 1018.22,
-        "maxX": 1373.13,
-        "maxY": 1288.07
+        "minX": 1123.92,
+        "minY": 801.58,
+        "maxX": 1547.92,
+        "maxY": 1254.45
       }
     }
   ],

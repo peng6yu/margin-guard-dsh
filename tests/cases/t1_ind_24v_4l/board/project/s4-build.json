@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-29T03:58:50.924Z",
+  "built_at": "2026-12-29T09:22:15.711Z",
   "spec_version": "v5",
   "spec_hash": "sha256:696b8184c40c4a07",
   "project": "board/project/Board/Board.eprj3",
@@ -25,50 +25,137 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 31773.08,
+    "hpwl_mil": 32594.752,
     "crossings": 0,
-    "constraint_violations": 8,
+    "constraint_violations": 10,
     "constraint_violation_items": [
+      {
+        "desig": "J1",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 598.3mil > 边缘带 400mil"
+      },
       {
         "desig": "J3",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 848.2mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 561.7mil > 边缘带 400mil"
       },
       {
         "desig": "C1",
         "rule": "decoupling-distance",
-        "detail": "去耦电容距 U1 中心 1211.7mil > 阈值 600mil（网络 24V_IN）"
+        "detail": "去耦电容距 U1 中心 1279.2mil > 阈值 600mil（网络 24V_IN）"
       },
       {
         "desig": "C2",
         "rule": "decoupling-distance",
-        "detail": "去耦电容距 U1 中心 992.1mil > 阈值 600mil（网络 24V_IN）"
+        "detail": "去耦电容距 U1 中心 1084.5mil > 阈值 600mil（网络 24V_IN）"
       },
       {
         "desig": "C21",
         "rule": "decoupling-distance",
-        "detail": "去耦电容距 U1 中心 775.2mil > 阈值 600mil（网络 24V_IN）"
-      },
-      {
-        "desig": "C5",
-        "rule": "decoupling-distance",
-        "detail": "去耦电容距 U2 中心 1193.3mil > 阈值 600mil（网络 5V）"
+        "detail": "去耦电容距 U1 中心 912.6mil > 阈值 600mil（网络 24V_IN）"
       }
     ],
     "baseline": {
       "hpwl_mil": 31773.08,
       "crossings": 0,
-      "constraint_violations": 8
+      "constraint_violations": 16
     },
     "improvements": {
-      "hpwl_delta_mil": 0,
-      "hpwl_pct": 0,
+      "hpwl_delta_mil": 821.7,
+      "hpwl_pct": 2.6,
       "crossings_delta": 0,
-      "violations_delta": 0
+      "violations_delta": -6
     },
-    "improvement_pct": 0
+    "improvement_pct": 2.6
   },
   "pcb_zones": [
+    {
+      "key": "PWR1V8",
+      "block": "REG_1V8",
+      "title": "REG_1V8",
+      "members": [
+        "C11",
+        "C12",
+        "C13",
+        "U3"
+      ],
+      "frame": {
+        "minX": 50,
+        "minY": 50,
+        "maxX": 434.15,
+        "maxY": 486.06
+      }
+    },
+    {
+      "key": "PWR3V3",
+      "block": "REG_3V3",
+      "title": "REG_3V3",
+      "members": [
+        "C10",
+        "C8",
+        "C9",
+        "U2"
+      ],
+      "frame": {
+        "minX": 494.15,
+        "minY": 50,
+        "maxX": 883.26,
+        "maxY": 486.06
+      }
+    },
+    {
+      "key": "RS485_1",
+      "block": "RS485",
+      "title": "RS485",
+      "members": [
+        "C18",
+        "J2",
+        "R10",
+        "R11",
+        "U5"
+      ],
+      "frame": {
+        "minX": 1074.21,
+        "minY": 50,
+        "maxX": 1516.01,
+        "maxY": 848.78
+      }
+    },
+    {
+      "key": "CONN1",
+      "block": "CONN",
+      "title": "CONN",
+      "members": [
+        "J4",
+        "TP3",
+        "TP4"
+      ],
+      "frame": {
+        "minX": 1576.01,
+        "minY": 50,
+        "maxX": 2016.01,
+        "maxY": 582
+      }
+    },
+    {
+      "key": "MCU1",
+      "block": "MCU",
+      "title": "MCU",
+      "members": [
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "R9",
+        "U4"
+      ],
+      "frame": {
+        "minX": 2076.01,
+        "minY": 50,
+        "maxX": 2633.82,
+        "maxY": 608.44
+      }
+    },
     {
       "key": "IN1",
       "block": "INPUT",
@@ -87,9 +174,27 @@
       ],
       "frame": {
         "minX": 50,
-        "minY": 50,
-        "maxX": 741.55,
-        "maxY": 807.94
+        "minY": 546.06,
+        "maxX": 1014.21,
+        "maxY": 1567.1
+      }
+    },
+    {
+      "key": "CAN1",
+      "block": "CAN",
+      "title": "CAN",
+      "members": [
+        "C19",
+        "J3",
+        "R12",
+        "R13",
+        "U6"
+      ],
+      "frame": {
+        "minX": 1964.25,
+        "minY": 668.44,
+        "maxX": 2543.63,
+        "maxY": 1308.04
       }
     },
     {
@@ -114,115 +219,10 @@
         "U1"
       ],
       "frame": {
-        "minX": 801.55,
-        "minY": 50,
-        "maxX": 1463.54,
-        "maxY": 748.47
-      }
-    },
-    {
-      "key": "RS485_1",
-      "block": "RS485",
-      "title": "RS485",
-      "members": [
-        "C18",
-        "J2",
-        "R10",
-        "R11",
-        "U5"
-      ],
-      "frame": {
-        "minX": 1523.54,
-        "minY": 50,
-        "maxX": 2068.01,
-        "maxY": 652.72
-      }
-    },
-    {
-      "key": "CAN1",
-      "block": "CAN",
-      "title": "CAN",
-      "members": [
-        "C19",
-        "J3",
-        "R12",
-        "R13",
-        "U6"
-      ],
-      "frame": {
-        "minX": 2128.01,
-        "minY": 50,
-        "maxX": 2666.56,
-        "maxY": 638.53
-      }
-    },
-    {
-      "key": "MCU1",
-      "block": "MCU",
-      "title": "MCU",
-      "members": [
-        "C14",
-        "C15",
-        "C16",
-        "C17",
-        "R9",
-        "U4"
-      ],
-      "frame": {
-        "minX": 2128.01,
-        "minY": 698.53,
-        "maxX": 2658.93,
-        "maxY": 1200.61
-      }
-    },
-    {
-      "key": "PWR3V3",
-      "block": "REG_3V3",
-      "title": "REG_3V3",
-      "members": [
-        "C10",
-        "C8",
-        "C9",
-        "U2"
-      ],
-      "frame": {
-        "minX": 1523.54,
-        "minY": 712.72,
-        "maxX": 1855.83,
-        "maxY": 1036.3
-      }
-    },
-    {
-      "key": "PWR1V8",
-      "block": "REG_1V8",
-      "title": "REG_1V8",
-      "members": [
-        "C11",
-        "C12",
-        "C13",
-        "U3"
-      ],
-      "frame": {
-        "minX": 801.55,
-        "minY": 808.47,
-        "maxX": 1146.04,
-        "maxY": 1130.08
-      }
-    },
-    {
-      "key": "CONN1",
-      "block": "CONN",
-      "title": "CONN",
-      "members": [
-        "J4",
-        "TP3",
-        "TP4"
-      ],
-      "frame": {
-        "minX": 50,
-        "minY": 867.94,
-        "maxX": 476.93,
-        "maxY": 1181.67
+        "minX": 1074.21,
+        "minY": 908.78,
+        "maxX": 1904.25,
+        "maxY": 1691.28
       }
     }
   ],

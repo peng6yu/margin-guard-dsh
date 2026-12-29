@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v5",
   "spec_hash": "sha256:696b8184c40c4a07",
-  "computed_at": "2026-12-29T04:02:02.994Z",
+  "computed_at": "2026-12-29T09:24:29.111Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v5.json",
@@ -3965,9 +3965,9 @@
       "items": [
         {
           "id": "G5.s4",
-          "check": "S4 布局检查 A1–A12 全过",
+          "check": "S4 布局检查 A1–A13 全过",
           "verdict": "pass",
-          "detail": "S4 A1–A12 全部 pass（spec_version=v5）",
+          "detail": "S4 A1–A13 全部 pass（spec_version=v5）",
           "evidence": [
             {
               "file": "board/project/s4-report.json"
@@ -3976,7 +3976,7 @@
           "measured": {
             "spec_version": "v5",
             "expected_spec_version": "v5",
-            "passed": 12,
+            "passed": 13,
             "failed": [],
             "skipped": [],
             "missing": []
@@ -3995,7 +3995,7 @@
           ],
           "measured": {
             "spec_version": "v5",
-            "ran_at": "2026-12-29T04:01:58.302Z",
+            "ran_at": "2026-12-29T09:24:24.221Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/gerber.zip",
@@ -4043,7 +4043,7 @@
           "id": "G5.pour",
           "check": "外层（顶层/底层）GND 铺铜已生成并填充",
           "verdict": "pass",
-          "detail": "顶层/底层 GND 铺铜已填充（L1=97, L2=17），epcb2 POURED 非空",
+          "detail": "顶层/底层 GND 铺铜已填充（L1=102, L2=18），epcb2 POURED 非空",
           "evidence": [
             {
               "file": "board/route/s5-report.json"
@@ -4061,26 +4061,26 @@
                 "net": "GND",
                 "layer": 1,
                 "name": "GND_TOP",
-                "fills": 97
+                "fills": 102
               },
               {
                 "net": "GND",
                 "layer": 2,
                 "name": "GND_BOT",
-                "fills": 17
+                "fills": 18
               }
             ],
             "disk": {
               "found": true,
               "pours": [
                 {
-                  "id": "63c21ca8670ce822",
+                  "id": "eefc84930d54624c",
                   "net": "GND",
                   "layer": 1,
                   "keepIsland": false
                 },
                 {
-                  "id": "709bf76b65893647",
+                  "id": "c63b65c8b39e3841",
                   "net": "GND",
                   "layer": 2,
                   "keepIsland": false
@@ -4088,12 +4088,12 @@
               ],
               "poured": [
                 {
-                  "id": "63c21ca8670ce822",
+                  "id": "eefc84930d54624c",
                   "fills": 115
                 },
                 {
-                  "id": "709bf76b65893647",
-                  "fills": 17
+                  "id": "c63b65c8b39e3841",
+                  "fills": 18
                 }
               ]
             }
@@ -4104,7 +4104,7 @@
           "id": "G5.quality",
           "check": "布线质量：平均拐角/碎段不超标（Q4）",
           "verdict": "pass",
-          "detail": "拐角/边 3.26 ≤ 6，jog/边 0.35 ≤ 0.8，90° 占比 94.9% ≥ 90%（折返 9 条 5.1% 仅记录）",
+          "detail": "折弯/边 2.87 ≤ 6，尖拐角/边 0.59 ≤ 6，jog/边 0.15 ≤ 0.8，倒角覆盖率 79.4% ≥ 70%（chamfers=123, turn90=32, foldbacks=0），未倒角 90° 占比 100% 仅记录（折返 0 条 0% 仅记录）",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4115,17 +4115,25 @@
           ],
           "measured": {
             "edges": 54,
-            "segments": 257,
-            "turns": 176,
-            "jogs": 19,
-            "foldbacks": 9,
-            "turnsPerEdge": 3.26,
-            "jogsPerEdge": 0.35,
-            "turn90Pct": 94.9,
+            "segments": 358,
+            "turns": 32,
+            "turn90": 32,
+            "turn45": 0,
+            "chamfers": 123,
+            "bends": 155,
+            "jogs": 8,
+            "foldbacks": 0,
+            "turnsPerEdge": 0.59,
+            "bendsPerEdge": 2.87,
+            "chamferPct": 79.4,
+            "jogsPerEdge": 0.15,
+            "turn90Pct": 100,
             "thresholds": {
               "maxTurnsPerEdge": 6,
+              "maxBendsPerEdge": 6,
               "maxJogsPerEdge": 0.8,
-              "minTurn90Pct": 90
+              "minChamferPct": 70,
+              "minTurn90Pct": null
             }
           },
           "required": true
@@ -4175,7 +4183,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 4,
+            "segments": 20,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -4212,7 +4220,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 35,
+            "segments": 52,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -4249,7 +4257,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 33,
+            "segments": 34,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -4317,7 +4325,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 10,
+            "segments": 20,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -4331,7 +4339,7 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 23014 对，最紧：层 1 上 3V3_RS485_B/3V3_RS485_A 间距 0.1905mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=30V 档 16–30V）；板压范围 0–30V",
+          "detail": "共 42436 对，最紧：层 1 上 3V3_NRST/3V3_CAN_TX 间距 0.2426mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=30V 档 16–30V）；板压范围 0–30V",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4352,29 +4360,29 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 23014,
+            "pairs": 42436,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 22346,
-                "min_spacing_mm": 0.1905,
+                "pairs": 40743,
+                "min_spacing_mm": 0.2426,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 668,
-                "min_spacing_mm": 0.3175,
+                "pairs": 1693,
+                "min_spacing_mm": 0.3531,
                 "required_mm": 0.1
               }
             ],
             "worst": {
               "layer": 1,
-              "a": "3V3_RS485_B",
-              "b": "3V3_RS485_A",
-              "spacing_mm": 0.1905,
+              "a": "3V3_NRST",
+              "b": "3V3_CAN_TX",
+              "spacing_mm": 0.2426,
               "required_mm": 0.1,
               "diff_v": 30,
               "tightened": false,
@@ -4406,7 +4414,8 @@
           "A9",
           "A10",
           "A11",
-          "A12"
+          "A12",
+          "A13"
         ]
       }
     },
@@ -5191,7 +5200,7 @@
           "id": "G6.fab.min_drill",
           "check": "最小孔径",
           "verdict": "pass",
-          "detail": "设计最小孔径 0.3048mm ≥ 板厂能力 0.15mm（min_drill_mm，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "detail": "设计最小孔径 0.1524mm ≥ 板厂能力 0.15mm（min_drill_mm，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
           "evidence": [
             {
               "file": "data/fab/capability.json",
@@ -5199,11 +5208,11 @@
             },
             {
               "file": "board/route/routes.json",
-              "quote": "routes.json vias[].holeMil 最小值 12mil"
+              "quote": "routes.json vias[].holeMil 最小值 6mil"
             }
           ],
           "measured": {
-            "actual": 0.3048,
+            "actual": 0.1524,
             "required": 0.15,
             "unit": "mm",
             "source": {

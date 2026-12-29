@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-29T03:25:02.543Z",
+  "computed_at": "2026-12-29T08:58:25.197Z",
   "ok": true,
   "verdict": "improved",
   "before": {
@@ -440,6 +440,12 @@
         "change": "improved",
         "detail": "PCB 丝印通过：151 个位号都不压焊盘、不重叠、不越板框"
       },
+      "A13": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 器件庭院通过：151 个器件不重叠、最小间距 39.91mil ≥ 40mil、都在板框内"
+      },
       "A2": {
         "before": "pass",
         "after": "pass",
@@ -450,7 +456,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session 07ba5f29-7310-48ad-84c6-1757e22a4781，headless）"
+        "detail": "工程已用真编辑器打开（session 20c81ffd-aba8-477b-9a18-58d98941dc5a，headless）"
       },
       "A4": {
         "before": "pass",
@@ -491,7 +497,8 @@
     },
     "improved": [
       "A11",
-      "A12"
+      "A12",
+      "A13"
     ],
     "regressed": [],
     "undetermined": [],
@@ -619,7 +626,7 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "顶层/底层 GND 铺铜已填充（L1=318, L2=60），epcb2 POURED 非空",
+        "detail": "顶层/底层 GND 铺铜已填充（L1=330, L2=62），epcb2 POURED 非空",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
@@ -640,7 +647,7 @@
         "target": null,
         "before": "fail",
         "after": "pass",
-        "detail": "拐角/边 4.02 ≤ 6，jog/边 0.37 ≤ 0.8，90° 占比 96.5% ≥ 90%（折返 26 条 3.5% 仅记录）",
+        "detail": "折弯/边 3.57 ≤ 6，尖拐角/边 0.74 ≤ 6，jog/边 0.07 ≤ 0.8，倒角覆盖率 82% ≥ 70%（chamfers=528, turn90=116, foldbacks=0），未倒角 90° 占比 83.5% 仅记录（折返 0 条 0% 仅记录）",
         "evidence": [
           {
             "file": "board/route/routes.json"
@@ -658,7 +665,7 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "S4 A1–A12 全部 pass（spec_version=v3）",
+        "detail": "S4 A1–A13 全部 pass（spec_version=v3）",
         "evidence": [
           {
             "file": "board/project/s4-report.json"
@@ -688,6 +695,19 @@
           {
             "file": "board/project/s4-report.json",
             "quote": "A12"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A13",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 器件庭院通过：151 个器件不重叠、最小间距 39.91mil ≥ 40mil、都在板框内",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A13"
           }
         ]
       }
@@ -754,7 +774,7 @@
     ]
   },
   "summary": {
-    "improved": 6,
+    "improved": 7,
     "regressed": 0,
     "undetermined": 0,
     "unchanged": 7

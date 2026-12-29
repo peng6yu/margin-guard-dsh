@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-29T03:25:53.561Z",
+  "built_at": "2026-12-29T08:59:09.372Z",
   "spec_version": "v4",
   "spec_hash": "sha256:701edf2981f6b96b",
   "project": "board/project/Board/Board.eprj3",
@@ -39,128 +39,50 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 100467.399,
+    "hpwl_mil": 134888.793,
     "crossings": 0,
-    "constraint_violations": 20,
+    "constraint_violations": 21,
     "constraint_violation_items": [
+      {
+        "desig": "J1",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 1491mil > 边缘带 400mil"
+      },
       {
         "desig": "J2",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 679.8mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 589.1mil > 边缘带 400mil"
+      },
+      {
+        "desig": "J3",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 1408.7mil > 边缘带 400mil"
       },
       {
         "desig": "J5",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 1463mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 913.7mil > 边缘带 400mil"
       },
       {
         "desig": "J6",
         "rule": "connector-edge",
-        "detail": "连接器中心距板边 628.9mil > 边缘带 400mil"
-      },
-      {
-        "desig": "J7",
-        "rule": "connector-edge",
-        "detail": "连接器中心距板边 541mil > 边缘带 400mil"
-      },
-      {
-        "desig": "J8",
-        "rule": "connector-edge",
-        "detail": "连接器中心距板边 541mil > 边缘带 400mil"
+        "detail": "连接器中心距板边 1291.6mil > 边缘带 400mil"
       }
     ],
     "baseline": {
       "hpwl_mil": 100467.399,
       "crossings": 0,
-      "constraint_violations": 20
+      "constraint_violations": 21
     },
     "improvements": {
-      "hpwl_delta_mil": 0,
-      "hpwl_pct": 0,
+      "hpwl_delta_mil": 34421.4,
+      "hpwl_pct": 34.3,
       "crossings_delta": 0,
       "violations_delta": 0
     },
-    "improvement_pct": 0
+    "improvement_pct": 34.3
   },
   "pcb_zones": [
-    {
-      "key": "B17",
-      "block": "USERIO",
-      "title": "USERIO",
-      "members": [
-        "D3",
-        "D4",
-        "D5",
-        "D6",
-        "R29",
-        "R30",
-        "R31",
-        "R32",
-        "R33",
-        "R34",
-        "SW1",
-        "SW2"
-      ],
-      "frame": {
-        "minX": 75,
-        "minY": 75,
-        "maxX": 914.43,
-        "maxY": 1065.84
-      }
-    },
-    {
-      "key": "B2",
-      "block": "BUCK",
-      "title": "BUCK",
-      "members": [
-        "C5",
-        "C6",
-        "C7",
-        "C8",
-        "C9",
-        "D2",
-        "L1",
-        "R1",
-        "R2",
-        "R3",
-        "R4",
-        "R5",
-        "U1"
-      ],
-      "frame": {
-        "minX": 989.43,
-        "minY": 75,
-        "maxX": 1765.88,
-        "maxY": 1031.45
-      }
-    },
-    {
-      "key": "B11",
-      "block": "MCU",
-      "title": "MCU",
-      "members": [
-        "C45",
-        "C46",
-        "C47",
-        "C48",
-        "C49",
-        "C50",
-        "C51",
-        "C52",
-        "C53",
-        "J4",
-        "R20",
-        "R21",
-        "U7",
-        "Y1"
-      ],
-      "frame": {
-        "minX": 1840.88,
-        "minY": 75,
-        "maxX": 2750.57,
-        "maxY": 1018.05
-      }
-    },
     {
       "key": "B8",
       "block": "AFE",
@@ -188,28 +110,62 @@
         "U2"
       ],
       "frame": {
-        "minX": 2825.57,
+        "minX": 75,
         "minY": 75,
-        "maxX": 3748.64,
-        "maxY": 951.12
+        "maxX": 1103.12,
+        "maxY": 1040.15
       }
     },
     {
-      "key": "B16",
-      "block": "CAN",
-      "title": "CAN",
+      "key": "B11",
+      "block": "MCU",
+      "title": "MCU",
       "members": [
-        "C57",
-        "J6",
-        "R28",
-        "U11",
-        "U12"
+        "C45",
+        "C46",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C51",
+        "C52",
+        "C53",
+        "J4",
+        "R20",
+        "R21",
+        "U7",
+        "Y1"
       ],
       "frame": {
-        "minX": 3823.64,
+        "minX": 1178.12,
         "minY": 75,
-        "maxX": 4392.38,
-        "maxY": 828.13
+        "maxX": 2176.08,
+        "maxY": 1122.78
+      }
+    },
+    {
+      "key": "B17",
+      "block": "USERIO",
+      "title": "USERIO",
+      "members": [
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "SW1",
+        "SW2"
+      ],
+      "frame": {
+        "minX": 2251.08,
+        "minY": 75,
+        "maxX": 3150.45,
+        "maxY": 1133
       }
     },
     {
@@ -227,10 +183,85 @@
         "U9"
       ],
       "frame": {
-        "minX": 3823.64,
-        "minY": 903.13,
-        "maxX": 4492.31,
-        "maxY": 1648.37
+        "minX": 3225.45,
+        "minY": 75,
+        "maxX": 4122.01,
+        "maxY": 1156.17
+      }
+    },
+    {
+      "key": "B13",
+      "block": "EEPROM",
+      "title": "EEPROM",
+      "members": [
+        "C55",
+        "R22",
+        "R23",
+        "U5"
+      ],
+      "frame": {
+        "minX": 4197.01,
+        "minY": 75,
+        "maxX": 4566.95,
+        "maxY": 637.81
+      }
+    },
+    {
+      "key": "B12",
+      "block": "USBESD",
+      "title": "USBESD",
+      "members": [
+        "U8"
+      ],
+      "frame": {
+        "minX": 4197.01,
+        "minY": 712.81,
+        "maxX": 4419.19,
+        "maxY": 1018
+      }
+    },
+    {
+      "key": "B2",
+      "block": "BUCK",
+      "title": "BUCK",
+      "members": [
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "D2",
+        "L1",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "U1"
+      ],
+      "frame": {
+        "minX": 75,
+        "minY": 1115.15,
+        "maxX": 951.08,
+        "maxY": 2123.86
+      }
+    },
+    {
+      "key": "B16",
+      "block": "CAN",
+      "title": "CAN",
+      "members": [
+        "C57",
+        "J6",
+        "R28",
+        "U11",
+        "U12"
+      ],
+      "frame": {
+        "minX": 1026.08,
+        "minY": 1197.78,
+        "maxX": 1859.47,
+        "maxY": 2100.84
       }
     },
     {
@@ -249,72 +280,10 @@
         "R_CC2"
       ],
       "frame": {
-        "minX": 2825.57,
-        "minY": 1026.12,
-        "maxX": 3525.18,
-        "maxY": 1698.25
-      }
-    },
-    {
-      "key": "B13",
-      "block": "EEPROM",
-      "title": "EEPROM",
-      "members": [
-        "C55",
-        "R22",
-        "R23",
-        "U5"
-      ],
-      "frame": {
-        "minX": 1840.88,
-        "minY": 1093.05,
-        "maxX": 2319.64,
-        "maxY": 1636.56
-      }
-    },
-    {
-      "key": "B9",
-      "block": "ADC",
-      "title": "ADC",
-      "members": [
-        "C40",
-        "C41",
-        "U3"
-      ],
-      "frame": {
-        "minX": 2394.64,
-        "minY": 1093.05,
-        "maxX": 2721.81,
-        "maxY": 1597.2
-      }
-    },
-    {
-      "key": "B14",
-      "block": "FLASH",
-      "title": "FLASH",
-      "members": [
-        "C54",
-        "U4"
-      ],
-      "frame": {
-        "minX": 989.43,
-        "minY": 1106.45,
-        "maxX": 1400.85,
-        "maxY": 1645.49
-      }
-    },
-    {
-      "key": "B12",
-      "block": "USBESD",
-      "title": "USBESD",
-      "members": [
-        "U8"
-      ],
-      "frame": {
-        "minX": 1475.85,
-        "minY": 1106.45,
-        "maxX": 1661.6,
-        "maxY": 1411.63
+        "minX": 1934.47,
+        "minY": 1208,
+        "maxX": 2697.49,
+        "maxY": 2031.2
       }
     },
     {
@@ -331,29 +300,10 @@
         "TP6"
       ],
       "frame": {
-        "minX": 75,
-        "minY": 1140.84,
-        "maxX": 644.21,
-        "maxY": 1649.87
-      }
-    },
-    {
-      "key": "B5",
-      "block": "LDO18",
-      "title": "LDO18",
-      "members": [
-        "C20",
-        "C21",
-        "C22",
-        "C23",
-        "C24",
-        "U15"
-      ],
-      "frame": {
-        "minX": 1475.85,
-        "minY": 1711.56,
-        "maxX": 1945.7,
-        "maxY": 2189.11
+        "minX": 2772.49,
+        "minY": 1231.17,
+        "maxX": 3442.49,
+        "maxY": 1823.67
       }
     },
     {
@@ -371,10 +321,75 @@
         "U6"
       ],
       "frame": {
-        "minX": 2020.7,
-        "minY": 1711.56,
-        "maxX": 2519.68,
-        "maxY": 2171.94
+        "minX": 3517.49,
+        "minY": 1231.17,
+        "maxX": 4066.87,
+        "maxY": 1752.56
+      }
+    },
+    {
+      "key": "B5",
+      "block": "LDO18",
+      "title": "LDO18",
+      "members": [
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "U15"
+      ],
+      "frame": {
+        "minX": 4141.87,
+        "minY": 1231.17,
+        "maxX": 4596.02,
+        "maxY": 1727.73
+      }
+    },
+    {
+      "key": "B18",
+      "block": "HEADERS",
+      "title": "HEADERS",
+      "members": [
+        "J7",
+        "J8"
+      ],
+      "frame": {
+        "minX": 4141.87,
+        "minY": 1802.73,
+        "maxX": 4631.87,
+        "maxY": 2235.23
+      }
+    },
+    {
+      "key": "B14",
+      "block": "FLASH",
+      "title": "FLASH",
+      "members": [
+        "C54",
+        "U4"
+      ],
+      "frame": {
+        "minX": 3517.49,
+        "minY": 1827.56,
+        "maxX": 3991.94,
+        "maxY": 2366.6
+      }
+    },
+    {
+      "key": "B9",
+      "block": "ADC",
+      "title": "ADC",
+      "members": [
+        "C40",
+        "C41",
+        "U3"
+      ],
+      "frame": {
+        "minX": 2772.49,
+        "minY": 1898.67,
+        "maxX": 3155.78,
+        "maxY": 2423.3
       }
     },
     {
@@ -390,10 +405,10 @@
         "U14"
       ],
       "frame": {
-        "minX": 719.21,
-        "minY": 1720.49,
-        "maxX": 1189.06,
-        "maxY": 2178.35
+        "minX": 1934.47,
+        "minY": 2106.2,
+        "maxX": 2323.92,
+        "maxY": 2611.27
       }
     },
     {
@@ -409,10 +424,10 @@
         "U13"
       ],
       "frame": {
-        "minX": 3600.18,
-        "minY": 1723.37,
-        "maxX": 4070.03,
-        "maxY": 2161.82
+        "minX": 1026.08,
+        "minY": 2175.84,
+        "maxX": 1445.55,
+        "maxY": 2664.9
       }
     },
     {
@@ -427,25 +442,10 @@
         "U16"
       ],
       "frame": {
-        "minX": 4145.03,
-        "minY": 1723.37,
-        "maxX": 4468.26,
-        "maxY": 2122.17
-      }
-    },
-    {
-      "key": "B18",
-      "block": "HEADERS",
-      "title": "HEADERS",
-      "members": [
-        "J7",
-        "J8"
-      ],
-      "frame": {
         "minX": 75,
-        "minY": 1724.87,
-        "maxX": 531.93,
-        "maxY": 2091.23
+        "minY": 2198.86,
+        "maxX": 443.89,
+        "maxY": 2659.09
       }
     }
   ],
@@ -639,8 +639,8 @@
   },
   "netlist": {
     "file": "board/project/netlist_JLCEDA.json",
-    "bytes": 259710,
-    "sha256": "ad216ab80621b095535b76467af44ffa038a54f55209303b2c9d8acdaa5e5a12",
+    "bytes": 261723,
+    "sha256": "a19c3e4ad4581362c8e3288619ca92d3d7251e410bcd269357da7761439876fb",
     "netlistType": "JLCEDA"
   },
   "pcb_primitive_display_fixed": 3

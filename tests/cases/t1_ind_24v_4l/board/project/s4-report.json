@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-29T03:59:57.482Z",
+  "checked_at": "2026-12-29T09:23:03.087Z",
   "spec_version": "v5",
   "ok": true,
   "checks": [
@@ -77,10 +77,10 @@
     {
       "id": "A3",
       "verdict": "pass",
-      "detail": "工程已用真编辑器打开（session ffd2d35b-94f7-40c7-8682-f2cd0a7470ac，headless）",
+      "detail": "工程已用真编辑器打开（session 997755af-6754-4c0c-a0bb-1b9836c94d3d，headless）",
       "data": {
         "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/Board.eprj3",
-        "sessionId": "ffd2d35b-94f7-40c7-8682-f2cd0a7470ac",
+        "sessionId": "997755af-6754-4c0c-a0bb-1b9836c94d3d",
         "headless": true,
         "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/project/Board/Board.eprj3"
       }
@@ -423,10 +423,23 @@
         "problems": 0,
         "samples": []
       }
+    },
+    {
+      "id": "A13",
+      "verdict": "pass",
+      "detail": "PCB 器件庭院通过：52 个器件不重叠、最小间距 39.94mil ≥ 40mil、都在板框内",
+      "data": {
+        "components": 52,
+        "pairs": 1326,
+        "minGapMil": 40,
+        "measuredMinGapMil": 39.94,
+        "problems": 0,
+        "samples": []
+      }
     }
   ],
   "summary": {
-    "pass": 12,
+    "pass": 13,
     "fail": 0,
     "skipped": 0,
     "undetermined": 0

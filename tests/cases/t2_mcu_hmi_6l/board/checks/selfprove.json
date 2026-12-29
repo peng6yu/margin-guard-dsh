@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-29T03:49:41.642Z",
+  "computed_at": "2026-12-29T09:12:25.786Z",
   "ok": false,
   "verdict": "regressed",
   "before": {
@@ -113,7 +113,6 @@
         "G5.ipc.3V3_SYS",
         "G5.ipc.VBUS_RAW",
         "G5.pour",
-        "G5.quality",
         "G5.ratlines",
         "G5.s4",
         "G5.s5",
@@ -320,6 +319,7 @@
         "G5.ipc.3V3_ADC",
         "G5.ipc.3V3_ADC_RAW",
         "G5.ipc.5V_IN",
+        "G5.quality",
         "G5.spacing",
         "G6.fab.layers",
         "G6.fab.min_drill",
@@ -437,6 +437,12 @@
         "change": "improved",
         "detail": "PCB 丝印通过：135 个位号都不压焊盘、不重叠、不越板框"
       },
+      "A13": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 器件庭院通过：135 个器件不重叠、最小间距 59.94mil ≥ 40mil、都在板框内"
+      },
       "A2": {
         "before": "pass",
         "after": "pass",
@@ -447,7 +453,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session f5ab0c1d-2c7e-45b4-adc3-072a9d97a60a，headless）"
+        "detail": "工程已用真编辑器打开（session 6174b604-edc9-4226-bd90-d6b1217878e5，headless）"
       },
       "A4": {
         "before": "pass",
@@ -488,7 +494,8 @@
     },
     "improved": [
       "A11",
-      "A12"
+      "A12",
+      "A13"
     ],
     "regressed": [],
     "undetermined": [],
@@ -1754,7 +1761,7 @@
         "target": "VBUS_RAW",
         "before": "undetermined",
         "after": "pass",
-        "detail": "VBUS_RAW 电流 1.8A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 26.603mil，实际最小 22mil；颈部 8 段（最短 22mil，最长 43.65mil，按 rules.neckdown 接受）",
+        "detail": "VBUS_RAW 电流 1.8A（power_tree.net_currents.VBUS_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 26.603mil，实际最小 18mil；颈部 10 段（最短 18mil，最长 43.65mil，按 rules.neckdown 接受）",
         "evidence": [
           {
             "file": "board/route/routes.json"
@@ -1772,7 +1779,7 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "顶层/底层 GND 铺铜已填充（L1=290, L2=34），epcb2 POURED 非空",
+        "detail": "顶层/底层 GND 铺铜已填充（L1=307, L2=35），epcb2 POURED 非空",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
@@ -1782,24 +1789,6 @@
           },
           {
             "file": "board/project/Board/pcb/PCB1.epcb2"
-          }
-        ]
-      },
-      {
-        "area": "item",
-        "id": "G5.quality",
-        "gate": "G5",
-        "rule": null,
-        "target": null,
-        "before": "fail",
-        "after": "pass",
-        "detail": "拐角/边 3.71 ≤ 6，jog/边 0.39 ≤ 0.8，90° 占比 96.1% ≥ 90%（折返 22 条 3.9% 仅记录）",
-        "evidence": [
-          {
-            "file": "board/route/routes.json"
-          },
-          {
-            "file": "board/route/s5-report.json"
           }
         ]
       },
@@ -1826,7 +1815,7 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "S4 A1–A12 全部 pass（spec_version=v7）",
+        "detail": "S4 A1–A13 全部 pass（spec_version=v7）",
         "evidence": [
           {
             "file": "board/project/s4-report.json"
@@ -1886,6 +1875,19 @@
           {
             "file": "board/project/s4-report.json",
             "quote": "A12"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A13",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 器件庭院通过：135 个器件不重叠、最小间距 59.94mil ≥ 40mil、都在板框内",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A13"
           }
         ]
       },

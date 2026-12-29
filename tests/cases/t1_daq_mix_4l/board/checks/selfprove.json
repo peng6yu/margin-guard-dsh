@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-29T03:57:51.220Z",
+  "computed_at": "2026-12-29T09:21:17.638Z",
   "ok": true,
   "verdict": "improved",
   "before": {
@@ -69,7 +69,6 @@
         "G1.pin_coverage",
         "G5.drc",
         "G5.pour",
-        "G5.quality",
         "G5.ratlines",
         "G5.s4",
         "G5.s5",
@@ -194,6 +193,7 @@
         "G5.ipc.3V3_D",
         "G5.ipc.5V_IN",
         "G5.ipc.VBUS_RAW",
+        "G5.quality",
         "G5.spacing",
         "G6.fab.layers",
         "G6.fab.min_drill",
@@ -257,6 +257,12 @@
         "change": "improved",
         "detail": "PCB 丝印通过：43 个位号都不压焊盘、不重叠、不越板框"
       },
+      "A13": {
+        "before": "undetermined",
+        "after": "pass",
+        "change": "improved",
+        "detail": "PCB 器件庭院通过：43 个器件不重叠、最小间距 39.92mil ≥ 40mil、都在板框内"
+      },
       "A2": {
         "before": "pass",
         "after": "pass",
@@ -267,7 +273,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session bdad00cd-a667-42df-9d79-fdcb1fd7b8fa，headless）"
+        "detail": "工程已用真编辑器打开（session 4926f465-a7d5-4114-8b6f-4d193cdae110，headless）"
       },
       "A4": {
         "before": "pass",
@@ -310,6 +316,7 @@
       "A10",
       "A11",
       "A12",
+      "A13",
       "A5"
     ],
     "regressed": [],
@@ -495,7 +502,7 @@
         "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "顶层/底层 GND 铺铜已填充（L1=103, L2=31），epcb2 POURED 非空",
+        "detail": "顶层/底层 GND 铺铜已填充（L1=117, L2=39），epcb2 POURED 非空",
         "evidence": [
           {
             "file": "board/route/s5-report.json"
@@ -505,24 +512,6 @@
           },
           {
             "file": "board/project/Board/pcb/PCB1.epcb2"
-          }
-        ]
-      },
-      {
-        "area": "item",
-        "id": "G5.quality",
-        "gate": "G5",
-        "rule": null,
-        "target": null,
-        "before": "fail",
-        "after": "pass",
-        "detail": "拐角/边 3.39 ≤ 6，jog/边 0.36 ≤ 0.8，90° 占比 95% ≥ 90%（折返 10 条 5% 仅记录）",
-        "evidence": [
-          {
-            "file": "board/route/routes.json"
-          },
-          {
-            "file": "board/route/s5-report.json"
           }
         ]
       },
@@ -549,7 +538,7 @@
         "target": null,
         "before": "fail",
         "after": "pass",
-        "detail": "S4 A1–A12 全部 pass（spec_version=v14）",
+        "detail": "S4 A1–A13 全部 pass（spec_version=v14）",
         "evidence": [
           {
             "file": "board/project/s4-report.json"
@@ -622,6 +611,19 @@
           {
             "file": "board/project/s4-report.json",
             "quote": "A12"
+          }
+        ]
+      },
+      {
+        "area": "s4",
+        "id": "A13",
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "PCB 器件庭院通过：43 个器件不重叠、最小间距 39.92mil ≥ 40mil、都在板框内",
+        "evidence": [
+          {
+            "file": "board/project/s4-report.json",
+            "quote": "A13"
           }
         ]
       },

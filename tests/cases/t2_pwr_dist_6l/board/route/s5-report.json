@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-29T03:24:49.768Z",
-  "duration_ms": 212892,
+  "ran_at": "2026-12-29T08:58:16.132Z",
+  "duration_ms": 225671,
   "spec_version": "v3",
   "project": "board/project/Board/Board.eprj3",
   "box": {
@@ -23,27 +23,27 @@
       "edges": 187,
       "routedEdges": 187,
       "unroutedEdges": 0,
-      "segments": 1059,
-      "rawSegments": 1366,
-      "mergedSegments": 307,
-      "totalLengthMil": 132588.37,
-      "diagonalSegments": 14,
-      "writeLengthMil": 132588.37,
-      "ripups": 6,
-      "vias": 318,
+      "segments": 1535,
+      "rawSegments": 1735,
+      "mergedSegments": 200,
+      "totalLengthMil": 122434.096,
+      "diagonalSegments": 559,
+      "writeLengthMil": 122434.096,
+      "ripups": 20,
+      "vias": 326,
       "timeBudgetMs": 3600000,
       "budgetExhausted": false,
-      "elapsedMs": 116195,
+      "elapsedMs": 131618,
       "netStats": [
         {
-          "net": "LED7_A",
+          "net": "LED8_A",
           "pads": 2,
           "edges": 1,
           "routed": 1,
           "widthMil": 10
         },
         {
-          "net": "LED8_A",
+          "net": "LED7_A",
           "pads": 2,
           "edges": 1,
           "routed": 1,
@@ -57,35 +57,7 @@
           "widthMil": 10
         },
         {
-          "net": "LED5_A",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "LED4_A",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "LED1_A",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
           "net": "BUCK1_COMP2",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "LED3_A",
           "pads": 2,
           "edges": 1,
           "routed": 1,
@@ -113,6 +85,20 @@
           "widthMil": 10
         },
         {
+          "net": "LED1_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED6_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
           "net": "BOOT0",
           "pads": 2,
           "edges": 1,
@@ -120,11 +106,11 @@
           "widthMil": 10
         },
         {
-          "net": "24V_RAW",
-          "pads": 3,
-          "edges": 2,
-          "routed": 2,
-          "widthMil": 15
+          "net": "LED4_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
         },
         {
           "net": "SWDIO",
@@ -141,6 +127,13 @@
           "widthMil": 10
         },
         {
+          "net": "LED5_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
           "net": "BUCK1_BOOT",
           "pads": 2,
           "edges": 1,
@@ -148,14 +141,7 @@
           "widthMil": 10
         },
         {
-          "net": "RS485_DI",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "RS485_RO",
+          "net": "LED3_A",
           "pads": 2,
           "edges": 1,
           "routed": 1,
@@ -176,17 +162,17 @@
           "widthMil": 10
         },
         {
+          "net": "24V_RAW",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
           "net": "BUCK2_FB",
           "pads": 3,
           "edges": 2,
           "routed": 2,
-          "widthMil": 10
-        },
-        {
-          "net": "LED6_A",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
           "widthMil": 10
         },
         {
@@ -197,24 +183,10 @@
           "widthMil": 10
         },
         {
-          "net": "24V_FUSED",
-          "pads": 3,
-          "edges": 2,
-          "routed": 2,
-          "widthMil": 15
-        },
-        {
           "net": "NRST",
           "pads": 3,
           "edges": 2,
           "routed": 2,
-          "widthMil": 10
-        },
-        {
-          "net": "RS485_B",
-          "pads": 5,
-          "edges": 4,
-          "routed": 4,
           "widthMil": 10
         },
         {
@@ -232,13 +204,6 @@
           "widthMil": 10
         },
         {
-          "net": "RS485_A",
-          "pads": 5,
-          "edges": 4,
-          "routed": 4,
-          "widthMil": 10
-        },
-        {
           "net": "BUCK1_EN",
           "pads": 3,
           "edges": 2,
@@ -246,14 +211,56 @@
           "widthMil": 10
         },
         {
-          "net": "CAN_H",
+          "net": "LED4_GPIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "I2C_SCL",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "LED1_GPIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "I2C_SDA",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_L",
           "pads": 4,
           "edges": 3,
           "routed": 3,
           "widthMil": 10
         },
         {
-          "net": "CAN_L",
+          "net": "LED5_GPIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "24V_FUSED",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "CAN_H",
           "pads": 4,
           "edges": 3,
           "routed": 3,
@@ -274,105 +281,7 @@
           "widthMil": 10
         },
         {
-          "net": "BUCK2_SW",
-          "pads": 4,
-          "edges": 3,
-          "routed": 3,
-          "widthMil": 10
-        },
-        {
-          "net": "BUCK1_RT",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "RS485_DE",
-          "pads": 4,
-          "edges": 3,
-          "routed": 3,
-          "widthMil": 10
-        },
-        {
-          "net": "LED5_GPIO",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "BUCK1_SW",
-          "pads": 4,
-          "edges": 3,
-          "routed": 3,
-          "widthMil": 10
-        },
-        {
-          "net": "LED4_GPIO",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "I2C_SCL",
-          "pads": 3,
-          "edges": 2,
-          "routed": 2,
-          "widthMil": 10
-        },
-        {
-          "net": "LED7_GPIO",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "I2C_SDA",
-          "pads": 3,
-          "edges": 2,
-          "routed": 2,
-          "widthMil": 10
-        },
-        {
-          "net": "CAN_RX",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "LED8_GPIO",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "LED3_GPIO",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "LED9_GPIO",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "LED1_GPIO",
-          "pads": 2,
-          "edges": 1,
-          "routed": 1,
-          "widthMil": 10
-        },
-        {
-          "net": "CAN_TX",
+          "net": "LED6_GPIO",
           "pads": 2,
           "edges": 1,
           "routed": 1,
@@ -386,21 +295,77 @@
           "widthMil": 10
         },
         {
-          "net": "LED6_GPIO",
+          "net": "BUCK1_RT",
           "pads": 2,
           "edges": 1,
           "routed": 1,
           "widthMil": 10
         },
         {
-          "net": "ADC_2V5",
+          "net": "LED7_GPIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "BUCK2_SW",
           "pads": 4,
           "edges": 3,
           "routed": 3,
           "widthMil": 10
         },
         {
-          "net": "ADC_1V2",
+          "net": "LED3_GPIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED8_GPIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RS485_A",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 10
+        },
+        {
+          "net": "RS485_B",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 10
+        },
+        {
+          "net": "LED9_GPIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "BUCK1_SW",
           "pads": 4,
           "edges": 3,
           "routed": 3,
@@ -421,14 +386,14 @@
           "widthMil": 10
         },
         {
-          "net": "ADC_1V0",
+          "net": "ADC_3V3",
           "pads": 4,
           "edges": 3,
           "routed": 3,
           "widthMil": 10
         },
         {
-          "net": "ADC_3V3",
+          "net": "ADC_1V0",
           "pads": 4,
           "edges": 3,
           "routed": 3,
@@ -442,6 +407,41 @@
           "widthMil": 10
         },
         {
+          "net": "ADC_1V2",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "ADC_2V5",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "RS485_RO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RS485_DE",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "RS485_DI",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
           "net": "1V0_PLL",
           "pads": 7,
           "edges": 6,
@@ -449,14 +449,14 @@
           "widthMil": 15
         },
         {
-          "net": "2V5_REF",
+          "net": "1V2_CORE",
           "pads": 7,
           "edges": 6,
           "routed": 6,
           "widthMil": 15
         },
         {
-          "net": "1V2_CORE",
+          "net": "2V5_REF",
           "pads": 7,
           "edges": 6,
           "routed": 6,
@@ -591,27 +591,27 @@
         "edges": 187,
         "routedEdges": 187,
         "unroutedEdges": 0,
-        "segments": 1059,
-        "rawSegments": 1366,
-        "mergedSegments": 307,
-        "totalLengthMil": 132588.37,
-        "diagonalSegments": 14,
-        "writeLengthMil": 132588.37,
-        "ripups": 6,
-        "vias": 318,
+        "segments": 1535,
+        "rawSegments": 1735,
+        "mergedSegments": 200,
+        "totalLengthMil": 122434.096,
+        "diagonalSegments": 559,
+        "writeLengthMil": 122434.096,
+        "ripups": 20,
+        "vias": 326,
         "timeBudgetMs": 3600000,
         "budgetExhausted": false,
-        "elapsedMs": 116195,
+        "elapsedMs": 131618,
         "netStats": [
           {
-            "net": "LED7_A",
+            "net": "LED8_A",
             "pads": 2,
             "edges": 1,
             "routed": 1,
             "widthMil": 10
           },
           {
-            "net": "LED8_A",
+            "net": "LED7_A",
             "pads": 2,
             "edges": 1,
             "routed": 1,
@@ -625,35 +625,7 @@
             "widthMil": 10
           },
           {
-            "net": "LED5_A",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "LED4_A",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "LED1_A",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
             "net": "BUCK1_COMP2",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "LED3_A",
             "pads": 2,
             "edges": 1,
             "routed": 1,
@@ -681,6 +653,20 @@
             "widthMil": 10
           },
           {
+            "net": "LED1_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED6_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
             "net": "BOOT0",
             "pads": 2,
             "edges": 1,
@@ -688,11 +674,11 @@
             "widthMil": 10
           },
           {
-            "net": "24V_RAW",
-            "pads": 3,
-            "edges": 2,
-            "routed": 2,
-            "widthMil": 15
+            "net": "LED4_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
           },
           {
             "net": "SWDIO",
@@ -709,6 +695,13 @@
             "widthMil": 10
           },
           {
+            "net": "LED5_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
             "net": "BUCK1_BOOT",
             "pads": 2,
             "edges": 1,
@@ -716,14 +709,7 @@
             "widthMil": 10
           },
           {
-            "net": "RS485_DI",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "RS485_RO",
+            "net": "LED3_A",
             "pads": 2,
             "edges": 1,
             "routed": 1,
@@ -744,17 +730,17 @@
             "widthMil": 10
           },
           {
+            "net": "24V_RAW",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
             "net": "BUCK2_FB",
             "pads": 3,
             "edges": 2,
             "routed": 2,
-            "widthMil": 10
-          },
-          {
-            "net": "LED6_A",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
             "widthMil": 10
           },
           {
@@ -765,24 +751,10 @@
             "widthMil": 10
           },
           {
-            "net": "24V_FUSED",
-            "pads": 3,
-            "edges": 2,
-            "routed": 2,
-            "widthMil": 15
-          },
-          {
             "net": "NRST",
             "pads": 3,
             "edges": 2,
             "routed": 2,
-            "widthMil": 10
-          },
-          {
-            "net": "RS485_B",
-            "pads": 5,
-            "edges": 4,
-            "routed": 4,
             "widthMil": 10
           },
           {
@@ -800,13 +772,6 @@
             "widthMil": 10
           },
           {
-            "net": "RS485_A",
-            "pads": 5,
-            "edges": 4,
-            "routed": 4,
-            "widthMil": 10
-          },
-          {
             "net": "BUCK1_EN",
             "pads": 3,
             "edges": 2,
@@ -814,14 +779,56 @@
             "widthMil": 10
           },
           {
-            "net": "CAN_H",
+            "net": "LED4_GPIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "I2C_SCL",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "LED1_GPIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "I2C_SDA",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_L",
             "pads": 4,
             "edges": 3,
             "routed": 3,
             "widthMil": 10
           },
           {
-            "net": "CAN_L",
+            "net": "LED5_GPIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "24V_FUSED",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "CAN_H",
             "pads": 4,
             "edges": 3,
             "routed": 3,
@@ -842,105 +849,7 @@
             "widthMil": 10
           },
           {
-            "net": "BUCK2_SW",
-            "pads": 4,
-            "edges": 3,
-            "routed": 3,
-            "widthMil": 10
-          },
-          {
-            "net": "BUCK1_RT",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "RS485_DE",
-            "pads": 4,
-            "edges": 3,
-            "routed": 3,
-            "widthMil": 10
-          },
-          {
-            "net": "LED5_GPIO",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "BUCK1_SW",
-            "pads": 4,
-            "edges": 3,
-            "routed": 3,
-            "widthMil": 10
-          },
-          {
-            "net": "LED4_GPIO",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "I2C_SCL",
-            "pads": 3,
-            "edges": 2,
-            "routed": 2,
-            "widthMil": 10
-          },
-          {
-            "net": "LED7_GPIO",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "I2C_SDA",
-            "pads": 3,
-            "edges": 2,
-            "routed": 2,
-            "widthMil": 10
-          },
-          {
-            "net": "CAN_RX",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "LED8_GPIO",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "LED3_GPIO",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "LED9_GPIO",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "LED1_GPIO",
-            "pads": 2,
-            "edges": 1,
-            "routed": 1,
-            "widthMil": 10
-          },
-          {
-            "net": "CAN_TX",
+            "net": "LED6_GPIO",
             "pads": 2,
             "edges": 1,
             "routed": 1,
@@ -954,21 +863,77 @@
             "widthMil": 10
           },
           {
-            "net": "LED6_GPIO",
+            "net": "BUCK1_RT",
             "pads": 2,
             "edges": 1,
             "routed": 1,
             "widthMil": 10
           },
           {
-            "net": "ADC_2V5",
+            "net": "LED7_GPIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "BUCK2_SW",
             "pads": 4,
             "edges": 3,
             "routed": 3,
             "widthMil": 10
           },
           {
-            "net": "ADC_1V2",
+            "net": "LED3_GPIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED8_GPIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RS485_A",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 10
+          },
+          {
+            "net": "RS485_B",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 10
+          },
+          {
+            "net": "LED9_GPIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "BUCK1_SW",
             "pads": 4,
             "edges": 3,
             "routed": 3,
@@ -989,14 +954,14 @@
             "widthMil": 10
           },
           {
-            "net": "ADC_1V0",
+            "net": "ADC_3V3",
             "pads": 4,
             "edges": 3,
             "routed": 3,
             "widthMil": 10
           },
           {
-            "net": "ADC_3V3",
+            "net": "ADC_1V0",
             "pads": 4,
             "edges": 3,
             "routed": 3,
@@ -1010,6 +975,41 @@
             "widthMil": 10
           },
           {
+            "net": "ADC_1V2",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "ADC_2V5",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "RS485_RO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RS485_DE",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "RS485_DI",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
             "net": "1V0_PLL",
             "pads": 7,
             "edges": 6,
@@ -1017,14 +1017,14 @@
             "widthMil": 15
           },
           {
-            "net": "2V5_REF",
+            "net": "1V2_CORE",
             "pads": 7,
             "edges": 6,
             "routed": 6,
             "widthMil": 15
           },
           {
-            "net": "1V2_CORE",
+            "net": "2V5_REF",
             "pads": 7,
             "edges": 6,
             "routed": 6,
@@ -1068,8 +1068,8 @@
     },
     {
       "step": "apply",
-      "lines": 1059,
-      "vias": 318,
+      "lines": 1535,
+      "vias": 326,
       "failures": [],
       "cleared": {
         "lines": 0,
@@ -1077,18 +1077,18 @@
       },
       "pours": [
         {
-          "id": "cafe63f8913599dd",
+          "id": "480377ed433f81cb",
           "net": "GND",
           "layer": 1,
           "name": "GND_TOP",
-          "fills": 318
+          "fills": 330
         },
         {
-          "id": "5891e7dcc3374617",
+          "id": "bf1c93d1043f833c",
           "net": "GND",
           "layer": 2,
           "name": "GND_BOT",
-          "fills": 60
+          "fills": 62
         }
       ],
       "planeLayers": [
@@ -1112,8 +1112,8 @@
       },
       "drc": {
         "state": "failed",
-        "failedItems": 380,
-        "totalCount": 380,
+        "failedItems": 393,
+        "totalCount": 393,
         "types": [
           "No Connection"
         ],
@@ -1124,7 +1124,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "16bbc2d480de28a9",
+            "obj1": "23d40f20b4667930",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err0"
@@ -1135,7 +1135,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "e0413bb077d49134",
+            "obj1": "f9a6698a1fb1a5f8",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err1"
@@ -1146,7 +1146,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "69db82b44a19179c",
+            "obj1": "abbd5c7c8c00f394",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err2"
@@ -1157,7 +1157,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "f9475dbb3d09c14d",
+            "obj1": "595fc7acff049b96",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err3"
@@ -1168,7 +1168,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "c15013b95112b5a4",
+            "obj1": "d89eec9397dba610",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err4"
@@ -1179,7 +1179,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "653d466bfec61976",
+            "obj1": "278be4489446bdd1",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err5"
@@ -1190,7 +1190,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "b31671df86d1d8af",
+            "obj1": "e7c284ba27624569",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err6"
@@ -1201,7 +1201,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "e7bd749c30f09d3c",
+            "obj1": "4cab54798e6ef704",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err7"
@@ -1210,9 +1210,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              18
             ],
-            "obj1": "03860d74a32f9908",
+            "obj1": "583ced2a24c36f41",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err8"
@@ -1223,7 +1223,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "25a4787ae1070ad4",
+            "obj1": "6f506769cb573c3a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err9"
@@ -1234,7 +1234,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "9e4155d7c964bebb",
+            "obj1": "9ece886b4e9b83bb",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err10"
@@ -1245,7 +1245,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "5587d938e11725d8",
+            "obj1": "60f38d0ca897867a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err11"
@@ -1254,9 +1254,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              1
             ],
-            "obj1": "2401cc7183e24623",
+            "obj1": "fa4192534461a42b",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err12"
@@ -1265,9 +1265,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              16
             ],
-            "obj1": "9b3f8a572476b749",
+            "obj1": "c5fd1325ff26ffc9",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err13"
@@ -1278,7 +1278,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "b7dfab790e48b1ee",
+            "obj1": "247c85dec4f4ffa6",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err14"
@@ -1289,7 +1289,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "7eaa7300d8cd9910",
+            "obj1": "430038032692ad88",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err15"
@@ -1298,9 +1298,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              2
+              1
             ],
-            "obj1": "5474c6220b789fc6",
+            "obj1": "253e9b4f1a2555a2",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err16"
@@ -1311,7 +1311,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "6544f02d2500f47a",
+            "obj1": "6a62f16003c69176",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err17"
@@ -1322,7 +1322,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "63a91bf8abfc56db",
+            "obj1": "56c18d5459e528f4",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err18"
@@ -1331,9 +1331,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              2
+              1
             ],
-            "obj1": "65582bd8bf1e5c91",
+            "obj1": "19a30297835a04ad",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err19"
@@ -1342,9 +1342,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              18
             ],
-            "obj1": "5888ae5f9cb19352",
+            "obj1": "7db4b047184e2f06",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err20"
@@ -1355,8 +1355,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "04434610531bf097",
-            "obj1Type": "Track",
+            "obj1": "ff698402356c5a82p2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err21"
           },
@@ -1364,9 +1364,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              2
+              16
             ],
-            "obj1": "a679d6af41ff3cd5",
+            "obj1": "297558fd5caedaf5",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err22"
@@ -1377,7 +1377,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "b1a36a296ab9b5e3",
+            "obj1": "fa131b9df1e933ae",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err23"
@@ -1388,7 +1388,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "a2f7789ac0ab0006",
+            "obj1": "9bd87030c5b9d5a6",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err24"
@@ -1397,9 +1397,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              1
             ],
-            "obj1": "49d81dee8b0ffc9f",
+            "obj1": "d22e997a649e7a31",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err25"
@@ -1410,7 +1410,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "47a33b8f2699fa51",
+            "obj1": "dbac3f9efdf8482d",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err26"
@@ -1419,9 +1419,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              18
             ],
-            "obj1": "2ef323a5ed5d7a8f",
+            "obj1": "ef999923b68aa636",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err27"
@@ -1430,9 +1430,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              16
             ],
-            "obj1": "652ca5387493ecb7",
+            "obj1": "6cb0ec5c59cb6290",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err28"
@@ -1441,9 +1441,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              2
+              1
             ],
-            "obj1": "9584d52b1ab10fd4",
+            "obj1": "71d1b2ec59befe2f",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err29"
@@ -1452,9 +1452,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              1
             ],
-            "obj1": "6fb7e178c4407918",
+            "obj1": "9185f6f60340b177",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err30"
@@ -1463,9 +1463,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              16
             ],
-            "obj1": "f3ee086cbe853074",
+            "obj1": "19691245c989df4b",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err31"
@@ -1474,9 +1474,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              1
             ],
-            "obj1": "61c0b839b56d17bf",
+            "obj1": "b5d74786c0aeaa7c",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err32"
@@ -1485,9 +1485,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "cf02f47073295d62",
+            "obj1": "576aebcaf43f65f6",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err33"
@@ -1498,7 +1498,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "ea0e4faeaf3d06b5",
+            "obj1": "dd66d28e07834eeb",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err34"
@@ -1507,9 +1507,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              2
             ],
-            "obj1": "3de106f2f7cf7ab0",
+            "obj1": "b8c5242641840171",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err35"
@@ -1518,9 +1518,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              18
             ],
-            "obj1": "b68d1552e2c45dd4",
+            "obj1": "4dbbb74551e7fd6c",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err36"
@@ -1529,9 +1529,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              18
             ],
-            "obj1": "1f05aefcd8499ac6",
+            "obj1": "10f0c4dd3980782a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err37"
@@ -1540,9 +1540,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              2
+              1
             ],
-            "obj1": "abeb7f449d30ccf6",
+            "obj1": "0ee825708457b4fb",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err38"
@@ -1551,9 +1551,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              18
             ],
-            "obj1": "937ff0274b071cbc",
+            "obj1": "1fcc0a4afbb8f2b0",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err39"
@@ -1562,9 +1562,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              2
+              1
             ],
-            "obj1": "044a8190f7819947",
+            "obj1": "1f4b87dc87dd2013",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err40"
@@ -1573,9 +1573,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              16
             ],
-            "obj1": "659474c54a8fbb84",
+            "obj1": "618422fbc780bbea",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err41"
@@ -1584,9 +1584,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              1
             ],
-            "obj1": "79aff66c1e8cf477",
+            "obj1": "5a952c0d28cc4aed",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err42"
@@ -1597,7 +1597,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "7ca7e1bf176b2299",
+            "obj1": "b7c4af1f5c326d16",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err43"
@@ -1606,9 +1606,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              16
             ],
-            "obj1": "86cccb1f47a4133a",
+            "obj1": "be66a47dbece8c6f",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err44"
@@ -1617,9 +1617,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              18
             ],
-            "obj1": "d028e2bc6204b228",
+            "obj1": "681367a66b46935e",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err45"
@@ -1628,9 +1628,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              1
             ],
-            "obj1": "77a7d4accf3716c3",
+            "obj1": "78c0481759a9c449",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err46"
@@ -1639,9 +1639,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              18
             ],
-            "obj1": "5f87b449934fe791",
+            "obj1": "faa7f0e42e79c214",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err47"
@@ -1652,7 +1652,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "7da3dc4d5e96f975",
+            "obj1": "0cfd9d8c4dcb3eba",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err48"
@@ -1661,9 +1661,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              18
             ],
-            "obj1": "e38f74a453207c5d",
+            "obj1": "a659cb6b28a375e9",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err49"
@@ -1672,9 +1672,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              1
             ],
-            "obj1": "c46478eb4d50a2f7",
+            "obj1": "556b41e243c07a07",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err50"
@@ -1685,7 +1685,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "3d74e0fc6e8d0b06",
+            "obj1": "408d30a7b32f7de0",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err51"
@@ -1694,9 +1694,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              2
             ],
-            "obj1": "2ae98168f100681c",
+            "obj1": "fa3e819d02c04848",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err52"
@@ -1707,8 +1707,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "d00d38c7327583ba",
-            "obj1Type": "Track",
+            "obj1": "d15ad436126b9a69p2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err53"
           },
@@ -1716,9 +1716,9 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              18
+              2
             ],
-            "obj1": "eb0772b806c79993",
+            "obj1": "e52b480aa2c57255",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err54"
@@ -1729,8 +1729,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "3b596d02c07bfff8",
-            "obj1Type": "Track",
+            "obj1": "d8c8138b7a91cac8p2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err55"
           },
@@ -1740,8 +1740,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "e902976924a1b01a",
-            "obj1Type": "Track",
+            "obj1": "72545c6e32f36bb6p2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err56"
           },
@@ -1749,10 +1749,10 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              16
+              1
             ],
-            "obj1": "58ed147dd5f7cb1a",
-            "obj1Type": "Track",
+            "obj1": "916cae81b76370bep2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err57"
           },
@@ -1762,8 +1762,8 @@
             "layerIds": [
               1
             ],
-            "obj1": "89e5d62607a8c21c",
-            "obj1Type": "Track",
+            "obj1": "50a8379b70f4a5dcp2",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err58"
           },
@@ -1773,7 +1773,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "d8c8138b7a91cac8p2",
+            "obj1": "815295c3fcbf2a2dp2",
             "obj1Type": "SMD Pad",
             "explanation": "Common",
             "globalIndex": "err59"
@@ -1781,7 +1781,7 @@
         ]
       },
       "saved": true,
-      "ratlines": 209
+      "ratlines": 217
     },
     {
       "step": "plane",
@@ -1797,19 +1797,19 @@
       ],
       "preRebuild": {
         "failures": [],
-        "rebuilt": 124,
+        "rebuilt": 122,
         "rebuiltOuter": [
-          344,
-          63
+          356,
+          61
         ],
         "saved": true
       },
       "rebuild": {
         "failures": [],
-        "rebuilt": 76,
+        "rebuilt": 74,
         "rebuiltOuter": [
-          344,
-          63
+          356,
+          61
         ],
         "saved": true
       }
@@ -1841,71 +1841,71 @@
         "groups"
       ]
     },
-    "lines": 1077,
-    "vias": 318,
+    "lines": 1562,
+    "vias": 326,
     "nets": [
       "GND",
-      "LED7_A",
       "LED8_A",
+      "LED7_A",
       "LED9_A",
-      "LED5_A",
-      "LED4_A",
-      "LED1_A",
       "BUCK1_COMP2",
-      "LED3_A",
       "LED2_A",
       "BUCK2_COMP2",
       "SWCLK",
+      "LED1_A",
+      "LED6_A",
       "BOOT0",
-      "24V_RAW",
+      "LED4_A",
       "SWDIO",
       "BUCK1_FB",
+      "LED5_A",
       "BUCK1_BOOT",
-      "RS485_DI",
-      "RS485_RO",
+      "LED3_A",
       "XTAL_OUT",
       "BUCK2_RT",
+      "24V_RAW",
       "BUCK2_FB",
-      "LED6_A",
       "XTAL_IN",
-      "24V_FUSED",
       "NRST",
-      "RS485_B",
       "BUCK2_BOOT",
       "BUCK1_COMP",
-      "RS485_A",
       "BUCK1_EN",
-      "CAN_H",
-      "CAN_L",
-      "BUCK2_COMP",
-      "BUCK2_EN",
-      "BUCK2_SW",
-      "BUCK1_RT",
-      "RS485_DE",
-      "LED5_GPIO",
-      "BUCK1_SW",
       "LED4_GPIO",
       "I2C_SCL",
-      "LED7_GPIO",
-      "I2C_SDA",
-      "CAN_RX",
-      "LED8_GPIO",
-      "LED3_GPIO",
-      "LED9_GPIO",
       "LED1_GPIO",
-      "CAN_TX",
-      "LED2_GPIO",
+      "I2C_SDA",
+      "CAN_L",
+      "LED5_GPIO",
+      "24V_FUSED",
+      "CAN_H",
+      "BUCK2_COMP",
+      "BUCK2_EN",
       "LED6_GPIO",
-      "ADC_2V5",
-      "ADC_1V2",
+      "LED2_GPIO",
+      "BUCK1_RT",
+      "LED7_GPIO",
+      "BUCK2_SW",
+      "LED3_GPIO",
+      "LED8_GPIO",
+      "CAN_TX",
+      "RS485_A",
+      "RS485_B",
+      "LED9_GPIO",
+      "CAN_RX",
+      "BUCK1_SW",
       "ADC_5V",
       "ADC_24V",
-      "ADC_1V0",
       "ADC_3V3",
+      "ADC_1V0",
       "ADC_1V8",
+      "ADC_1V2",
+      "ADC_2V5",
+      "RS485_RO",
+      "RS485_DE",
+      "RS485_DI",
       "1V0_PLL",
-      "2V5_REF",
       "1V2_CORE",
+      "2V5_REF",
       "1V8_SYS",
       "24V_IN",
       "3V3_SYS",
@@ -1918,11 +1918,11 @@
     "written": [
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/route/gerber/gerber.zip",
-        "bytes": 276803
+        "bytes": 308061
       },
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/route/gerber/pick-and-place.csv",
-        "bytes": 48720
+        "bytes": 48802
       },
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/route/gerber/bom.csv",
@@ -1953,13 +1953,13 @@
         "net": "GND",
         "layer": 1,
         "name": "GND_TOP",
-        "fills": 318
+        "fills": 330
       },
       {
         "net": "GND",
         "layer": 2,
         "name": "GND_BOT",
-        "fills": 60
+        "fills": 62
       }
     ],
     "failures": []

@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v8",
   "spec_hash": "sha256:7a8279619cbd0728",
-  "computed_at": "2026-12-29T03:53:23.759Z",
+  "computed_at": "2026-12-29T09:15:52.121Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v8.json",
@@ -3611,9 +3611,9 @@
       "items": [
         {
           "id": "G5.s4",
-          "check": "S4 布局检查 A1–A12 全过",
+          "check": "S4 布局检查 A1–A13 全过",
           "verdict": "pass",
-          "detail": "S4 A1–A12 全部 pass（spec_version=v8）",
+          "detail": "S4 A1–A13 全部 pass（spec_version=v8）",
           "evidence": [
             {
               "file": "board/project/s4-report.json"
@@ -3622,7 +3622,7 @@
           "measured": {
             "spec_version": "v8",
             "expected_spec_version": "v8",
-            "passed": 12,
+            "passed": 13,
             "failed": [],
             "skipped": [],
             "missing": []
@@ -3641,7 +3641,7 @@
           ],
           "measured": {
             "spec_version": "v8",
-            "ran_at": "2026-12-29T03:53:20.583Z",
+            "ran_at": "2026-12-29T09:15:48.434Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_pwr_mgmt_4l/board/route/gerber/gerber.zip",
@@ -3689,7 +3689,7 @@
           "id": "G5.pour",
           "check": "外层（顶层/底层）GND 铺铜已生成并填充",
           "verdict": "pass",
-          "detail": "顶层/底层 GND 铺铜已填充（L1=95, L2=20），epcb2 POURED 非空",
+          "detail": "顶层/底层 GND 铺铜已填充（L1=97, L2=21），epcb2 POURED 非空",
           "evidence": [
             {
               "file": "board/route/s5-report.json"
@@ -3707,26 +3707,26 @@
                 "net": "GND",
                 "layer": 1,
                 "name": "GND_TOP",
-                "fills": 95
+                "fills": 97
               },
               {
                 "net": "GND",
                 "layer": 2,
                 "name": "GND_BOT",
-                "fills": 20
+                "fills": 21
               }
             ],
             "disk": {
               "found": true,
               "pours": [
                 {
-                  "id": "923d5f14003a26cd",
+                  "id": "875e4d3bd1a3b7b7",
                   "net": "GND",
                   "layer": 1,
                   "keepIsland": false
                 },
                 {
-                  "id": "893b13aab38ac3c3",
+                  "id": "f442e29170896588",
                   "net": "GND",
                   "layer": 2,
                   "keepIsland": false
@@ -3734,12 +3734,12 @@
               ],
               "poured": [
                 {
-                  "id": "923d5f14003a26cd",
-                  "fills": 94
+                  "id": "875e4d3bd1a3b7b7",
+                  "fills": 98
                 },
                 {
-                  "id": "893b13aab38ac3c3",
-                  "fills": 20
+                  "id": "f442e29170896588",
+                  "fills": 21
                 }
               ]
             }
@@ -3750,7 +3750,7 @@
           "id": "G5.quality",
           "check": "布线质量：平均拐角/碎段不超标（Q4）",
           "verdict": "pass",
-          "detail": "拐角/边 3.21 ≤ 6，jog/边 0.21 ≤ 0.8，90° 占比 93.6% ≥ 90%（折返 7 条 6.4% 仅记录）",
+          "detail": "折弯/边 2.74 ≤ 6，尖拐角/边 0.65 ≤ 6，jog/边 0.21 ≤ 0.8，倒角覆盖率 76.3% ≥ 70%（chamfers=71, turn90=22, foldbacks=0），未倒角 90° 占比 100% 仅记录（折返 0 条 0% 仅记录）",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -3761,17 +3761,25 @@
           ],
           "measured": {
             "edges": 34,
-            "segments": 154,
-            "turns": 109,
+            "segments": 213,
+            "turns": 22,
+            "turn90": 22,
+            "turn45": 0,
+            "chamfers": 71,
+            "bends": 93,
             "jogs": 7,
-            "foldbacks": 7,
-            "turnsPerEdge": 3.21,
+            "foldbacks": 0,
+            "turnsPerEdge": 0.65,
+            "bendsPerEdge": 2.74,
+            "chamferPct": 76.3,
             "jogsPerEdge": 0.21,
-            "turn90Pct": 93.6,
+            "turn90Pct": 100,
             "thresholds": {
               "maxTurnsPerEdge": 6,
+              "maxBendsPerEdge": 6,
               "maxJogsPerEdge": 0.8,
-              "minTurn90Pct": 90
+              "minChamferPct": 70,
+              "minTurn90Pct": null
             }
           },
           "required": true
@@ -3821,7 +3829,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 7,
+            "segments": 14,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -3858,7 +3866,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 31,
+            "segments": 46,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -3924,9 +3932,9 @@
             "min_width_mil": 5,
             "required_mil": 1.285,
             "external": true,
-            "layer": 1,
+            "layer": 2,
             "k": 0.048,
-            "segments": 42,
+            "segments": 59,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -3963,7 +3971,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 13,
+            "segments": 20,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -4000,7 +4008,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 21,
+            "segments": 29,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -4037,7 +4045,7 @@
             "external": true,
             "layer": 1,
             "k": 0.048,
-            "segments": 19,
+            "segments": 20,
             "failed_segments": 0,
             "neck_segments": 0,
             "neck_min_width_mil": null,
@@ -4051,7 +4059,7 @@
           "id": "G5.spacing",
           "check": "IPC-2221B 电气间距（Table 6-1）满足",
           "verdict": "pass",
-          "detail": "共 7919 对，最紧：层 1 上 CC1/CC2 间距 0.1905mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=5.25V 档 0–15V）；板压范围 0–5.25V",
+          "detail": "共 15854 对，最紧：层 1 上 1V2/GND 间距 0.2896mm ≥ 要求 ≥ 0.1mm（B2 列，ΔV=1.218V 档 0–15V）；板压范围 0–5.25V",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4072,31 +4080,31 @@
               2
             ],
             "conformal_coating": false,
-            "pairs": 7919,
+            "pairs": 15854,
             "violations": 0,
             "layers": [
               {
                 "layer": 1,
                 "column": "B2",
-                "pairs": 7800,
-                "min_spacing_mm": 0.1905,
+                "pairs": 15759,
+                "min_spacing_mm": 0.2896,
                 "required_mm": 0.1
               },
               {
                 "layer": 2,
                 "column": "B2",
-                "pairs": 119,
-                "min_spacing_mm": 0.3175,
+                "pairs": 95,
+                "min_spacing_mm": 0.3975,
                 "required_mm": 0.1
               }
             ],
             "worst": {
               "layer": 1,
-              "a": "CC1",
-              "b": "CC2",
-              "spacing_mm": 0.1905,
+              "a": "1V2",
+              "b": "GND",
+              "spacing_mm": 0.2896,
               "required_mm": 0.1,
-              "diff_v": 5.25,
+              "diff_v": 1.218,
               "tightened": false,
               "column": "B2"
             },
@@ -4126,7 +4134,8 @@
           "A9",
           "A10",
           "A11",
-          "A12"
+          "A12",
+          "A13"
         ]
       }
     },
@@ -4543,7 +4552,7 @@
           "id": "G6.fab.trace_spacing",
           "check": "最小线距",
           "verdict": "pass",
-          "detail": "设计最小线距 7.5mil ≥ 板厂能力 4mil（min_trace_spacing_mil，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "detail": "设计最小线距 11.4mil ≥ 板厂能力 4mil（min_trace_spacing_mil，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
           "evidence": [
             {
               "file": "data/fab/capability.json",
@@ -4555,7 +4564,7 @@
             }
           ],
           "measured": {
-            "actual": 7.5,
+            "actual": 11.4,
             "required": 4,
             "unit": "mil",
             "source": {
@@ -4569,7 +4578,7 @@
           "id": "G6.fab.min_drill",
           "check": "最小孔径",
           "verdict": "pass",
-          "detail": "设计最小孔径 0.3048mm ≥ 板厂能力 0.15mm（min_drill_mm，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
+          "detail": "设计最小孔径 0.1524mm ≥ 板厂能力 0.15mm（min_drill_mm，来源：https://jlcpcb.com/capabilities/pcb-capabilities）",
           "evidence": [
             {
               "file": "data/fab/capability.json",
@@ -4577,11 +4586,11 @@
             },
             {
               "file": "board/route/routes.json",
-              "quote": "routes.json vias[].holeMil 最小值 12mil"
+              "quote": "routes.json vias[].holeMil 最小值 6mil"
             }
           ],
           "measured": {
-            "actual": 0.3048,
+            "actual": 0.1524,
             "required": 0.15,
             "unit": "mm",
             "source": {
