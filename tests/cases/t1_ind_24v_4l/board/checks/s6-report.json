@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v5",
   "spec_hash": "sha256:696b8184c40c4a07",
-  "computed_at": "2026-12-28T09:59:06.460Z",
+  "computed_at": "2026-12-29T04:02:02.994Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v5.json",
@@ -3995,7 +3995,7 @@
           ],
           "measured": {
             "spec_version": "v5",
-            "ran_at": "2026-12-28T09:59:01.816Z",
+            "ran_at": "2026-12-29T04:01:58.302Z",
             "ok": true,
             "fabrication_files": [
               "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/gerber.zip",
@@ -4036,6 +4036,97 @@
           ],
           "measured": {
             "ratlines": 0
+          },
+          "required": true
+        },
+        {
+          "id": "G5.pour",
+          "check": "外层（顶层/底层）GND 铺铜已生成并填充",
+          "verdict": "pass",
+          "detail": "顶层/底层 GND 铺铜已填充（L1=97, L2=17），epcb2 POURED 非空",
+          "evidence": [
+            {
+              "file": "board/route/s5-report.json"
+            },
+            {
+              "file": "board/project/Board/pcb/PCB1.epcb2"
+            },
+            {
+              "file": "board/project/Board/pcb/PCB1.epcb2"
+            }
+          ],
+          "measured": {
+            "applied": [
+              {
+                "net": "GND",
+                "layer": 1,
+                "name": "GND_TOP",
+                "fills": 97
+              },
+              {
+                "net": "GND",
+                "layer": 2,
+                "name": "GND_BOT",
+                "fills": 17
+              }
+            ],
+            "disk": {
+              "found": true,
+              "pours": [
+                {
+                  "id": "63c21ca8670ce822",
+                  "net": "GND",
+                  "layer": 1,
+                  "keepIsland": false
+                },
+                {
+                  "id": "709bf76b65893647",
+                  "net": "GND",
+                  "layer": 2,
+                  "keepIsland": false
+                }
+              ],
+              "poured": [
+                {
+                  "id": "63c21ca8670ce822",
+                  "fills": 115
+                },
+                {
+                  "id": "709bf76b65893647",
+                  "fills": 17
+                }
+              ]
+            }
+          },
+          "required": true
+        },
+        {
+          "id": "G5.quality",
+          "check": "布线质量：平均拐角/碎段不超标（Q4）",
+          "verdict": "pass",
+          "detail": "拐角/边 3.26 ≤ 6，jog/边 0.35 ≤ 0.8，90° 占比 94.9% ≥ 90%（折返 9 条 5.1% 仅记录）",
+          "evidence": [
+            {
+              "file": "board/route/routes.json"
+            },
+            {
+              "file": "board/route/s5-report.json"
+            }
+          ],
+          "measured": {
+            "edges": 54,
+            "segments": 257,
+            "turns": 176,
+            "jogs": 19,
+            "foldbacks": 9,
+            "turnsPerEdge": 3.26,
+            "jogsPerEdge": 0.35,
+            "turn90Pct": 94.9,
+            "thresholds": {
+              "maxTurnsPerEdge": 6,
+              "maxJogsPerEdge": 0.8,
+              "minTurn90Pct": 90
+            }
           },
           "required": true
         },

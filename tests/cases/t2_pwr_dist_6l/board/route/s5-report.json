@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-28T09:08:10.708Z",
-  "duration_ms": 178485,
+  "ran_at": "2026-12-29T03:24:49.768Z",
+  "duration_ms": 212892,
   "spec_version": "v3",
   "project": "board/project/Board/Board.eprj3",
   "box": {
@@ -23,17 +23,17 @@
       "edges": 187,
       "routedEdges": 187,
       "unroutedEdges": 0,
-      "segments": 1049,
-      "rawSegments": 1331,
-      "mergedSegments": 282,
-      "totalLengthMil": 129973.67,
+      "segments": 1059,
+      "rawSegments": 1366,
+      "mergedSegments": 307,
+      "totalLengthMil": 132588.37,
       "diagonalSegments": 14,
-      "writeLengthMil": 129973.67,
+      "writeLengthMil": 132588.37,
       "ripups": 6,
-      "vias": 319,
+      "vias": 318,
       "timeBudgetMs": 3600000,
       "budgetExhausted": false,
-      "elapsedMs": 100536,
+      "elapsedMs": 116195,
       "netStats": [
         {
           "net": "LED7_A",
@@ -591,17 +591,17 @@
         "edges": 187,
         "routedEdges": 187,
         "unroutedEdges": 0,
-        "segments": 1049,
-        "rawSegments": 1331,
-        "mergedSegments": 282,
-        "totalLengthMil": 129973.67,
+        "segments": 1059,
+        "rawSegments": 1366,
+        "mergedSegments": 307,
+        "totalLengthMil": 132588.37,
         "diagonalSegments": 14,
-        "writeLengthMil": 129973.67,
+        "writeLengthMil": 132588.37,
         "ripups": 6,
-        "vias": 319,
+        "vias": 318,
         "timeBudgetMs": 3600000,
         "budgetExhausted": false,
-        "elapsedMs": 100536,
+        "elapsedMs": 116195,
         "netStats": [
           {
             "net": "LED7_A",
@@ -1068,13 +1068,29 @@
     },
     {
       "step": "apply",
-      "lines": 1049,
-      "vias": 319,
+      "lines": 1059,
+      "vias": 318,
       "failures": [],
       "cleared": {
         "lines": 0,
         "vias": 0
       },
+      "pours": [
+        {
+          "id": "cafe63f8913599dd",
+          "net": "GND",
+          "layer": 1,
+          "name": "GND_TOP",
+          "fills": 318
+        },
+        {
+          "id": "5891e7dcc3374617",
+          "net": "GND",
+          "layer": 2,
+          "name": "GND_BOT",
+          "fills": 60
+        }
+      ],
       "planeLayers": [
         {
           "net": "GND",
@@ -1087,6 +1103,7 @@
           "ok": true
         }
       ],
+      "savedPours": true,
       "drcRule": {
         "min_spacing_mil": 6,
         "safe_spacing_mm": 0.1524,
@@ -1095,8 +1112,8 @@
       },
       "drc": {
         "state": "failed",
-        "failedItems": 379,
-        "totalCount": 379,
+        "failedItems": 380,
+        "totalCount": 380,
         "types": [
           "No Connection"
         ],
@@ -1107,7 +1124,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "4910e8192cef4e1d",
+            "obj1": "16bbc2d480de28a9",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err0"
@@ -1118,7 +1135,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "14332e4567021514",
+            "obj1": "e0413bb077d49134",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err1"
@@ -1129,7 +1146,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "5224e271304dce03",
+            "obj1": "69db82b44a19179c",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err2"
@@ -1140,7 +1157,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "fe8be601c0eeaac4",
+            "obj1": "f9475dbb3d09c14d",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err3"
@@ -1151,7 +1168,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "2b9ad5fe0d4e6554",
+            "obj1": "c15013b95112b5a4",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err4"
@@ -1162,7 +1179,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "844a029ef6361a74",
+            "obj1": "653d466bfec61976",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err5"
@@ -1173,7 +1190,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "10730fda95365eb3",
+            "obj1": "b31671df86d1d8af",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err6"
@@ -1184,7 +1201,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "4ed9957b94986f63",
+            "obj1": "e7bd749c30f09d3c",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err7"
@@ -1195,7 +1212,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "111c5031601b0d29",
+            "obj1": "03860d74a32f9908",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err8"
@@ -1206,7 +1223,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "02906a84b6237dd1",
+            "obj1": "25a4787ae1070ad4",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err9"
@@ -1217,7 +1234,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "575937222d2fb43c",
+            "obj1": "9e4155d7c964bebb",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err10"
@@ -1228,7 +1245,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "9b9e12f7e7b6db3f",
+            "obj1": "5587d938e11725d8",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err11"
@@ -1239,7 +1256,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "ad1c1df95791dfd8",
+            "obj1": "2401cc7183e24623",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err12"
@@ -1250,7 +1267,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "32e85a5fa26a4f9f",
+            "obj1": "9b3f8a572476b749",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err13"
@@ -1261,7 +1278,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "a8bb57d141bba73f",
+            "obj1": "b7dfab790e48b1ee",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err14"
@@ -1272,7 +1289,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "7e3d58c99e87706c",
+            "obj1": "7eaa7300d8cd9910",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err15"
@@ -1283,7 +1300,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "edc9b5cbea429e56",
+            "obj1": "5474c6220b789fc6",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err16"
@@ -1294,7 +1311,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "61a61d1003a309df",
+            "obj1": "6544f02d2500f47a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err17"
@@ -1305,7 +1322,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "6cb693327a2e02a3",
+            "obj1": "63a91bf8abfc56db",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err18"
@@ -1316,7 +1333,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "b3da1e4d7c40b225",
+            "obj1": "65582bd8bf1e5c91",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err19"
@@ -1327,7 +1344,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "741e0ccc1bcdaadf",
+            "obj1": "5888ae5f9cb19352",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err20"
@@ -1338,7 +1355,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "0db35601b0b1f90e",
+            "obj1": "04434610531bf097",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err21"
@@ -1349,7 +1366,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "b77ee20ab95cd56d",
+            "obj1": "a679d6af41ff3cd5",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err22"
@@ -1360,7 +1377,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "9f88856961410b73",
+            "obj1": "b1a36a296ab9b5e3",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err23"
@@ -1371,7 +1388,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "a463eb387abc2947",
+            "obj1": "a2f7789ac0ab0006",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err24"
@@ -1382,7 +1399,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "34e3d9c51c029016",
+            "obj1": "49d81dee8b0ffc9f",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err25"
@@ -1393,7 +1410,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "22b416b693acabdf",
+            "obj1": "47a33b8f2699fa51",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err26"
@@ -1404,7 +1421,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "12d651d8b71e19be",
+            "obj1": "2ef323a5ed5d7a8f",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err27"
@@ -1415,7 +1432,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "426d207fa917df5e",
+            "obj1": "652ca5387493ecb7",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err28"
@@ -1426,7 +1443,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "07c30181805ee047",
+            "obj1": "9584d52b1ab10fd4",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err29"
@@ -1437,7 +1454,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "2293c0a4f39633d8",
+            "obj1": "6fb7e178c4407918",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err30"
@@ -1448,7 +1465,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "d6d2aaeaeb12c126",
+            "obj1": "f3ee086cbe853074",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err31"
@@ -1459,7 +1476,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "a713460ac27c60b3",
+            "obj1": "61c0b839b56d17bf",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err32"
@@ -1470,7 +1487,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "d47623f7f8ac13ce",
+            "obj1": "cf02f47073295d62",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err33"
@@ -1481,7 +1498,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "3d6ec6463234549e",
+            "obj1": "ea0e4faeaf3d06b5",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err34"
@@ -1492,7 +1509,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "9d460f223f91c54f",
+            "obj1": "3de106f2f7cf7ab0",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err35"
@@ -1503,7 +1520,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "8af30112449bb64a",
+            "obj1": "b68d1552e2c45dd4",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err36"
@@ -1514,7 +1531,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "d219b807add5bee8",
+            "obj1": "1f05aefcd8499ac6",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err37"
@@ -1525,7 +1542,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "d3ab3dff814d9bba",
+            "obj1": "abeb7f449d30ccf6",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err38"
@@ -1536,7 +1553,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "ae39ea1cb731473a",
+            "obj1": "937ff0274b071cbc",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err39"
@@ -1547,7 +1564,7 @@
             "layerIds": [
               2
             ],
-            "obj1": "dcce89acdc4a9a4c",
+            "obj1": "044a8190f7819947",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err40"
@@ -1558,7 +1575,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "d0e4a6155b6704e9",
+            "obj1": "659474c54a8fbb84",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err41"
@@ -1569,7 +1586,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "f719339f80b6c462",
+            "obj1": "79aff66c1e8cf477",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err42"
@@ -1580,7 +1597,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "48e5a4cb942e0c34",
+            "obj1": "7ca7e1bf176b2299",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err43"
@@ -1591,7 +1608,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "6952db3147f3a17e",
+            "obj1": "86cccb1f47a4133a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err44"
@@ -1602,7 +1619,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "b186925cf0b77955",
+            "obj1": "d028e2bc6204b228",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err45"
@@ -1613,7 +1630,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "1b7c1bcc0e6557c7",
+            "obj1": "77a7d4accf3716c3",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err46"
@@ -1624,7 +1641,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "57560bcaa4bacca8",
+            "obj1": "5f87b449934fe791",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err47"
@@ -1635,7 +1652,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "ad9cdf77f53bc8da",
+            "obj1": "7da3dc4d5e96f975",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err48"
@@ -1646,7 +1663,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "4ddadfd3524dd3f7",
+            "obj1": "e38f74a453207c5d",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err49"
@@ -1657,7 +1674,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "afbbbf012f9c28a0",
+            "obj1": "c46478eb4d50a2f7",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err50"
@@ -1668,7 +1685,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "d94c0a374008b0bb",
+            "obj1": "3d74e0fc6e8d0b06",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err51"
@@ -1679,7 +1696,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "dbd175e9bd3c35c7",
+            "obj1": "2ae98168f100681c",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err52"
@@ -1690,7 +1707,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "c2ca749892c9bf38",
+            "obj1": "d00d38c7327583ba",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err53"
@@ -1701,7 +1718,7 @@
             "layerIds": [
               18
             ],
-            "obj1": "8c99413a41e5f0ba",
+            "obj1": "eb0772b806c79993",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err54"
@@ -1712,7 +1729,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "8b4ceaff076cf1d1",
+            "obj1": "3b596d02c07bfff8",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err55"
@@ -1723,7 +1740,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "4d7b54069080ad45",
+            "obj1": "e902976924a1b01a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err56"
@@ -1734,7 +1751,7 @@
             "layerIds": [
               16
             ],
-            "obj1": "e39a565cc8f20774",
+            "obj1": "58ed147dd5f7cb1a",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err57"
@@ -1745,7 +1762,7 @@
             "layerIds": [
               1
             ],
-            "obj1": "21625e6524cdae98",
+            "obj1": "89e5d62607a8c21c",
             "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err58"
@@ -1764,7 +1781,7 @@
         ]
       },
       "saved": true,
-      "ratlines": 210
+      "ratlines": 209
     },
     {
       "step": "plane",
@@ -1780,14 +1797,27 @@
       ],
       "preRebuild": {
         "failures": [],
-        "rebuilt": 122,
+        "rebuilt": 124,
+        "rebuiltOuter": [
+          344,
+          63
+        ],
         "saved": true
       },
       "rebuild": {
         "failures": [],
-        "rebuilt": 74,
+        "rebuilt": 76,
+        "rebuiltOuter": [
+          344,
+          63
+        ],
         "saved": true
       }
+    },
+    {
+      "step": "plane-islands",
+      "rounds": [],
+      "removed": []
     }
   ],
   "after": {
@@ -1811,9 +1841,10 @@
         "groups"
       ]
     },
-    "lines": 1066,
-    "vias": 319,
+    "lines": 1077,
+    "vias": 318,
     "nets": [
+      "GND",
       "LED7_A",
       "LED8_A",
       "LED9_A",
@@ -1878,16 +1909,16 @@
       "1V8_SYS",
       "24V_IN",
       "3V3_SYS",
-      "GND",
       "5V_MAIN"
     ],
-    "ratlines": 0
+    "ratlines": 0,
+    "planeIslands": []
   },
   "fabrication": {
     "written": [
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/route/gerber/gerber.zip",
-        "bytes": 140123
+        "bytes": 276803
       },
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t2_pwr_dist_6l/board/route/gerber/pick-and-place.csv",
@@ -1903,6 +1934,35 @@
       "pnpErr": null,
       "bomErr": null
     }
+  },
+  "pours": {
+    "planned": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT"
+      }
+    ],
+    "applied": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP",
+        "fills": 318
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT",
+        "fills": 60
+      }
+    ],
+    "failures": []
   },
   "ok": true
 }

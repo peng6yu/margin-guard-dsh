@@ -78,7 +78,7 @@
 
 ## 六、2026-12-26 发布产物（T2 三块板 + L7 横评）
 
-- T2 三块中大型板全流程交付（MG 自跑，K14）：`tests/cases/t2_mcu_hmi_6l/`（MCU-HMI-6L v6）、`tests/cases/t2_daq_mix_6l/`（DAQ-MIX-6L v3）、`tests/cases/t2_pwr_dist_6l/`（PWR-DIST-6L v2）；证据文档 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`、`docs/evidence/2026-12-26-t2-daq-mix-6l.md`、`docs/evidence/2026-12-26-t2-pwr-dist-6l.md`；计分卡 `docs/验收/t2-scorecard.md`（3/3）；`scripts/check-t2.mjs` 799 项 PASS。
+- T2 三块中大型板全流程交付（MG 自跑，K14）：`tests/cases/t2_mcu_hmi_6l/`（MCU-HMI-6L v6）、`tests/cases/t2_daq_mix_6l/`（DAQ-MIX-6L v3）、`tests/cases/t2_pwr_dist_6l/`（PWR-DIST-6L v2）；证据文档 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`、`docs/evidence/2026-12-26-t2-daq-mix-6l.md`、`docs/evidence/2026-12-26-t2-pwr-dist-6l.md`；计分卡 `docs/验收/t2-scorecard.md`（3/3）；`scripts/check-t2.mjs` 799 项 PASS（2026-12-26 历史值；当前 832 项，见 §九）。
 - L7/N11 多厂商横评：`bench/results/20261226-l7-bench163a/`（DeepSeek/GLM/Claude/MiniMax 4 家实测通过，网表归一化一致率 100%）。
 - 公开仓库推送（2026-12-26）：逐 commit 推送 22 个 commit 并快进默认分支 `main`；`git ls-remote --heads origin` 显示 `refs/heads/main` 与 `refs/heads/master` 均与本地 HEAD 一致（此后每次提交同样推送并复核）；工作区 `git status` 干净。
 
@@ -88,13 +88,20 @@
 - 工具：`plugin/stage-s5/lib/router.js`（`0cf08ad` 质量代价 + 事务回滚 + 多网序重试）、`scripts/route-quality.mjs`、`scripts/route-preview.mjs`、`scripts/route-geo.mjs`；单测 `plugin/stage-s5/test/p12–p14`。
 - 六块板（T2×3 + T1×3）由 MG 用同一份已锁 spec 重跑 S4–S9：S5 100% 布通、DRC 0，S6 6/6，Gerber 三件重导出；斜段占比 48–50% → 0–17%。
 - 前后预览：`docs/evidence/2026-12-26-route-quality-{b1,b2,b3,t1p,t1d,t1i}-{before,after}.png`（before=升级前 routes，after=当前交付 routes；`scripts/route-preview.mjs` + inkscape 渲染）。
-- 测试基线：`npm test` 781 tests / 775 pass / 6 skip / 0 fail；`node scripts/check-t1.mjs` 125 项 PASS；`node scripts/check-t2.mjs` 799 项 PASS。
+- 测试基线（2026-12-26 历史）：`npm test` 781 tests / 775 pass / 6 skip / 0 fail；`node scripts/check-t1.mjs` 125 项 PASS；`node scripts/check-t2.mjs` 799 项 PASS（2026-12-29 当前：822/816/6、check-t1 161 项、check-t2 832 项，见 §九）。
 
 ## 八、2026-12-28 布线拐角 / 飞线 / 功能分区框 / 摆放丝印 / 铺铜收尾重跑（六板 MG 自跑）
 
 - 记录：`docs/evidence/2026-12-27-route-quality-and-zones.md`（版本链、事件 seq、六板最终数字、工具改动、铺铜结果、验收判据）。
 - 六板当前交付态（MG 自跑，K14）：T1 `t1_pwr_mgmt_4l` v8（`sha256:7a8279619cbd0728`）、`t1_daq_mix_4l` v14（`sha256:e10d4f5254284174`）、`t1_ind_24v_4l` v5（`sha256:696b8184c40c4a07`）；T2 `t2_mcu_hmi_6l` v7（`sha256:e184113ff48da415`）、`t2_daq_mix_6l` v4（`sha256:701edf2981f6b96b`）、`t2_pwr_dist_6l` v3（`sha256:ef46851e60e3a621`）。
-- 六板均 S4 A1–A12 **12/12**（A11 功能分区框 7/10/8/20/18/13 个、A12 位号 35/43/52/135/131/151 个 problems 0）、S5 100% 布通（34/34、59/59、54/54、151/151、163/163、187/187）、DRC 0、飞线 0、S6 6/6、Gerber 三件、内层平面铺铜（`LAYER_FILL` + 内层 Gerber G36 > 0；外层 POUR 记本机 API 工具缺口，如实记录）。
+- 六板均 S4 A1–A12 **12/12**（A11 功能分区框 7/10/8/20/18/13 个、A12 位号 35/43/52/135/131/151 个 problems 0）、S5 100% 布通（34/34、59/59、54/54、151/151、163/163、187/187）、DRC 0、飞线 0、S6 6/6、Gerber 三件、内层平面铺铜（`LAYER_FILL` + 内层 Gerber G36 > 0）。2026-12-29 外层 GND 铺铜与 `G5.pour`/`G5.quality` 硬闸门落地后，六板同锁版本再次 MG 重跑，见 §九。
 - S7 自证：t1_pwr/t1_daq/t2_daq/t2_pwr improved；t1_ind 与 t2_mcu regressed（仅 BOM 成本相对旧快照 v1/v2 上升 +3.5952 / +1.0788 CNY，均为新增去耦/储能电容且 G4 pass；t2_mcu 另有 1 条 3V3_SYS 精度 undetermined），快照未改、按原样记录。
-- 工具提交：`db1d0ed`、`4e7ed0c`、`d7da50e`/`0f48a53`、`8537e89`、`d950d23`、`e77eceb`、`f13d012`；`TMPDIR=/tmp npm test` 815/809/6；`check-t1.mjs`、`check-t2.mjs` 全过。
+- 工具提交：`db1d0ed`、`4e7ed0c`、`d7da50e`/`0f48a53`、`8537e89`、`d950d23`、`e77eceb`、`f13d012`、`4c65a16`；`TMPDIR=/tmp npm test` 822/816/6；`check-t1.mjs`（161 项）、`check-t2.mjs`（832 项）全过。
 - 预览：`docs/evidence/2026-12-28-zones-*.png`（六板分区框离线预览，由 `scripts/route-preview.mjs` + epcb2 框叠加渲染；非 MG 阶段证据）。
+
+## 九、2026-12-29 外层 GND 铺铜 + 硬闸门（G5.pour/G5.quality）+ check 断言 六板 MG 重跑
+
+- 记录：`docs/evidence/2026-12-27-route-quality-and-zones.md` §1–§7（2026-12-29 最终重跑）。
+- 工具提交：`4c65a16`（S5 外层 GND 铺铜 `planOuterPours`/`outerPourPolygon`/`rebuildCopperRegionsByIds`/`s5-report.pours`；S6 `G5.pour`/`G5.quality`；`check-t1`/`check-t2` 报告字段断言）。
+- 六板同锁版本（T1 v8/v14/v5、T2 v7/v4/v3）由 MG 阶段 B 重跑：S4 A1–A12 12/12、S5 100% 布通、DRC 0、飞线 0、S6 6/6（G5.pour/G5.quality pass）、外层 GND 铺铜 applied fills 95/20、103/31、97/17、290/34、296/57、318/60，epcb2 各 2 `POUR` + 2 非空 `POURED`，Gerber GTL/GBL G36 > 0（7/1、11/2、14/1、32/2、32/1、34/6），Gerber 三件齐；S7：t1_pwr/t1_daq/t2_daq/t2_pwr improved，t1_ind/t2_mcu regressed 仅 BOM 成本（+3.5952/+1.0788 CNY，G4 pass）。
+- 测试：`TMPDIR=/tmp npm test` 822/816/6；`check-t1` 161 项、`check-t2` 832 项全过。

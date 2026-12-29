@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-28T09:59:10.214Z",
+  "computed_at": "2026-12-29T04:02:06.984Z",
   "ok": false,
   "verdict": "regressed",
   "before": {
@@ -15,7 +15,7 @@
       "G2": "undetermined",
       "G3": "pass",
       "G4": "pass",
-      "G5": "undetermined",
+      "G5": "fail",
       "G6": "pass"
     }
   },
@@ -40,7 +40,7 @@
       "G2": "undetermined",
       "G3": "pass",
       "G4": "pass",
-      "G5": "undetermined",
+      "G5": "fail",
       "G6": "pass"
     },
     "after": {
@@ -68,6 +68,8 @@
         "G1.block.BUCK5V",
         "G1.block.IN1",
         "G2.B.U1.VIN",
+        "G5.pour",
+        "G5.quality",
         "G5.s4"
       ],
       "regressed": [],
@@ -270,7 +272,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session 19717010-ae8e-4697-85b3-d6b5b6c34350，headless）"
+        "detail": "工程已用真编辑器打开（session ffd2d35b-94f7-40c7-8682-f2cd0a7470ac，headless）"
       },
       "A4": {
         "before": "pass",
@@ -424,9 +426,9 @@
       {
         "area": "gate",
         "id": "G5",
-        "before": "undetermined",
+        "before": "fail",
         "after": "pass",
-        "detail": "G5 由 undetermined 变为 pass",
+        "detail": "G5 由 fail 变为 pass",
         "evidence": []
       },
       {
@@ -487,6 +489,45 @@
           {
             "file": "data/parts/C577271.json",
             "quote": "DCBias ΔC%: 0V 0.0000%; 10V -4.4046%; 20V -18.6823%; 30V -37.0065%; 40V -51.3051%; 50V -62.5954%; 60V -70.4731%; 70V -75.9838%; 80V -79.9048%; 90V -82.8025%; 100V -84.9789% (11 points, 0~100V) | table: vbias_values[] {vbias, capacitance_change_percent}（Capacitance Change vs Bias Voltage，25°C） | d..."
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.pour",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "顶层/底层 GND 铺铜已填充（L1=97, L2=17），epcb2 POURED 非空",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          },
+          {
+            "file": "board/project/Board/pcb/PCB1.epcb2"
+          },
+          {
+            "file": "board/project/Board/pcb/PCB1.epcb2"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.quality",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "拐角/边 3.26 ≤ 6，jog/边 0.35 ≤ 0.8，90° 占比 94.9% ≥ 90%（折返 9 条 5.1% 仅记录）",
+        "evidence": [
+          {
+            "file": "board/route/routes.json"
+          },
+          {
+            "file": "board/route/s5-report.json"
           }
         ]
       },
@@ -576,7 +617,7 @@
     ]
   },
   "summary": {
-    "improved": 9,
+    "improved": 11,
     "regressed": 1,
     "undetermined": 0,
     "unchanged": 3

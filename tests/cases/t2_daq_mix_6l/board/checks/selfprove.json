@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-28T09:14:14.528Z",
+  "computed_at": "2026-12-29T03:31:17.655Z",
   "ok": true,
   "verdict": "improved",
   "before": {
@@ -15,7 +15,7 @@
       "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "undetermined",
+      "G5": "fail",
       "G6": "pass"
     }
   },
@@ -40,7 +40,7 @@
       "G2": "pass",
       "G3": "pass",
       "G4": "pass",
-      "G5": "undetermined",
+      "G5": "fail",
       "G6": "pass"
     },
     "after": {
@@ -65,6 +65,8 @@
     ],
     "items": {
       "improved": [
+        "G5.pour",
+        "G5.quality",
         "G5.s4"
       ],
       "regressed": [],
@@ -437,7 +439,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session 9570dc8e-d96a-4549-9506-282b249ff750，headless）"
+        "detail": "工程已用真编辑器打开（session eef745e8-9cce-4b38-90c2-03f4dcc145fa，headless）"
       },
       "A4": {
         "before": "pass",
@@ -586,10 +588,49 @@
       {
         "area": "gate",
         "id": "G5",
+        "before": "fail",
+        "after": "pass",
+        "detail": "G5 由 fail 变为 pass",
+        "evidence": []
+      },
+      {
+        "area": "item",
+        "id": "G5.pour",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
         "before": "undetermined",
         "after": "pass",
-        "detail": "G5 由 undetermined 变为 pass",
-        "evidence": []
+        "detail": "顶层/底层 GND 铺铜已填充（L1=296, L2=57），epcb2 POURED 非空",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          },
+          {
+            "file": "board/project/Board/pcb/PCB1.epcb2"
+          },
+          {
+            "file": "board/project/Board/pcb/PCB1.epcb2"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.quality",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "拐角/边 3.99 ≤ 6，jog/边 0.39 ≤ 0.8，90° 占比 94.8% ≥ 90%（折返 16 条 2.5% 仅记录）",
+        "evidence": [
+          {
+            "file": "board/route/routes.json"
+          },
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
       },
       {
         "area": "item",
@@ -687,7 +728,7 @@
     ]
   },
   "summary": {
-    "improved": 4,
+    "improved": 6,
     "regressed": 0,
     "undetermined": 0,
     "unchanged": 6

@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-28T09:59:01.816Z",
-  "duration_ms": 102946,
+  "ran_at": "2026-12-29T04:01:58.302Z",
+  "duration_ms": 117502,
   "spec_version": "v5",
   "project": "board/project/Board/Board.eprj3",
   "box": {
@@ -33,7 +33,7 @@
       "vias": 86,
       "timeBudgetMs": 1800000,
       "budgetExhausted": false,
-      "elapsedMs": 33632,
+      "elapsedMs": 39645,
       "netStats": [
         {
           "net": "24V_IN_TERM",
@@ -282,7 +282,7 @@
         "vias": 86,
         "timeBudgetMs": 1800000,
         "budgetExhausted": false,
-        "elapsedMs": 33632,
+        "elapsedMs": 39645,
         "netStats": [
           {
             "net": "24V_IN_TERM",
@@ -479,6 +479,22 @@
         "lines": 0,
         "vias": 0
       },
+      "pours": [
+        {
+          "id": "63c21ca8670ce822",
+          "net": "GND",
+          "layer": 1,
+          "name": "GND_TOP",
+          "fills": 97
+        },
+        {
+          "id": "709bf76b65893647",
+          "net": "GND",
+          "layer": 2,
+          "name": "GND_BOT",
+          "fills": 17
+        }
+      ],
       "planeLayers": [
         {
           "net": "GND",
@@ -491,6 +507,7 @@
           "ok": true
         }
       ],
+      "savedPours": true,
       "drcRule": {
         "min_spacing_mil": 6,
         "safe_spacing_mm": 0.1524,
@@ -499,8 +516,8 @@
       },
       "drc": {
         "state": "failed",
-        "failedItems": 24,
-        "totalCount": 24,
+        "failedItems": 81,
+        "totalCount": 81,
         "types": [
           "No Connection"
         ],
@@ -509,12 +526,353 @@
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              1
+              2
             ],
-            "obj1": "f594011714baef3fp2",
-            "obj1Type": "SMD Pad",
+            "obj1": "041aeade7885982a",
+            "obj1Type": "Track",
             "explanation": "Common",
             "globalIndex": "err0"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "0db938cb50374eec",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err1"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "e3c6b8fed9ab39f9",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err2"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5197b340b1e2cae9",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err3"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "6f44ee8a14b97c5d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err4"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "b02e501837c4ba58",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err5"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "431a2f042e5dabf7",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err6"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "7851de6c71d54e6d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err7"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "96f83d6588fffeb9",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err8"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "f76e38b7436f0e83",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err9"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "32277ac05b642f6e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err10"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "37c9481abd42beab",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err11"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "37eac792b316e5ab",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err12"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "1dce045b55a40e07",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err13"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "3c4b45afd186e017",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err14"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "fbb7467c83552c7d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err15"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5392b72b22a05407",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err16"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "26da41fe917ec91d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err17"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "d1ca0802f2989d25",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err18"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "da26958a9be1972a",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err19"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "2419fa361a3ef80b",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err20"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "e9d375a1687bdb60",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err21"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "9f9c9bb3b5d45554",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err22"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "d7a89e301a313c7c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err23"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "bbc5b94841210d39",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err24"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "cb199e112e882d54",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err25"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "e0056809b6688ddf",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err26"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "e82346f7125b8e3b",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err27"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "c8b67b79db97f618",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err28"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "d047b326cd2eaf5c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err29"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "b0fa0659873d4ff9",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err30"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "fc0f064285c2a6b9",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err31"
           },
           {
             "type": "No Connection",
@@ -525,7 +883,18 @@
             "obj1": "f594011714baef3fp3",
             "obj1Type": "SMD Pad",
             "explanation": "Common",
-            "globalIndex": "err1"
+            "globalIndex": "err32"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "f594011714baef3fp2",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err33"
           },
           {
             "type": "No Connection",
@@ -536,7 +905,7 @@
             "obj1": "aeb4cfc347637fd1p1",
             "obj1Type": "TH Pad",
             "explanation": "Common",
-            "globalIndex": "err2"
+            "globalIndex": "err34"
           },
           {
             "type": "No Connection",
@@ -547,18 +916,7 @@
             "obj1": "21f23488438abe98p1",
             "obj1Type": "TH Pad",
             "explanation": "Common",
-            "globalIndex": "err3"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "d8c8138b7a91cac8p2",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err4"
+            "globalIndex": "err35"
           },
           {
             "type": "No Connection",
@@ -569,7 +927,18 @@
             "obj1": "72545c6e32f36bb6p2",
             "obj1Type": "SMD Pad",
             "explanation": "Common",
-            "globalIndex": "err5"
+            "globalIndex": "err36"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "d8c8138b7a91cac8p2",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err37"
           },
           {
             "type": "No Connection",
@@ -580,139 +949,7 @@
             "obj1": "43c736e132958eeep2",
             "obj1Type": "SMD Pad",
             "explanation": "Common",
-            "globalIndex": "err6"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              12
-            ],
-            "obj1": "4463f68cad309f0c",
-            "obj1Type": "Via",
-            "explanation": "Common",
-            "globalIndex": "err7"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "99ff97e8695f5d9bp1",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err8"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              12
-            ],
-            "obj1": "ba8ef83ec69056bb",
-            "obj1Type": "Via",
-            "explanation": "Common",
-            "globalIndex": "err9"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "74b7db3a8d032206p2",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err10"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              12
-            ],
-            "obj1": "8df6ae49ae2ce824",
-            "obj1Type": "Via",
-            "explanation": "Common",
-            "globalIndex": "err11"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "916cae81b76370bep2",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err12"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              12
-            ],
-            "obj1": "8dc357ab1105117e",
-            "obj1Type": "Via",
-            "explanation": "Common",
-            "globalIndex": "err13"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              12
-            ],
-            "obj1": "3cda68627698392e",
-            "obj1Type": "Via",
-            "explanation": "Common",
-            "globalIndex": "err14"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "c6d0f99a906480adp2",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err15"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              12
-            ],
-            "obj1": "88fddf05cff5ed0b",
-            "obj1Type": "Via",
-            "explanation": "Common",
-            "globalIndex": "err16"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              1
-            ],
-            "obj1": "91bc8f06678bf272p2",
-            "obj1Type": "SMD Pad",
-            "explanation": "Common",
-            "globalIndex": "err17"
-          },
-          {
-            "type": "No Connection",
-            "rule": "Common",
-            "layerIds": [
-              12
-            ],
-            "obj1": "d3564db2cd5d0b5f",
-            "obj1Type": "Via",
-            "explanation": "Common",
-            "globalIndex": "err18"
+            "globalIndex": "err38"
           },
           {
             "type": "No Connection",
@@ -723,18 +960,106 @@
             "obj1": "ededa8a8110c1188p2",
             "obj1Type": "SMD Pad",
             "explanation": "Common",
-            "globalIndex": "err19"
+            "globalIndex": "err39"
           },
           {
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              12
+              1
             ],
-            "obj1": "8a0d35342391a3ee",
-            "obj1Type": "Via",
+            "obj1": "99ff97e8695f5d9bp1",
+            "obj1Type": "SMD Pad",
             "explanation": "Common",
-            "globalIndex": "err20"
+            "globalIndex": "err40"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "74b7db3a8d032206p2",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err41"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "916cae81b76370bep2",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err42"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5b06a0b31a610449p4",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err43"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "f2dc5ab2939e9d6a",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err44"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "c6d0f99a906480adp2",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err45"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "aa3a3b277088ab55",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err46"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "91bc8f06678bf272p2",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err47"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "fbb7e7ae3df2b970",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err48"
           },
           {
             "type": "No Connection",
@@ -745,34 +1070,122 @@
             "obj1": "0646829010386819p5",
             "obj1Type": "SMD Pad",
             "explanation": "Common",
-            "globalIndex": "err21"
+            "globalIndex": "err49"
           },
           {
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              12
+              1
             ],
-            "obj1": "d1e828dd3c265443",
-            "obj1Type": "Via",
+            "obj1": "be59c7fa70cae928",
+            "obj1Type": "Track",
             "explanation": "Common",
-            "globalIndex": "err22"
+            "globalIndex": "err50"
           },
           {
             "type": "No Connection",
             "rule": "Common",
             "layerIds": [
-              12
+              2
             ],
-            "obj1": "0a4c3edb3095fb3d",
-            "obj1Type": "Via",
+            "obj1": "99241ff6f94d4e9f",
+            "obj1Type": "Track",
             "explanation": "Common",
-            "globalIndex": "err23"
+            "globalIndex": "err51"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5f8c895e7a736bb1",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err52"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "2ba77641f1d640fd",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err53"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "2127bb5b1fe3aeae",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err54"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "b556577164f125be",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err55"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "137205b7d4c1be14",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err56"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "e537d10116c7351b",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err57"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "9efc214c69b5d006",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err58"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "248ce932d1d0a6b1",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err59"
           }
         ]
       },
       "saved": true,
-      "ratlines": 15
+      "ratlines": 49
     },
     {
       "step": "plane",
@@ -788,12 +1201,20 @@
       ],
       "preRebuild": {
         "failures": [],
-        "rebuilt": 34,
+        "rebuilt": 36,
+        "rebuiltOuter": [
+          115,
+          17
+        ],
         "saved": true
       },
       "rebuild": {
         "failures": [],
-        "rebuilt": 26,
+        "rebuilt": 28,
+        "rebuiltOuter": [
+          115,
+          17
+        ],
         "saved": true
       }
     },
@@ -827,6 +1248,7 @@
     "lines": 266,
     "vias": 86,
     "nets": [
+      "GND",
       "24V_IN_TERM",
       "5V_COMP",
       "3V3_CAN_RS",
@@ -852,7 +1274,6 @@
       "3V3_SWDIO",
       "3V3_SWCLK",
       "24V_IN",
-      "GND",
       "3V3"
     ],
     "ratlines": 0,
@@ -862,7 +1283,7 @@
     "written": [
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/gerber.zip",
-        "bytes": 60790
+        "bytes": 104387
       },
       {
         "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/t1_ind_24v_4l/board/route/gerber/pick-and-place.csv",
@@ -878,6 +1299,35 @@
       "pnpErr": null,
       "bomErr": null
     }
+  },
+  "pours": {
+    "planned": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT"
+      }
+    ],
+    "applied": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP",
+        "fills": 97
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT",
+        "fills": 17
+      }
+    ],
+    "failures": []
   },
   "ok": true
 }

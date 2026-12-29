@@ -1,7 +1,7 @@
 {
   "tool": "margin-guard-dsh/plugin/stage-s6/lib/selfprove.js",
   "ruleset": "S7-selfprove-v1",
-  "computed_at": "2026-12-28T10:02:21.433Z",
+  "computed_at": "2026-12-29T03:49:41.642Z",
   "ok": false,
   "verdict": "regressed",
   "before": {
@@ -112,6 +112,8 @@
         "G5.drc",
         "G5.ipc.3V3_SYS",
         "G5.ipc.VBUS_RAW",
+        "G5.pour",
+        "G5.quality",
         "G5.ratlines",
         "G5.s4",
         "G5.s5",
@@ -445,7 +447,7 @@
         "before": "pass",
         "after": "pass",
         "change": "unchanged",
-        "detail": "工程已用真编辑器打开（session dc070d98-4ea4-4922-bbd6-5c3aa092a6c9，headless）"
+        "detail": "工程已用真编辑器打开（session f5ab0c1d-2c7e-45b4-adc3-072a9d97a60a，headless）"
       },
       "A4": {
         "before": "pass",
@@ -1764,6 +1766,45 @@
       },
       {
         "area": "item",
+        "id": "G5.pour",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "undetermined",
+        "after": "pass",
+        "detail": "顶层/底层 GND 铺铜已填充（L1=290, L2=34），epcb2 POURED 非空",
+        "evidence": [
+          {
+            "file": "board/route/s5-report.json"
+          },
+          {
+            "file": "board/project/Board/pcb/PCB1.epcb2"
+          },
+          {
+            "file": "board/project/Board/pcb/PCB1.epcb2"
+          }
+        ]
+      },
+      {
+        "area": "item",
+        "id": "G5.quality",
+        "gate": "G5",
+        "rule": null,
+        "target": null,
+        "before": "fail",
+        "after": "pass",
+        "detail": "拐角/边 3.71 ≤ 6，jog/边 0.39 ≤ 0.8，90° 占比 96.1% ≥ 90%（折返 22 条 3.9% 仅记录）",
+        "evidence": [
+          {
+            "file": "board/route/routes.json"
+          },
+          {
+            "file": "board/route/s5-report.json"
+          }
+        ]
+      },
+      {
+        "area": "item",
         "id": "G5.ratlines",
         "gate": "G5",
         "rule": null,
@@ -1973,7 +2014,7 @@
     ]
   },
   "summary": {
-    "improved": 61,
+    "improved": 63,
     "regressed": 1,
     "undetermined": 1,
     "unchanged": 5
