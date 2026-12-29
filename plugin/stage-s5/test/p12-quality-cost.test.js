@@ -16,7 +16,8 @@ test('defaultLayerWeight：2 层板不加权；≥3 层外层贵、内层便宜�
 })
 
 test('轴对齐偏好：4 层板斜向两焊盘走成横/竖段，不出现 45° 斜段', () => {
-  const r = planRoutes({ pads: [pad('SIG', 0, 0), pad('SIG', 400, 260)], outline: box, rules: { layers: [1, 15, 16, 2] } })
+  // chamferMil=0：本用例只测正交化；拐角倒角（默认 10mil）由 p15-corner-min 的倒角用例覆盖。
+  const r = planRoutes({ pads: [pad('SIG', 0, 0), pad('SIG', 400, 260)], outline: box, rules: { layers: [1, 15, 16, 2], chamferMil: 0 } })
   assert.equal(r.stats.routedEdges, 1)
   assert.ok(r.segments.length >= 2, '应拆成横+竖多段')
   assert.ok(r.segments.every((s) => !isDiag(s)), 'axisPenalty 默认开启时不应有斜段')

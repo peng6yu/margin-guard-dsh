@@ -115,18 +115,18 @@ for (const b of spec.boards) {
   const mmW = board.unit === 'mm' ? board.width : board.width * 0.0254;
   const mmH = board.unit === 'mm' ? board.height : board.height * 0.0254;
   const st = s5?.plan?.stats || s5?.stats || {};
-  // 交付报告字段断言（2026-12-28）：不只「报告存在」，要 A1–A12 全过、飞线 0、DRC 0、铺铜落盘填充、Q4 质量闸门过。
+  // 交付报告字段断言（2026-12-29）：不只「报告存在」，要 A1–A13 全过、飞线 0、DRC 0、铺铜落盘填充、Q4 质量闸门过。
   {
-    const aIds = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12'];
+    const aIds = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13'];
     const ck = Array.isArray(s4?.checks) ? s4.checks : (s4?.checks && typeof s4.checks === 'object' ? Object.values(s4.checks) : []);
     const byId = new Map(ck.map((c) => [c.id, c]));
-    ok(s4?.ok === true && aIds.every((id) => byId.get(id)?.verdict === 'pass'), `${tag} s4-report A1–A12 全 pass`);
+    ok(s4?.ok === true && aIds.every((id) => byId.get(id)?.verdict === 'pass'), `${tag} s4-report A1–A13 全 pass`);
     const gates = Array.isArray(s6?.gates) ? s6.gates : [];
     const g5 = gates.find((g) => g.id === 'G5');
     const items = Array.isArray(g5?.items) ? g5.items : [];
     const itv = (id) => items.find((i) => i.id === id)?.verdict;
     ok(s6?.ok === true && g5?.verdict === 'pass', `${tag} s6-report ok=true 且 G5 pass`);
-    ok(itv('G5.s4') === 'pass', `${tag} G5.s4 复核 A1–A12 pass`);
+    ok(itv('G5.s4') === 'pass', `${tag} G5.s4 复核 A1–A13 pass`);
     ok(itv('G5.ratlines') === 'pass', `${tag} G5.ratlines pass（飞线 0）`);
     ok(itv('G5.pour') === 'pass', `${tag} G5.pour pass（外层 GND 铺铜已填充）`);
     ok(itv('G5.quality') === 'pass', `${tag} G5.quality pass（Q4 拐角/碎段）`);

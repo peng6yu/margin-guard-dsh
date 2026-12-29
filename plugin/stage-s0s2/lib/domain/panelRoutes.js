@@ -22,6 +22,6 @@ export const PANEL_ACTIONS = [
   'change-request', // 变更请求
   'patch', // 越界补写
   's4/build', // 生成工程
-  's4/check', // 生成后十二项检查（A1–A12）
+  's4/check', // 生成后十三项检查（A1–A13）
   's4/open-eda', // 在嘉立创EDA专业版里打开工程
 ]

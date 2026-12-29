@@ -33,6 +33,10 @@ export const HOLE_SPACE_MIL = 12 // 孔边到孔边最小间距（真板 DRC hol
 // 只由几何推导（标准过孔放不下、小过孔放得下），不认具体器件；rules.fineVia=false 可关。
 export const FINE_VIA_DIAMETER_MIL = 10
 export const FINE_VIA_HOLE_MIL = 6
+// 板边铜安全间距（2026-12-29 t1_daq 实测）：EasyEDA DRC 的 Board Outline Safe Spacing 默认 0.6mm
+// （23.62mil）。走线/过孔铜边到板框必须留出这个距离，否则 DRC 报 Safe Spacing(Board Outline)。
+// 由 S5 经 rules.edgeClearanceMil 传入；0 关闭（只对有真实板框 outline 的工程生效）。
+export const BOARD_EDGE_CLEARANCE_MIL = 23.62
 
 /**
  * 标准过孔（24/12）两孔中心距下限（mil），取四项最大：
@@ -341,10 +345,16 @@ export function outlineBox(outline, pads) {
 }
 
 class Grid {
-  constructor(box, cell, marginMil, clearance = 0, capArcs = true) {
+  constructor(box, cell, marginMil, clearance = 0, capArcs = true, edgeMil = 0) {
     this.cell = cell
     this.clearance = clearance
     this.capArcs = capArcs
+    // 保留的格参数（板边间距实际只在 viaBlocked 用 viaFitsBoardEdge 判，见 2026-12-29 注释）。
+    this.edgeMil = edgeMil
+    // 精确焊盘 halo 矩形（2026-12-29）：格占用对外多算最多 2.5mil，拐点圆帽检查若只看格
+    // 会把物理上不冲突的拐点判死（t1_daq 大量 relaxed）；这里存真实膨胀矩形做精判。
+    this.padRects = []
+    this.padRectsExact = true
     this.ox = Math.floor((box.minX - marginMil) / cell)
     this.oy = Math.floor((box.minY - marginMil) / cell)
     this.nx = Math.ceil((box.maxX + marginMil) / cell) - this.ox + 1
@@ -370,6 +380,9 @@ class Grid {
     this.viaBand = new Map()
     this.viaPts = new Map()
     this.segs = new Map()
+    // 器件庭院 keepout（2026-12-29 用户反馈「器件和布线重叠」）：格 → 允许进入的网集合。
+    // 只有该器件焊盘所属的网能穿过自己的庭院（要连自己的焊盘），别的网一律当硬障碍。
+    this.keepout = null
   }
 
   key(cx, cy) {
@@ -380,6 +393,8 @@ class Grid {
     return [Math.floor(x / this.cell) - this.ox, Math.floor(y / this.cell) - this.oy]
   }
 
+  // 板边安全间距只约束过孔（2026-12-29 t1_daq 实测：EasyEDA DRC 的 Board Outline×铜只报 via，
+  // 贴边 6.25mil 的走线未被判违例）；走线照旧只要求中心在 box 内。见 viaBlocked 的 gridEdge。
   inside(x, y) {
     return x >= this.box.minX && x <= this.box.maxX && y >= this.box.minY && y <= this.box.maxY
   }
@@ -416,6 +431,22 @@ class Grid {
   markRect(rect, net, pad = false) { this._addRect(rect, net, 1, pad) }
   clearRect(rect, net) { this._addRect(rect, net, -1) }
 
+  /** 把矩形庭院标成 keepout：allowedNets 里的网可以进入，其它网冲突。 */
+  markKeepout(rect, allowedNets = []) {
+    if (!rect) return
+    if (!this.keepout) this.keepout = new Map()
+    const [x0, y0] = this.cellOf(rect.minX, rect.minY)
+    const [x1, y1] = this.cellOf(rect.maxX, rect.maxY)
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        const k = this.key(cx, cy)
+        let s = this.keepout.get(k)
+        if (!s) this.keepout.set(k, (s = new Set()))
+        for (const n of allowedNets) s.add(String(n))
+      }
+    }
+  }
+
   /** 按焊盘真实形状写入占用：90° 倍数用轴对齐矩形，其余角度逐格按旋转矩形判定
    *  （45° 的 EP 焊盘如果按外接方框标，会把相邻焊盘的出线走廊整个堵死）。 */
   markPad(pad, clearance, net) {
@@ -424,14 +455,22 @@ class Grid {
     const rot = ((Number(pad?.rot ?? 0) % 360) + 360) % 360
     const cx = Number(pad.x)
     const cy = Number(pad.y)
-    if (rot % 90 === 0) {
-      const r = padRect(pad)
-      this.markRect({ minX: r.minX - clearance, maxX: r.maxX + clearance, minY: r.minY - clearance, maxY: r.maxY + clearance }, net, true)
-      return
-    }
     const rad = (rot * Math.PI) / 180
     const cos = Math.cos(rad)
     const sin = Math.sin(rad)
+    if (pad && pad.round === true) {
+      this.padRects.push({ net: String(net ?? ''), round: true, cx, cy, r: Math.max(w, h) / 2 + clearance })
+      // 圆焊盘按外接方形标格（保守）。
+    } else {
+      // 精确形状（拐点圆帽用）：任意角度焊盘按 OBB 判，不再因斜焊盘让整板退化。
+      this.padRects.push({ net: String(net ?? ''), cx, cy, hw: w / 2 + clearance, hh: h / 2 + clearance, cos, sin })
+    }
+    if (rot % 90 === 0) {
+      const r = padRect(pad)
+      const h = { net: String(net ?? ''), minX: r.minX - clearance, maxX: r.maxX + clearance, minY: r.minY - clearance, maxY: r.maxY + clearance }
+      this.markRect(h, net, true)
+      return
+    }
     // 半格余量：格心在形状外但格子和形状相交的也标上，宁可保守
     const halfW = w / 2 + clearance + this.cell / 2
     const halfH = h / 2 + clearance + this.cell / 2
@@ -496,6 +535,10 @@ class Grid {
       const rn = this.reserve.get(k)
       if (rn !== undefined && rn !== net) return true
     }
+    if (this.keepout) {
+      const ks = this.keepout.get(k)
+      if (ks && !ks.has(String(net))) return true
+    }
     return false
   }
 
@@ -516,6 +559,10 @@ class Grid {
       const rn = this.reserve.get(k)
       if (rn !== undefined && rn !== net) return true
     }
+    if (this.keepout) {
+      const ks = this.keepout.get(k)
+      if (ks && !ks.has(String(net))) return true
+    }
     return false
   }
 
@@ -524,6 +571,79 @@ class Grid {
     if (!this.conflictAt(x, y, net)) return false
     if (!exemptAt(exempt, x, y)) return true
     return this.hardConflictAt(x, y, net)
+  }
+
+  /** 别的网的硬铜占用（走线/过孔），不含焊盘类、keepout、走廊预留——拐点圆帽精判用（后三者是布线软约束）。 */
+  copperConflictAt(x, y, net) {
+    const cx = Math.floor(x / this.cell) - this.ox
+    const cy = Math.floor(y / this.cell) - this.oy
+    const k = cx * 100003 + cy
+    const m = this.cells.get(k)
+    if (m) {
+      const pm = this.padCells.get(k)
+      for (const [n, c] of m) {
+        if (n === net) continue
+        if (c - (pm ? (pm.get(n) || 0) : 0) > 0) return true
+      }
+    }
+    return false
+  }
+
+  /** 精确几何的硬铜冲突（别的网走线/已落过孔）：拐点圆帽精判用，避免格量化外扩误杀。 */
+  exactCopperConflictAt(x, y, net) {
+    const n = String(net ?? '')
+    const clr = this.clearance
+    for (const [sn, m] of this.segs) {
+      if (sn === n) continue
+      for (const e of m.values()) {
+        const s = e.seg
+        const dx = s.x2 - s.x1, dy = s.y2 - s.y1
+        const l2 = dx * dx + dy * dy
+        let t = l2 > 0 ? ((x - s.x1) * dx + (y - s.y1) * dy) / l2 : 0
+        if (t < 0) t = 0
+        else if (t > 1) t = 1
+        const ex = x - (s.x1 + dx * t), ey = y - (s.y1 + dy * t)
+        const lim = (Number(s.widthMil) || DEFAULT_TRACK_MIL) / 2 + clr
+        if (ex * ex + ey * ey < lim * lim - 1e-6) return true
+      }
+    }
+    for (const [vn, m] of this.viaPts) {
+      if (vn === n) continue
+      for (const p of m.values()) {
+        const lim = (Number(p.dia) || VIA_DIAMETER_MIL) / 2 + clr
+        const dx = x - p.x, dy = y - p.y
+        if (dx * dx + dy * dy < lim * lim - 1e-6) return true
+      }
+    }
+    return false
+  }
+
+  /** 该格是否有别的网的焊盘类占用。 */
+  padCellConflictAt(x, y, net) {
+    const cx = Math.floor(x / this.cell) - this.ox
+    const cy = Math.floor(y / this.cell) - this.oy
+    const pm = this.padCells.get(cx * 100003 + cy)
+    if (!pm) return false
+    for (const [n, c] of pm) if (n !== net && c > 0) return true
+    return false
+  }
+
+  /** 精确焊盘 halo 判定（仅 90° 倍数焊盘，全部焊盘都精确时有效）：返回 true/false/undefined（无精确数据）。 */
+  exactPadConflict(x, y, net) {
+    if (!this.padRectsExact) return undefined
+    const n = String(net ?? '')
+    for (const r of this.padRects) {
+      if (r.net === n) continue
+      const dx = x - r.cx, dy = y - r.cy
+      if (r.round) {
+        if (dx * dx + dy * dy < r.r * r.r - 1e-6) return true
+      } else {
+        const u = dx * r.cos + dy * r.sin
+        const v = -dx * r.sin + dy * r.cos
+        if (Math.abs(u) <= r.hw && Math.abs(v) <= r.hh) return true
+      }
+    }
+    return false
   }
 
   /** 调试：某点被谁占用（cells 网名 / reserve 网名），无冲突返回空串。 */
@@ -870,9 +990,9 @@ class Grid {
   }
 
   /** 放孔登记：viaPts（几何）+ viaBand（A* 软代价，半径 = 间距 + 半格；过孔所在格除外）。 */
-  markVia(x, y, net) { this._via(x, y, net, 1) }
-  clearVia(x, y, net) { this._via(x, y, net, -1) }
-  _via(x, y, net, delta) {
+  markVia(x, y, net, dia) { this._via(x, y, net, 1, dia) }
+  clearVia(x, y, net, dia) { this._via(x, y, net, -1, dia) }
+  _via(x, y, net, delta, dia) {
     const k = `${Math.round(x * 100)},${Math.round(y * 100)}`
     let pts = this.viaPts.get(net)
     if (delta < 0) {
@@ -882,7 +1002,7 @@ class Grid {
       if (!pts) this.viaPts.set(net, (pts = new Map()))
       const p = pts.get(k)
       if (p) p.count += 1
-      else pts.set(k, { x, y, count: 1 })
+      else pts.set(k, { x, y, count: 1, dia: Number(dia) || VIA_DIAMETER_MIL })
     }
     const r = this.clearance + this.cell / 2
     if (!(r > 0)) return
@@ -1182,6 +1302,62 @@ function arcSampleCount(half) {
     arcSampleCache.set(key, n)
   }
   return n
+}
+
+// 2026-12-29：对一条路径查圆帽弧。首尾端点沿反/正向查半圆帽；中间拐点（相邻层相同、端点相接、有转角）
+// 两侧圆帽都查——t2_mcu 5V_IN 27mil 真板 DRC 就是拐点圆帽擦进邻网 PowerPAD halo（4 点采样过、45° 弧点进）。
+// grids 可为 Map<layer, Grid> 或单个 Grid（单测用）。legacy（capArcs=false）只查首尾端点。
+export function pathCapsFree(grids, segs, net, exempt = null) {
+  const gOf = typeof grids?.get === 'function' ? (l) => grids.get(l) : () => grids
+  const capFree = (g, ex, ey, baseAngle, half) => {
+    const steps = g._capArcSteps(half)
+    for (let k = -steps; k <= steps; k++) {
+      const th = baseAngle + (k * Math.PI) / (2 * steps)
+      const sx = ex + Math.cos(th) * half, sy = ey + Math.sin(th) * half
+      if (!g.inside(sx, sy)) return false
+      // 硬铜（别的网走线/过孔）用精确几何判；焊盘用精确形状（OBB/圆）复判；
+      // keepout/走廊预留是布线软约束，圆帽擦到不判死（走线体采样仍在 blockedAt 里查）。
+      const hard = g.exactCopperConflictAt ? g.exactCopperConflictAt(sx, sy, net) : g.copperConflictAt(sx, sy, net)
+      if (exempt && exemptAt(exempt, sx, sy)) { if (hard) return false; continue }
+      if (hard) return false
+      if (!g.padCellConflictAt || !g.padCellConflictAt(sx, sy, net)) continue
+      const hit = g.exactPadConflict ? g.exactPadConflict(sx, sy, net) : undefined
+      if (hit === undefined || hit) return false
+    }
+    return true
+  }
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i]
+    const g = gOf(seg.layer)
+    if (!g) return false
+    const half = seg.widthMil / 2
+    if (!(half > 0)) continue
+    const a = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1)
+    if (i > 0 && g.capArcs !== false) {
+      const prev = segs[i - 1]
+      const pg = gOf(prev.layer)
+      if (pg && prev.layer === seg.layer && Math.abs(prev.x2 - seg.x1) < 1e-6 && Math.abs(prev.y2 - seg.y1) < 1e-6) {
+        const ap = Math.atan2(prev.y2 - prev.y1, prev.x2 - prev.x1)
+        const turn = Math.abs(Math.atan2(Math.sin(a - ap), Math.cos(a - ap)))
+        if (turn > 1e-3) {
+          if (prev.neck !== true && !capFree(g, seg.x1, seg.y1, ap, prev.widthMil / 2)) return false
+          if (seg.neck !== true && !capFree(g, seg.x1, seg.y1, a + Math.PI, half)) return false
+        }
+      }
+    }
+    if (seg.neck === true) continue
+    if (i === 0 && !capFree(g, seg.x1, seg.y1, a + Math.PI, half)) return false
+    if (i === segs.length - 1 && !capFree(g, seg.x2, seg.y2, a, half)) return false
+  }
+  return true
+}
+
+// 2026-12-29：板边安全间距只约束过孔（EasyEDA DRC 的 Board Outline 规则实测只报 via）。
+// 过孔铜环到板框四边都 ≥ edgeMil。返回 true = 合法。
+export function viaFitsBoardEdge(x, y, box, viaR, edgeMil) {
+  if (!(Number(edgeMil) > 0) || !box) return true
+  const e = Number(edgeMil) + Math.max(0, Number(viaR) || 0)
+  return x >= box.minX + e && x <= box.maxX - e && y >= box.minY + e && y <= box.maxY - e
 }
 
 export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
@@ -1718,32 +1894,17 @@ export function astarPath(a, b, net, grids, layers, cell, widthMil, opts = {}) {
     }
     return out
   }
-  // 2026-12-25：体采样按 noCap 查；端帽弧只在整条路径的真正端点（首段起点 / 末段终点）查。
+  // 2026-12-25：体采样按 noCap 查；端帽弧在 pathCapsFree 里查（首尾端点 + 拐点圆帽）。
   // 之前每段都查两端 cap：中间格点处半径 half 的圆盘会伸进邻网 halo 的格量化边界
   // （24mil GND 平面 via 的 halo 格比真实间距多 2.5mil），把本来合法的路径误判成冲突。
-  const capFree = (g, ex, ey, baseAngle, half) => {
-    const steps = g._capArcSteps(half)
-    for (let k = -steps; k <= steps; k++) {
-      const th = baseAngle + (k * Math.PI) / (2 * steps)
-      const sx = ex + Math.cos(th) * half, sy = ey + Math.sin(th) * half
-      if (!g.inside(sx, sy) || g.blockedAt(sx, sy, net, exempt)) return false
-    }
-    return true
-  }
   const segsFree = (segs) => {
     for (let i = 0; i < segs.length; i++) {
       const seg = segs[i]
       const g = grids.get(seg.layer)
       if (g.segmentConflicts(seg, net, seg.widthMil, true, exempt) > 0) return false
       if (viaTrackSegConflict(seg, net, placedVias, neckClear)) return false
-      if (seg.neck === true) continue
-      const half = seg.widthMil / 2
-      if (!(half > 0)) continue
-      const a = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1)
-      if (i === 0 && !capFree(g, seg.x1, seg.y1, a + Math.PI, half)) return false
-      if (i === segs.length - 1 && !capFree(g, seg.x2, seg.y2, a, half)) return false
     }
-    return true
+    return pathCapsFree(grids, segs, net, exempt)
   }
   const checked = splitNeckSegments(segments)
   if (!segsFree(checked)) return null
@@ -1874,6 +2035,58 @@ export function mergeCollinearSegments(segs) {
       }
     }
     out.push({ ...s })
+  }
+  return out
+}
+
+/**
+ * 45° 倒角（2026-12-29 用户反馈「布线还有直角折线」）：把同网同层相邻的正交 90° 拐角
+ * 切成「短斜边 + 两段留下的直边」，斜边长度 cut = min(cutMil, 0.4×两腿长)。
+ * 每条候选斜边都用 grid.segmentConflicts 做硬碰撞检查（不允许借助终端焊盘豁免），
+ * 过不去的拐角保持 90° 原样。只改几何、不动端点与过孔，所以不会破坏连通性。
+ */
+export function chamferPathSegments(segs, net, grids, cutMil = 10, fallbackWidth = 10) {
+  if (!Array.isArray(segs) || segs.length < 2 || !(Number(cutMil) > 0)) return segs
+  const n = segs.length
+  const corners = new Array(n).fill(null)
+  for (let i = 1; i < n; i++) {
+    const a = segs[i - 1], b = segs[i]
+    if (!a || !b || a.layer !== b.layer) continue
+    if (Math.abs(a.x2 - b.x1) > 1e-4 || Math.abs(a.y2 - b.y1) > 1e-4) continue
+    const adx = a.x2 - a.x1, ady = a.y2 - a.y1, bdx = b.x2 - b.x1, bdy = b.y2 - b.y1
+    const la = Math.hypot(adx, ady), lb = Math.hypot(bdx, bdy)
+    if (la < 1e-6 || lb < 1e-6) continue
+    if (!(Math.abs(adx) < 1e-6 || Math.abs(ady) < 1e-6)) continue
+    if (!(Math.abs(bdx) < 1e-6 || Math.abs(bdy) < 1e-6)) continue
+    if (Math.abs(adx * bdx + ady * bdy) > 1e-6 * la * lb) continue
+    const baseCut = Math.min(Number(cutMil), 0.4 * la, 0.4 * lb)
+    if (!(baseCut > 1)) continue
+    const grid = grids.get(a.layer)
+    if (!grid) continue
+    const w = Number(a.widthMil ?? b.widthMil ?? fallbackWidth) || 10
+    // 先按标称倒角切；被邻线挡住就逐步缩小切口再试（小倒角仍比尖 90° 好看，且不改变连通性）。
+    let hit = null
+    for (const f of [1, 0.6, 0.35]) {
+      const cut = baseCut * f
+      if (!(cut > 1)) break
+      const p1 = { x: a.x2 - (adx / la) * cut, y: a.y2 - (ady / la) * cut }
+      const p2 = { x: b.x1 + (bdx / lb) * cut, y: b.y1 + (bdy / lb) * cut }
+      const diag = { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y }
+      if (grid.segmentConflicts(diag, net, w, false) === 0) { hit = { p1, p2 }; break }
+    }
+    if (hit) corners[i] = hit
+  }
+  if (!corners.some(Boolean)) return segs
+  const out = []
+  for (let i = 0; i < n; i++) {
+    const s = segs[i]
+    const prev = i > 0 ? corners[i] : null
+    const next = i < n - 1 ? corners[i + 1] : null
+    let x1 = s.x1, y1 = s.y1, x2 = s.x2, y2 = s.y2
+    if (prev) { x1 = prev.p2.x; y1 = prev.p2.y }
+    if (next) { x2 = next.p1.x; y2 = next.p1.y }
+    if (Math.hypot(x2 - x1, y2 - y1) > 1e-4) out.push({ ...s, x1, y1, x2, y2 })
+    if (next) out.push({ ...s, x1: next.p1.x, y1: next.p1.y, x2: next.p2.x, y2: next.p2.y })
   }
   return out
 }
@@ -2077,6 +2290,9 @@ function planRoutesOnce(input = {}) {
   if (rules.legacy === true) return planRoutesLegacy(input)
   const cell = Number(rules.cellMil) > 0 ? Number(rules.cellMil) : DEFAULT_CELL_MIL
   const clearance = Number(rules.clearanceMil) >= 0 ? Number(rules.clearanceMil) : DEFAULT_CLEARANCE_MIL
+  // 板边铜距：只在有真实板框（box.source==='outline'）时生效；缺省 0（单测/无板框探针不受影响），
+  // S5 经 effectiveRouteRules 默认传 BOARD_EDGE_CLEARANCE_MIL。
+  const edgeClearance = Number.isFinite(Number(rules.edgeClearanceMil)) && Number(rules.edgeClearanceMil) > 0 ? Number(rules.edgeClearanceMil) : 0
   // 2026-12-21 T1：多层板——rules.layers 给几层就按几层布（如 [1,15,16,2]）。
   // 只收 2 层会静默把内层丢掉，4 层板的 A* 就退化成两层。top/bottom 仍指两个外层：
   // 焊盘只在外层，单层直走/候选形状只试外层；内层只经多层 A*（换层过孔）使用。
@@ -2102,7 +2318,14 @@ function planRoutesOnce(input = {}) {
     ? rules.planeVias.filter((v) => v && planeNets.has(String(v.net)) && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)))
     : []
   const box = routingBox(outline, list)
-  const grids = new Map(layers.map((l) => { return [l, new Grid(box, cell, clearance * 2, clearance)] }))
+  const gridEdge = box.source === 'outline' ? edgeClearance : 0
+  const grids = new Map(layers.map((l) => { return [l, new Grid(box, cell, clearance * 2, clearance, true, gridEdge)] }))
+  // 器件庭院 keepout（input.keepouts，由 S5 pipeline 按 spec 封装几何生成）：只拦别的网。
+  for (const k of (Array.isArray(input.keepouts) ? input.keepouts : [])) {
+    if (!k || !Array.isArray(k.layers) || !k.layers.length) continue
+    const allowed = Array.isArray(k.nets) ? k.nets.map(String) : []
+    for (const [l, g] of grids) if (k.layers.includes(l)) g.markKeepout(k, allowed)
+  }
   // 扇出走廊代价（T2 2026-12-25）：细间距引脚出线通道被横穿会整排堵死。缺省 penalty 3，
   // rules.escapeZonePenalty=0 可关掉。
   const escapeZonePenalty = rules.escapeZonePenalty === 0 ? 0 : (Number(rules.escapeZonePenalty) > 0 ? Number(rules.escapeZonePenalty) : 3)
@@ -2131,6 +2354,8 @@ function planRoutesOnce(input = {}) {
     // viaHalo 多加一格：viaReserve 按格心归属判定，多加一格保证「真实孔位压到走廊」一定被拦下。
     grids.get(layers[0]).reserveEscapeLanes(lanes, { viaHalo: VIA_DIAMETER_MIL / 2 + clearance + cell })
   }
+  // 焊盘间距单独可调：走线-走线留 +2mil 余量，但细间距器件焊盘不能加余量（0.5mm QFP 加 2mil 后邻盘 halo 盖住本盘中心，全部 blocked-terminal）。
+  const padClearance = Number(rules.padClearanceMil) > 0 ? Number(rules.padClearanceMil) : clearance
   const byNet = new Map()
   const padBlocks = [] // P5：过孔避让用（焊盘铜矩形 + 通孔孔径）
   for (const p of list) {
@@ -2150,7 +2375,7 @@ function planRoutesOnce(input = {}) {
     const padLayer = p.layer === 2 ? 2 : p.layer === 'both' ? 'both' : 1
     padBlocks.push({ net, cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: Number(p.holeDia ?? 0), slot: slotSpine(p) })
     for (const [l, g] of grids) {
-      if (padLayer === 'both' || padLayer === l) g.markPad(p, clearance, obstacleNet)
+      if (padLayer === 'both' || padLayer === l) g.markPad(p, padClearance, obstacleNet)
     }
   }
   // 平面 via：通孔，跨全部层；对其它网是全层障碍，也占孔距（viaPadCells 用 padBlocks）。
@@ -2160,7 +2385,7 @@ function planRoutesOnce(input = {}) {
     const cx = Number(v.x)
     const cy = Number(v.y)
     const obstacleNet = String(v.net)
-    for (const g of grids.values()) g.markPad({ x: cx, y: cy, w: dia, h: dia, rot: 0 }, clearance, obstacleNet)
+    for (const g of grids.values()) g.markPad({ x: cx, y: cy, w: dia, h: dia, rot: 0, round: true }, padClearance, obstacleNet)
     padBlocks.push({ net: obstacleNet, cx, cy, minX: cx - dia / 2, maxX: cx + dia / 2, minY: cy - dia / 2, maxY: cy + dia / 2, holeDia: hole })
     // 2026-12-24 T2：焊盘外扇出（0.5mm LQFP 的 via-in-pad 会压邻脚）——焊盘到 via 的 6mil 短线
     // 对其它网是障碍，也挡过孔；output 段在下面随 plane via 一起落盘。
@@ -2174,7 +2399,7 @@ function planRoutesOnce(input = {}) {
       const ang = (Math.atan2(cy - fy, cx - fx) * 180) / Math.PI
       const g = grids.get(fl) || grids.get(layers[0])
       const line = { x: (fx + cx) / 2, y: (fy + cy) / 2, w: len, h: w, rot: ang }
-      g.markPad(line, clearance, obstacleNet)
+      g.markPad(line, padClearance, obstacleNet)
       const r = padRect(line)
       padBlocks.push({ net: obstacleNet, cx: (r.minX + r.maxX) / 2, cy: (r.minY + r.maxY) / 2, minX: r.minX, maxX: r.maxX, minY: r.minY, maxY: r.maxY, holeDia: 0 })
     }
@@ -2358,6 +2583,8 @@ function planRoutesOnce(input = {}) {
     }
   }
   const viaBlocked = (x, y) => {
+    // 板边铜距：过孔铜环到板框 ≥ gridEdge（viaBlocked 的调用点不带规格，按标准 24mil 过孔算；小过孔略保守 7mil）。
+    if (!viaFitsBoardEdge(x, y, box, VIA_DIAMETER_MIL / 2, gridEdge)) return true
     const [cx, cy] = g0.cellOf(x, y)
     return viaPadCells.has(cy * 100000 + cx)
   }
@@ -2470,7 +2697,7 @@ function planRoutesOnce(input = {}) {
     // 0.5mm 引脚排里邻脚自己的小过孔（19.7mil 间距）会把本脚 via-in-pad 的 8 点采样误判成冲突
     // （实测 3 条边因此 blocked-terminal）。圆盘与真实铜环同半径。
     const rc = size.dia / 2 + clearance
-    for (const g of grids.values()) { g.markDisc(v.x, v.y, rc, net); g.markVia(v.x, v.y, net) }
+    for (const g of grids.values()) { g.markDisc(v.x, v.y, rc, net); g.markVia(v.x, v.y, net, v.dia) }
   }
 
   const commitRoute = (net, entry) => {
@@ -2511,7 +2738,7 @@ function planRoutesOnce(input = {}) {
   let qualityRelaxed = false
 
   /** 单条边的候选求解（不落盘）：返回 {segs,vias,kind} 或 {reason}。 */
-  const solveEdge = (net, edge, width) => {
+  const solveEdgeRaw = (net, edge, width) => {
     // 2026-12-25 性能：wAt 会被 astarPath 的 isFree/spotFreeAt 每格每探针调用，escapeCap 是 O(焊盘数)，
     // 不缓存时整轮布线 2/3 的时间花在重复算同一层的线宽上（profile: padRect 20.5s/30s）。
     // T2 2026-12-25 颈部（neckdown）：开启时基准线宽取「该层载流要求」（不再把整条边按 escapeCap 压窄），
@@ -2754,6 +2981,18 @@ function planRoutesOnce(input = {}) {
       if (path && path.segments.length) return { segs: path.segments, vias: path.vias, kind: 'astar' }
     }
     return { reason: bestFallback ? `blocked(conflicts=${bestFallback.score})` : 'no-shape', timedOut: multiTimedOut, blockedNets, exhausted: !incomplete }
+  }
+
+  // 倒角（rules.chamferMil 默认 10，0/false 关闭）：只对解出来的折线做几何后处理，
+  // 不参与 A* 代价；碰撞检查不过的拐角保持 90°。
+  const chamferMil = rules.chamferMil === 0 || rules.chamferMil === false ? 0 : (Number(rules.chamferMil) > 0 ? Number(rules.chamferMil) : 10)
+  const solveEdge = (net, edge, width) => {
+    const r = solveEdgeRaw(net, edge, width)
+    if (r.segs && chamferMil > 0) {
+      const c = chamferPathSegments(r.segs, net, grids, chamferMil, width)
+      if (c && c.length) r.segs = c
+    }
+    return r
   }
 
   /** 找挡路网络：直线走廊 + 旧候选形状沿线的占用者，确定性排序。 */

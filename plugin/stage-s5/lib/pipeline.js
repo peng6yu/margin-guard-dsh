@@ -12,13 +12,102 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import * as bridge from '../../stage-s4/lib/bridge.js'
-import { pinNetMapFromLocked } from '../../stage-s4/lib/adapter.js'
+import { pinNetMapFromLocked, specFromLocked } from '../../stage-s4/lib/adapter.js'
 import { normalizePcbPrimitiveDisplay } from '../../stage-s4/lib/project.js'
-import { planRoutes, outlineBox, fitOutline, routingBox, padRect, escapeLanes, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL, POWER_TRACK_MIL, slotSpine, pointSegDist } from './router.js'
+import { placementBodyBox } from '../../stage-s4/lib/silk.js'
+import { planRoutes, outlineBox, fitOutline, routingBox, padRect, escapeLanes, DEFAULT_CLEARANCE_MIL, VIA_HOLE_MIL, VIA_DIAMETER_MIL, HOLE_SPACE_MIL, POWER_TRACK_MIL, slotSpine, pointSegDist, BOARD_EDGE_CLEARANCE_MIL } from './router.js'
 
 export const REPORT_FILE = 's5-report.json'
 export const ROUTES_FILE = 'routes.json'
 export const GERBER_DIR = 'gerber'
+
+/**
+ * 器件庭院 keepout（2026-12-29 用户反馈「器件和布线重叠」）：
+ * 用与 A12/A13 同源的器件本体盒（焊盘铜盒 ∪ 封装本体图形盒，silk.placementBodyBox），
+ * 顶层器件挡顶层布线，通孔器件（有孔焊盘/层 12 焊盘）挡上下两个外层；
+ * 每个器件焊盘所属的网允许进入自己的庭院（否则连不上自己的焊盘）。
+ * 内层（含参考面）不受限：器件下面走内层是常规做法。
+ */
+export function componentKeepouts(boardSpec, projectFile) {
+  if (!boardSpec || typeof boardSpec !== 'object') return []
+  let spec = boardSpec
+  try {
+    const resolved = Array.isArray(boardSpec.parts) && boardSpec.parts.some((p) => p && p.footprint && typeof p.footprint === 'object' && Array.isArray(p.footprint.pads))
+    if (!resolved) spec = specFromLocked(boardSpec)
+  } catch {
+    return []
+  }
+  // 实际工程位置以 S4 写出的 epcb2 为准：buildProject 会在 spec.pcb.placements 之上再按块重排
+  // （layoutPcbByBlocks 非幂等），所以直接读 spec.pcb.placements 会与焊盘坐标错位（2026-12-29 实测 C1 差 116mil）。
+  const actual = parseActualPlacements(projectFile)
+  const placements = actual.length ? actual : (Array.isArray(spec?.pcb?.placements) ? spec.pcb.placements : [])
+  const parts = Array.isArray(spec?.parts) ? spec.parts : []
+  if (!placements.length || !parts.length) return []
+  const byDesig = new Map(parts.map((p) => [String(p.desig), p]))
+  const netsOf = new Map()
+  for (const n of (Array.isArray(spec.nets) ? spec.nets : [])) {
+    const name = String(n?.name ?? '')
+    if (!name) continue
+    for (const m of (Array.isArray(n.members) ? n.members : [])) {
+      const d = String(m?.desig ?? '')
+      if (!d) continue
+      if (!netsOf.has(d)) netsOf.set(d, new Set())
+      netsOf.get(d).add(name)
+    }
+  }
+  const outer = copperLayersFor(spec)
+  const top = outer[0], bottom = outer[outer.length - 1]
+  const out = []
+  for (const pl of placements) {
+    const desig = String(pl?.desig ?? '')
+    const part = byDesig.get(desig)
+    if (!part) continue
+    const pads = part.footprint?.pads || part.pads || []
+    const graphics = part.footprint?.graphics || part.footprintGraphics || []
+    const box = placementBodyBox({ x: pl.x, y: pl.y, rotation: pl.rotation, pads, graphics })
+    if (!box) continue
+    const through = pads.some((p) => Number(p?.layerId) === 12 || Boolean(p?.hole && (p.hole.holeType || Number(p.hole.width) > 0 || Number(p.hole.diameter) > 0)))
+    out.push({
+      desig,
+      minX: box.minX, maxX: box.maxX, minY: box.minY, maxY: box.maxY,
+      layers: through ? [top, bottom] : [top],
+      nets: [...(netsOf.get(desig) || [])],
+    })
+  }
+  return out
+}
+
+/** 从 S4 产出的 epcb2 读实际器件的 x/y/angle（与 A13 的 pcbComponentsOf 同源：COMPONENT + ATTR Designator）。 */
+export function parseActualPlacements(projectFile) {
+  if (!projectFile || typeof projectFile !== 'string') return []
+  const dir = join(dirname(projectFile), 'pcb')
+  if (!existsSync(dir)) return []
+  const out = []
+  let files = []
+  try { files = readdirSync(dir).filter((f) => f.endsWith('.epcb2')) } catch { return [] }
+  for (const f of files) {
+    let text = ''
+    try { text = readFileSync(join(dir, f), 'utf8') } catch { continue }
+    const comps = []
+    const desig = new Map()
+    for (const line of text.split(/\r?\n/)) {
+      const cut = line.indexOf('||')
+      if (cut < 0) continue
+      let head, body
+      try {
+        head = JSON.parse(line.slice(0, cut))
+        body = JSON.parse(line.slice(cut + 2).trim().replace(/\|+$/, ''))
+      } catch { continue }
+      if (head?.type === 'ATTR' && body?.key === 'Designator' && body?.parentId) desig.set(body.parentId, String(body.value ?? ''))
+      if (head?.type === 'COMPONENT') comps.push({ id: head.id, x: Number(body?.x) || 0, y: Number(body?.y) || 0, angle: Number(body?.angle) || 0 })
+    }
+    for (const c of comps) {
+      const d = desig.get(c.id) || ''
+      if (d) out.push({ desig: d, x: c.x, y: c.y, rotation: c.angle })
+    }
+  }
+  return out
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const invoke = bridge.invoke
@@ -73,6 +162,12 @@ const __openSch = async () => {
   return tab
 }
 const __openPcb = async () => {
+  // 2026-12-29 t1_pwr/t1_ind：patch 平面网后重开工程，getAllPcbsInfo 偶发空 → pcbs[0].uuid 抛 TypeError。
+  // 名单为空时继续等（最多 15s），仍为空抛明确错误，交给 rebuildPlaneCopper 的重试。
+  if (!pcbs.length) {
+    for (let i = 0; i < 60 && !pcbs.length; i++) { await __sleep(250); pcbs = (await eda.dmt_Pcb.getAllPcbsInfo()) || [] }
+  }
+  if (!pcbs.length) throw new Error('PCB 文档未就绪：getAllPcbsInfo() 为空')
   const tab = await eda.dmt_EditorControl.openDocument(pcbs[0].uuid)
   await eda.dmt_EditorControl.waitForDocumentReady(tab)
   await eda.dmt_EditorControl.activateDocument(tab)
@@ -147,6 +242,8 @@ export function planeViasFor(pads, planes, opts = {}) {
   const escapeWidth = Number.isFinite(Number(opts.escapeWidthMil)) ? Number(opts.escapeWidthMil) : POWER_TRACK_MIL
   const fanoutLayer = Number.isFinite(Number(opts.fanoutLayer)) ? Number(opts.fanoutLayer) : 1
   const box = opts.box ?? null
+  // 板边铜距（2026-12-29）：过孔铜环到板框 ≥ edgeClearanceMil（t1_daq 实测 0.6mm）。缺省 0，S5 传板级规则。
+  const edgeClearance = Number.isFinite(Number(opts.edgeClearanceMil)) && Number(opts.edgeClearanceMil) > 0 ? Number(opts.edgeClearanceMil) : 0
   const cell = Number.isFinite(Number(opts.cellMil)) && Number(opts.cellMil) > 0 ? Number(opts.cellMil) : 2.5
   const byNet = new Map((Array.isArray(planes) ? planes : []).map((p) => [String(p.net), p]))
   const all = (Array.isArray(pads) ? pads : []).filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
@@ -181,7 +278,7 @@ export function planeViasFor(pads, planes, opts = {}) {
     return false
   }
   const siteLegal = (net, x, y, avoidRect = null) => {
-    if (box && (x < box.minX + viaR || x > box.maxX - viaR || y < box.minY + viaR || y > box.maxY - viaR)) return false
+    if (box && (x < box.minX + viaR + edgeClearance || x > box.maxX - viaR - edgeClearance || y < box.minY + viaR + edgeClearance || y > box.maxY - viaR - edgeClearance)) return false
     if (laneHit(net, x, y, viaR + clearance + cell)) return false
     for (const q of rects) {
       const d = _rectDist(x, y, q.r)
@@ -482,7 +579,7 @@ export function prunePlaneIslands(projectDir, targets) {
   return result
 }
 
-export async function rebuildPlaneCopper(projectFile) {
+export async function rebuildPlaneCopper(projectFile, { attempts = 3 } = {}) {
   const code = `
 ${PRELUDE}
 await __openPcb()
@@ -504,7 +601,21 @@ try {
 out.saved = await eda.pcb_Document.save()
 return out
 `
-  return bridge.withProject(projectFile, (sessionId) => invoke(sessionId, code, { timeoutMs: 300_000 }))
+  // 2026-12-29：重开工程瞬间可能拿不到 PCB 名单（getAllPcbsInfo 为空）/ 编辑器尚未就绪，
+  // 这类瞬时失败重试（最多 attempts 次），只有连续失败才把错误抛给调用方。
+  let lastError = null
+  for (let i = 0; i < Math.max(1, attempts); i++) {
+    try {
+      const res = await bridge.withProject(projectFile, (sessionId) => invoke(sessionId, code, { timeoutMs: 300_000 }))
+      const failed = res && Array.isArray(res.failures) && res.failures.length > 0
+      if (res && res.saved && !failed) return res
+      lastError = new Error(failed ? res.failures.map((f) => f.error).join('; ') : 'rebuildPlaneCopper 未保存')
+    } catch (error) {
+      lastError = error
+    }
+    await new Promise((resolve) => setTimeout(resolve, 800))
+  }
+  throw lastError
 }
 
 /**
@@ -952,6 +1063,26 @@ return out
  * @param {string} opts.projectFile .eprj3 绝对路径
  * @param {boolean} [opts.export=true] 是否顺手出制版文件
  */
+/**
+ * 组 planRoutes 的规则对象（2026-12-29 修正）：板级 rules 先展开，再由 runS5 显式覆盖
+ * clearanceMil=routeClearance（DRC 间距 + 走线余量）与 padClearanceMil=baseClearance。
+ * 原实现把 ...rules 放在后面，rules.clearanceMil（= min_spacing_mil=6）把余量后的值又盖回去，
+ * 导致真板走线只有 6mil 间距（用户反馈「间隔太近」）；探针走自己的规则所以看不出来。
+ */
+export function effectivePlanRules(rules = {}, { routeClearance, baseClearance, defaultLayers = [], planes, planeVias } = {}) {
+  const out = {
+    ...rules,
+    layers: Array.isArray(rules.layers) && rules.layers.length ? rules.layers : defaultLayers,
+    clearanceMil: routeClearance,
+    padClearanceMil: baseClearance,
+  }
+  // trackMil 不设默认值：设了就会把 GND/电源的加宽也压成同一个宽度。
+  if (Number(rules.trackMil) > 0) out.trackMil = Number(rules.trackMil)
+  out.planes = planes
+  out.planeVias = planeVias
+  return out
+}
+
 export async function runS5({ workspace, spec, projectFile, export: doExport = true, rules = {} }) {
   const outDir = join(workspace, 'board', 'route')
   mkdirSync(outDir, { recursive: true })
@@ -979,23 +1110,31 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
         }))
       : []
     const planeLayers = planeEditorLayers(spec, planes)
-    const planeVias = planeViasFor(pads, planes, { clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL, cellMil: Number(rules.cellMil) > 0 ? Number(rules.cellMil) : undefined, box: outlineBox(outline, pads) })
+    const baseClearance = Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL
+    // 走线余量（2026-12-29）：DRC 下限仍按板级规则（min_spacing_mil），布线器多留 2mil 余量，
+    // 避免线边正好贴在 DRC 临界值上（用户反馈「间隔太近」）。rules.routeClearanceMarginMil=0 关掉。
+    const clearanceMargin = Number.isFinite(Number(rules.routeClearanceMarginMil)) ? Math.max(0, Number(rules.routeClearanceMarginMil)) : 2
+    const routeClearance = baseClearance + clearanceMargin
+    const keepouts = rules.keepouts === false ? [] : componentKeepouts(spec, projectFile)
+    const planeVias = planeViasFor(pads, planes, { clearanceMil: baseClearance, cellMil: Number(rules.cellMil) > 0 ? Number(rules.cellMil) : undefined, box: outlineBox(outline, pads), edgeClearanceMil: Number.isFinite(Number(rules.edgeClearanceMil)) ? Number(rules.edgeClearanceMil) : BOARD_EDGE_CLEARANCE_MIL })
     const plan = planRoutes({
       pads,
       outline,
-      rules: {
-        layers: Array.isArray(rules.layers) && rules.layers.length ? rules.layers : copperLayersFor(spec),
-        clearanceMil: Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL,
-        // trackMil 不设默认值：设了就会把 GND/电源的加宽也压成同一个宽度。
-        ...(Number(rules.trackMil) > 0 ? { trackMil: Number(rules.trackMil) } : {}),
-        ...rules,
+      keepouts,
+      rules: effectivePlanRules(rules, {
+        routeClearance,
+        baseClearance,
+        defaultLayers: copperLayersFor(spec),
         planes,
         planeVias,
-      },
+      }),
     })
     plan.pourRect = pourRectFor(outline, pads)
     plan.outerPours = planOuterPours(spec, outline, pads, rules)
-    plan.clearanceMil = Number(rules.clearanceMil) || DEFAULT_CLEARANCE_MIL
+    plan.clearanceMil = baseClearance
+    plan.routeClearanceMil = routeClearance
+    plan.keepouts = keepouts.length
+    plan.keepoutBoxes = keepouts
     plan.planeLayers = planeLayers
     steps.push({ step: 'plan', stats: plan.stats, box })
 
@@ -1006,6 +1145,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
 
   // 平面层（2026-12-24 T2）：内电层网络名不在扩展 API 里（modifyLayer 只认 name/type/color/transparency），
   // 关工程后改 epcb2 的 LAYER_FILL netName，再重开工程 rebuildAllCopperRegions 重建内电层铜。
+  let planeFailed = false
   if (result.plan.planeLayers && result.plan.planeLayers.length) {
     // 2026-12-24 T2 探针：modifyLayer(PLANE) 保存后 LAYER_FILL 还没定型（可能 fill:[]，也可能是默认
     // GND 的旧填充），先重建一次让填充记录出现，再改 netName，再重建一次按新网名铺铜。
@@ -1024,11 +1164,16 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
       planeFix.rebuild = { error: String(error?.message || error) }
     }
     steps.push({ step: 'plane', ...planeFix })
+    // 平面重建失败时不能继续剪岛/导出：此时内电层仍是旧网填充（与过孔 0 间距），
+    // 报告照实记 ok=false；重试已耗尽说明是编辑器侧故障，交给 MG 上报工具缺口。
+    if (planeFix.rebuild && (planeFix.rebuild.error || (Array.isArray(planeFix.rebuild.failures) && planeFix.rebuild.failures.length))) {
+      planeFailed = Boolean(planeFix.rebuild.error) || planeFix.rebuild.failures.length > 0
+    }
   }
 
   // 内电层孤立死铜岛（2026-12-28 t1_pwr v8）：rebuild 后 DRC 会报 No Connection(Plane Zone)，
   // 按报错位置删掉 LAYER_FILL 里的那块碎铜再重开复验，直到不再有 Plane Zone 孤立岛或删不动。
-  if (result.plan.planeLayers && result.plan.planeLayers.length) {
+  if (result.plan.planeLayers && result.plan.planeLayers.length && !planeFailed) {
     const planeIslands = { rounds: [], removed: [] }
     for (let round = 0; round < 6; round++) {
       const chk = await drcAfterSave(projectFile, { clearanceMil: result.plan.clearanceMil, viaLimits }).catch(() => null)
@@ -1050,10 +1195,12 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
   // 编辑器保存的 PRIMITIVE 配置记录缺 display（TPrimitive 必填）→ 补上（见 project.js）。
   try { normalizePcbPrimitiveDisplay(dirname(projectFile)) } catch {}
 
-  const after = await drcAfterSave(projectFile, { clearanceMil: result.plan.clearanceMil, viaLimits }).catch((error) => ({ error: String(error?.message || error) }))
+  const after = planeFailed
+    ? { error: 'plane rebuild failed（内电层未按新网重铺，跳过 DRC 复验/导出）' }
+    : await drcAfterSave(projectFile, { clearanceMil: result.plan.clearanceMil, viaLimits }).catch((error) => ({ error: String(error?.message || error) }))
 
   let fab = null
-  if (doExport) {
+  if (doExport && !planeFailed) {
     fab = await exportFabrication(projectFile, join(outDir, GERBER_DIR), { name: 'board' }).catch((error) => ({
       error: String(error?.message || error),
     }))

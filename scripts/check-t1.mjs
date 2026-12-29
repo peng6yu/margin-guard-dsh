@@ -89,7 +89,7 @@ for (const b of spec.boards) {
   const d7ByName = new Map(parts.map((p) => [p.name, p]));
   // D1
   ok(b.D1.layers === 4 && b.D1.stackup.length === 4 && b.D1.stackup.includes('GND') && b.D1.stackup.includes('PWR'), `${tag} D1 4 层含 GND/PWR 参考平面`);
-  // 交付报告字段断言（2026-12-28）：A1–A12 全过、飞线 0、DRC 0、内电层与铺铜落盘、Q4 质量闸门。
+  // 交付报告字段断言（2026-12-29）：A1–A13 全过、飞线 0、DRC 0、内电层与铺铜落盘、Q4 质量闸门。
   if (b.status === 'done') {
     const cdir = caseDirOfTag(tag);
     const bdir = cdir ? join(cdir, 'board') : null;
@@ -99,16 +99,16 @@ for (const b of spec.boards) {
     const dir = bdir ? readdirSync(join(bdir, 'spec')).filter((f) => /^v\d+\.json$/.test(f)).sort((a, c) => parseInt(a.slice(1)) - parseInt(c.slice(1))).pop() : null;
     const s = dir && bdir ? readJson(join(bdir, 'spec', dir)) : null;
     ok(Boolean(s4) && Boolean(s5) && Boolean(s6) && Boolean(s), `${tag} 有 s4/s5/s6 报告与锁定 spec`);
-    const aIds = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12'];
+    const aIds = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13'];
     const ck = Array.isArray(s4?.checks) ? s4.checks : (s4?.checks && typeof s4.checks === 'object' ? Object.values(s4.checks) : []);
     const byId = new Map(ck.map((c) => [c.id, c]));
-    ok(s4?.ok === true && aIds.every((id) => byId.get(id)?.verdict === 'pass'), `${tag} s4-report A1–A12 全 pass`);
+    ok(s4?.ok === true && aIds.every((id) => byId.get(id)?.verdict === 'pass'), `${tag} s4-report A1–A13 全 pass`);
     const gates = Array.isArray(s6?.gates) ? s6.gates : [];
     const g5 = gates.find((g) => g.id === 'G5');
     const items = Array.isArray(g5?.items) ? g5.items : [];
     const itv = (id) => items.find((i) => i.id === id)?.verdict;
     ok(s6?.ok === true && g5?.verdict === 'pass', `${tag} s6-report ok=true 且 G5 pass`);
-    ok(itv('G5.s4') === 'pass', `${tag} G5.s4 复核 A1–A12 pass`);
+    ok(itv('G5.s4') === 'pass', `${tag} G5.s4 复核 A1–A13 pass`);
     ok(itv('G5.ratlines') === 'pass', `${tag} G5.ratlines pass（飞线 0）`);
     ok(itv('G5.pour') === 'pass', `${tag} G5.pour pass（外层 GND 铺铜已填充）`);
     ok(itv('G5.quality') === 'pass', `${tag} G5.quality pass（Q4 拐角/碎段）`);

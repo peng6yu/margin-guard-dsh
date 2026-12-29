@@ -16,7 +16,7 @@ export class SelfproveError extends Error {
 }
 
 const GATE_IDS = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6']
-const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12']
+const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13']
 const S5_METRICS = ['ok', 'unrouted_edges', 'drc_failed_items', 'ratlines', 'fabrication_files']
 const EPS = 1e-9
 
@@ -202,7 +202,7 @@ export async function runSelfprove(beforeDir, afterDir, options = {}) {
     })
   }
 
-  // ---- S4 检查项 A1..A12 ----
+  // ---- S4 检查项 A1..A13 ----
   const bS4 = s4CheckMap(before)
   const aS4 = s4CheckMap(after)
   const s4Ids = [...new Set([...Object.keys(bS4), ...Object.keys(aS4)])].sort()

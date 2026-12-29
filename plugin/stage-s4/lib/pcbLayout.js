@@ -1301,7 +1301,60 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   // ---- 块内排布：按原摆位的 y/x 阅读顺序逐件紧凑摆放，旋转不变 ----
   // 原始 placements 常把同一块的器件摊满整板（块 bbox 相互交错），直接刚体
   // 平移放不下，所以块内也要收拢；组间再做货架装箱。
-  const buildGroups = (scale) => {
+  const buildOne = (g, rot, padding, band, innerGap, availW) => {
+    const items = g.members.map((desig) => {
+      const pl = base.get(desig)
+      const geom = geoms.get(desig)
+      const rotation = ((Number(pl.rotation) || 0) + rot) % 360
+      const lb = boxAt({ x: 0, y: 0, rotation }, geom)
+      return {
+        desig,
+        rotation,
+        baseX: Number(pl.x) || 0,
+        baseY: Number(pl.y) || 0,
+        minX: lb.minX,
+        minY: lb.minY,
+        w: Math.max(EPS, lb.maxX - lb.minX),
+        h: Math.max(EPS, lb.maxY - lb.minY),
+      }
+    })
+    items.sort((a, b) => a.baseY - b.baseY || a.baseX - b.baseX || cmp(a.desig, b.desig))
+    const area = items.reduce((s, it) => s + (it.w + innerGap) * (it.h + innerGap), 0)
+    const maxItemW = items.reduce((m, it) => Math.max(m, it.w), 0)
+    // 目标内容宽：接近方形（1.5 倍面积），不超出板内可用宽。
+    const targetW = Math.min(availW, Math.max(maxItemW, Math.sqrt(area * 1.5)))
+    let x = 0
+    let y = 0
+    let rowH = 0
+    let usedW = 0
+    const placedItems = []
+    for (const it of items) {
+      if (x > EPS && x + it.w > targetW + EPS) {
+        x = 0
+        y += rowH + innerGap
+        rowH = 0
+      }
+      placedItems.push({ ...it, ix: x, iy: y })
+      x += it.w + innerGap
+      if (x - innerGap > usedW) usedW = x - innerGap
+      if (it.h > rowH) rowH = it.h
+    }
+    const contentW = usedW
+    const contentH = y + rowH
+    return {
+      ...g,
+      rot,
+      items: placedItems,
+      padding,
+      band,
+      contentW,
+      contentH,
+      frameW: contentW + 2 * padding,
+      frameH: contentH + 2 * padding + band,
+    }
+  }
+
+  const buildVariants = (scale) => {
     // 2026-12-28：间隙不能跟着 scale 一起缩到 0——布线通道需要保底间距。
     // 块间距/器件间距保底给走线留走廊（t1_daq U5/U6 之间 20mil 通道导致 3V3_D 逃逸失败）；
     // 内边距/标题带/外边距仍可收紧。
@@ -1310,60 +1363,12 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
     const band = round1(Math.max(72, titleBand * Math.max(scale, 0.5)))
     const margin = round1(Math.max(20, zoneMargin * scale))
     const availW = Math.max(1, W - 2 * margin - 2 * padding)
-    return rawGroups.map((g) => {
-      const items = g.members.map((desig) => {
-        const pl = base.get(desig)
-        const geom = geoms.get(desig)
-        const rotation = Number(pl.rotation) || 0
-        const lb = boxAt({ x: 0, y: 0, rotation }, geom)
-        return {
-          desig,
-          rotation,
-          baseX: Number(pl.x) || 0,
-          baseY: Number(pl.y) || 0,
-          minX: lb.minX,
-          minY: lb.minY,
-          w: Math.max(EPS, lb.maxX - lb.minX),
-          h: Math.max(EPS, lb.maxY - lb.minY),
-        }
-      })
-      items.sort((a, b) => a.baseY - b.baseY || a.baseX - b.baseX || cmp(a.desig, b.desig))
-      const area = items.reduce((s, it) => s + (it.w + innerGap) * (it.h + innerGap), 0)
-      const maxItemW = items.reduce((m, it) => Math.max(m, it.w), 0)
-      // 目标内容宽：接近方形（1.5 倍面积），不超出板内可用宽。
-      const targetW = Math.min(availW, Math.max(maxItemW, Math.sqrt(area * 1.5)))
-      let x = 0
-      let y = 0
-      let rowH = 0
-      let usedW = 0
-      const placedItems = []
-      for (const it of items) {
-        if (x > EPS && x + it.w > targetW + EPS) {
-          x = 0
-          y += rowH + innerGap
-          rowH = 0
-        }
-        placedItems.push({ ...it, ix: x, iy: y })
-        x += it.w + innerGap
-        if (x - innerGap > usedW) usedW = x - innerGap
-        if (it.h > rowH) rowH = it.h
-      }
-      const contentW = usedW
-      const contentH = y + rowH
-      return {
-        ...g,
-        items: placedItems,
-        padding,
-        band,
-        contentW,
-        contentH,
-        frameW: contentW + 2 * padding,
-        frameH: contentH + 2 * padding + band,
-      }
-    })
+    // 每块给两个朝向（原样 / 整体转 90°）——窄长块转向后能塞进板面空档，
+    // 不用为装箱牺牲器件/块之间的间隙。
+    return rawGroups.map((g) => [buildOne(g, 0, padding, band, innerGap, availW), buildOne(g, 90, padding, band, innerGap, availW)])
   }
 
-  const packFrames = (order, gap, margin) => {
+  const packFrames = (order, gap, margin, mode = 'bl') => {
     const innerW = Math.max(0, W - 2 * margin)
     const innerH = Math.max(0, H - 2 * margin)
     // 2026-12-28：货架装箱换成「左下优先的 MaxRects」——t1_daq（10 块、43 件）的
@@ -1373,24 +1378,32 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
     const free = [{ x: 0, y: 0, w: innerW, h: innerH }]
     const placed = []
     let fits = true
-    for (const g of order) {
+    for (const variants of order) {
       let best = null
-      if (g.frameW <= innerW + EPS && g.frameH <= innerH + EPS) {
+      for (const [vi, g] of variants.entries()) {
+        if (!(g.frameW <= innerW + EPS && g.frameH <= innerH + EPS)) continue
         for (const r of free) {
           if (r.w + EPS < g.frameW || r.h + EPS < g.frameH) continue
-          if (!best || r.y < best.y - EPS || (Math.abs(r.y - best.y) <= EPS && r.x < best.x - EPS)) {
-            best = { x: r.x, y: r.y }
+          const score = mode === 'bssf'
+            ? [Math.min(r.w - g.frameW, r.h - g.frameH), Math.max(r.w - g.frameW, r.h - g.frameH)]
+            : [r.y, r.x]
+          const better = !best || score[0] < best.score[0] - EPS || (Math.abs(score[0] - best.score[0]) <= EPS && score[1] < best.score[1] - EPS) ||
+            (Math.abs(score[0] - best.score[0]) <= EPS && Math.abs(score[1] - best.score[1]) <= EPS && vi < best.vi)
+          if (better) {
+            best = { x: r.x, y: r.y, score, group: g, vi }
           }
         }
       }
       if (!best) {
         // 放不下：仍按货架往下排，供调用方看到 fit=false 的具体摆位（不会悄悄裁板）。
         fits = false
+        const fallback = variants[0]
         const below = placed.reduce((m, p) => Math.max(m, p.y + p.group.frameH), 0)
         best = { x: margin, y: below > margin ? below + gap : margin }
-        placed.push({ group: g, x: best.x, y: best.y })
+        placed.push({ group: fallback, x: best.x, y: best.y })
         continue
       }
+      const g = best.group
       placed.push({ group: g, x: margin + best.x, y: margin + best.y })
       // 空闲矩形按「新框 ± gap」切分，并删掉被其他空闲矩形完全包含的碎片。
       const px1 = margin + best.x - gap
@@ -1430,11 +1443,47 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
     attempts += 1
     const gap = round1(Math.max(60, zoneGap * scale))
     const margin = round1(Math.max(20, zoneMargin * scale))
-    const groups = buildGroups(scale)
-    // 装箱顺序：高块优先（货架效率），同高按宽、再按 key 稳定排序。
-    const order = [...groups].sort((a, b) =>
-      b.frameH - a.frameH || b.frameW - a.frameW || cmp(a.key, b.key))
-    const result = packFrames(order, gap, margin)
+    const variantsList = buildVariants(scale)
+    // 装箱顺序与落点启发式都试几种（高优先/最大边/面积/宽优先 × 左下优先/短边优先）。
+    // 2026-12-29 本体图形加入庭院后 t1_daq 在单一顺序下装不下，多启发式能直接放下，
+    // 不必退到更紧的间隙档（间隙是走线走廊，不想牺牲）。
+    const orders = [
+      [...variantsList].sort((a, b) => Math.max(b[0].frameW, b[1].frameW) - Math.max(a[0].frameW, a[1].frameW) || b[0].frameH - a[0].frameH || cmp(a[0].key, b[0].key)),
+      [...variantsList].sort((a, b) => b[0].frameW * b[0].frameH - a[0].frameW * a[0].frameH || cmp(a[0].key, b[0].key)),
+      [...variantsList].sort((a, b) => b[0].frameH - a[0].frameH || b[0].frameW - a[0].frameW || cmp(a[0].key, b[0].key)),
+      [...variantsList].sort((a, b) => b[0].frameW - a[0].frameW || b[0].frameH - a[0].frameH || cmp(a[0].key, b[0].key)),
+    ]
+    let result = null
+    for (const mode of ['bl', 'bssf']) {
+      for (const order of orders) {
+        const r = packFrames(order, gap, margin, mode)
+        if (!result || r.fits) result = r
+        if (r.fits) break
+      }
+      if (result?.fits) break
+    }
+    // 启发式顺序都装不下时，用固定种子做确定性乱序搜索（短边优先/BSSF）。
+    // 间隙是走线走廊，优先保间隙；乱序只影响落位顺序，不引入随机性，结果可复现。
+    if (!result?.fits) {
+      let seed = 0x9e3779b9
+      const rand = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+        return seed / 4294967296
+      }
+      const keys = variantsList.map((v) => v[0].key)
+      const byKey = new Map(variantsList.map((v) => [v[0].key, v]))
+      for (let t = 0; t < 400 && !result?.fits; t += 1) {
+        const shuffled = [...keys]
+        for (let i = shuffled.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(rand() * (i + 1))
+          ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+        }
+        for (const mode of ['bssf', 'bl']) {
+          const r = packFrames(shuffled.map((k) => byKey.get(k)), gap, margin, mode)
+          if (r.fits) { result = r; break }
+        }
+      }
+    }
     chosen = { ...result, gap, margin }
     if (result.fits) break
   }

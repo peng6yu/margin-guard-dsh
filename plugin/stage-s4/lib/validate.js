@@ -1,5 +1,5 @@
 /**
- * S4 出图检查 A1–A12 —— 把「S4 产出的工程」与「锁定的 vN 方案」逐条对照。
+ * S4 出图检查 A1–A13 —— 把「S4 产出的工程」与「锁定的 vN 方案」逐条对照。
  *
  * 判定四态（`docs/设计/检查清单.md` 一、）：`pass` 查过没问题 / `fail` 查过有问题 /
  * `skipped` 这类板没有这项数据、没查 / `undetermined` 该查但缺数据、无法判定。
@@ -10,7 +10,7 @@
  *
  * 检查编号以 `validateProject` 的调用方契约为准（A1 结构 / A2 格式 / A3 打开 /
  * A4 元件 / A5 网表 / A6 BOM / A7 预览图 / A8 三方脚号一致 / A9 质量几何 /
- * A10 功能分区可读性 / A11 PCB 功能分区框 / A12 PCB 丝印可读性）。
+ * A10 功能分区可读性 / A11 PCB 功能分区框 / A12 PCB 丝印可读性 / A13 PCB 器件庭院间距）。
  * 2026-12-18（P1）：A8/A9 是纯磁盘解析（不依赖 bridge），把改造方案 P1 的判据
  * 「三方脚号一致、符号脚号可见、不再出现固定 40×40 本体内嵌 ±200 引脚、封装为
  * 两列/多列真实几何」落成可重复检查；A9 同时统计重叠/压线并作为门禁。它与 `docs/设计/检查清单.md:329-335`
@@ -22,11 +22,11 @@ import path from 'node:path'
 import { unzipPngs } from './zip.js'
 import { titleTextSize } from './schlayout.js'
 import { loadFootprint } from './libgeo.js'
-import { padCopperBox, rotateOffset } from './format.js'
+import { padCopperBox, footprintGraphicsBox, rotateOffset } from './format.js'
 import { silkTextBox, boxesOverlap, SILK_FONT_SIZE } from './silk.js'
 
 /** 检查编号的固定顺序：报告与 summary 顺序都按它，便于人读与 diff。 */
-export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12']
+export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13']
 
 /** PNG 文件头（8 字节魔数）。 */
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -2055,6 +2055,16 @@ function pcbPadBox(pads) {
   return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : null
 }
 
+/** 封装占位盒 = 焊盘铜盒 ∪ 本体丝印图形盒（2026-12-29：本体常远大于焊盘）。 */
+function pcbFootprintBox(pads, graphics) {
+  const padBB = pcbPadBox(pads)
+  const gb = footprintGraphicsBox(graphics)
+  if (!padBB && !gb) return null
+  if (!gb) return padBB
+  if (!padBB) return [gb.minX, gb.minY, gb.maxX, gb.maxY]
+  return [Math.min(padBB[0], gb.minX), Math.min(padBB[1], gb.minY), Math.max(padBB[2], gb.maxX), Math.max(padBB[3], gb.maxY)]
+}
+
 /**
  * 元件在板上的占位框：封装焊盘 bbox + 旋转 + 平移；查不到库时按 120×80 居中。
  *
@@ -2065,7 +2075,11 @@ function pcbPadBox(pads) {
  * 与 layoutPcbByBlocks / symbolSizeOf 用同一套焊盘盒，A11 才是在核对生成器的真实占位。
  */
 function pcbComponentBox(part, comp, fpCache) {
-  let bb = pcbPadBox(part?.pads) ?? pcbPadBox(part?.footprint?.pads)
+  const gfx = Array.isArray(part?.footprintGraphics)
+    ? part.footprintGraphics
+    : (Array.isArray(part?.footprint?.graphics) ? part.footprint.graphics : [])
+  let bb = pcbFootprintBox(part?.pads, gfx)
+  if (!bb) bb = pcbFootprintBox(part?.footprint?.pads, gfx)
   if (!bb) {
     const lcsc = part?.lcsc ?? part?.attributes?.SupplierPart ?? part?.part?.lcsc
     if (lcsc) {
@@ -2073,7 +2087,7 @@ function pcbComponentBox(part, comp, fpCache) {
         let fp = null
         try { fp = loadFootprint(lcsc) } catch { fp = null }
         const box = fp && fp.ok
-          ? (pcbPadBox(fp.pads) ?? (Array.isArray(fp.bbox) ? fp.bbox : null))
+          ? (pcbFootprintBox(fp.pads, fp.graphics) ?? (Array.isArray(fp.bbox) ? fp.bbox : null))
           : null
         fpCache.set(lcsc, box)
       }
@@ -2358,8 +2372,82 @@ function checkPcbSilk({ spec, projectDir }) {
   }
   return check('A12', 'pass', `PCB 丝印通过：${boxes.length} 个位号都不压焊盘、不重叠、不越板框`, data)
 }
+
 /**
- * 跑 A1–A12。
+ * A13：PCB 器件庭院（器件间隔/不重叠/在板内）。
+ *
+ * 用户 2026-12-29 反馈「器件和布线有一些间隔太近了感觉还有重叠」。旧检查只看焊盘铜盒，
+ * 连接器/电感/排阻本体明显大于焊盘；在场效应上就是两个器件丝印本体贴在一起。
+ * A13 用与布局/A11 同源的庭院盒（焊盘铜盒 ∪ 封装图形盒），从生成的 epcb2 读器件位置：
+ *  - 每对器件不重叠，最小间距 ≥ minGapMil（默认 40mil≈1.0mm，与 layoutPcbByBlocks 的
+ *    器件间隙保底同口径；可用
+ *    spec.pcb.rules.layout.min_part_gap_mil 或 spec.pcb.min_part_gap_mil 覆盖）；
+ *  - 每个器件庭院都在板框内。
+ */
+function checkPcbCourtyard({ spec, projectDir }) {
+  if (!spec?.pcb?.board) return check('A13', 'pass', 'N/A：方案没有 PCB 板配置，不要求器件庭院检查', { na: true })
+  if (!projectDir) return check('A13', 'undetermined', 'validateProject: 缺少 projectDir，无法读取 PCB 文档核对器件间距', {})
+  const { docs } = loadPcbDocs(projectDir)
+  const pcbDocs = docs.filter((d) => d.docType === 'PCB')
+  if (pcbDocs.length === 0) return check('A13', 'undetermined', `工程里没读到 PCB 文档（pcb/*.epcb2，docs=${docs.length}），无法核对器件间距`, {})
+  const outline = boardOutlineOf(pcbDocs, spec)
+  if (!outline) return check('A13', 'undetermined', 'PCB 文档里没读到板框（BOARD_OUTLINE）且 spec 无板尺寸，无法核对器件间距', {})
+  const comps = pcbComponentsOf(pcbDocs)
+  if (comps.length === 0) return check('A13', 'undetermined', 'PCB 文档里没有 COMPONENT/Designator，无法核对器件间距', {})
+  const partByDesig = new Map((Array.isArray(spec?.parts) ? spec.parts : []).map((p) => [p.desig, p]))
+  const fpCache = new Map()
+  const minGap = Math.max(0, Number(spec?.pcb?.rules?.layout?.min_part_gap_mil ?? spec?.pcb?.min_part_gap_mil ?? 40))
+  const tol = 0.01
+  const gapTol = 0.5
+  const boxes = comps.map((comp) => ({
+    desig: comp.designator || comp.id,
+    box: pcbComponentBox(partByDesig.get(comp.designator), comp, fpCache),
+  }))
+  const problems = []
+  let measuredMin = Infinity
+  let checkedPairs = 0
+  for (const b of boxes) {
+    if (b.box.minX < outline.minX - tol || b.box.maxX > outline.maxX + tol || b.box.minY < outline.minY - tol || b.box.maxY > outline.maxY + tol) {
+      problems.push(`器件 ${b.desig} 超出板框`)
+    }
+  }
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i], b = boxes[j]
+      const dx = Math.max(a.box.minX - b.box.maxX, b.box.minX - a.box.maxX, 0)
+      const dy = Math.max(a.box.minY - b.box.maxY, b.box.minY - a.box.maxY, 0)
+      let gap
+      if (dx === 0 && dy === 0) {
+        const ox = Math.min(a.box.maxX, b.box.maxX) - Math.max(a.box.minX, b.box.minX)
+        const oy = Math.min(a.box.maxY, b.box.maxY) - Math.max(a.box.minY, b.box.minY)
+        gap = -Math.min(Math.abs(ox), Math.abs(oy))
+      } else {
+        gap = Math.hypot(dx, dy)
+      }
+      checkedPairs += 1
+      measuredMin = Math.min(measuredMin, gap)
+      if (gap < -tol) {
+        problems.push(`器件 ${a.desig} 与 ${b.desig} 重叠 ${Math.abs(gap).toFixed(1)}mil`)
+      } else if (gap < minGap - gapTol) {
+        problems.push(`器件 ${a.desig} 与 ${b.desig} 间距 ${gap.toFixed(1)}mil < ${minGap}mil`)
+      }
+    }
+  }
+  const data = {
+    components: boxes.length,
+    pairs: checkedPairs,
+    minGapMil: minGap,
+    measuredMinGapMil: Number.isFinite(measuredMin) ? Number(measuredMin.toFixed(2)) : null,
+    problems: problems.length,
+    samples: problems.slice(0, 12),
+  }
+  if (problems.length) {
+    return check('A13', 'fail', `PCB 器件庭院未过：${problems.slice(0, 4).join('；')}${problems.length > 4 ? `（共 ${problems.length} 项）` : ''}`, data)
+  }
+  return check('A13', 'pass', `PCB 器件庭院通过：${boxes.length} 个器件不重叠、最小间距 ${data.measuredMinGapMil ?? '-'}mil ≥ ${minGap}mil、都在板框内`, data)
+}
+/**
+ * 跑 A1–A13。
  *
  * @param {object} params
  * @param {object} params.spec       锁定的 vN（`parts[]` / `nets[]`，见 docs/设计/数据契约.md）
@@ -2401,6 +2489,7 @@ export async function validateProject({ spec, projectDir, bridge, options = {} }
     results.push(checkReadability({ spec, projectDir }))
     results.push(checkPcbBlocks({ spec, projectDir }))
     results.push(checkPcbSilk({ spec, projectDir }))
+    results.push(checkPcbCourtyard({ spec, projectDir }))
     checks.push(...results)
   } finally {
     if (sessionId && opts.keepSession !== true && bridge && typeof bridge.closeSession === 'function') {

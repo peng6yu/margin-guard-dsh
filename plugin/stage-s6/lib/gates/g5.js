@@ -1,4 +1,4 @@
-// G5 布线规则：S4 A1–A12 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
+// G5 布线规则：S4 A1–A13 + S5 B1–B8/DRC/未布通 + 功率网 IPC-2221 线宽。
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isObj, isNum, item, makeGate, idPart, round, pct, parseAmps, pathForEvidence } from '../util.js'
@@ -6,7 +6,7 @@ import { railsOf, railOfName, railNetName, isGroundRail, isRailLike, netRail, pa
 import { ipc2221bSpacingMm, ipc2221bTightenedSpacingMm, ipc2221bColumnForLayer, ipc2221bBandOf } from './ipc2221b.js'
 import { analyzeCorners } from './quality.js'
 
-const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12']
+const S4_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13']
 const IPC_K_EXTERNAL = 0.048
 const IPC_K_INTERNAL = 0.024
 const OZ_TO_MIL = 1.378
@@ -405,10 +405,10 @@ export function runG5(ctx) {
   const spec = ctx.spec
   const items = []
   const specVersion = ctx.specVersion
-  // 1) S4 A1–A12
+  // 1) S4 A1–A13
   if (!ctx.s4.ok) {
-    items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'undetermined',
-      '缺少/无法解析 board/project/s4-report.json（' + (ctx.s4.error || ctx.s4.path) + '），无法核对 A1–A12',
+    items.push(item('G5.s4', 'S4 布局检查 A1–A13 全过', 'undetermined',
+      '缺少/无法解析 board/project/s4-report.json（' + (ctx.s4.error || ctx.s4.path) + '），无法核对 A1–A13',
       [{ file: ctx.files.s4 }]))
   } else {
     const rep = ctx.s4.value
@@ -421,19 +421,19 @@ export function runG5(ctx) {
     const measured = { spec_version: rep.spec_version ?? null, expected_spec_version: specVersion, passed: S4_IDS.filter((id) => byId.has(id) && byId.get(id).verdict === 'pass').length, failed, skipped, missing }
     const ev = [{ file: ctx.files.s4 }]
     if (!versionOk) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'undetermined',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A13 全过', 'undetermined',
         's4-report.json 版本 ' + JSON.stringify(rep.spec_version) + ' 与当前规格 ' + specVersion + ' 不一致，不可采信', ev, { measured }))
     } else if (failed.length) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'fail',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A13 全过', 'fail',
         'S4 检查失败项：' + failed.map((id) => id + ' ' + (byId.get(id).detail || '')).join('；'), ev, { measured }))
     } else if (missing.length || skipped.length) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'undetermined',
+      items.push(item('G5.s4', 'S4 布局检查 A1–A13 全过', 'undetermined',
         'S4 检查不完整：缺失 ' + (missing.join(',') || '无') + '；skipped ' + (skipped.join(',') || '无'), ev, { measured }))
     } else if (rep.ok === false) {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'fail', 's4-report.json ok=false', ev, { measured }))
+      items.push(item('G5.s4', 'S4 布局检查 A1–A13 全过', 'fail', 's4-report.json ok=false', ev, { measured }))
     } else {
-      items.push(item('G5.s4', 'S4 布局检查 A1–A12 全过', 'pass',
-        'S4 A1–A12 全部 pass（spec_version=' + specVersion + '）', ev, { measured }))
+      items.push(item('G5.s4', 'S4 布局检查 A1–A13 全过', 'pass',
+        'S4 A1–A13 全部 pass（spec_version=' + specVersion + '）', ev, { measured }))
     }
   }
   // 2) S5 checks + B8 fabrication
@@ -577,18 +577,21 @@ export function runG5(ctx) {
       }
     }
     // 布线质量（Q4，2026-12-28 接入硬闸门）：拐角/碎段度量与 scripts/route-quality.mjs 同源（quality.js）。
-    // 默认上限：拐角/边 ≤6、jog/边 ≤0.8、90° 拐角占比 ≥90%（turns=0 时不判占比）；spec.pcb.rules.quality 可覆盖或关闭。
+    // 默认上限（2026-12-29 倒角后口径）：折弯/边（尖角+倒角）≤6、尖拐角/边 ≤6、jog/边 ≤0.8、倒角覆盖率 ≥70%；
+    // 倒角覆盖率 = chamfers / (chamfers + 未倒角 90° 尖角 + 折返)：只看需要倒角的直角；天然 45° 转向不计入分母。
+    // 未倒角尖角里的 90° 占比默认只记录（倒角后残留尖角天然多为 90°），显式配置 minTurn90Pct 才判。
+    // spec.pcb.rules.quality 可覆盖或关闭。
     {
       const checkText = '布线质量：平均拐角/碎段不超标（Q4）'
       const qRaw = isObj(spec) && isObj(spec.pcb) && isObj(spec.pcb.rules) ? spec.pcb.rules.quality : undefined
       const qCfg = isObj(qRaw) ? qRaw : {}
       const disabled = qRaw === false || qCfg.enabled === false
       const pick = (k, dft) => (qCfg[k] === undefined ? dft : Number(qCfg[k]))
-      const th = { maxTurnsPerEdge: pick('maxTurnsPerEdge', 6), maxJogsPerEdge: pick('maxJogsPerEdge', 0.8), minTurn90Pct: pick('minTurn90Pct', 90) }
+      const th = { maxTurnsPerEdge: pick('maxTurnsPerEdge', 6), maxBendsPerEdge: pick('maxBendsPerEdge', 6), maxJogsPerEdge: pick('maxJogsPerEdge', 0.8), minChamferPct: pick('minChamferPct', 70), minTurn90Pct: qCfg.minTurn90Pct === undefined ? null : Number(qCfg.minTurn90Pct) }
       const badCfg = qRaw !== undefined && qRaw !== false && !isObj(qRaw)
       if (disabled) {
         items.push(item('G5.quality', checkText, 'pass', 'spec.pcb.rules.quality 关闭了布线质量闸门，不适用', [{ file: ctx.files.spec }]))
-      } else if (badCfg || !Number.isFinite(th.maxTurnsPerEdge) || th.maxTurnsPerEdge <= 0 || !Number.isFinite(th.maxJogsPerEdge) || th.maxJogsPerEdge < 0 || !Number.isFinite(th.minTurn90Pct) || th.minTurn90Pct < 0 || th.minTurn90Pct > 100) {
+      } else if (badCfg || !Number.isFinite(th.maxTurnsPerEdge) || th.maxTurnsPerEdge <= 0 || !Number.isFinite(th.maxBendsPerEdge) || th.maxBendsPerEdge <= 0 || !Number.isFinite(th.maxJogsPerEdge) || th.maxJogsPerEdge < 0 || !Number.isFinite(th.minChamferPct) || th.minChamferPct < 0 || th.minChamferPct > 100 || (th.minTurn90Pct !== null && (!Number.isFinite(th.minTurn90Pct) || th.minTurn90Pct < 0 || th.minTurn90Pct > 100))) {
         items.push(item('G5.quality', checkText, 'fail', 'spec.pcb.rules.quality 配置非法（' + JSON.stringify(qRaw) + '）', [{ file: ctx.files.spec }]))
       } else {
         const routesVal = ctx.routes.ok ? ctx.routes.value : null
@@ -601,15 +604,17 @@ export function runG5(ctx) {
         } else {
           const m = analyzeCorners(routesVal.segments, qEdges)
           const fails = []
+          if (m.bendsPerEdge > th.maxBendsPerEdge) fails.push('折弯/边 ' + m.bendsPerEdge + ' > ' + th.maxBendsPerEdge + '（bends=' + m.bends + ', edges=' + qEdges + '）')
           if (m.turnsPerEdge > th.maxTurnsPerEdge) fails.push('拐角/边 ' + m.turnsPerEdge + ' > ' + th.maxTurnsPerEdge + '（turns=' + m.turns + ', edges=' + qEdges + '）')
           if (m.jogsPerEdge > th.maxJogsPerEdge) fails.push('jog/边 ' + m.jogsPerEdge + ' > ' + th.maxJogsPerEdge + '（jogs=' + m.jogs + '）')
-          if (m.turns > 0 && m.turn90Pct < th.minTurn90Pct) fails.push('90° 拐角占比 ' + m.turn90Pct + '% < ' + th.minTurn90Pct + '%')
-          const measured = { edges: qEdges, segments: routesVal.segments.length, turns: m.turns, jogs: m.jogs, foldbacks: m.foldbacks, turnsPerEdge: m.turnsPerEdge, jogsPerEdge: m.jogsPerEdge, turn90Pct: m.turn90Pct, thresholds: th }
+          if (th.minTurn90Pct !== null && m.turns > 0 && m.turn90Pct < th.minTurn90Pct) fails.push('90° 拐角占比 ' + m.turn90Pct + '% < ' + th.minTurn90Pct + '%')
+          if ((m.chamfers + m.turn90 + m.foldbacks) > 0 && m.chamferPct < th.minChamferPct) fails.push('倒角覆盖率 ' + m.chamferPct + '% < ' + th.minChamferPct + '%（chamfers=' + m.chamfers + ', turn90=' + m.turn90 + ', foldbacks=' + m.foldbacks + '）')
+          const measured = { edges: qEdges, segments: routesVal.segments.length, turns: m.turns, turn90: m.turn90, turn45: m.turn45, chamfers: m.chamfers, bends: m.bends, jogs: m.jogs, foldbacks: m.foldbacks, turnsPerEdge: m.turnsPerEdge, bendsPerEdge: m.bendsPerEdge, chamferPct: m.chamferPct, jogsPerEdge: m.jogsPerEdge, turn90Pct: m.turn90Pct, thresholds: th }
           if (fails.length) {
             items.push(item('G5.quality', checkText, 'fail', '布线质量超标：' + fails.join('；'), [{ file: ctx.files.routes }, { file: ctx.files.s5 }], { measured }))
           } else {
             items.push(item('G5.quality', checkText, 'pass',
-              '拐角/边 ' + m.turnsPerEdge + ' ≤ ' + th.maxTurnsPerEdge + '，jog/边 ' + m.jogsPerEdge + ' ≤ ' + th.maxJogsPerEdge + '，90° 占比 ' + m.turn90Pct + '% ≥ ' + th.minTurn90Pct + '%（折返 ' + m.foldbacks + ' 条 ' + m.foldbackPct + '% 仅记录）',
+              '折弯/边 ' + m.bendsPerEdge + ' ≤ ' + th.maxBendsPerEdge + '，尖拐角/边 ' + m.turnsPerEdge + ' ≤ ' + th.maxTurnsPerEdge + '，jog/边 ' + m.jogsPerEdge + ' ≤ ' + th.maxJogsPerEdge + '，倒角覆盖率 ' + m.chamferPct + '% ≥ ' + th.minChamferPct + '%（chamfers=' + m.chamfers + ', turn90=' + m.turn90 + ', foldbacks=' + m.foldbacks + '）' + (th.minTurn90Pct !== null ? '，未倒角 90° 占比 ' + m.turn90Pct + '% ≥ ' + th.minTurn90Pct + '%' : '，未倒角 90° 占比 ' + m.turn90Pct + '% 仅记录') + '（折返 ' + m.foldbacks + ' 条 ' + m.foldbackPct + '% 仅记录）',
               [{ file: ctx.files.routes }, { file: ctx.files.s5 }], { measured }))
           }
         }

@@ -32,6 +32,7 @@ import {
   indexJson,
   lines,
   padCopperBox,
+  footprintGraphicsBox,
   panelDoc,
   pcbDoc,
   rotateOffset,
@@ -576,6 +577,14 @@ function geometrySizeOf(part, mode = 'pcb') {
       const box = padCopperBox(pad)
       if (box) add(box.minX, box.minY, box.maxX, box.maxY)
     }
+    // 2026-12-29：占位框要含封装本体丝印图形（连接器/电感/排阻本体常远大于焊盘），
+    // 否则布局把邻居贴到本体上（用户反馈「器件间隔太近/像重叠」）。
+    // 只认封装图形（footprint.graphics / footprintGraphics），不碰原理图 part.graphics。
+    const gfx = Array.isArray(part?.footprintGraphics)
+      ? part.footprintGraphics
+      : (Array.isArray(part?.footprint?.graphics) ? part.footprint.graphics : [])
+    const gbox = footprintGraphicsBox(gfx)
+    if (gbox) add(gbox.minX, gbox.minY, gbox.maxX, gbox.maxY)
   }
   if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null
   return { w: maxX - minX, h: maxY - minY, minX, minY }
@@ -769,6 +778,24 @@ export function buildProject(options = {}) {
       attempts: blockLayout.attempts,
       scaled: blockLayout.scaled,
     };
+    // 2026-12-29：按块布局后再评分/查重叠。块布局前的临时摆位（spec/约束布局结果）
+    // 不含块内重排，拿它的 overlap 判据会在块布局已分开器件时误报 PLACEMENT_OVERLAP。
+    const blockScore = scorePcbLayout(pcbPlacementsFor, parts, spec);
+    const base = pcbLayout.baseline;
+    const hpwlDeltaMil = Math.round((blockScore.hpwlMil - base.hpwlMil) * 10) / 10;
+    const hpwlPct = base.hpwlMil > 0 ? Math.round((hpwlDeltaMil / base.hpwlMil) * 1000) / 10 : 0;
+    pcbLayout.hpwlMil = blockScore.hpwlMil;
+    pcbLayout.crossings = blockScore.crossings;
+    pcbLayout.constraintViolations = {
+      count: blockScore.constraintViolations.length,
+      items: blockScore.constraintViolations.slice(0, 60),
+    };
+    pcbLayout.improvements = {
+      hpwlDeltaMil,
+      hpwlPct,
+      crossingsDelta: blockScore.crossings - base.crossings,
+      violationsDelta: blockScore.constraintViolations.length - base.constraintViolations,
+    };
   }
 
   const { wires: explicitWires } = normaliseWires(spec, partsByDesig, sheetPlacements);
@@ -907,6 +934,11 @@ export function buildProject(options = {}) {
         ...pad,
         net: netOf.get(`${part.desig}.${String(pad.number)}`) ?? '',
       })),
+      // 2026-12-29：封装本体图形（丝印/装配轮廓）随摆位传给丝印布局与 A12，
+      // 位号不能落在器件本体上（与布局/A11/A13 的庭院几何同源）。
+      graphics: Array.isArray(part.footprintGraphics)
+        ? part.footprintGraphics
+        : (Array.isArray(part.footprint?.graphics) ? part.footprint.graphics : []),
       padIds: padIdsByDesig.get(part.desig) ?? {},
     };
   });

@@ -544,3 +544,89 @@ test('A12：方案有 PCB 板但工程里没有 PCB 文档 → undetermined（�
   const report = await validateProject({ spec, projectDir: dir })
   assert.equal(a12Of(report).verdict, 'undetermined')
 })
+
+/* ------------------------------------------------------------------ *
+ * A13：PCB 器件庭院（间距/不重叠/在板内）
+ * ------------------------------------------------------------------ */
+
+function a13Of(report) {
+  const item = report.checks.find((c) => c.id === 'A13')
+  assert.ok(item, '报告里缺少 A13')
+  return item
+}
+
+test('A13：按块重排后的器件庭院不重叠、最小间距 ≥ 40mil', async () => {
+  const parts = makePaddedParts(['U1', 'U2'])
+  const { spec, layout, placements } = docFor(parts, [{ id: 'B1', block: 'POWER', slots: { U1: 'U1', U2: 'U2' } }])
+  const dir = makeProjectDoc(spec, layout.zones, placements, spec.pcb.board)
+  const report = await validateProject({ spec, projectDir: dir })
+  const a13 = a13Of(report)
+  assert.equal(a13.verdict, 'pass', a13.detail)
+  assert.ok(a13.data.measuredMinGapMil >= 39.5, `实测最小间距 ${a13.data.measuredMinGapMil}`)
+  assert.equal(a13.data.problems, 0)
+})
+
+test('A13：两个器件庭院重叠即 fail', async () => {
+  const parts = makePaddedParts(['U1', 'U2'])
+  const { spec, layout, placements } = docFor(parts, [{ id: 'B1', block: 'POWER', slots: { U1: 'U1', U2: 'U2' } }])
+  const dir = makeProjectDoc(spec, layout.zones, placements, spec.pcb.board, {
+    mutate: (lines) => {
+      const comps = lines.filter((l) => l.includes('"type":"COMPONENT"'))
+      const paint = (l) => {
+        const body = l.slice(0, -1)
+        const cut = body.indexOf('||')
+        return [JSON.parse(body.slice(0, cut)), JSON.parse(body.slice(cut + 2))]
+      }
+      const first = paint(comps[0])[1]
+      return lines.map((line) => {
+        if (!line.includes('"type":"COMPONENT"') || line === comps[0]) return line
+        const [head, payload] = paint(line)
+        payload.x = first.x + 8
+        payload.y = first.y
+        return JSON.stringify(head) + '||' + JSON.stringify(payload) + '|'
+      })
+    },
+  })
+  const report = await validateProject({ spec, projectDir: dir })
+  const a13 = a13Of(report)
+  assert.equal(a13.verdict, 'fail')
+  assert.match(a13.detail, /重叠/)
+})
+
+test('A13：器件间距小于 40mil 即 fail（可用 spec 覆盖）', async () => {
+  const parts = makePaddedParts(['U1', 'U2'])
+  const { spec, layout, placements } = docFor(parts, [{ id: 'B1', block: 'POWER', slots: { U1: 'U1', U2: 'U2' } }])
+  const dir = makeProjectDoc(spec, layout.zones, placements, spec.pcb.board, {
+    mutate: (lines) => {
+      const comps = lines.filter((l) => l.includes('"type":"COMPONENT"'))
+      const paint = (l) => {
+        const body = l.slice(0, -1)
+        const cut = body.indexOf('||')
+        return [JSON.parse(body.slice(0, cut)), JSON.parse(body.slice(cut + 2))]
+      }
+      const first = paint(comps[0])[1]
+      return lines.map((line) => {
+        if (!line.includes('"type":"COMPONENT"') || line === comps[0]) return line
+        const [head, payload] = paint(line)
+        payload.x = first.x + 80 // 每个庭院宽 56 → 间距 24mil
+        payload.y = first.y
+        return JSON.stringify(head) + '||' + JSON.stringify(payload) + '|'
+      })
+    },
+  })
+  const report = await validateProject({ spec, projectDir: dir })
+  const a13 = a13Of(report)
+  assert.equal(a13.verdict, 'fail')
+  assert.match(a13.detail, /间距/)
+})
+
+test('A13：方案有 PCB 板但工程里没有 PCB 文档 → undetermined', async () => {
+  const spec = { parts: makeParts(['U1']), pcb: { board: { width: 1000, height: 800 } }, blocks: { definitions: {}, instances: [{ id: 'B1', block: 'POWER', slots: { U1: 'U1' } }] } }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-pcb-a13-'))
+  TMP.push(root)
+  const dir = path.join(root, 'Proj')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'Proj.eprj3'), JSON.stringify({ name: 'Proj', format: 'folder', profile: {} }), 'utf8')
+  const report = await validateProject({ spec, projectDir: dir })
+  assert.equal(a13Of(report).verdict, 'undetermined')
+})

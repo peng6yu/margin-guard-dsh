@@ -326,7 +326,7 @@ S3 只做一件事：**给每个位号定型号、取参数、录引脚**，做�
 
 ## 锁定之后：S4–S7 工具链（K14：必须本会话用 mg_* 跑）
 
- - **S4 建工程**：mg_build_project 读锁定 vN 生成嘉立创 EDA 工程（.eprj3）→ mg_check_project 跑 A1–A12 十二项，
+ - **S4 建工程**：mg_build_project 读锁定 vN 生成嘉立创 EDA 工程（.eprj3）→ mg_check_project 跑 A1–A13 十三项，
   有 fail / skipped / undetermined 都不算通过；预览图可 mg_project_preview 重出。
   PCB 功能分区：mg_place_blocks 按 blocks.instances[].slots 把器件收拢成互不交错的块（A11 的框就来自这个布局），
   结果写回 spec.pcb.placements；先传 dryRun=true 只看 {placements, zones, stats} 不落盘，确认后再正式调用

@@ -9,8 +9,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os'
 import path from 'node:path'
 
-import { planRoutes, padRect, escapeLanes, Grid } from '../lib/router.js'
-import { planeViasFor, pourRectFor, drcRuleSetCode, applyRoutesCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets, loadFabCapability, viaSizeRuleLimits, fillCovers, fillBBoxArea, prunePlaneIslands } from '../lib/pipeline.js'
+import { planRoutes, padRect, escapeLanes, Grid, pathCapsFree, viaFitsBoardEdge } from '../lib/router.js'
+import { planeViasFor, pourRectFor, drcRuleSetCode, applyRoutesCode, copperLayersFor, planeEditorLayers, patchPlaneLayerFillNets, loadFabCapability, viaSizeRuleLimits, fillCovers, fillBBoxArea, prunePlaneIslands, effectivePlanRules } from '../lib/pipeline.js'
 
 const pad = (net, x, y, extra = {}) => ({ net, x, y, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin: '1', ...extra })
 const OUTLINE = { points: [[-100, -100], [-100, 500], [500, 500], [500, -100]] }
@@ -376,4 +376,85 @@ test('prunePlaneIslands：按 DRC 岛中心删孤立 fill 条目，保留行尾 
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('viaFitsBoardEdge: 过孔铜环到板框 ≥ edgeClearanceMil（t1_daq 真板 DRC：Board Outline×Via 0.6mm；走线不受此限）', () => {
+  const box = { minX: 0, minY: 0, maxX: 400, maxY: 200 }
+  // t1_daq 违例过孔中心 (13.75,1086.25) 半径 12、板边 0.6mm=23.62mil → 需中心离边 ≥35.62
+  assert.equal(viaFitsBoardEdge(13.75, 100, box, 12, 23.62), false)
+  assert.equal(viaFitsBoardEdge(35, 100, box, 12, 23.62), false)
+  assert.equal(viaFitsBoardEdge(36, 100, box, 12, 23.62), true)
+  assert.equal(viaFitsBoardEdge(200, 165, box, 12, 23.62), false)
+  assert.equal(viaFitsBoardEdge(200, 160, box, 12, 23.62), true)
+  assert.equal(viaFitsBoardEdge(2, 2, box, 12, 0), true, 'edge=0 关闭')
+  assert.equal(viaFitsBoardEdge(2, 2, box, 12, 23.62), false)
+})
+
+test('pathCapsFree: 拐点圆帽擦进邻网 PowerPAD halo 判冲突（t2_mcu 27mil 5V_IN 真板几何）', () => {
+  const box = { minX: 3600, minY: 1380, maxX: 4000, maxY: 1700, source: 'outline' }
+  const g = new Grid(box, 2.5, 12, 6, true, 0)
+  g.markPad({ net: 'GND', x: 3788.5, y: 1544.5, w: 78.74, h: 78.74, rot: 0, layer: 1 }, 6, 'GND')
+  const grids = new Map([[1, g]])
+  const mk = (cx) => [
+    { layer: 1, x1: 3700, y1: 1496.25, x2: cx, y2: 1496.25, widthMil: 27 },
+    { layer: 1, x1: cx, y1: 1496.25, x2: cx, y2: 1460, widthMil: 27 },
+  ]
+  assert.equal(pathCapsFree(grids, mk(3741.25), '5V_IN'), false, '拐点帽 45° 点落进 halo')
+  assert.equal(pathCapsFree(grids, mk(3725), '5V_IN'), true, '挪开 16mil 后合法')
+  const gl = new Grid(box, 2.5, 12, 6, false, 0)
+  gl.markPad({ net: 'GND', x: 3788.5, y: 1544.5, w: 78.74, h: 78.74, rot: 0, layer: 1 }, 6, 'GND')
+  assert.equal(pathCapsFree(new Map([[1, gl]]), mk(3741.25), '5V_IN'), true, 'legacy capArcs=false 不查拐点帽')
+})
+
+test('pathCapsFree: 拐点圆帽用精确几何判邻网走线；斜焊盘按 OBB 判（不让整板退化）', () => {
+  const box = { minX: 0, minY: 0, maxX: 400, maxY: 200, source: 'outline' }
+  const g = new Grid(box, 2.5, 12, 6, true, 0)
+  g.markSegment({ x1: 20, y1: 108, x2: 380, y2: 108, widthMil: 10 }, 'OTHER')
+  g.markSegment({ x1: 136, y1: 115, x2: 380, y2: 115, widthMil: 10 }, 'OTHER')
+  const grids = new Map([[1, g]])
+  const mk = () => [
+    { layer: 1, x1: 60, y1: 100, x2: 100, y2: 100, widthMil: 10 },
+    { layer: 1, x1: 100, y1: 100, x2: 100, y2: 60, widthMil: 10 },
+  ]
+  // 邻线 y=108 横跨 x=100 的拐点：圆帽顶边 y=105 到邻线上边 y=103 净距 2 < 6 → 冲突（精确判）
+  assert.equal(pathCapsFree(grids, mk(), 'SIG'), false, '拐点圆帽到邻线净距不足 → 判冲突')
+  g.clearSegment({ x1: 20, y1: 108, x2: 380, y2: 108, widthMil: 10 }, 'OTHER')
+  // 另一条 y=115 的线从 x=136 起，拐点圆帽（x≤105）够不到它 → 合法
+  assert.equal(pathCapsFree(grids, mk(), 'SIG'), true, '远处走线不挡拐点')
+  // 斜焊盘：45° 40x20 焊盘，局部 45° 方向在内、135° 方向在外；padRectsExact 不退化
+  const g2 = new Grid(box, 2.5, 12, 6, true, 0)
+  g2.markPad({ net: 'GND', x: 200, y: 100, w: 40, h: 20, rot: 45, layer: 1 }, 6, 'GND')
+  assert.equal(g2.padRectsExact, true)
+  assert.equal(g2.exactPadConflict(215, 115, 'SIG'), true)
+  assert.equal(g2.exactPadConflict(185, 115, 'SIG'), false)
+})
+
+test('planeViasFor: 板边铜距把平面 via 推离板框（t1_daq 0.6mm）', () => {
+  const box = { minX: 0, minY: 0, maxX: 400, maxY: 200 }
+  const pads = [{ net: 'GND', x: 10, y: 100, w: 20, h: 20, rot: 0, layer: 1, desig: 'U1', pin: '1' }]
+  const planes = [{ net: 'GND', layer: 15 }]
+  const r0 = planeViasFor(pads, planes, { box, clearanceMil: 6, cellMil: 2.5 })
+  const r1 = planeViasFor(pads, planes, { box, clearanceMil: 6, cellMil: 2.5, edgeClearanceMil: 23.62 })
+  assert.equal(r0.length, 1)
+  assert.equal(r1.length, 1)
+  assert.ok(r1[0].x >= 23.62 + 12 && r1[0].x <= 400 - 23.62 - 12, `via x=${r1[0].x} 应离板框 ≥ 23.62+12`)
+  assert.ok(r1[0].y >= 23.62 + 12 && r1[0].y <= 200 - 23.62 - 12)
+})
+
+test('effectivePlanRules: 走线余量后的 clearanceMil 不被板级 rules.clearanceMil(6) 盖回；padClearance 仍为 DRC 下限', () => {
+  const rules = { clearanceMil: 6, timeBudgetMs: 1800000, cellMil: 2.5, order: 'length' }
+  const out = effectivePlanRules(rules, { routeClearance: 8, baseClearance: 6, defaultLayers: [1, 2], planes: [{ net: 'GND', layer: 2 }], planeVias: [{ x: 1, y: 2 }] })
+  assert.equal(out.clearanceMil, 8, '走线间距 = min_spacing_mil + 余量')
+  assert.equal(out.padClearanceMil, 6, '焊盘间距 = DRC 下限')
+  assert.equal(out.timeBudgetMs, 1800000)
+  assert.equal(out.cellMil, 2.5)
+  assert.equal(out.order, 'length')
+  assert.deepEqual(out.layers, [1, 2])
+  assert.deepEqual(out.planes, [{ net: 'GND', layer: 2 }])
+  assert.deepEqual(out.planeVias, [{ x: 1, y: 2 }])
+  // 显式 layers / trackMil 仍生效
+  const out2 = effectivePlanRules({ clearanceMil: 6, layers: [1, 2, 15], trackMil: 12 }, { routeClearance: 10, baseClearance: 6, defaultLayers: [1] })
+  assert.equal(out2.clearanceMil, 10)
+  assert.deepEqual(out2.layers, [1, 2, 15])
+  assert.equal(out2.trackMil, 12)
 })

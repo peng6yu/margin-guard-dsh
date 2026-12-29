@@ -8,7 +8,7 @@
  * 以及一个确定性的「位号放哪」求解器（默认优先器件上方，不行再下方/左右/外移；
  * 同时避开所有焊盘、已放位号、分区框标题与框线、板边；板上放不下时整板降一档字号）。
  */
-import { padCopperBox } from './format.js'
+import { padCopperBox, footprintGraphicsBox } from './format.js'
 
 export const SILK_FONT_SIZE = 45
 export const SILK_FONT_STEPS = [45, 36, 30, 24, 20]
@@ -76,6 +76,42 @@ export function placementCopperBox(placement) {
   }), { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity })
 }
 
+/** 器件本体图形（丝印/装配轮廓）的全局 bbox；没有图形时返回 null。 */
+export function placementGraphicsBox(placement) {
+  const graphics = Array.isArray(placement?.graphics)
+    ? placement.graphics
+    : (Array.isArray(placement?.footprint?.graphics) ? placement.footprint.graphics : [])
+  const gb = footprintGraphicsBox(graphics)
+  if (!gb) return null
+  const px = Number(placement?.x) || 0
+  const py = Number(placement?.y) || 0
+  const rad = ((Number(placement?.rotation ?? placement?.angle ?? 0) || 0) * Math.PI) / 180
+  const cos = Math.cos(rad)
+  const sin = Math.sin(rad)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+  for (const [cx, cy] of [[gb.minX, gb.minY], [gb.maxX, gb.minY], [gb.maxX, gb.maxY], [gb.minX, gb.maxY]]) {
+    const X = px + cx * cos + cy * sin
+    const Y = py - cx * sin + cy * cos
+    minX = Math.min(minX, X); maxX = Math.max(maxX, X)
+    minY = Math.min(minY, Y); maxY = Math.max(maxY, Y)
+  }
+  return { minX, maxX, minY, maxY }
+}
+
+/** 器件庭院盒：焊盘铜盒 ∪ 本体图形盒（与 A11/A12/A13 判据同源）。 */
+export function placementBodyBox(placement) {
+  const parts = []
+  const pb = placementCopperBox(placement)
+  if (pb) parts.push(pb)
+  const gb = placementGraphicsBox(placement)
+  if (gb) parts.push(gb)
+  if (parts.length === 0) return null
+  return parts.reduce((acc, b) => ({
+    minX: Math.min(acc.minX, b.minX), maxX: Math.max(acc.maxX, b.maxX),
+    minY: Math.min(acc.minY, b.minY), maxY: Math.max(acc.maxY, b.maxY),
+  }))
+}
+
 /** 围绕本体生成候选位置（先近后远；上/下/左/右 + 对齐变体）。 */
 function candidatePositions(body, w, h, gap) {
   const cx = (body.minX + body.maxX) / 2
@@ -119,10 +155,12 @@ export function layoutDesignators(placements, options = {}) {
   const bodyBox = new Map()
   for (const pl of list) {
     const desig = String(pl.desig)
-    const boxes = placementPadBoxes(pl)
-    for (const b of boxes) padObstacles.push({ box: b, desig })
-    const bb = placementCopperBox(pl)
-    if (bb) bodyBox.set(desig, bb)
+    // 器件庭院（焊盘 ∪ 本体图形）作为整体障碍：位号既不能压焊盘也不能压本体轮廓。
+    const bb = placementBodyBox(pl)
+    if (bb) {
+      padObstacles.push({ box: bb, desig })
+      bodyBox.set(desig, bb)
+    }
   }
   const frameLineObstacles = []
   const frameTitleObstacles = []
@@ -201,4 +239,4 @@ export function layoutDesignators(placements, options = {}) {
   return last.result
 }
 
-export default { silkTextWidth, silkTextBox, boxesOverlap, placementPadBoxes, placementCopperBox, layoutDesignators }
+export default { silkTextWidth, silkTextBox, boxesOverlap, placementPadBoxes, placementCopperBox, placementGraphicsBox, placementBodyBox, layoutDesignators }

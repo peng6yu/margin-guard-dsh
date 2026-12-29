@@ -9,6 +9,7 @@ import { appendEvent, readState } from './domain/store.js'
 import { withActor, normalizeActor } from './domain/attribution.js'
 import { lockedSpecOf, projectDirFor, BUILD_FILE } from './s4.js'
 import { runS5, exportFabrication, REPORT_FILE, ROUTES_FILE, GERBER_DIR, copperLayersFor } from '../../stage-s5/lib/pipeline.js'
+import { BOARD_EDGE_CLEARANCE_MIL } from '../../stage-s5/lib/router.js'
 import { netMinTraceWidthsMil, netMinTraceWidthsExternalMil } from '../../stage-s6/lib/gates/g5.js'
 
 function readJson(file) {
@@ -62,6 +63,16 @@ export function effectiveRouteRules(spec, rules = {}) {
   if (out.ripupRounds === undefined && Number(specRules.ripup_rounds) >= 0) out.ripupRounds = Number(specRules.ripup_rounds)
   if (out.ripupDepth === undefined && Number(specRules.ripup_depth) >= 0) out.ripupDepth = Number(specRules.ripup_depth)
   if (out.maxRipups === undefined && Number(specRules.max_ripups) > 0) out.maxRipups = Number(specRules.max_ripups)
+  // 布线余量与倒角（2026-12-29）：板级 rules 可调走线余量/倒角/器件庭院 keepout。
+  if (out.routeClearanceMarginMil === undefined && specRules.route_clearance_margin_mil !== undefined && Number.isFinite(Number(specRules.route_clearance_margin_mil))) out.routeClearanceMarginMil = Math.max(0, Number(specRules.route_clearance_margin_mil))
+  if (out.chamferMil === undefined && specRules.chamfer_mil !== undefined && Number.isFinite(Number(specRules.chamfer_mil))) out.chamferMil = Math.max(0, Number(specRules.chamfer_mil))
+  // 板边铜距（2026-12-29）：EasyEDA DRC 的 Board Outline Safe Spacing 默认 0.6mm=23.62mil，
+  // 布线器/平面 via 必须主动留出；板级 rules.edge_clearance_mil 可覆盖，0 关闭。
+  if (out.edgeClearanceMil === undefined) {
+    if (specRules.edge_clearance_mil !== undefined && Number.isFinite(Number(specRules.edge_clearance_mil))) out.edgeClearanceMil = Math.max(0, Number(specRules.edge_clearance_mil))
+    else out.edgeClearanceMil = BOARD_EDGE_CLEARANCE_MIL
+  }
+  if (out.keepouts === undefined && specRules.keepout === false) out.keepouts = false
   // 颈部（neckdown，T2 2026-12-25）：细间距焊盘出口允许短颈段时由板级规则显式开启；
   // 缺省关闭（G5 对任何低于 IPC 要求的段判 fail）。true 或 { minRatio, maxLenMil } 原样透传。
   if (out.neckdown === undefined && (specRules.neckdown === true || (specRules.neckdown && typeof specRules.neckdown === 'object'))) out.neckdown = specRules.neckdown

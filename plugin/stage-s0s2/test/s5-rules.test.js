@@ -9,14 +9,17 @@ import { effectiveRouteRules } from '../lib/s5.js'
 
 test('effectiveRouteRules：spec.pcb.rules 的 min_spacing_mil / time_budget_ms / cell_mil 映射到路由器 rules', () => {
   const spec = { pcb: { rules: { min_spacing_mil: 4, time_budget_ms: 600000, cell_mil: 2.5 } } }
-  assert.deepEqual(effectiveRouteRules(spec, {}), { clearanceMil: 4, timeBudgetMs: 600000, cellMil: 2.5 })
+  assert.deepEqual(effectiveRouteRules(spec, {}), { clearanceMil: 4, timeBudgetMs: 600000, cellMil: 2.5, edgeClearanceMil: 23.62 })
   // 显式传入的 rules 优先
-  assert.deepEqual(effectiveRouteRules(spec, { clearanceMil: 6 }), { clearanceMil: 6, timeBudgetMs: 600000, cellMil: 2.5 })
+  assert.deepEqual(effectiveRouteRules(spec, { clearanceMil: 6 }), { clearanceMil: 6, timeBudgetMs: 600000, cellMil: 2.5, edgeClearanceMil: 23.62 })
   // 没写 spec.pcb.rules 或没写对应键：不注入默认值（交给路由器自己的缺省）
-  assert.deepEqual(effectiveRouteRules({ pcb: {} }, {}), {})
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { min_spacing_mil: 0 } } }, {}), {})
+  assert.deepEqual(effectiveRouteRules({ pcb: {} }, {}), { edgeClearanceMil: 23.62 })
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { min_spacing_mil: 0 } } }, {}), { edgeClearanceMil: 23.62 })
   // 非法值忽略
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { time_budget_ms: 'abc', cell_mil: -1 } } }, {}), {})
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { time_budget_ms: 'abc', cell_mil: -1 } } }, {}), { edgeClearanceMil: 23.62 })
+  // 板边铜距可被 spec.pcb.rules.edge_clearance_mil 覆盖（0 = 关闭）
+  assert.equal(effectiveRouteRules({ pcb: { rules: { edge_clearance_mil: 0 } } }, {}).edgeClearanceMil, 0)
+  assert.equal(effectiveRouteRules({ pcb: { rules: { edge_clearance_mil: 30 } } }, {}).edgeClearanceMil, 30)
 })
 
 test('effectiveRouteRules：功率网按 IPC-2221B 载流要求给出 netMinWidths（0.3A/ΔT10/1oz → 6mil）', () => {
@@ -38,8 +41,8 @@ test('effectiveRouteRules：功率网按 IPC-2221B 载流要求给出 netMinWidt
 
 test('effectiveRouteRules：布线策略 order / ripup_rounds / ripup_depth / max_ripups 透传，非法值忽略', () => {
   const spec = { pcb: { rules: { order: 'power', ripup_rounds: 2, ripup_depth: 2, max_ripups: 300 } } }
-  assert.deepEqual(effectiveRouteRules(spec, {}), { order: 'power', ripupRounds: 2, ripupDepth: 2, maxRipups: 300 })
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { order: 'nope', ripup_rounds: 'x', ripup_depth: -1 } } }, {}), {})
+  assert.deepEqual(effectiveRouteRules(spec, {}), { order: 'power', ripupRounds: 2, ripupDepth: 2, maxRipups: 300, edgeClearanceMil: 23.62 })
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { order: 'nope', ripup_rounds: 'x', ripup_depth: -1 } } }, {}), { edgeClearanceMil: 23.62 })
   assert.deepEqual(effectiveRouteRules(spec, { order: 'length' }).order, 'length')
 })
 
@@ -64,15 +67,15 @@ test('effectiveRouteRules：spec.pcb.planes 映射成层 id，布线层收窄为
 })
 
 test('effectiveRouteRules：neckdown 板级规则透传（true / 对象），缺省不注入，非法值忽略', () => {
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: true } } }, {}), { neckdown: true })
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: true } } }, {}), { neckdown: true, edgeClearanceMil: 23.62 })
   const obj = { minRatio: 0.5, maxLenMil: 60 }
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: obj } } }, {}), { neckdown: obj })
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: obj } } }, {}), { neckdown: obj, edgeClearanceMil: 23.62 })
   // 显式传入的 rules 优先
   assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: true } } }, { neckdown: obj }).neckdown, obj)
   // 缺省关闭：不注入键（T1 行为不变）
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { min_spacing_mil: 6 } } }, {}), { clearanceMil: 6 })
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { min_spacing_mil: 6 } } }, {}), { clearanceMil: 6, edgeClearanceMil: 23.62 })
   // 非法值忽略
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: 'yes' } } }, {}), {})
-  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: 0 } } }, {}), {})
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: 'yes' } } }, {}), { edgeClearanceMil: 23.62 })
+  assert.deepEqual(effectiveRouteRules({ pcb: { rules: { neckdown: 0 } } }, {}), { edgeClearanceMil: 23.62 })
 })
 

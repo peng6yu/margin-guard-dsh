@@ -10,11 +10,11 @@ async function run(specEdit, opts = {}) {
   try { return await runGates(ws, { write: false }) } finally { cleanup(ws) }
 }
 
-test('G5 baseline: S4 A1-A12 pass, S5/DRC/ratlines/unrouted pass, IPC-2221 widths pass for 5V/3V3/1V8', async () => {
+test('G5 baseline: S4 A1-A13 pass, S5/DRC/ratlines/unrouted pass, IPC-2221 widths pass for 5V/3V3/1V8', async () => {
   const rep = await run(() => {})
   assert.equal(gateOf(rep, 'G5').verdict, 'pass')
   for (const id of ['G5.s4', 'G5.s5', 'G5.drc', 'G5.ratlines', 'G5.unrouted']) assert.equal(findItem(rep, id).verdict, 'pass', id)
-  assert.equal(findItem(rep, 'G5.s4').measured.passed, 12)
+  assert.equal(findItem(rep, 'G5.s4').measured.passed, 13)
   assert.equal(findItem(rep, 'G5.unrouted').measured.unroutedEdges, 0)
   assert.equal(findItem(rep, 'G5.ipc.GND'), null, 'GND is not a power net to size')
   const p5 = findItem(rep, 'G5.ipc.5V')
@@ -330,33 +330,52 @@ test('G5.quality: 拐角/碎段硬闸门（Q4）；90° 占比、拐角/边、jo
   const it0 = findItem(base, 'G5.quality')
   assert.equal(it0.verdict, 'pass', it0.detail)
   assert.equal(it0.measured.turns, 0)
-  // 一个 90° 拐角：1/4 边 = 0.25，90% 占比 100%
-  const bent = await run(() => {}, { routes: (r) => { r.segments.find((s) => s.net === '5V').x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }) } })
+  // 一个未倒角 90° 拐角：默认倒角覆盖率 0% < 70% → fail
+  const sharp = await run(() => {}, { routes: (r) => { r.segments.find((s) => s.net === '5V').x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }) } })
+  const itSharp = findItem(sharp, 'G5.quality')
+  assert.equal(itSharp.verdict, 'fail', itSharp.detail)
+  assert.match(itSharp.detail, /倒角覆盖率 0% < 70%/)
+  // 关掉倒角覆盖率要求（minChamferPct=0）后，一个 90° 拐角：1/4 边 = 0.25，90% 占比 100%
+  const bent = await run((s) => { s.pcb.rules = { quality: { minChamferPct: 0 } } }, { routes: (r) => { r.segments.find((s) => s.net === '5V').x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }) } })
   const it1 = findItem(bent, 'G5.quality')
   assert.equal(it1.verdict, 'pass', it1.detail)
   assert.equal(it1.measured.turns, 1)
   assert.equal(it1.measured.turn90Pct, 100)
   assert.equal(it1.measured.turnsPerEdge, 0.25)
-  // 90° + 45° 各一个 → 90° 占比 50% < 90%
-  const mixed = await run(() => {}, { routes: (r) => { const s = r.segments.find((x) => x.net === '5V'); s.x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }, { net: '5V', layer: 1, x1: 100, y1: 100, x2: 200, y2: 200, widthMil: 15 }) } })
+  // 10mil 45° 倒角（两段 45° joint + 短斜段）：算 1 次 chamfer，不算尖角/jog/shortTurn，倒角覆盖率 100%
+  const chamfered = await run(() => {}, { routes: (r) => { r.segments = r.segments.filter((s) => s.net !== '5V'); r.segments.push({ net: '5V', layer: 1, x1: 0, y1: 0, x2: 90, y2: 0, widthMil: 15 }, { net: '5V', layer: 1, x1: 90, y1: 0, x2: 100, y2: 10, widthMil: 15 }, { net: '5V', layer: 1, x1: 100, y1: 10, x2: 100, y2: 100, widthMil: 15 }) } })
+  const itC = findItem(chamfered, 'G5.quality')
+  assert.equal(itC.verdict, 'pass', itC.detail)
+  assert.equal(itC.measured.turns, 0)
+  assert.equal(itC.measured.chamfers, 1)
+  assert.equal(itC.measured.chamferPct, 100)
+  assert.equal(itC.measured.bendsPerEdge, 0.25)
+  assert.equal(itC.measured.jogs, 0)
+  // 90° + 45° 各一个；显式配 minTurn90Pct=90 时 90° 占比 50% < 90% 才 fail（默认只记录）
+  const mixed = await run((s) => { s.pcb.rules = { quality: { minChamferPct: 0, minTurn90Pct: 90 } } }, { routes: (r) => { const s = r.segments.find((x) => x.net === '5V'); s.x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }, { net: '5V', layer: 1, x1: 100, y1: 100, x2: 200, y2: 200, widthMil: 15 }) } })
   const it2 = findItem(mixed, 'G5.quality')
   assert.equal(it2.verdict, 'fail', it2.detail)
   assert.match(it2.detail, /90° 拐角占比 50% < 90%/)
   // 29 个拐角 / 4 边 = 7.25 > 6
-  const zig = await run(() => {}, { routes: (r) => { const segs = []; let x = 0, y = 0; segs.push({ net: '5V', layer: 1, x1: 0, y1: 0, x2: 100, y2: 0, widthMil: 15 }); x = 100; for (let i = 0; i < 29; i++) { if (i % 2 === 0) { segs.push({ net: '5V', layer: 1, x1: x, y1: y, x2: x, y2: y + 50, widthMil: 15 }); y += 50 } else { const nx = x === 100 ? 200 : 100; segs.push({ net: '5V', layer: 1, x1: x, y1: y, x2: nx, y2: y, widthMil: 15 }); x = nx } } r.segments = segs } })
+  const zig = await run((s) => { s.pcb.rules = { quality: { minChamferPct: 0 } } }, { routes: (r) => { const segs = []; let x = 0, y = 0; segs.push({ net: '5V', layer: 1, x1: 0, y1: 0, x2: 100, y2: 0, widthMil: 15 }); x = 100; for (let i = 0; i < 29; i++) { if (i % 2 === 0) { segs.push({ net: '5V', layer: 1, x1: x, y1: y, x2: x, y2: y + 50, widthMil: 15 }); y += 50 } else { const nx = x === 100 ? 200 : 100; segs.push({ net: '5V', layer: 1, x1: x, y1: y, x2: nx, y2: y, widthMil: 15 }); x = nx } } r.segments = segs } })
   const it3 = findItem(zig, 'G5.quality')
   assert.equal(it3.verdict, 'fail', it3.detail)
   assert.match(it3.detail, /拐角\/边 7\.25 > 6/)
   // 4 个 5mil 碎段（竖段两侧都是 90°） → jog/边 1 > 0.8
-  const jog = await run(() => {}, { routes: (r) => { const pts = [[0, 0], [100, 0], [100, 5], [0, 5], [0, 10], [100, 10], [100, 15], [0, 15], [0, 20], [100, 20]]; r.segments = [] ; for (let i = 1; i < pts.length; i++) r.segments.push({ net: '5V', layer: 1, x1: pts[i - 1][0], y1: pts[i - 1][1], x2: pts[i][0], y2: pts[i][1], widthMil: 15 }) } })
+  const jog = await run((s) => { s.pcb.rules = { quality: { minChamferPct: 0 } } }, { routes: (r) => { const pts = [[0, 0], [100, 0], [100, 5], [0, 5], [0, 10], [100, 10], [100, 15], [0, 15], [0, 20], [100, 20]]; r.segments = [] ; for (let i = 1; i < pts.length; i++) r.segments.push({ net: '5V', layer: 1, x1: pts[i - 1][0], y1: pts[i - 1][1], x2: pts[i][0], y2: pts[i][1], widthMil: 15 }) } })
   const it4 = findItem(jog, 'G5.quality')
   assert.equal(it4.verdict, 'fail', it4.detail)
   assert.match(it4.detail, /jog\/边 1 > 0\.8/)
   // 阈值覆盖：turnsPerEdge 上限 0.1 时一个 90° 拐角（0.25）就 fail
-  const strict = await run((s) => { s.pcb.rules = { quality: { maxTurnsPerEdge: 0.1 } } }, { routes: (r) => { r.segments.find((s) => s.net === '5V').x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }) } })
+  const strict = await run((s) => { s.pcb.rules = { quality: { maxTurnsPerEdge: 0.1, minChamferPct: 0 } } }, { routes: (r) => { r.segments.find((s) => s.net === '5V').x2 = 100; r.segments.push({ net: '5V', layer: 1, x1: 100, y1: 0, x2: 100, y2: 100, widthMil: 15 }) } })
   const it5 = findItem(strict, 'G5.quality')
   assert.equal(it5.verdict, 'fail', it5.detail)
   assert.match(it5.detail, /拐角\/边 0\.25 > 0\.1/)
+  // 折弯/边（尖角+倒角）上限：一个倒角 0.25/边，maxBendsPerEdge=0.2 时 fail
+  const strictBends = await run((s) => { s.pcb.rules = { quality: { maxBendsPerEdge: 0.2, minChamferPct: 0 } } }, { routes: (r) => { r.segments = r.segments.filter((s) => s.net !== '5V'); r.segments.push({ net: '5V', layer: 1, x1: 0, y1: 0, x2: 90, y2: 0, widthMil: 15 }, { net: '5V', layer: 1, x1: 90, y1: 0, x2: 100, y2: 10, widthMil: 15 }, { net: '5V', layer: 1, x1: 100, y1: 10, x2: 100, y2: 100, widthMil: 15 }) } })
+  const it6b = findItem(strictBends, 'G5.quality')
+  assert.equal(it6b.verdict, 'fail', it6b.detail)
+  assert.match(it6b.detail, /折弯\/边 0\.25 > 0\.2/)
   // 关闭
   const off = await run((s) => { s.pcb.rules = { quality: false } })
   assert.equal(findItem(off, 'G5.quality').verdict, 'pass')
@@ -378,4 +397,22 @@ test('G5.quality: 拐角/碎段硬闸门（Q4）；90° 占比、拐角/边、jo
     assert.equal(it6.verdict, 'undetermined', it6.detail)
     assert.match(it6.detail, /routes\.json/)
   } finally { cleanup(ws) }
+})
+
+test('G5.quality: 天然 45° 转向不计入倒角分母；同网共线反向(180°)重叠不计拐角/折返', async () => {
+  const segs = (net, pts) => pts.slice(1).map((p, i) => ({ net, layer: 1, x1: pts[i][0], y1: pts[i][1], x2: p[0], y2: p[1], widthMil: 15 }))
+  // 两个 10mil 倒角 + 起点/终点各一个天然 45° 转向（长斜线，非倒角） + 同网共线反向分支（伪折返）
+  const rep = await run(() => {}, { routes: (r) => {
+    r.segments = [
+      ...segs('5V', [[0, 0], [90, 0], [100, 10], [100, 90], [110, 100], [200, 100], [300, 200], [400, 200]]),
+      ...segs('FB', [[0, 50], [80, 50], [30, 50]]),
+    ]
+  } })
+  const it = findItem(rep, 'G5.quality')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.chamfers, 2)
+  assert.equal(it.measured.turn90, 0)
+  assert.equal(it.measured.turn45, 2)
+  assert.equal(it.measured.foldbacks, 0)
+  assert.equal(it.measured.chamferPct, 100)
 })

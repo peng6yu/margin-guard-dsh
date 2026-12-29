@@ -3863,7 +3863,7 @@ window.__ModuleLoader__.load({
         const s5report = s5?.report ?? null
         const fab = s5report?.fabrication?.written ?? []
         if (!built) return { text: '把锁定的方案翻译成嘉立创EDA工程（原理图 + PCB 摆放）', button: { label: '生成工程', path: '/marginguard/s4/build' } }
-if (!report) return { text: '对已生成的工程跑 A1–A12 十二项检查并导出预览图', button: { label: '检查工程', path: '/marginguard/s4/check' } }
+if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查并导出预览图', button: { label: '检查工程', path: '/marginguard/s4/check' } }
         if (!s5report) return { text: '按规则布线，再用 DRC 独立复验', button: { label: '布线并校验', path: '/marginguard/s5/route' } }
         if (!s5report.ok) {
           return {

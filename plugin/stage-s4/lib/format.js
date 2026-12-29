@@ -323,6 +323,106 @@ export function padCopperBox(pad) {
   return { x, y, w, h, minX: x - w / 2, maxX: x + w / 2, minY: y - h / 2, maxY: y + h / 2 }
 }
 
+/**
+ * 封装本体图形（丝印层 POLY/FILL）的包围盒（元件局部坐标，mil）。
+ *
+ * 2026-12-29 用户反馈「器件间隔太近/像重叠」：旧 geometrySizeOf 只算焊盘铜盒，
+ * 排阻、连接器、电感这类本体远大于焊盘的封装被算小，邻居的焊盘/丝印就贴到本体上。
+ * 布局占位（geometrySizeOf）、A11 分区框、A13 器件庭院必须用同一套「焊盘铜盒 ∪ 本体图形盒」口径。
+ * path 里的 ARC 只给起点/角/圆心，保守按整圆取盒；未知 token 跳过，不做无依据猜测。
+ */
+export function footprintGraphicsBox(graphics) {
+  if (!Array.isArray(graphics) || graphics.length === 0) return null
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
+  const addPoint = (x, y) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x)
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y)
+  }
+  const addBox = (x, y, w, h) => {
+    if (![x, y, w, h].every(Number.isFinite)) return
+    addPoint(x - Math.abs(w) / 2, y - Math.abs(h) / 2)
+    addPoint(x + Math.abs(w) / 2, y + Math.abs(h) / 2)
+  }
+  for (const g of graphics) {
+    const p = g?.payload
+    if (!p) continue
+    const type = String(g.type ?? '').toUpperCase()
+    if (type === 'RECT') {
+      const x = Number(p.x ?? p.centerX)
+      const y = Number(p.y ?? p.centerY)
+      const w = Number(p.width ?? p.w)
+      const h = Number(p.height ?? p.h)
+      if ([x, y, w, h].every(Number.isFinite)) addPoint(x, y), addPoint(x + w, y + h)
+      continue
+    }
+    if (type === 'CIRCLE' || type === 'ELLIPSE') {
+      const cx = Number(p.centerX ?? p.cx ?? p.x)
+      const cy = Number(p.centerY ?? p.cy ?? p.y)
+      const rx = Number(p.radius ?? p.r ?? p.rx ?? p.width ?? p.w) / (type === 'CIRCLE' ? 1 : 2)
+      const ry = type === 'CIRCLE' ? rx : Number(p.radius ?? p.r ?? p.ry ?? p.height ?? p.h) / 2
+      if ([cx, cy, rx, ry].every(Number.isFinite)) { addPoint(cx - Math.abs(rx), cy - Math.abs(ry)); addPoint(cx + Math.abs(rx), cy + Math.abs(ry)) }
+      continue
+    }
+    const path = Array.isArray(p.path) ? p.path : null
+    if (!path) continue
+    let curX = null, curY = null
+    for (let i = 0; i < path.length; i++) {
+      const t = path[i]
+      if (typeof t === 'number' && Number.isFinite(t) && i + 1 < path.length && typeof path[i + 1] === 'number' && Number.isFinite(path[i + 1])) {
+        curX = t; curY = path[i + 1]; addPoint(curX, curY); i++
+        continue
+      }
+      const cmd = typeof t === 'string' ? t.toUpperCase() : ''
+      if (cmd === 'L') {
+        const x = Number(path[i + 1]); const y = Number(path[i + 2])
+        if (Number.isFinite(x) && Number.isFinite(y)) { curX = x; curY = y; addPoint(x, y); i += 2 }
+      } else if (cmd === 'ARC') {
+        // EasyEDA 的 path 段是 [startX,startY,'ARC',angle,endX,endY]（角度不是圆心！
+        // 与 pipeline.js ringPoints 同口径）。按弦长 + 扫角求圆心，再取圆弧包围盒；
+        // 退化为直线/整圆时保守取端点或整圆。
+        const angle = Number(path[i + 1]); const ex = Number(path[i + 2]); const ey = Number(path[i + 3])
+        if (Number.isFinite(ex) && Number.isFinite(ey)) {
+          addPoint(ex, ey)
+          if (Number.isFinite(angle) && Math.abs(angle) > 1e-6 && Number.isFinite(curX) && Number.isFinite(curY)) {
+            const dx = ex - curX, dy = ey - curY
+            const chord = Math.hypot(dx, dy)
+            if (chord > 1e-9) {
+              const half = (Math.abs(angle) * Math.PI) / 360
+              const sinHalf = Math.abs(Math.sin(half))
+              const r = sinHalf > 1e-6 ? chord / (2 * sinHalf) : chord / 2
+              const h2 = Math.max(0, r * r - (chord / 2) * (chord / 2))
+              const h = Math.sqrt(h2)
+              const mx = (curX + ex) / 2, my = (curY + ey) / 2
+              const nx = -dy / chord, ny = dx / chord
+              const sgn = angle > 0 ? 1 : -1
+              const cx = mx + sgn * nx * h, cy = my + sgn * ny * h
+              const a0 = Math.atan2(curY - cy, curX - cx)
+              const sweep = (angle * Math.PI) / 180
+              const steps = Math.max(4, Math.ceil(Math.abs(angle) / 15))
+              for (let s = 0; s <= steps; s += 1) {
+                const a = a0 + (sweep * s) / steps
+                addPoint(cx + r * Math.cos(a), cy + r * Math.sin(a))
+              }
+            }
+          }
+          curX = ex; curY = ey
+        }
+        i += 3
+      } else if (cmd === 'CIRCLE') {
+        const cx = Number(path[i + 1]); const cy = Number(path[i + 2]); const r = Number(path[i + 3])
+        if ([cx, cy, r].every(Number.isFinite)) { addPoint(cx - Math.abs(r), cy - Math.abs(r)); addPoint(cx + Math.abs(r), cy + Math.abs(r)) }
+        i += 3
+      }
+    }
+    void addBox
+  }
+  return Number.isFinite(minX) ? { minX, maxX, minY, maxY } : null
+}
+
 /** PIN `rotation` on disk is (model rotation + 180) mod 360. */
 function pinFileRotation(rotation) {
   return ((Math.round(Number(rotation) || 0) + 180) % 360 + 360) % 360;

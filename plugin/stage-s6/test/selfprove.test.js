@@ -167,7 +167,7 @@ test('S7 S4 regression: after A5 fails -> G5 regressed, s4 A5 regressed, verdict
   assert.equal(r.ok, false)
 })
 
-test('S7 S4 missing report: after s4-report.json deleted -> 12 checks undetermined, G5 undetermined, verdict undetermined', async () => {
+test('S7 S4 missing report: after s4-report.json deleted -> 13 checks undetermined, G5 undetermined, verdict undetermined', async () => {
   const r = await pair({}, { s4: () => {} })
   void r
   // Separate flow: remove the report file after workspace creation
@@ -178,7 +178,7 @@ test('S7 S4 missing report: after s4-report.json deleted -> 12 checks undetermin
     const rep = await runSelfprove(before, after, { write: false })
     assert.equal(rep.verdict, 'undetermined')
     assert.equal(rep.ok, false)
-    assert.equal(rep.s4.undetermined.length, 12)
+    assert.equal(rep.s4.undetermined.length, 13)
     assert.ok(rep.s4.undetermined.includes('A5'))
     assert.equal(rep.s4.checks.A5.after, 'undetermined')
     assert.equal(rep.s4.checks.A5.before, 'pass')
