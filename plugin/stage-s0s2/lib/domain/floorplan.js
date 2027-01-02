@@ -17,6 +17,7 @@ const cache = new Map()
 
 const round1 = v => Math.round(v * 10) / 10
 const round2 = v => Math.round(v * 100) / 100
+const GENERIC_DOC = '块典型应用需求按器件手册与数据手册基线定义'
 
 function fail(code, message, extra = {}) {
   return { ok: false, code, message, board: null, zones: [], stats: null, warnings: [], ...extra }
@@ -60,14 +61,59 @@ export function floorplanPreview(spec) {
 
   const boxes = layoutPartBoxes(parts, layout.placements)
   const boxByDesig = new Map(boxes.map(box => [box.desig, box]))
-  const zones = (layout.zones ?? []).map(zone => ({
-    key: zone.key,
-    block: zone.block,
-    title: zone.title,
-    members: [...zone.members],
-    frame: { ...zone.frame },
-    parts: zone.members.map(desig => boxByDesig.get(desig)).filter(Boolean),
-  }))
+  const defs = spec?.blocks?.definitions ?? {}
+  const partByDesig = new Map((Array.isArray(spec.parts) ? spec.parts : []).map(part => [part?.desig, part]))
+  const resolvedByDesig = new Map(parts.map(part => [part?.desig, part]))
+  const zones = (layout.zones ?? []).map(zone => {
+    let explain = null
+    if (zone.key !== 'other') {
+      const inst = instances.find(it => (it?.id ?? it?.desig) === zone.key) ?? null
+      const def = (inst ? defs[inst.block] : null) ?? defs[zone.block] ?? null
+      const ta = def?.typical_application ?? null
+      const sourceDoc = typeof ta?.source === 'string' ? ta.source : (ta?.source?.doc ?? '')
+      let doc = ta?.detail?.doc || sourceDoc || ''
+      if (doc === GENERIC_DOC) doc = ''
+      const excerpt = ta?.detail?.excerpt || (typeof ta?.source === 'object' ? (ta?.source?.excerpt ?? '') : '') || ''
+      const requirements = (ta?.requirements ?? [])
+        .map(req => (typeof req?.requirement === 'string' ? req.requirement.trim() : ''))
+        .filter(Boolean)
+      const ports = Object.entries(inst?.port_map ?? {})
+        .filter(([port, net]) => typeof port === 'string' && port && typeof net === 'string' && net)
+        .map(([port, net]) => ({ port, net, kind: def?.ports?.[port] ?? null }))
+      const explainParts = (zone.members ?? []).map(desig => {
+        const sp = partByDesig.get(desig)
+        const rp = resolvedByDesig.get(desig)
+        const requirement = typeof sp?.requirement === 'string' ? sp.requirement.trim() : ''
+        const partNumber = sp?.part_number ?? rp?.part_number ?? ''
+        const footprint = sp?.footprint ?? rp?.footprint_name ?? rp?.footprint ?? ''
+        const lcsc = sp?.lcsc ?? rp?.attributes?.SupplierPart ?? ''
+        return {
+          desig: String(desig),
+          requirement,
+          part_number: String(partNumber ?? ''),
+          footprint: String(footprint ?? ''),
+          lcsc: String(lcsc ?? ''),
+        }
+      })
+      explain = {
+        block: zone.block ?? inst?.block ?? null,
+        doc: doc || null,
+        excerpt: excerpt || null,
+        requirements,
+        ports,
+        parts: explainParts,
+      }
+    }
+    return {
+      key: zone.key,
+      block: zone.block,
+      title: zone.title,
+      members: [...zone.members],
+      frame: { ...zone.frame },
+      parts: zone.members.map(desig => boxByDesig.get(desig)).filter(Boolean),
+      explain,
+    }
+  })
   const board = resolved.pcb?.board ?? {}
   const width = Number(board.width) || 0
   const height = Number(board.height) || 0

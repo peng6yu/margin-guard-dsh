@@ -14,6 +14,7 @@ const repo = fileURLToPath(new URL('../../../', import.meta.url))
 const readJson = rel => JSON.parse(readFileSync(repo + rel, 'utf8'))
 const hsSpec = readJson('tests/cases/ext_hs_if_6l/board/spec/v4.json')
 const hsBuild = readJson('tests/cases/ext_hs_if_6l/board/project/s4-build.json')
+const afeSpec = readJson('tests/cases/ext_afe_4l/board/spec/v1.json')
 
 test('floorplanPreview：HS v4 的分区与 S4 pcb_zones 完全一致', () => {
   const fp = floorplanPreview(hsSpec)
@@ -72,8 +73,41 @@ test('floorplanPreview：有未归属器件时归入 Other 并告警', () => {
   const fp = floorplanPreview(spec)
   assert.equal(fp.ok, true)
   assert.ok(fp.zones.some(z => z.key === 'other' && z.members.includes(moved)))
+  assert.equal(fp.zones.find(z => z.key === 'other').explain, null)
   assert.equal(fp.stats.unassigned, 1)
   assert.ok(fp.warnings.some(w => w.code === 'UNASSIGNED'))
+})
+
+test('floorplanPreview：每个分区带详细解释（典型应用 / 器件需求 / 端口 / 块约束）', () => {
+  const fp = floorplanPreview(hsSpec)
+  const eth = fp.zones.find(z => z.key === 'ETH1' || z.title === 'ETH')
+  assert.ok(eth, '应存在 ETH 分区')
+  assert.equal(eth.explain.block, 'ETH')
+  // HS 的典型应用来源是通用占位文本，不应原样展示给用户
+  assert.equal(eth.explain.doc, null)
+  assert.ok(eth.explain.requirements.includes('LAN8720 TXP 接 ETH_TX_P'))
+  assert.ok(eth.explain.ports.some(p => p.port === '3V3_SYS' && p.net === '3V3_SYS' && p.kind === 'rail'))
+  assert.equal(eth.explain.parts.length, eth.members.length)
+  const u6 = eth.explain.parts.find(p => p.desig === 'U6')
+  assert.ok(u6.requirement.includes('LAN8720'))
+  assert.equal(u6.part_number, 'LAN8720AI-CP-ABC')
+  assert.equal(u6.footprint, 'QFN-24-EP(4x4)')
+  for (const zone of fp.zones) {
+    assert.ok(zone.explain, zone.key + ' 缺少 explain')
+    for (const part of zone.explain.parts) {
+      assert.equal(typeof part.desig, 'string')
+      assert.equal(typeof part.requirement, 'string')
+      assert.ok(part.requirement.length > 0, part.desig + ' 缺少需求说明')
+    }
+  }
+})
+
+test('floorplanPreview：有数据手册依据的区块输出典型应用文档与摘录', () => {
+  const io = floorplanPreview(afeSpec).zones.find(z => z.title === 'IO')
+  assert.ok(io.explain.doc.includes('ADS1115'))
+  assert.ok(io.explain.excerpt.includes('I2C ADC'))
+  assert.ok(io.explain.ports.some(p => p.port === 'V3V3' && p.net === '3V3_A'))
+  assert.ok(io.explain.requirements.length > 0)
 })
 
 test('floorplanPreviewCached：同一份方案命中缓存并返回同一结果对象', () => {

@@ -840,7 +840,6 @@ window.__ModuleLoader__.load({
         const name = zone.title || zone.key
         titleCounts.set(name, (titleCounts.get(name) ?? 0) + 1)
       }
-      const active = activeZone ? zones.find(zone => zone.key === activeZone) : null
       const boardLabel = `${board.width_mm ?? '?'} × ${board.height_mm ?? '?'} mm` + (board.layers ? ` · ${board.layers} 层` : '')
       const summary = `${zones.length} 个分区 · ${floorplan.stats?.parts ?? 0} 个器件`
       const svg = h('svg', {
@@ -906,6 +905,82 @@ window.__ModuleLoader__.load({
           )
         }),
       )
+      const explainPanel = h('div', {
+        style: {
+          maxHeight: compact ? 300 : 640,
+          overflowY: 'auto',
+          border: '1px solid var(--dsw-alias-border-l2)',
+          borderRadius: 8,
+          padding: compact ? '4px 6px' : '6px 8px',
+          background: 'rgba(0,0,0,0.08)',
+          fontSize: compact ? 10.5 : 11.5,
+          lineHeight: 1.55,
+          minWidth: 0,
+        },
+      },
+        h('div', { style: { fontSize: compact ? 10.5 : 11.5, fontWeight: 600, marginBottom: 4, color: 'var(--dsw-alias-label-secondary)' } },
+          '分区说明（悬停 / 点击分区查看详细解释）',
+        ),
+        zones.map((zone, zi) => {
+          const color = zone.key === 'other' ? '#94a3b8' : FLOORPLAN_COLORS[zi % FLOORPLAN_COLORS.length]
+          const isActive = activeZone === zone.key
+          const dim = activeZone !== null && !isActive
+          const baseLabel = zone.title || zone.key
+          const label = zone.key === 'other'
+            ? '未归属（Other）'
+            : ((titleCounts.get(baseLabel) ?? 0) > 1 ? `${baseLabel} · ${zone.key}` : baseLabel)
+          const ex = zone.explain ?? null
+          const exParts = Array.isArray(ex?.parts) ? ex.parts : []
+          const ports = Array.isArray(ex?.ports) ? ex.ports : []
+          const reqs = Array.isArray(ex?.requirements) ? ex.requirements : []
+          return h('div', {
+            key: zone.key,
+            onMouseEnter: () => setActiveZone(zone.key),
+            onMouseLeave: () => setActiveZone(current => current === zone.key ? null : current),
+            onClick: () => setActiveZone(current => current === zone.key ? null : zone.key),
+            style: {
+              padding: compact ? '5px 6px' : '6px 7px',
+              marginBottom: 4,
+              borderRadius: 6,
+              border: `1px solid ${isActive ? color : 'transparent'}`,
+              background: isActive ? color + '22' : 'transparent',
+              opacity: dim ? 0.55 : 1,
+              cursor: 'pointer',
+            },
+          },
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 } },
+              h('span', { style: { flex: '0 0 auto', width: 8, height: 8, borderRadius: 2, background: color } }),
+              h('span', { style: { fontWeight: 600, overflowWrap: 'anywhere' } }, label),
+              h('span', { style: { marginLeft: 'auto', flex: '0 0 auto', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' } }, `${zone.members?.length ?? 0} 件`),
+            ),
+            ex?.doc
+              ? h('div', { style: { color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' } },
+                  `典型应用：${ex.doc}${ex.excerpt ? ' — ' + ex.excerpt : ''}`,
+                )
+              : null,
+            exParts.length > 0
+              ? h('ul', { style: { margin: '3px 0 0', paddingLeft: 14 } },
+                  exParts.map(part => h('li', { key: part.desig, style: { marginBottom: 1, overflowWrap: 'anywhere' } },
+                    h('span', { style: { fontWeight: 600, marginRight: 4 } }, part.desig),
+                    h('span', null, part.requirement || part.part_number || '（方案未填器件需求）'),
+                    part.footprint ? h('span', { style: { color: 'var(--dsw-alias-label-secondary)' } }, ` · ${part.footprint}`) : null,
+                  )))
+              : (zone.key === 'other'
+                  ? h('div', { style: { color: 'var(--dsw-alias-label-secondary)' } }, '未归属到任何 blocks.instances 的器件；请在方案里补上归属，否则 S4 也会归入 Other。')
+                  : h('div', { style: { color: 'var(--dsw-alias-label-secondary)' } }, '方案未填器件需求。')),
+            ports.length > 0
+              ? h('div', { style: { marginTop: 3, color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' } },
+                  '端口：' + ports.map(p => (p.port === p.net ? p.port : `${p.port}→${p.net}`)).join('、'),
+                )
+              : null,
+            reqs.length > 0
+              ? h('div', { style: { marginTop: 3, color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' } },
+                  '块约束：' + reqs.join('；'),
+                )
+              : null,
+          )
+        }),
+      )
       const warnings = Array.isArray(floorplan.warnings) ? floorplan.warnings : []
       return h('div', { style: box },
         h('div', { style: head },
@@ -917,7 +992,17 @@ window.__ModuleLoader__.load({
             ? '锁定版本的分区预演：与 S4 出图用同一套布局函数（约束布局 + 按块装箱）；实际出图以工程预览为准。'
             : '锁定前预演：分区框与器件位置来自 S4 同一套布局函数（约束布局 + 按块装箱），锁定不会改变排版算法。'),
         ),
-        h('div', { style: { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, overflow: 'hidden', background: 'rgba(0,0,0,0.10)' } }, svg),
+        h('div', {
+          style: {
+            display: 'grid',
+            gridTemplateColumns: compact ? 'minmax(0,1fr) minmax(170px, 42%)' : 'minmax(0,1fr) minmax(250px, 36%)',
+            gap: compact ? 8 : 10,
+            alignItems: 'start',
+          },
+        },
+          h('div', { style: { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, overflow: 'hidden', background: 'rgba(0,0,0,0.10)' } }, svg),
+          explainPanel,
+        ),
         h('div', {
           style: {
             display: 'grid',
@@ -943,15 +1028,9 @@ window.__ModuleLoader__.load({
             h('span', { style: { color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' } }, `${zone.members?.length ?? 0}`),
           )
         })),
-        active
-          ? h('div', { style: { marginTop: 8, fontSize: compact ? 10.5 : 12, lineHeight: 1.6 } },
-              h('span', { style: { fontWeight: 600 } }, `${active.title || active.key}（${active.key}）`),
-              h('span', { style: { color: 'var(--dsw-alias-label-secondary)' } }, ` · ${active.members?.length ?? 0} 个器件：`),
-              h('span', null, (active.members ?? []).join('、') + ((active.members?.length ?? 0) > 24 ? ' …' : '')),
-            )
-          : h('div', { style: { marginTop: 6, fontSize: compact ? 10 : 11, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.5 } },
-              '悬停分区查看成员；方框内的小矩形是器件本体。',
-            ),
+        h('div', { style: { marginTop: 6, fontSize: compact ? 10 : 11, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.5 } },
+          '悬停或点击分区，在右侧看该分区的详细解释；方框内的小矩形是器件本体。',
+        ),
         warnings.length > 0
           ? h('div', { style: { marginTop: 8, padding: '7px 9px', borderRadius: 7, border: '1px solid rgba(245,158,11,.45)', background: 'rgba(245,158,11,.07)', fontSize: compact ? 10 : 11.5, lineHeight: 1.55 } },
               warnings.map((warning, i) => h('div', { key: warning.code ?? i }, warning.text ?? String(warning))),
