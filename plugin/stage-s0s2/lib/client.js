@@ -2248,10 +2248,15 @@ window.__ModuleLoader__.load({
       const [audit, setAudit] = react.useState(null)
       // S3 已锁定后方案内容默认收起：页面按「下一步 → 设计图 → 工程 → 出板」排。
       const [planOpen, setPlanOpen] = react.useState(false)
+      // 步骤条回看：null 表示跟随真实阶段；点某个步骤只切视图，不改状态。
+      const [viewStage, setViewStage] = react.useState(null)
       // 驳回 CR 的内联输入：同一时刻只开一张卡片，理由与错误都不弹 window.prompt。
       const [rejectingId, setRejectingId] = react.useState(null)
       const [rejectReason, setRejectReason] = react.useState('')
       const [rejectError, setRejectError] = react.useState(null)
+
+      // 换一个工作区就回到当前阶段，避免把上一个会话的回看状态带过来。
+      react.useEffect(() => { setViewStage(null) }, [workspace])
 
       react.useEffect(() => {
         const element = cardRef.current
@@ -3175,11 +3180,14 @@ window.__ModuleLoader__.load({
         )
       }
 
-      // ── 阶段：只显示当前阶段该看的东西 ──────────────────────────
+      // ── 阶段：默认看当前阶段；点步骤条可只读回看已经走过的步骤 ──────
       // 放在分区之前：锁定前那一屏（§5.5 + §5.6）要按阶段决定要不要出现。
       const stage = state?.stage ?? 'S0'
       const STAGE_ORDER = ['S0', 'S1', 'S2', 'S3']
       const STAGE_NAME = { S0: '需求', S1: '方案', S2: '锁定', S3: '选型' }
+      // 回看只是换一屏内容，不推进阶段、不改 spec；null = 跟随当前阶段。
+      const viewStageResolved = viewStage && STAGE_ORDER.includes(viewStage) ? viewStage : stage
+      const reviewingStage = viewStageResolved !== stage
       // 已锁就不再劝一次；lock_requested 也算"锁前"，因为用户正被要求确认。
       const showLockReview = Boolean(state?.draft) && lock?.status !== 'locked'
         && (lock?.status === 'lock_requested' || stage === 'S2' || stage === 'S3')
@@ -3227,10 +3235,33 @@ window.__ModuleLoader__.load({
           STAGE_ORDER.map((st, i) => {
             const done = STAGE_ORDER.indexOf(stage) > i
             const on = stage === st
-            return h('span', { key: st, style: CSS.pgStageWrap },
-              h('span', { style: { ...CSS.pgDot, ...(on ? CSS.pgDotOn : done ? CSS.pgDotDone : {}) } },
+            const viewed = viewStageResolved === st
+            // 还没走到的步骤不提供回看：点击无反应，样式也弱一点。
+            const future = i > STAGE_ORDER.indexOf(stage)
+            return h('button', {
+              key: st,
+              type: 'button',
+              style: {
+                ...CSS.pgStageWrap,
+                border: 'none',
+                background: 'transparent',
+                padding: '3px 6px',
+                margin: '-3px -6px',
+                borderRadius: 6,
+                font: 'inherit',
+                color: 'inherit',
+                cursor: state === null || future ? 'default' : 'pointer',
+                opacity: future ? 0.55 : 1,
+                ...(viewed && !on ? { background: 'rgba(96,165,250,.12)' } : {}),
+              },
+              title: on ? '当前阶段' : future ? `「${STAGE_NAME[st]}」阶段还没到` : `只读回看「${STAGE_NAME[st]}」阶段（不改方案）`,
+              'aria-current': on ? 'step' : undefined,
+              'aria-disabled': future ? 'true' : undefined,
+              onClick: future ? undefined : () => setViewStage(st === stage ? null : st),
+            },
+              h('span', { style: { ...CSS.pgDot, ...(on ? CSS.pgDotOn : done ? CSS.pgDotDone : {}), ...(viewed && !on ? { boxShadow: '0 0 0 2px rgba(96,165,250,.45)' } : {}) } },
                 done ? '✓' : String(i + 1)),
-              h('span', { style: { ...CSS.pgStageName, ...(on ? CSS.pgStageNameOn : {}) } }, STAGE_NAME[st]),
+              h('span', { style: { ...CSS.pgStageName, ...(on || viewed ? CSS.pgStageNameOn : {}) } }, STAGE_NAME[st]),
               i < STAGE_ORDER.length - 1
                 ? h('span', { style: { ...CSS.pgStageLine, ...(done ? CSS.pgStageLineDone : {}) } })
                 : null,
@@ -3349,7 +3380,8 @@ window.__ModuleLoader__.load({
         h('div', { style: CSS.pgFoot },
           h('span', { style: CSS.pgHint },
             intentAllGreen ? '需求已谈清' : `还差 ${missingIntent.length} 项：${missingIntent.map(([k]) => INTENT_LABEL[k]).join('、')}`),
-          h('button', {
+          // 回看旧阶段时不给推进按钮：推进只属于当前阶段。
+          reviewingStage ? null : h('button', {
             style: intentAllGreen ? CSS.pgPrimary : { ...CSS.pgBtn, opacity: 0.45, cursor: 'not-allowed' },
             disabled: busy || !intentAllGreen,
             onClick: advanceBoard,
@@ -3924,12 +3956,58 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
         setupCard,
       )
 
+      // ── 只读回看：点步骤条切到别的阶段时，只展示那一步的内容，不带动作 ──
+      const reviewNotice = (title, hint) => h('div', { style: CSS.pgBody },
+        h('div', { style: CSS.pgCard },
+          h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, title)),
+          h('div', { style: CSS.pgHint }, hint),
+        ),
+      )
+      const reviewBar = h('div', {
+        style: {
+          ...CSS.pgCard,
+          display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
+          padding: '9px 14px', marginBottom: 14,
+          borderColor: 'rgba(251,191,36,.45)', background: 'rgba(251,191,36,.06)',
+        },
+      },
+        h('span', { style: { fontSize: 12.5, fontWeight: 600 } }, `正在回看：${STAGE_NAME[viewStageResolved]}（只读）`),
+        h('span', { style: { ...CSS.pgHint, margin: 0 } }, `当前阶段：${STAGE_NAME[stage]} · 回看不改方案、不推进阶段`),
+        h('span', { style: { flex: 1 } }),
+        h('button', { style: CSS.pgBtn, onClick: () => setViewStage(null) }, `回到当前阶段（${STAGE_NAME[stage]}）`),
+      )
+      let reviewBody = null
+      if (reviewingStage) {
+        const viewedIndex = STAGE_ORDER.indexOf(viewStageResolved)
+        const actualIndex = STAGE_ORDER.indexOf(stage)
+        if (viewedIndex > actualIndex) {
+          reviewBody = reviewNotice(
+            `「${STAGE_NAME[viewStageResolved]}」阶段还没到`,
+            `当前在「${STAGE_NAME[stage]}」阶段。前面的阶段完成并推进后，这一步才会有内容。`,
+          )
+        } else if (!state?.draft) {
+          reviewBody = reviewNotice('还没有可回看的内容', '方案还没有草案。回到对话把需求谈出来，各阶段的内容会随推进生成。')
+        } else if (viewStageResolved === 'S0') {
+          reviewBody = h('div', { style: CSS.pgBody }, intentCard, goalCard, qualityCard)
+        } else if (viewStageResolved === 'S1') {
+          reviewBody = h('div', { style: CSS.pgBody }, planCards.map(renderSimpleSection))
+        } else if (viewStageResolved === 'S2') {
+          reviewBody = h('div', { style: CSS.pgBody },
+            h(LockReview, { spec: state?.draft ?? null, reverseCheck, compact: false }),
+            planCards.filter(section => section.id !== 'reverse-check').map(renderSimpleSection),
+          )
+        } else {
+          reviewBody = reviewNotice('这一步没有可回看的内容', '回到当前阶段继续。')
+        }
+      }
+
       return h('div', { style: CSS.page },
         header,
         bar,
         error ? h('div', { style: { ...CSS.bad, marginBottom: 12, fontSize: 13 } }, error) : null,
         h(AuditPanel, { audit, onDismiss: () => setAudit(null) }),
-        stage === 'S0' ? s0Body : detailBody,
+        reviewingStage ? reviewBar : null,
+        reviewingStage ? reviewBody : (stage === 'S0' ? s0Body : detailBody),
       )
     }
 
