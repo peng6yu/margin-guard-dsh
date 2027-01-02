@@ -16,30 +16,30 @@ window.__ModuleLoader__.load({
     const h = react.createElement
 
     const CSS = {
-      page: { width: '100%', maxWidth: 1400, height: '100%', boxSizing: 'border-box', overflowY: 'auto', overflowX: 'hidden', padding: '24px 28px', margin: '0 auto', fontFamily: 'inherit' },
+      page: { width: '100%', maxWidth: 1120, height: '100%', boxSizing: 'border-box', overflowY: 'auto', overflowX: 'hidden', padding: '26px clamp(14px, 3vw, 34px) 116px', margin: '0 auto', fontFamily: 'inherit', scrollBehavior: 'smooth' },
       head: { display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 4 },
       title: { fontSize: 18, fontWeight: 600 },
-      stage: { fontSize: 12, padding: '2px 8px', borderRadius: 10, background: 'var(--dsw-alias-bg-secondary)', color: 'var(--dsw-alias-label-secondary)' },
+      stage: { fontSize: 12, padding: '2px 8px', borderRadius: 10, background: 'var(--dsw-alias-bg-layer-1, #232324)', color: 'var(--dsw-alias-label-secondary)' },
       hint: { color: 'var(--dsw-alias-label-secondary)', fontSize: 12, marginBottom: 18 },
       row: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 },
       input: { flex: '0 0 220px', height: 30, padding: '0 8px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit' },
       button: { height: 30, padding: '0 12px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 13 },
-      primary: { height: 30, padding: '0 12px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-info-primary, #3b82f6)', color: '#fff', cursor: 'pointer', fontSize: 13 },
+      primary: { height: 30, padding: '0 12px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-business-primary, #7aaaff)', color: '#fff', cursor: 'pointer', fontSize: 13 },
       grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8, marginBottom: 18 },
       chip: { fontSize: 12, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)' },
       ok: { color: '#16a34a' },
-      warn: { fontSize: 13, padding: '12px 14px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-secondary)' },
+      warn: { fontSize: 13, padding: '12px 14px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       small: { fontSize: 12, lineHeight: 1.7 },
       bad: { color: '#dc2626' },
-      pre: { fontSize: 12, lineHeight: 1.6, padding: 12, borderRadius: 8, background: 'var(--dsw-alias-bg-secondary)', overflow: 'auto', maxHeight: 420 },
+      pre: { fontSize: 12, lineHeight: 1.6, padding: 12, borderRadius: 8, background: 'var(--dsw-alias-bg-layer-1, #232324)', overflow: 'auto', maxHeight: 420 },
       list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7 },
       card: { width: '100%', maxWidth: '100%', height: '100%', minHeight: 0, minWidth: 0, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', background: 'var(--dsw-alias-bg-base)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 10, overflow: 'hidden' },
-      cardHead: { flex: '0 0 auto', minWidth: 0, padding: '12px 12px 9px', borderBottom: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-secondary)' },
+      cardHead: { flex: '0 0 auto', minWidth: 0, padding: '12px 12px 9px', borderBottom: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       cardTitle: { fontSize: 14, fontWeight: 600 },
       cardGoal: { fontSize: 13, lineHeight: 1.5, marginTop: 6, overflowWrap: 'anywhere' },
       cardMeta: { fontSize: 11, lineHeight: 1.6, color: 'var(--dsw-alias-label-secondary)', marginTop: 4, overflowWrap: 'anywhere' },
       cardBody: { flex: '1 1 auto', minHeight: 0, minWidth: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', padding: '2px 12px 12px' },
-      cardFoot: { flex: '0 0 auto', minWidth: 0, padding: '10px 12px', borderTop: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-secondary)' },
+      cardFoot: { flex: '0 0 auto', minWidth: 0, padding: '10px 12px', borderTop: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       section: { minWidth: 0, padding: '9px 0', borderBottom: '1px dashed var(--dsw-alias-border-l3)' },
       sectionWarn: { borderLeft: '2px solid #f59e0b', paddingLeft: 8 },
       sectionHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 4, position: 'sticky', top: 0, zIndex: 1, background: 'var(--dsw-alias-bg-base)', padding: '2px 0' },
@@ -67,8 +67,8 @@ window.__ModuleLoader__.load({
       attentionRow: { display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6, minWidth: 0 },
       attentionChip: { fontSize: 10.5, lineHeight: 1.5, padding: '1px 6px', borderRadius: 8, border: '1px solid #f59e0b', background: 'rgba(245, 158, 11, 0.08)', color: '#b45309', cursor: 'pointer' },
       fact: { fontSize: 11, lineHeight: 1.5, padding: '2px 6px', borderRadius: 6, background: 'var(--dsw-alias-bg-base)', border: '1px solid var(--dsw-alias-border-l2)', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      linkButton: { border: 'none', background: 'transparent', color: 'var(--dsw-alias-state-info-primary, #3b82f6)', cursor: 'pointer', fontSize: 11, padding: 0 },
-      chipButton: { display: 'inline-flex', alignItems: 'center', gap: 4, height: 24, padding: '0 9px', borderRadius: 12, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-secondary)', color: 'inherit', cursor: 'pointer', fontSize: 11, lineHeight: 1, transition: 'background 120ms' },
+      linkButton: { border: 'none', background: 'transparent', color: 'var(--dsw-alias-state-business-primary, #7aaaff)', cursor: 'pointer', fontSize: 11, padding: 0 },
+      chipButton: { display: 'inline-flex', alignItems: 'center', gap: 4, height: 24, padding: '0 9px', borderRadius: 12, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1, #232324)', color: 'inherit', cursor: 'pointer', fontSize: 11, lineHeight: 1, transition: 'background 120ms' },
       chipButtonBusy: { opacity: 0.6, cursor: 'default' },
       chipButtonIcon: { fontSize: 12, lineHeight: 1, color: 'var(--dsw-alias-label-secondary)' },
       editInput: { width: '100%', minWidth: 0, boxSizing: 'border-box', height: 26, padding: '0 6px', borderRadius: 5, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit', fontSize: 12 },
@@ -83,7 +83,7 @@ window.__ModuleLoader__.load({
       pgStages: { display: 'flex', alignItems: 'center', gap: 4 },
       pgStageWrap: { display: 'inline-flex', alignItems: 'center', gap: 6 },
       pgDot: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 19, height: 19, borderRadius: 10, fontSize: 10.5, fontWeight: 600, border: '1px solid var(--dsw-alias-border-l2)', color: 'var(--dsw-alias-label-secondary)', background: 'transparent' },
-      pgDotOn: { background: 'var(--dsw-alias-state-info-primary, #3b82f6)', borderColor: 'transparent', color: '#fff' },
+      pgDotOn: { background: 'var(--dsw-alias-state-business-primary, #7aaaff)', borderColor: 'transparent', color: '#fff' },
       pgDotDone: { background: 'rgba(52,211,153,.16)', borderColor: 'rgba(52,211,153,.45)', color: '#34d399' },
       pgStageName: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' },
       pgStageNameOn: { color: 'inherit', fontWeight: 600 },
@@ -93,10 +93,10 @@ window.__ModuleLoader__.load({
       pgBar: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '14px 0 18px', paddingBottom: 12, borderBottom: '1px solid var(--dsw-alias-border-l1)' },
       pgPath: { fontSize: 11.5, color: 'var(--dsw-alias-label-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
       pgBtn: { height: 28, padding: '0 11px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 12.5 },
-      pgPrimary: { height: 32, padding: '0 14px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-info-primary, #3b82f6)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 },
-      pgPrimaryLg: { height: 32, padding: '0 14px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-info-primary, #3b82f6)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 },
+      pgPrimary: { height: 32, padding: '0 14px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-business-primary, #7aaaff)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 },
+      pgPrimaryLg: { height: 32, padding: '0 14px', borderRadius: 6, border: 'none', background: 'var(--dsw-alias-state-business-primary, #7aaaff)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 },
       pgBody: { display: 'flex', flexDirection: 'column', gap: 14 },
-      pgCard: { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 10, padding: '14px 16px', background: 'var(--dsw-alias-bg-secondary)' },
+      pgCard: { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 10, padding: '14px 16px', background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       pgCardHead: { display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 10 },
       pgCardTitle: { fontSize: 13, fontWeight: 600, letterSpacing: '0.02em' },
       pgCardCount: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' },
@@ -106,7 +106,7 @@ window.__ModuleLoader__.load({
       pgIntentTile: { display: 'flex', flexDirection: 'column', gap: 6, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-base)', color: 'inherit', cursor: 'pointer', textAlign: 'left', font: 'inherit', transition: 'border-color .15s, background .15s' },
       pgIntentTileOk: { borderColor: 'rgba(52,211,153,.28)' },
       pgIntentTileOff: { borderColor: 'rgba(248,113,113,.3)' },
-      pgIntentTileOpen: { background: 'var(--dsw-alias-bg-secondary)' },
+      pgIntentTileOpen: { background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       pgIntentTileTop: { display: 'flex', alignItems: 'center', gap: 7 },
       pgIntentDot: { width: 7, height: 7, borderRadius: 4, flex: '0 0 auto' },
       pgIntentTileName: { fontSize: 12.5, fontWeight: 600 },
@@ -122,7 +122,7 @@ window.__ModuleLoader__.load({
       pgHint: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.6, flex: 1 },
       pgList: { display: 'flex', flexDirection: 'column', gap: 6 },
       pgStatRow: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 },
-      pgStat: { display: 'flex', flexDirection: 'column', gap: 9, minWidth: 0, padding: '12px 14px', borderRadius: 9, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-secondary)' },
+      pgStat: { display: 'flex', flexDirection: 'column', gap: 9, minWidth: 0, padding: '12px 14px', borderRadius: 9, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       pgStatTop: { display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 0 },
       pgStatValue: { fontSize: 19, fontWeight: 600, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' },
       pgStatValueWarn: { color: '#fbbf24' },
@@ -131,7 +131,7 @@ window.__ModuleLoader__.load({
       pgStatNote: { fontSize: 10.5, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.4 },
       pgDots: { display: 'flex', gap: 4, alignItems: 'center' },
       pgDot: { width: 9, height: 9, borderRadius: '50%', border: '1px solid var(--dsw-alias-border-l2)' },
-      pgQuote: { display: 'flex', gap: 8, padding: '10px 14px', borderRadius: 9, borderLeft: '3px solid var(--dsw-alias-state-info-primary, #3b82f6)', background: 'var(--dsw-alias-bg-secondary)' },
+      pgQuote: { display: 'flex', gap: 8, padding: '10px 14px', borderRadius: 9, borderLeft: '3px solid var(--dsw-alias-state-business-primary, #7aaaff)', background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       pgQuoteMark: { fontSize: 20, lineHeight: 1, color: 'var(--dsw-alias-label-secondary)', opacity: 0.5, flex: '0 0 auto' },
       pgQuoteText: { fontSize: 12.5, lineHeight: 1.7, color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' },
       pgListItem: { display: 'flex', gap: 10, fontSize: 12.5, lineHeight: 1.6, alignItems: 'baseline' },
@@ -159,7 +159,7 @@ window.__ModuleLoader__.load({
       ringLabel: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' },
       ringValue: { fontSize: 12, fontWeight: 600 },
       flow: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'stretch' },
-      flowNode: { flex: '1 1 130px', minWidth: 0, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-secondary)' },
+      flowNode: { flex: '1 1 130px', minWidth: 0, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1, #232324)' },
       flowTitle: { fontSize: 12, fontWeight: 600, overflowWrap: 'anywhere' },
       flowSub: { fontSize: 10.5, lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary)', marginTop: 2, overflowWrap: 'anywhere' },
       flowArrow: { alignSelf: 'center', color: 'var(--dsw-alias-label-secondary)', fontSize: 16 },
@@ -177,13 +177,13 @@ window.__ModuleLoader__.load({
       pinCard: { flex: '1 1 140px', minWidth: 0, padding: 8, borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2)' },
       pinName: { fontSize: 12, fontWeight: 600, overflowWrap: 'anywhere' },
       pinChips: { display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 },
-      pinChip: { fontSize: 10.5, lineHeight: 1.5, padding: '1px 5px', borderRadius: 4, background: 'var(--dsw-alias-bg-secondary)', overflowWrap: 'anywhere' },
+      pinChip: { fontSize: 10.5, lineHeight: 1.5, padding: '1px 5px', borderRadius: 4, background: 'var(--dsw-alias-bg-layer-1, #232324)', overflowWrap: 'anywhere' },
       gateGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 },
       gateCard: { minWidth: 0, padding: 8, borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2)' },
       gateHead: { display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 12, fontWeight: 600 },
       gateBody: { fontSize: 10.5, lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary)', marginTop: 4, overflowWrap: 'anywhere' },
       barRow: { display: 'grid', gridTemplateColumns: '80px 1fr 24px', gap: 6, alignItems: 'center', fontSize: 11, marginBottom: 5 },
-      barTrack: { height: 6, borderRadius: 3, background: 'var(--dsw-alias-bg-secondary)', overflow: 'hidden' },
+      barTrack: { height: 6, borderRadius: 3, background: 'var(--dsw-alias-bg-layer-1, #232324)', overflow: 'hidden' },
       barFill: { height: '100%', borderRadius: 3, background: '#f59e0b' },
       barCount: { textAlign: 'right', color: 'var(--dsw-alias-label-secondary)' },
       branchGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 6, marginTop: 6 },
@@ -200,7 +200,7 @@ window.__ModuleLoader__.load({
       miniRingLabel: { fontSize: 9.5, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.2, overflowWrap: 'anywhere' },
       meterRow: { display: 'grid', gridTemplateColumns: 'minmax(56px, 0.5fr) minmax(0, 1fr) auto', gap: 5, alignItems: 'center', fontSize: 10, marginBottom: 4, minWidth: 0 },
       meterLabel: { minWidth: 0, overflowWrap: 'anywhere' },
-      meterTrack: { position: 'relative', height: 8, borderRadius: 4, background: 'var(--dsw-alias-bg-secondary)', overflow: 'hidden', minWidth: 0 },
+      meterTrack: { position: 'relative', height: 8, borderRadius: 4, background: 'var(--dsw-alias-bg-layer-1, #232324)', overflow: 'hidden', minWidth: 0 },
       meterFill: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: 4, background: '#3b82f6' },
       meterValue: { fontSize: 9.5, color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' },
       railList: { display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 },
@@ -209,10 +209,10 @@ window.__ModuleLoader__.load({
       railName: { fontWeight: 600, fontSize: 10.5, overflowWrap: 'anywhere' },
       railKind: { fontSize: 9, color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' },
       railMeta: { fontSize: 9.5, color: 'var(--dsw-alias-label-secondary)', marginLeft: 'auto', whiteSpace: 'nowrap' },
-      railTrack: { position: 'relative', height: 8, marginTop: 2, borderRadius: 4, background: 'var(--dsw-alias-bg-secondary)', overflow: 'hidden', minWidth: 0 },
+      railTrack: { position: 'relative', height: 8, marginTop: 2, borderRadius: 4, background: 'var(--dsw-alias-bg-layer-1, #232324)', overflow: 'hidden', minWidth: 0 },
       railBand: { position: 'absolute', top: 0, bottom: 0, borderRadius: 4, background: 'rgba(59,130,246,0.45)' },
       railDot: { position: 'absolute', top: -2, width: 2, height: 12, background: '#1d4ed8' },
-      segBar: { display: 'flex', gap: 2, height: 10, borderRadius: 5, overflow: 'hidden', background: 'var(--dsw-alias-bg-secondary)', minWidth: 0 },
+      segBar: { display: 'flex', gap: 2, height: 10, borderRadius: 5, overflow: 'hidden', background: 'var(--dsw-alias-bg-layer-1, #232324)', minWidth: 0 },
       seg: { minWidth: 0, height: '100%' },
       segLegend: { display: 'flex', flexWrap: 'wrap', gap: '2px 8px', marginTop: 5, fontSize: 9.5, color: 'var(--dsw-alias-label-secondary)' },
       segLegendItem: { display: 'inline-flex', alignItems: 'center', gap: 3, minWidth: 0 },
@@ -231,6 +231,173 @@ window.__ModuleLoader__.load({
       chipMuted: { fontSize: 9.5, lineHeight: 1.5, padding: '0 5px', borderRadius: 6, border: '1px solid var(--dsw-alias-border-l2)', color: 'var(--dsw-alias-label-secondary)' },
       meterGrid2: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(132px, 1fr))', gap: 5, minWidth: 0 },
     }
+
+    // ── 方案页美化：只作用于本页的一套样式（.mg- 前缀）─────────────
+    // 颜色优先用 DSH 真实 token，取不到时回退到暗色主题中性色，避免再
+    // 出现「token 不存在 → 背景透明」或浅色白底条这类显示事故。
+    const MG_STYLE = [
+      '.mg-page { --mg-bg: var(--dsw-alias-bg-base, #151517); --mg-panel: var(--dsw-alias-bg-layer-1, #232324); --mg-panel2: var(--dsw-alias-bg-layer-2, #2c2c2e); --mg-panel3: var(--dsw-alias-bg-layer-3, #353638);',
+      '  --mg-line: var(--dsw-alias-border-l1, rgba(255,255,255,.06)); --mg-line2: var(--dsw-alias-border-l2, rgba(255,255,255,.12)); --mg-line3: var(--dsw-alias-border-l3, rgba(255,255,255,.16));',
+      '  --mg-text: var(--dsw-alias-label-primary, #f9fafb); --mg-text2: var(--dsw-alias-label-secondary, #cfd3d6); --mg-text3: var(--dsw-alias-label-tertiary, #adb2b8); --mg-text4: var(--dsw-alias-label-caption, #81858c);',
+      '  --mg-blue: var(--dsw-alias-state-business-primary, #7aaaff); --mg-blue-bg: rgba(122,170,255,.11); --mg-blue-line: rgba(122,170,255,.32);',
+      '  --mg-green: var(--dsw-alias-state-success-primary, #22c55e); --mg-green-soft: var(--dsw-alias-state-success-secondary, #4ed17e); --mg-green-bg: rgba(34,197,94,.10); --mg-green-line: rgba(34,197,94,.34);',
+      '  --mg-amber: var(--dsw-alias-state-warn-primary, #f59e0b); --mg-amber-label: var(--dsw-alias-state-warn-label, #dd8629); --mg-amber-bg: rgba(245,158,11,.09); --mg-amber-line: rgba(245,158,11,.36);',
+      '  --mg-red: var(--dsw-alias-state-error-primary, #f25a5a); --mg-red-bg: rgba(242,90,90,.09); --mg-red-line: rgba(242,90,90,.36); --mg-purple: var(--dsw-alias-state-done-primary, #a78bfa);',
+      '  background-image: radial-gradient(1100px 420px at 50% -180px, rgba(122,170,255,.075), transparent 72%); background-repeat: no-repeat; }',
+      '',
+      '/* 页头：项目英雄区 */',
+      '.mg-hero { position: relative; margin-bottom: 16px; padding: 20px 22px 16px; border: 1px solid var(--mg-line2); border-radius: 18px; overflow: hidden;',
+      '  background: linear-gradient(135deg, rgba(122,170,255,.11) 0%, rgba(167,139,250,.055) 42%, var(--mg-panel) 78%); box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 14px 34px rgba(0,0,0,.20); }',
+      '.mg-hero-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }',
+      '.mg-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }',
+      '.mg-brand-mark { width: 33px; height: 33px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: var(--mg-blue);',
+      '  background: linear-gradient(135deg, rgba(122,170,255,.26), rgba(167,139,250,.16)); border: 1px solid var(--mg-blue-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }',
+      '.mg-brand-name { font-size: 13px; font-weight: 680; letter-spacing: .02em; line-height: 1.2; }',
+      '.mg-brand-sub { font-size: 10.5px; color: var(--mg-text3); margin-top: 2px; line-height: 1.2; }',
+      '.mg-hero-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }',
+      '.mg-ghost { height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--mg-text2); font: inherit; font-size: 12px; cursor: pointer;',
+      '  transition: background .15s ease, color .15s ease, border-color .15s ease; }',
+      '.mg-ghost:hover:not(:disabled) { background: rgba(255,255,255,.06); border-color: var(--mg-line); color: var(--mg-text); }',
+      '.mg-ghost:disabled { opacity: .55; cursor: default; }',
+      '.mg-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--mg-line2); background: rgba(255,255,255,.03); color: var(--mg-text2); font-size: 11px; line-height: 1.45; white-space: nowrap; }',
+      '.mg-chip.ok { color: var(--mg-green-soft); border-color: var(--mg-green-line); background: var(--mg-green-bg); }',
+      '.mg-chip.warn { color: var(--mg-amber); border-color: var(--mg-amber-line); background: var(--mg-amber-bg); }',
+      '.mg-chip.bad { color: var(--mg-red); border-color: var(--mg-red-line); background: var(--mg-red-bg); }',
+      '.mg-chip.info { color: var(--mg-blue); border-color: var(--mg-blue-line); background: var(--mg-blue-bg); }',
+      '.mg-hero-title { margin: 15px 0 6px; max-width: 880px; font-size: clamp(21px, 2.3vw, 29px); font-weight: 680; line-height: 1.28; letter-spacing: -.005em; color: var(--mg-text); overflow-wrap: anywhere; text-wrap: balance; }',
+      '.mg-hero-scene { max-width: 840px; margin-bottom: 4px; color: var(--mg-text2); font-size: 12.5px; line-height: 1.65; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+      '.mg-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }',
+      '.mg-meta .mg-chip { background: rgba(0,0,0,.15); }',
+      '.mg-meta-dir { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }',
+      '.mg-steps { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--mg-line); }',
+      '.mg-step { display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; margin: -4px -9px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--mg-text3); font: inherit; font-size: 12px; cursor: pointer;',
+      '  transition: background .15s ease, color .15s ease, border-color .15s ease; }',
+      '.mg-step:hover:not(:disabled) { background: rgba(255,255,255,.05); color: var(--mg-text); }',
+      '.mg-step:disabled { cursor: default; opacity: .45; }',
+      '.mg-step.current { color: var(--mg-text); font-weight: 600; background: var(--mg-blue-bg); border-color: var(--mg-blue-line); }',
+      '.mg-step.viewed { border-color: var(--mg-blue-line); background: var(--mg-blue-bg); color: var(--mg-text); }',
+      '.mg-step-dot { width: 21px; height: 21px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--mg-line2); background: var(--mg-panel2); color: var(--mg-text3); font-size: 10.5px; font-weight: 650; }',
+      '.mg-step.done .mg-step-dot { border-color: var(--mg-green-line); background: var(--mg-green-bg); color: var(--mg-green-soft); }',
+      '.mg-step.current .mg-step-dot { border-color: transparent; background: var(--mg-blue); color: #0f1115; }',
+      '.mg-step-line { width: 18px; height: 1px; background: var(--mg-line2); margin: 0 4px; }',
+      '.mg-step-line.done { background: var(--mg-green-line); }',
+      '.mg-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }',
+      '.mg-rail-item { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--mg-line); border-radius: 10px; background: rgba(0,0,0,.16); color: var(--mg-text2); font: inherit; text-align: left; cursor: pointer;',
+      '  transition: background .15s ease, border-color .15s ease; }',
+      '.mg-rail-item:hover { background: rgba(255,255,255,.035); border-color: var(--mg-line2); }',
+      '.mg-rail-k { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--mg-text4); }',
+      '.mg-rail-k::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mg-text4); }',
+      '.mg-rail-v { font-size: 12.5px; font-weight: 600; color: var(--mg-text); line-height: 1.35; }',
+      '.mg-rail-item.done .mg-rail-k::before { background: var(--mg-green); }',
+      '.mg-rail-item.bad .mg-rail-k::before { background: var(--mg-red); }',
+      '.mg-rail-item.bad .mg-rail-v { color: var(--mg-red); }',
+      '.mg-rail-item.todo .mg-rail-v { color: var(--mg-text3); font-weight: 500; }',
+      '',
+      '/* 注意力卡：页面上唯一的主行动 */',
+      '.mg-attn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 13px; margin-bottom: 16px; padding: 15px 17px; border: 1px solid var(--mg-line2); border-radius: 14px;',
+      '  background: linear-gradient(90deg, var(--mg-blue-bg), rgba(122,170,255,.025) 50%, var(--mg-panel) 100%); border-color: var(--mg-blue-line); }',
+      '.mg-attn.success { background: linear-gradient(90deg, var(--mg-green-bg), rgba(34,197,94,.02) 50%, var(--mg-panel) 100%); border-color: var(--mg-green-line); }',
+      '.mg-attn.warn { background: linear-gradient(90deg, var(--mg-amber-bg), rgba(245,158,11,.02) 50%, var(--mg-panel) 100%); border-color: var(--mg-amber-line); }',
+      '.mg-attn.danger { background: linear-gradient(90deg, var(--mg-red-bg), rgba(242,90,90,.02) 50%, var(--mg-panel) 100%); border-color: var(--mg-red-line); }',
+      '.mg-attn-icon { width: 32px; height: 32px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--mg-line); background: rgba(0,0,0,.16); color: var(--mg-blue); font-size: 15px; font-weight: 700; line-height: 1; }',
+      '.mg-attn.success .mg-attn-icon { color: var(--mg-green-soft); }',
+      '.mg-attn.warn .mg-attn-icon { color: var(--mg-amber); }',
+      '.mg-attn.danger .mg-attn-icon { color: var(--mg-red); }',
+      '.mg-attn-title { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.4; color: var(--mg-text); }',
+      '.mg-attn-desc { margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--mg-text2); overflow-wrap: anywhere; }',
+      '.mg-attn-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }',
+      '.mg-attn-item { max-width: 100%; padding: 2px 8px; border: 1px solid var(--mg-line); border-radius: 6px; background: rgba(0,0,0,.18); color: var(--mg-text2); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }',
+      '.mg-attn-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 144px; }',
+      '.mg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--mg-line2); border-radius: 9px; background: rgba(255,255,255,.04); color: var(--mg-text); font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;',
+      '  transition: background .15s ease, border-color .15s ease, filter .15s ease; }',
+      '.mg-btn:hover:not(:disabled) { background: rgba(255,255,255,.085); }',
+      '.mg-btn:disabled { opacity: .55; cursor: default; }',
+      '.mg-btn.primary { border-color: transparent; background: var(--mg-blue); color: #0f1115; }',
+      '.mg-btn.primary:hover:not(:disabled) { background: var(--mg-blue); filter: brightness(1.08); }',
+      '.mg-attn.success .mg-btn.primary { background: var(--mg-green); color: #07130b; }',
+      '.mg-attn.success .mg-btn.primary:hover:not(:disabled) { background: var(--mg-green); }',
+      '.mg-attn.warn .mg-btn.primary { background: var(--mg-amber); color: #1c1203; }',
+      '.mg-attn.warn .mg-btn.primary:hover:not(:disabled) { background: var(--mg-amber); }',
+      '.mg-attn.danger .mg-btn.primary { background: var(--mg-red); color: #1b0606; }',
+      '.mg-attn.danger .mg-btn.primary:hover:not(:disabled) { background: var(--mg-red); }',
+      '.mg-btn.subtle { height: 28px; border-color: transparent; background: transparent; color: var(--mg-text2); font-weight: 500; font-size: 12px; }',
+      '.mg-btn.subtle:hover:not(:disabled) { background: rgba(255,255,255,.06); color: var(--mg-text); }',
+      '',
+      '/* 通用卡片 / 分组 / 折叠 */',
+      '.mg-card { background: var(--mg-panel); border: 1px solid var(--mg-line2); border-radius: 14px; padding: 15px 17px; }',
+      '.mg-card + .mg-card, .mg-card + .mg-fold, .mg-fold + .mg-fold, .mg-fold + .mg-card { margin-top: 10px; }',
+      '.mg-group-title { display: flex; align-items: center; gap: 10px; margin: 22px 2px 9px; color: var(--mg-text3); font-size: 12px; font-weight: 650; letter-spacing: .04em; }',
+      '.mg-group-title::after { content: ""; flex: 1; height: 1px; background: var(--mg-line); }',
+      '.mg-group-count { color: var(--mg-text4); font-weight: 500; letter-spacing: 0; }',
+      '.mg-fold { overflow: hidden; background: var(--mg-panel); border: 1px solid var(--mg-line2); border-radius: 14px; }',
+      '.mg-fold-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 14px 16px; border: none; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .15s ease; }',
+      '.mg-fold-head:hover { background: rgba(255,255,255,.025); }',
+      '.mg-fold-chev { width: 14px; color: var(--mg-text3); font-size: 11px; }',
+      '.mg-fold-title { font-size: 13px; font-weight: 650; }',
+      '.mg-fold-meta { margin-left: auto; color: var(--mg-text3); font-size: 11.5px; line-height: 1.4; text-align: right; }',
+      '.mg-fold-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 16px 16px; }',
+      '.mg-anchor { scroll-margin-top: 18px; }',
+      '.mg-error { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 14px; padding: 11px 13px; border: 1px solid var(--mg-red-line); border-radius: 11px; background: var(--mg-red-bg); color: var(--mg-text); font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; }',
+      '.mg-error-icon { flex: 0 0 auto; color: var(--mg-red); font-weight: 700; }',
+      '.mg-review-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding: 9px 13px; border: 1px solid var(--mg-amber-line); border-radius: 12px; background: var(--mg-amber-bg); font-size: 12.5px; }',
+      '.mg-review-bar .mg-btn { margin-left: auto; }',
+      '.mg-empty { padding: 42px 22px; border: 1px dashed var(--mg-line2); border-radius: 16px; background: var(--mg-panel); text-align: center; }',
+      '.mg-empty-icon { width: 46px; height: 46px; margin: 0 auto 13px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--mg-blue-line); border-radius: 14px; background: var(--mg-blue-bg); color: var(--mg-blue); }',
+      '.mg-empty-title { margin-bottom: 6px; font-size: 16px; font-weight: 650; }',
+      '.mg-empty-desc { max-width: 520px; margin: 0 auto; color: var(--mg-text2); font-size: 12.5px; line-height: 1.7; }',
+      '.mg-uninit { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 58vh; text-align: center; }',
+      '.mg-uninit .mg-empty-icon { margin: 0; width: 52px; height: 52px; border-radius: 16px; }',
+      '.mg-uninit-title { font-size: 18px; font-weight: 650; }',
+      '.mg-uninit-desc { max-width: 420px; color: var(--mg-text2); font-size: 12.5px; line-height: 1.7; }',
+      '',
+      '/* 数字瓦片与检查摘要 */',
+      '.mg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 12px; }',
+      '.mg-tile { padding: 10px 12px; border: 1px solid var(--mg-line); border-radius: 10px; background: rgba(0,0,0,.14); min-width: 0; }',
+      '.mg-tile-k { margin-bottom: 4px; color: var(--mg-text3); font-size: 11px; line-height: 1.35; }',
+      '.mg-tile-v { color: var(--mg-text); font-size: 19px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }',
+      '.mg-tile-v small { margin-left: 3px; color: var(--mg-text3); font-size: 11px; font-weight: 500; }',
+      '.mg-tile.ok .mg-tile-v { color: var(--mg-green-soft); }',
+      '.mg-tile.bad .mg-tile-v { color: var(--mg-red); }',
+      '.mg-tile.warn .mg-tile-v { color: var(--mg-amber); }',
+      '.mg-tile-note { margin-top: 4px; color: var(--mg-text4); font-size: 10.5px; line-height: 1.35; overflow-wrap: anywhere; }',
+      '.mg-check-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 8px; margin-left: -8px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--mg-text2); font: inherit; font-size: 11.5px; cursor: pointer; }',
+      '.mg-check-toggle:hover { background: rgba(255,255,255,.05); color: var(--mg-text); }',
+      '.mg-check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 3px 12px; margin-top: 8px; }',
+      '.mg-check-row { display: flex; align-items: baseline; gap: 7px; min-width: 0; padding: 4px 0; border-top: 1px solid var(--mg-line); font-size: 11.5px; line-height: 1.5; }',
+      '.mg-check-id { flex: 0 0 auto; min-width: 30px; color: var(--mg-text3); font-variant-numeric: tabular-nums; }',
+      '.mg-check-verdict { flex: 0 0 auto; min-width: 38px; font-weight: 600; }',
+      '.mg-check-row.pass .mg-check-verdict { color: var(--mg-green-soft); }',
+      '.mg-check-row.fail .mg-check-verdict { color: var(--mg-red); }',
+      '.mg-check-row.warn .mg-check-verdict { color: var(--mg-amber); }',
+      '.mg-check-detail { flex: 1 1 auto; min-width: 0; color: var(--mg-text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.mg-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }',
+      '.mg-card-actions .mg-btn { height: 30px; font-size: 12px; font-weight: 500; }',
+      '',
+      '/* 按钮 / 焦点 / 响应式 */',
+      '.mg-page button, .mg-page a { -webkit-tap-highlight-color: transparent; }',
+      '.mg-page button:focus-visible, .mg-page a:focus-visible, .mg-page [tabindex]:focus-visible { outline: 2px solid var(--mg-blue); outline-offset: 2px; border-radius: 6px; }',
+      '.mg-page .pgBtn, .mg-page .pgPrimary, .mg-page .pgPrimaryLg { border-radius: 8px; transition: background .15s ease, border-color .15s ease, filter .15s ease; }',
+      '.mg-page .pgPrimary, .mg-page .pgPrimaryLg { font-weight: 600; }',
+      '.mg-page .pgCard { border-radius: 14px; padding: 15px 17px; border-color: var(--mg-line2); background: var(--mg-panel); }',
+      '@media (max-width: 760px) {',
+      '  .mg-hero { padding: 16px 14px 13px; border-radius: 15px; }',
+      '  .mg-hero-title { font-size: 20px; margin-top: 12px; }',
+      '  .mg-hero-tools { width: 100%; margin-left: 0; }',
+      '  .mg-step { padding: 3px 6px; margin: -3px -6px; font-size: 11px; gap: 5px; }',
+      '  .mg-step-line { width: 8px; margin: 0 2px; }',
+      '  .mg-step-dot { width: 18px; height: 18px; font-size: 9.5px; }',
+      '  .mg-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '  .mg-attn { grid-template-columns: auto minmax(0, 1fr); padding: 13px; }',
+      '  .mg-attn-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }',
+      '  .mg-attn-actions .mg-btn { flex: 1 1 auto; }',
+      '  .mg-fold-meta { display: none; }',
+      '  .mg-card { padding: 13px 13px; }',
+      '}',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  .mg-page *, .mg-page *::before, .mg-page *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }',
+      '}',
+      '.mg-page ::selection { background: rgba(122,170,255,.32); }',
+    ].join('\n')
 
     // 面板令牌：只在本进程内存里，模型从磁盘读不到。所有锁定/解锁/回退
     // 请求必须带上它，服务端才认这是「面板发起」。见 index.js 的 panelToken。
@@ -808,7 +975,7 @@ window.__ModuleLoader__.load({
       const [activeZone, setActiveZone] = react.useState(null)
       const locked = lock?.status === 'locked'
       const box = compact
-        ? { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, padding: '9px 10px', marginTop: 10, background: 'var(--dsw-alias-bg-secondary)' }
+        ? { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, padding: '9px 10px', marginTop: 10, background: 'var(--dsw-alias-bg-layer-1, #232324)' }
         : CSS.pgCard
       const head = compact ? { display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 5 } : CSS.pgCardHead
       const title = compact ? { fontSize: 12, fontWeight: 600 } : CSS.pgCardTitle
@@ -1055,7 +1222,7 @@ window.__ModuleLoader__.load({
       if (acceptanceRows.length + constraintRows.length + compromiseRows.length + answered === 0) return null
 
       const box = compact
-        ? { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, padding: '9px 10px', marginTop: 10, background: 'var(--dsw-alias-bg-secondary)' }
+        ? { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, padding: '9px 10px', marginTop: 10, background: 'var(--dsw-alias-bg-layer-1, #232324)' }
         : CSS.pgCard
       const head = compact ? { display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 6 } : CSS.pgCardHead
       const title = compact ? { fontSize: 12, fontWeight: 600 } : CSS.pgCardTitle
@@ -1634,7 +1801,7 @@ window.__ModuleLoader__.load({
           h('span', { style: { color: tone, fontWeight: 600 } },
             item.marginPct === null ? '—' : `裕量 ${item.marginPct}%`),
         ),
-        h('div', { style: { position: 'relative', height: 22, borderRadius: 6, background: 'var(--dsw-alias-bg-secondary)', overflow: 'hidden' } },
+        h('div', { style: { position: 'relative', height: 22, borderRadius: 6, background: 'var(--dsw-alias-bg-layer-1, #232324)', overflow: 'hidden' } },
           h('div', { style: { position: 'absolute', inset: '0 auto 0 0', width: pct(item.actual), background: tone, opacity: 0.85 } }),
           h('div', {
             title: `降额限值 ${item.derated}${item.unit}`,
@@ -1894,7 +2061,7 @@ window.__ModuleLoader__.load({
                 h('span', null, '缓解覆盖'),
                 h('span', null, `${coverage.mitigated}/${coverage.total}`),
               ),
-              h('div', { style: { display: 'flex', height: 8, marginTop: 3, borderRadius: 4, overflow: 'hidden', background: 'var(--dsw-alias-bg-secondary)' } },
+              h('div', { style: { display: 'flex', height: 8, marginTop: 3, borderRadius: 4, overflow: 'hidden', background: 'var(--dsw-alias-bg-layer-1, #232324)' } },
                 h('div', { style: { width: `${coverage.mitigated / coverage.total * 100}%`, background: '#16a34a' } }),
                 h('div', { style: { width: `${coverage.unmitigated / coverage.total * 100}%`, background: '#dc2626' } }),
               ),
@@ -1957,7 +2124,7 @@ window.__ModuleLoader__.load({
           : category.skipped > 0 ? '#94a3b8' : '#16a34a'
       return h('div', null,
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 } },
-          h('div', { style: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden', display: 'flex', background: 'var(--dsw-alias-bg-secondary)' } },
+          h('div', { style: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden', display: 'flex', background: 'var(--dsw-alias-bg-layer-1, #232324)' } },
             checkSegments(summary).map(segment => h('div', {
               key: segment.key,
               style: { width: `${segment.width}%`, height: '100%', background: segment.color },
@@ -1972,7 +2139,7 @@ window.__ModuleLoader__.load({
                 style: { display: 'grid', gridTemplateColumns: '92px 1fr 44px', gap: 6, alignItems: 'center', fontSize: 10.5 },
               },
                 h('span', null, category.label),
-                h('div', { style: { display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', background: 'var(--dsw-alias-bg-secondary)' } },
+                h('div', { style: { display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', background: 'var(--dsw-alias-bg-layer-1, #232324)' } },
                   checkSegments(category).map(segment => h('div', {
                     key: segment.key,
                     style: { width: `${segment.width}%`, background: segment.color },
@@ -2496,6 +2663,8 @@ window.__ModuleLoader__.load({
       const [audit, setAudit] = react.useState(null)
       // S3 已锁定后方案内容默认收起：页面按「下一步 → 设计图 → 工程 → 出板」排。
       const [planOpen, setPlanOpen] = react.useState(false)
+      // 设计图是重资源：默认折叠，点开才挂 iframe（官方 viewer 会加载 EDA 渲染）。
+      const [viewerOpen, setViewerOpen] = react.useState(false)
       // 步骤条回看：null 表示跟随真实阶段；点某个步骤只切视图，不改状态。
       const [viewStage, setViewStage] = react.useState(null)
       // 驳回 CR 的内联输入：同一时刻只开一张卡片，理由与错误都不弹 window.prompt。
@@ -2504,7 +2673,10 @@ window.__ModuleLoader__.load({
       const [rejectError, setRejectError] = react.useState(null)
 
       // 换一个工作区就回到当前阶段，避免把上一个会话的回看状态带过来。
-      react.useEffect(() => { setViewStage(null) }, [workspace])
+      react.useEffect(() => {
+        setViewStage(null)
+        setViewerOpen(false)
+      }, [workspace])
 
       react.useEffect(() => {
         const element = cardRef.current
@@ -2952,9 +3124,13 @@ window.__ModuleLoader__.load({
             ),
           )
         }
-        return h('div', { ref: pageRef, style: CSS.page },
-          h('div', { style: CSS.head }, h('span', { style: CSS.title }, 'EDA画板')),
-          h('div', { style: { ...CSS.hint, marginTop: 24 } }, '先打开一个会话。方案属于工作区，一个工作区一块板。'),
+        return h('div', { ref: pageRef, className: 'mg-page', style: CSS.page },
+          h('style', null, MG_STYLE),
+          h('div', { className: 'mg-uninit' },
+            h('div', { className: 'mg-empty-icon' }, h(StageIcon, { size: 24 })),
+            h('div', { className: 'mg-uninit-title' }, 'MarginGuard'),
+            h('div', { className: 'mg-uninit-desc' }, '先打开一个会话。方案属于工作区，一个工作区一块板。'),
+          ),
         )
       }
 
@@ -3435,7 +3611,7 @@ window.__ModuleLoader__.load({
       // 放在分区之前：锁定前那一屏（§5.5 + §5.6）要按阶段决定要不要出现。
       const stage = state?.stage ?? 'S0'
       const STAGE_ORDER = ['S0', 'S1', 'S2', 'S3']
-      const STAGE_NAME = { S0: '需求', S1: '方案', S2: '锁定', S3: '选型' }
+      const STAGE_NAME = { S0: '需求', S1: '方案', S2: '定稿', S3: '选型' }
       // 回看只是换一屏内容，不推进阶段、不改 spec；null = 跟随当前阶段。
       const viewStageResolved = viewStage && STAGE_ORDER.includes(viewStage) ? viewStage : stage
       const reviewingStage = viewStageResolved !== stage
@@ -3467,10 +3643,10 @@ window.__ModuleLoader__.load({
       }
 
       const lockChip = (() => {
-        if (lock?.status === 'locked') return h('span', { style: { ...CSS.pgChip, color: '#34d399', borderColor: 'rgba(52,211,153,.4)' } }, `${lock.version} · 已锁定`)
-        if (lock?.status === 'lock_requested') return h('span', { style: { ...CSS.pgChip, color: '#fbbf24', borderColor: 'rgba(251,191,36,.4)' } }, '待你确认锁定')
-        if (lock?.base_version) return h('span', { style: CSS.pgChip }, `基于 ${lock.base_version} 修改中`)
-        return h('span', { style: CSS.pgChip }, '未锁定')
+        if (lock?.status === 'locked') return h('span', { className: 'mg-chip ok' }, `${lock.version} · 已锁定`)
+        if (lock?.status === 'lock_requested') return h('span', { className: 'mg-chip warn' }, '待你确认锁定')
+        if (lock?.base_version) return h('span', { className: 'mg-chip info' }, `基于 ${lock.base_version} 修改中`)
+        return h('span', { className: 'mg-chip' }, '未锁定')
       })()
 
       // 点标题回到对话：方案是在对话里谈出来的，这里只是看和确认。
@@ -3478,60 +3654,6 @@ window.__ModuleLoader__.load({
         const svc = ctx?.get ? ctx.get('layout') : null
         if (svc?.selectPanel) svc.selectPanel(null)
       }
-
-      // ── 页头 ────────────────────────────────────────────
-      const header = h('div', { style: CSS.pgHead },
-        h('span', { style: CSS.pgTitle }, '方案确定'),
-        h('div', { style: CSS.pgStages },
-          STAGE_ORDER.map((st, i) => {
-            const done = STAGE_ORDER.indexOf(stage) > i
-            const on = stage === st
-            const viewed = viewStageResolved === st
-            // 还没走到的步骤不提供回看：点击无反应，样式也弱一点。
-            const future = i > STAGE_ORDER.indexOf(stage)
-            return h('button', {
-              key: st,
-              type: 'button',
-              style: {
-                ...CSS.pgStageWrap,
-                border: 'none',
-                background: 'transparent',
-                padding: '3px 6px',
-                margin: '-3px -6px',
-                borderRadius: 6,
-                font: 'inherit',
-                color: 'inherit',
-                cursor: state === null || future ? 'default' : 'pointer',
-                opacity: future ? 0.55 : 1,
-                ...(viewed && !on ? { background: 'rgba(96,165,250,.12)' } : {}),
-              },
-              title: on ? '当前阶段' : future ? `「${STAGE_NAME[st]}」阶段还没到` : `只读回看「${STAGE_NAME[st]}」阶段（不改方案）`,
-              'aria-current': on ? 'step' : undefined,
-              'aria-disabled': future ? 'true' : undefined,
-              onClick: future ? undefined : () => setViewStage(st === stage ? null : st),
-            },
-              h('span', { style: { ...CSS.pgDot, ...(on ? CSS.pgDotOn : done ? CSS.pgDotDone : {}), ...(viewed && !on ? { boxShadow: '0 0 0 2px rgba(96,165,250,.45)' } : {}) } },
-                done ? '✓' : String(i + 1)),
-              h('span', { style: { ...CSS.pgStageName, ...(on || viewed ? CSS.pgStageNameOn : {}) } }, STAGE_NAME[st]),
-              i < STAGE_ORDER.length - 1
-                ? h('span', { style: { ...CSS.pgStageLine, ...(done ? CSS.pgStageLineDone : {}) } })
-                : null,
-            )
-          }),
-        ),
-        h('span', { style: { flex: 1 } }),
-        lockChip,
-      )
-
-      const bar = h('div', { style: CSS.pgBar },
-        h('span', { style: CSS.pgPath }, workspace),
-        h('button', { style: CSS.pgBtn, disabled: busy, onClick: () => refresh(workspace) }, busy ? '读取中…' : '刷新'),
-        // 锁定校验是锁定前的动作；锁定后不再占主条的位置。
-        stage === 'S3' && lock?.status === 'locked'
-          ? null
-          : h('button', { style: CSS.pgBtn, disabled: busy || state === null, onClick: check }, checkLabel),
-        h('button', { style: CSS.pgBtn, disabled: busy || state === null, onClick: runAudit }, '审计链'),
-      )
 
       // ── 意图五项：S0 的主角 ──────────────────────────────
       const INTENT_LABEL = { goal: '目标', constraints: '约束', acceptance: '验收', exclusions: '不做', unresolved: '待定' }
@@ -3759,21 +3881,34 @@ window.__ModuleLoader__.load({
           : report.ok
             ? '已布通 · DRC 通过'
             : `未通过 · ${(stats?.unroutedEdges ?? 0)} 条未布通 / DRC ${drc?.failedItems ?? '?'} 处`
-        return h('div', { style: CSS.pgCard },
+        const tiles = report ? [
+          { key: 'conn', k: '布线连接', v: String(stats?.routedEdges ?? 0), small: `/ ${stats?.edges ?? 0}`, tone: (stats?.unroutedEdges ?? 0) > 0 ? 'bad' : 'ok', note: `${stats?.segments ?? 0} 段走线` },
+          { key: 'via', k: '过孔', v: String(stats?.vias ?? 0), tone: '', note: `${stats?.meanders ?? 0} 处等长绕线` },
+          { key: 'drc', k: 'DRC 违规', v: String(drc?.failedItems ?? '?'), small: '处', tone: (drc?.failedItems ?? 0) > 0 ? 'bad' : 'ok', note: drc?.state ?? '' },
+          { key: 'fab', k: '制版文件', v: String(fab.length), small: '个', tone: fab.length ? 'ok' : '', note: fab.length ? fab.map(f => String(f.file).split('/').pop()).join(' · ') : '未导出' },
+        ] : []
+        return h('div', { className: 'mg-card' },
           h('div', { style: CSS.pgCardHead },
             h('span', { style: CSS.pgCardTitle }, '出板与制版'),
             h('span', { style: CSS.pgCardCount }, verdict),
           ),
           h('div', { style: CSS.pgHint }, report
-            ? `布线 ${stats?.routedEdges ?? 0}/${stats?.edges ?? 0} 条连接（${stats?.segments ?? 0} 段、${stats?.vias ?? 0} 个过孔），DRC ${drc?.state ?? '?'}。制版文件：${fab.length ? fab.map(f => String(f.file).split('/').pop()).join(' / ') : '未导出'}。`
-            : '把原理图的网络标到 PCB 上，按确定性两层规则布线，再用 DRC 独立复验，最后出 Gerber / 坐标文件 / BOM。有未布通或 DRC 不通过都不会算通过。'),
-          h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
-            h('button', { style: !report || !report.ok ? CSS.pgPrimary : CSS.pgBtn, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/route') },
+            ? `按确定性规则把原理图网络布到 PCB，再用 DRC 独立复验。${fab.length ? '' : '布线通过后再导出 Gerber / 坐标文件 / BOM。'}`
+            : '把原理图的网络标到 PCB 上，按确定性规则布线，再用 DRC 独立复验，最后出 Gerber / 坐标文件 / BOM。有未布通或 DRC 不通过都不会算通过。'),
+          report
+            ? h('div', { className: 'mg-tiles' }, tiles.map(tile => h('div', { key: tile.key, className: `mg-tile ${tile.tone}` },
+                h('div', { className: 'mg-tile-k' }, tile.k),
+                h('div', { className: 'mg-tile-v' }, tile.v, tile.small ? h('small', null, tile.small) : null),
+                tile.note ? h('div', { className: 'mg-tile-note', title: tile.note }, tile.note) : null,
+              )))
+            : null,
+          h('div', { className: 'mg-card-actions' },
+            h('button', { type: 'button', className: 'mg-btn', disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/route') },
               report ? '重新布线' : '布线并校验'),
-            h('button', { style: report?.ok && !fab.length ? CSS.pgPrimary : CSS.pgBtn, disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/fab') }, '导出制版文件'),
+            h('button', { type: 'button', className: 'mg-btn', disabled: busy || !s4?.build, onClick: () => run('/marginguard/s5/fab') }, '导出制版文件'),
             s5?.gerber?.includes('gerber.zip')
               ? h('a', {
-                  style: CSS.pgBtn,
+                  className: 'mg-btn',
                   href: `/marginguard/s5/gerber.zip?workspace=${encodeURIComponent(workspace)}`,
                   target: '_blank',
                   rel: 'noreferrer',
@@ -3781,24 +3916,25 @@ window.__ModuleLoader__.load({
               : null,
           ),
           unrouted.length
-            ? h('div', { style: { ...CSS.stack, marginTop: 8 } },
+            ? h('div', { style: { ...CSS.stack, marginTop: 9 } },
                 unrouted.slice(0, 6).map((u, i) => h('div', {
                   key: `${u.net}-${i}`,
-                  style: { fontSize: 12, color: '#f87171' },
+                  style: { fontSize: 12, color: 'var(--mg-red)' },
                 }, `${u.net}：${u.from} → ${u.to} 没布通（${u.reason}）`)))
             : null,
           drc && drc.failedItems > 0
-            ? h('div', { style: { ...CSS.stack, marginTop: 8 } },
+            ? h('div', { style: { ...CSS.stack, marginTop: 9 } },
                 (drc.violations || []).slice(0, 6).map((v, i) => h('div', {
                   key: `${v.type}-${i}`,
-                  style: { fontSize: 12, color: '#f87171' },
+                  style: { fontSize: 12, color: 'var(--mg-red)' },
                 }, `DRC ${v.type}${v.rule ? ` · ${v.rule}` : ''}`)))
             : null,
         )
       }
 
       // ── 设计图卡：官方 EasyEDA viewer（只读），支持全屏与在 EDA 中打开 ──
-      const ViewerCard = () => {
+      // 折叠区内嵌的设计图：外层折叠头由 ViewerSection 提供
+      const ViewerCard = ({ onCollapse }) => {
         const wrapRef = react.useRef(null)
         const [key, setKey] = react.useState(0)
         const [full, setFull] = react.useState(false)
@@ -3836,21 +3972,19 @@ window.__ModuleLoader__.load({
         const height = full ? 'calc(100vh - 96px)' : 'clamp(480px, 72vh, 900px)'
         // 全屏时容器是深色底，按钮继承的文字色是浅色主题下的深色，得单独给一套。
         const btnStyle = full
-          ? { ...CSS.pgBtn, color: '#e2e8f0', border: '1px solid #334155', background: '#1e293b' }
-          : CSS.pgBtn
-        return h('div', { style: CSS.pgCard },
-          h('div', { style: CSS.pgCardHead },
-            h('span', { style: CSS.pgCardTitle }, '设计图'),
-            h('span', { style: CSS.pgCardCount }, '官方 EasyEDA viewer（只读）· 原理图 / PCB 可切换'),
-          ),
+          ? { color: '#e2e8f0', border: '1px solid #334155', background: '#1e293b' }
+          : undefined
+        return h('div', { style: { padding: '0 16px 16px' } },
           h('div', {
             ref: wrapRef,
             style: { padding: full ? '10px 14px' : 0, background: full ? '#0b1117' : 'transparent', color: full ? '#e2e8f0' : 'inherit', boxSizing: 'border-box' },
           },
             h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: full ? 0 : 10, marginBottom: 8 } },
-              h('button', { style: btnStyle, onClick: toggleFull }, full ? '退出全屏' : '全屏'),
-              h('button', { style: btnStyle, disabled: opening || !s4?.build, onClick: openEda }, opening ? '正在打开…' : '在 EDA 中打开'),
-              h('button', { style: btnStyle, onClick: () => setKey(k => k + 1) }, '重新加载'),
+              h('button', { type: 'button', className: 'mg-btn', style: btnStyle, onClick: toggleFull }, full ? '退出全屏' : '全屏'),
+              h('button', { type: 'button', className: 'mg-btn', style: btnStyle, disabled: opening || !s4?.build, onClick: openEda }, opening ? '正在打开…' : '在 EDA 中打开'),
+              h('button', { type: 'button', className: 'mg-btn', style: btnStyle, onClick: () => setKey(k => k + 1) }, '重新加载'),
+              h('span', { style: { flex: 1 } }),
+              onCollapse ? h('button', { type: 'button', className: 'mg-btn', style: btnStyle, onClick: onCollapse }, '收起设计图') : null,
             ),
             h('iframe', {
               key: `viewer-${key}`,
@@ -3866,6 +4000,24 @@ window.__ModuleLoader__.load({
       }
 
       // ── S4 工程卡：只在已锁定的 S3 出现（出图/检查/预览）────
+      // ── 设计图折叠区：默认不挂 iframe，点开才加载官方 viewer ──
+      const ViewerSection = h('div', { className: 'mg-fold mg-anchor', 'data-mg-section': 'design' },
+        h('button', {
+          type: 'button',
+          className: 'mg-fold-head',
+          'aria-expanded': viewerOpen,
+          onClick: () => setViewerOpen(open => !open),
+        },
+          h('span', { className: 'mg-fold-chev', 'aria-hidden': 'true' }, viewerOpen ? '▾' : '▸'),
+          h('span', { className: 'mg-fold-title' }, '设计图预览'),
+          h('span', { className: 'mg-fold-meta' }, viewerOpen ? '官方 EasyEDA viewer（只读）· 原理图 / PCB 可切换' : '官方 EasyEDA viewer（只读）· 展开后加载渲染'),
+        ),
+        viewerOpen
+          ? h('div', { className: 'mg-fold-body', style: { paddingTop: 0 } },
+              h(ViewerCard, { onCollapse: () => setViewerOpen(false) }))
+          : null,
+      )
+
       const S4Card = () => {
         const built = s4?.build ?? null
         const report = s4?.report ?? null
@@ -3874,6 +4026,7 @@ window.__ModuleLoader__.load({
         const [previewError, setPreviewError] = react.useState(null)
         const [previewPage, setPreviewPage] = react.useState(1)
         const [tick, setTick] = react.useState(0)
+        const [checksOpen, setChecksOpen] = react.useState(false)
         // P2：多图页预览（s4.previewPages 由 /s4/state 给出；旧单页工程为空）。
         const previewPages = Array.isArray(s4?.previewPages) ? s4.previewPages : []
         react.useEffect(() => {
@@ -3905,12 +4058,15 @@ window.__ModuleLoader__.load({
             setBusy(false)
           }
         }
-        return h('div', { style: CSS.pgCard },
+        const checks = report?.checks ?? []
+        const failedChecks = checks.filter(check => check.verdict !== 'pass')
+        const passed = summary ? summary.pass : checks.filter(check => check.verdict === 'pass').length
+        return h('div', { className: 'mg-card' },
           h('div', { style: CSS.pgCardHead },
             h('span', { style: CSS.pgCardTitle }, '工程文件'),
             h('span', { style: CSS.pgCardCount }, built
               ? (report
-                ? (report.ok ? '已检查 · 全部通过' : `已检查 · ${(report.checks || []).filter(c => c.verdict !== 'pass').length} 项未通过`)
+                ? (report.ok ? '已检查 · 全部通过' : `已检查 · ${failedChecks.length} 项未通过`)
                 : '已出图 · 未检查')
               : '未生成'),
           ),
@@ -3918,32 +4074,64 @@ window.__ModuleLoader__.load({
             ? `工程：${built.project_dir}；生成于 ${built.built_at ?? '?'}。S4 把锁定的 ${lock.version} 翻译成 .eprj3（原理图 + PCB 摆放），不布线、不导出 Gerber。`
             : '锁定之后可以把方案生成嘉立创EDA工程：原理图 + PCB（已摆好），并检查结构 / 网表 / BOM / 预览。'),
           h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
-            h('button', { style: built ? CSS.pgBtn : CSS.pgPrimary, disabled: busy, onClick: () => run('/marginguard/s4/build') },
+            h('button', { type: 'button', className: 'mg-btn', disabled: busy, onClick: () => run('/marginguard/s4/build') },
               built ? '重新生成工程' : '生成工程'),
-            h('button', { style: built && !report ? CSS.pgPrimary : CSS.pgBtn, disabled: busy || !built, onClick: () => run('/marginguard/s4/check') }, '检查工程'),
-            h('button', { style: CSS.pgBtn, disabled: busy || !built, onClick: () => openPreview(previewPage) }, '看预览图'),
+            h('button', { type: 'button', className: 'mg-btn', disabled: busy || !built, onClick: () => run('/marginguard/s4/check') }, '检查工程'),
+            h('button', { type: 'button', className: 'mg-btn', disabled: busy || !built, onClick: () => openPreview(previewPage) }, '看预览图'),
           ),
           previewPages.length > 1
             ? h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 6 } },
                 h('span', { style: CSS.pgHint }, '图页：'),
                 previewPages.map((p, i) => h('button', {
                   key: `preview-page-${i}`,
-                  style: i + 1 === previewPage ? CSS.pgPrimary : CSS.pgBtn,
+                  type: 'button',
+                  className: i + 1 === previewPage ? 'mg-btn primary' : 'mg-btn',
                   disabled: busy,
                   onClick: () => openPreview(i + 1),
                 }, p.name || `页 ${i + 1}`)))
             : null,
           report
-            ? h('div', { style: { ...CSS.stack, marginTop: 8 } },
-                (report.checks || []).map((check) => h('div', {
-                  key: check.id,
-                  style: { display: 'flex', gap: 8, fontSize: 12, alignItems: 'baseline', color: check.verdict === 'pass' ? '#34d399' : check.verdict === 'fail' ? '#f87171' : '#fbbf24' },
-                },
-                h('span', { style: { minWidth: 34 } }, check.id),
-                h('span', { style: { minWidth: 64 } }, check.verdict),
-                check.detail ? h('span', { style: { color: '#94a3b8', flex: 1 } }, String(check.detail).slice(0, 120)) : null)))
+            ? h('div', { style: { marginTop: 12 } },
+                h('div', { className: 'mg-tiles' },
+                  h('div', { className: 'mg-tile ' + (report.ok ? 'ok' : 'bad') },
+                    h('div', { className: 'mg-tile-k' }, '检查通过'),
+                    h('div', { className: 'mg-tile-v' }, `${passed}/${checks.length}`),
+                    h('div', { className: 'mg-tile-note' }, 'A1–A13 工程检查'),
+                  ),
+                  h('div', { className: 'mg-tile ' + (failedChecks.length ? 'bad' : 'ok') },
+                    h('div', { className: 'mg-tile-k' }, '未通过'),
+                    h('div', { className: 'mg-tile-v' }, String(failedChecks.length)),
+                    h('div', { className: 'mg-tile-note' }, failedChecks.length ? '下面列出未通过项' : '没有未通过项'),
+                  ),
+                  h('div', { className: 'mg-tile' },
+                    h('div', { className: 'mg-tile-k' }, '图页'),
+                    h('div', { className: 'mg-tile-v' }, String(Math.max(previewPages.length, 1))),
+                    h('div', { className: 'mg-tile-note' }, previewPages.length > 1 ? '可切换查看' : '单页工程'),
+                  ),
+                ),
+                failedChecks.length > 0
+                  ? h('div', { className: 'mg-check-list', style: { marginTop: 10 } },
+                      failedChecks.map(check => h('div', { key: check.id, className: 'mg-check-row fail' },
+                        h('span', { className: 'mg-check-id' }, check.id),
+                        h('span', { className: 'mg-check-verdict' }, check.verdict),
+                        h('span', { className: 'mg-check-detail', title: String(check.detail ?? '') }, String(check.detail ?? '').slice(0, 140)))))
+                  : null,
+                h('button', {
+                  type: 'button',
+                  className: 'mg-check-toggle',
+                  'aria-expanded': checksOpen,
+                  onClick: () => setChecksOpen(open => !open),
+                }, `${checksOpen ? '收起' : '查看全部'} ${checks.length} 项检查`),
+                checksOpen
+                  ? h('div', { className: 'mg-check-list' },
+                      checks.map(check => h('div', { key: check.id, className: 'mg-check-row ' + (check.verdict === 'pass' ? 'pass' : check.verdict === 'fail' ? 'fail' : 'warn') },
+                        h('span', { className: 'mg-check-id' }, check.id),
+                        h('span', { className: 'mg-check-verdict' }, check.verdict),
+                        h('span', { className: 'mg-check-detail', title: String(check.detail ?? '') }, String(check.detail ?? '').slice(0, 140)))))
+                  : null,
+              )
             : null,
-          previewError ? h('div', { style: { ...CSS.pgHint, color: '#f87171' } }, previewError) : null,
+          previewError ? h('div', { style: { ...CSS.pgHint, color: 'var(--mg-red)' } }, previewError) : null,
           preview ? h('img', { src: preview, style: { maxWidth: '100%', marginTop: 10, borderRadius: 6 } }) : null,
         )
       }
@@ -4043,7 +4231,7 @@ window.__ModuleLoader__.load({
 
       // ── 未初始化工作区 ──────────────────────────────────
       const setupCard = structure && !structure.initialized
-        ? h('div', { style: CSS.pgCard },
+        ? h('div', { className: 'mg-card' },
             h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '工作区还没初始化')),
             h('div', { style: CSS.pgHint },
               structure.missing?.length ? `待建：${structure.missing.join('、')}` : '目录结构不完整'),
@@ -4051,7 +4239,7 @@ window.__ModuleLoader__.load({
               ? h('div', { style: { ...CSS.pgHint, color: '#f87171' } }, `不合规（不会自动处理）：${structure.unexpected.join('、')}`)
               : null,
             !structure.unexpected?.length
-              ? h('button', { style: { ...CSS.pgPrimary, marginTop: 10 }, disabled: busy, onClick: setup }, '建立目录结构（只增不改）')
+              ? h('button', { type: 'button', className: 'mg-btn', style: { marginTop: 10 }, disabled: busy, onClick: setup }, '建立目录结构（只增不改）')
               : null,
           )
         : null
@@ -4061,10 +4249,10 @@ window.__ModuleLoader__.load({
         ? h('div', { style: CSS.pgBody }, intentCard, goalCard, qualityCard, setupCard)
         : h('div', { style: CSS.pgBody },
             setupCard,
-            h('div', { style: CSS.pgEmpty },
-              h('div', { style: CSS.pgEmptyTitle }, '还没有方案'),
-              h('div', { style: CSS.pgHint }, '方案是在对话里谈出来的。回到对话，告诉 AI 你想做什么板子。'),
-              h('button', { style: { ...CSS.pgPrimary, marginTop: 16 }, onClick: goTalk }, '回到对话'),
+            h('div', { className: 'mg-empty' },
+              h('div', { className: 'mg-empty-icon' }, h(StageIcon, { size: 22 })),
+              h('div', { className: 'mg-empty-title' }, '还没有方案'),
+              h('div', { className: 'mg-empty-desc' }, '方案是在对话里谈出来的。回到对话，告诉 AI 你想做什么板子；需求谈清后这里会出现五项意图与推进按钮。'),
             ),
           )
 
@@ -4105,7 +4293,8 @@ window.__ModuleLoader__.load({
             h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '方案定稿检查')),
             h('div', { style: CSS.pgHint }, 'S1 草案校验通过后，由你在面板把阶段推到 S2（定稿检查）；模型不能自己跳阶段。全程只在 S3 选型后锁一次。'),
             h('button', {
-              style: { ...CSS.pgPrimary, marginTop: 10 },
+              className: 'mg-btn',
+              style: { marginTop: 10 },
               disabled: busy,
               onClick: async () => {
                 setBusy(true)
@@ -4129,7 +4318,8 @@ window.__ModuleLoader__.load({
             h('div', { style: CSS.pgCardHead }, h('span', { style: CSS.pgCardTitle }, '进入选型阶段')),
             h('div', { style: CSS.pgHint }, 'S2 定稿检查通过后进入 S3：选型（型号 / 参数 / 引脚）在 S3 做，全部做完后在面板锁定一次（全程只锁一次）。'),
             h('button', {
-              style: { ...CSS.pgPrimary, marginTop: 10 },
+              className: 'mg-btn',
+              style: { marginTop: 10 },
               disabled: busy,
               onClick: async () => {
                 setBusy(true)
@@ -4158,6 +4348,10 @@ window.__ModuleLoader__.load({
         const fab = s5report?.fabrication?.written ?? []
         if (!built) return { text: '把锁定的方案翻译成嘉立创EDA工程（原理图 + PCB 摆放）', button: { label: '生成工程', path: '/marginguard/s4/build' } }
 if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查并导出预览图', button: { label: '检查工程', path: '/marginguard/s4/check' } }
+        if (report.ok === false) {
+          const failed = (report.checks ?? []).filter(check => check.verdict !== 'pass')
+          return { text: `工程检查未通过：${failed.length} 项未过，修复后重新检查再布线`, button: { label: '重新检查', path: '/marginguard/s4/check' } }
+        }
         if (!s5report) return { text: '按规则布线，再用 DRC 独立复验', button: { label: '布线并校验', path: '/marginguard/s5/route' } }
         if (!s5report.ok) {
           return {
@@ -4168,46 +4362,51 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
         if (!fab.length) return { text: '导出 Gerber / 坐标文件 / BOM', button: { label: '导出制版文件', path: '/marginguard/s5/fab' } }
         return { text: `制版文件已导出（${fab.map(f => String(f.file).split('/').pop()).join(' / ')}）`, button: null }
       })()
-      const nextStepCard = nextStep
-        ? h('div', { style: { ...CSS.pgCard, borderColor: nextStep.button ? 'rgba(59,130,246,.5)' : 'rgba(52,211,153,.5)' } },
-            h('div', { style: CSS.pgCardHead },
-              h('span', { style: CSS.pgCardTitle }, '下一步'),
-              h('span', { style: CSS.pgCardCount }, nextStep.text),
-            ),
-            nextStep.button
-              ? h('button', { style: CSS.pgPrimary, disabled: busy, onClick: () => runPanelAction(nextStep.button.path) }, nextStep.button.label)
-              : h('a', {
-                  style: CSS.pgBtn,
-                  href: `/marginguard/s5/gerber.zip?workspace=${encodeURIComponent(workspace)}`,
-                  target: '_blank',
-                  rel: 'noreferrer',
-                }, '下载 Gerber'),
-          )
-        : null
       const planCards = sections.filter(s => s.id !== 'goal')
       // S1/S2 把分区预演排在方案内容最前面；S3 锁定后它常显在折叠卡外，折叠列表不重复。
       const planCardsWithFloorplan = [...floorplanSection, ...planCards]
+      const s4Checks = s4?.report?.checks ?? []
+      const s4Summary = s4?.report?.summary ?? null
+      const s4Passed = s4Summary ? s4Summary.pass : s4Checks.filter(check => check.verdict === 'pass').length
+      const s5Stats = s5?.report?.plan?.stats ?? null
+      const verificationSummary = lockedS3
+        ? [
+            s4?.build ? '工程已生成' : null,
+            s4?.report ? `检查 ${s4Passed}/${s4Checks.length}` : null,
+            s5?.report ? `布线 ${s5Stats?.routedEdges ?? 0}/${s5Stats?.edges ?? 0}` : null,
+          ].filter(Boolean).join(' · ')
+        : ''
       const detailBody = h('div', { style: CSS.pgBody },
-        // S3 已锁定：按用户做板的顺序排——下一步 → 设计图 → 工程 → 出板 → 锁定/方案
-        lockedS3 ? nextStepCard : null,
-        lockedS3 && pendingChangeRequests.length > 0 ? lockPanel : null,
-        lockedS3 && floorplanVisible ? h(FloorplanCard, { floorplan, lock, compact: false }) : null,
-        lockedS3 ? h(ViewerCard) : null,
-        lockedS3 ? h(S4Card) : null,
-        lockedS3 && s4?.build ? h(S5Card) : null,
-        lockedS3 && pendingChangeRequests.length === 0 ? lockPanel : null,
+        // S3 已锁定：Attention → 工程与验证 → 设计图（折叠）→ 版本与方案（折叠）
+        lockedS3 && pendingChangeRequests.length > 0
+          ? h('div', { className: 'mg-anchor', 'data-mg-section': 'lock' }, lockPanel)
+          : null,
         lockedS3
-          ? h('div', { style: CSS.pgCard },
+          ? h('div', { className: 'mg-group-title' }, '工程与验证',
+              verificationSummary ? h('span', { className: 'mg-group-count' }, verificationSummary) : null)
+          : null,
+        lockedS3 ? h('div', { className: 'mg-anchor', 'data-mg-section': 'project' }, h(S4Card)) : null,
+        lockedS3 && s4?.build
+          ? h('div', { className: 'mg-anchor', 'data-mg-section': 'route' }, h(S5Card))
+          : null,
+        lockedS3 ? ViewerSection : null,
+        lockedS3
+          ? h('div', { className: 'mg-fold mg-anchor', 'data-mg-section': 'plan' },
               h('button', {
-                style: { display: 'flex', alignItems: 'center', gap: 8, padding: 0, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit', fontSize: 13, fontWeight: 600, width: '100%', textAlign: 'left' },
+                type: 'button',
+                className: 'mg-fold-head',
+                'aria-expanded': planOpen,
                 onClick: () => setPlanOpen(open => !open),
               },
-                h('span', null, planOpen ? '▾' : '▸'),
-                h('span', null, '方案内容'),
-                h('span', { style: { ...CSS.pgCardCount, fontWeight: 400 } }, `${lock?.version ?? ''} · 已锁定 · ${planCards.length} 项`),
+                h('span', { className: 'mg-fold-chev', 'aria-hidden': 'true' }, planOpen ? '▾' : '▸'),
+                h('span', { className: 'mg-fold-title' }, '版本与方案'),
+                h('span', { className: 'mg-fold-meta' }, `${lock?.version ?? ''} · 已锁定 · ${planCards.length} 项`),
               ),
               planOpen
-                ? h('div', { style: { ...CSS.pgBody, marginTop: 12 } }, planCards.map(renderSimpleSection))
+                ? h('div', { className: 'mg-fold-body' },
+                    floorplanVisible ? h(FloorplanCard, { floorplan, lock, compact: false }) : null,
+                    pendingChangeRequests.length === 0 ? lockPanel : null,
+                    planCards.map(renderSimpleSection))
                 : null,
             )
           : null,
@@ -4217,7 +4416,7 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
         lockedS3 ? null : advanceS3Card,
         // 锁定卡片上方：先把"能给你什么 / 花多少 / 要接受什么"和四问摆出来。
         !lockedS3 && showLockReview ? h(LockReview, { spec: state?.draft ?? null, reverseCheck, compact: false }) : null,
-        lockedS3 ? null : stage === 'S3' ? lockPanel : null,
+        lockedS3 ? null : stage === 'S3' ? h('div', { className: 'mg-anchor', 'data-mg-section': 'lock' }, lockPanel) : null,
         setupCard,
       )
 
@@ -4228,18 +4427,10 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
           h('div', { style: CSS.pgHint }, hint),
         ),
       )
-      const reviewBar = h('div', {
-        style: {
-          ...CSS.pgCard,
-          display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-          padding: '9px 14px', marginBottom: 14,
-          borderColor: 'rgba(251,191,36,.45)', background: 'rgba(251,191,36,.06)',
-        },
-      },
-        h('span', { style: { fontSize: 12.5, fontWeight: 600 } }, `正在回看：${STAGE_NAME[viewStageResolved]}（只读）`),
-        h('span', { style: { ...CSS.pgHint, margin: 0 } }, `当前阶段：${STAGE_NAME[stage]} · 回看不改方案、不推进阶段`),
-        h('span', { style: { flex: 1 } }),
-        h('button', { style: CSS.pgBtn, onClick: () => setViewStage(null) }, `回到当前阶段（${STAGE_NAME[stage]}）`),
+      const reviewBar = h('div', { className: 'mg-review-bar' },
+        h('span', { style: { fontWeight: 600 } }, `正在回看：${STAGE_NAME[viewStageResolved]}（只读）`),
+        h('span', { style: { color: 'var(--mg-text3)' } }, `当前阶段：${STAGE_NAME[stage]} · 回看不改方案、不推进阶段`),
+        h('button', { type: 'button', className: 'mg-btn', onClick: () => setViewStage(null) }, `回到当前阶段（${STAGE_NAME[stage]}）`),
       )
       let reviewBody = null
       if (reviewingStage) {
@@ -4266,12 +4457,384 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
         }
       }
 
-      return h('div', { style: CSS.page },
-        header,
-        bar,
-        error ? h('div', { style: { ...CSS.bad, marginBottom: 12, fontSize: 13 } }, error) : null,
-        h(AuditPanel, { audit, onDismiss: () => setAudit(null) }),
+      const scrollToAnchor = (id) => {
+        if (id === 'plan') setPlanOpen(true)
+        if (id === 'design') setViewerOpen(true)
+        const reduce = typeof window !== 'undefined' && window.matchMedia
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const run = () => {
+          const host = pageRef.current
+          const target = host ? host.querySelector('[data-mg-section="' + id + '"]') : null
+          if (target && target.scrollIntoView) {
+            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+          }
+        }
+        if (id === 'plan' || id === 'design') setTimeout(run, 80)
+        else run()
+      }
+
+      const advanceTo = async (to) => {
+        if (!workspace) return
+        setBusy(true)
+        setError(null)
+        try {
+          await call('/marginguard/advance-stage', { workspace, to })
+          await refresh(workspace)
+        } catch (failure) {
+          setError(String(failure.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      // ── 项目英雄区：一眼看清这是什么板、到哪一步、下一步做什么 ──────
+      const goalRaw = String(state?.draft?.goal?.raw ?? '').trim()
+      const boardValueForTitle = state?.draft?.constraints?.board?.value ?? null
+      const heroTitle = (() => {
+        if (!goalRaw) {
+          const name = workspace ? String(workspace).split('/').filter(Boolean).pop() : ''
+          return name || '新的板级设计'
+        }
+        let first = goalRaw.split('\n')[0].split(/[:：]/)[0].trim() || goalRaw
+        // 用户原话里若还写着旧的「做一块 W×H mm、N 层的」，而当前规格已经改过，
+        // 标题只保留产品描述以免与下面的规格 chip 自相矛盾；完整原话保留在 title 提示里。
+        const stale = first.match(/^(?:(?:请|帮我|麻烦)?(?:我)?(?:想要?|需要|计划)?\s*)?(?:做|设计|画|弄|搞)?\s*一?块?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:mm)?\s*[×xX*]\s*([0-9]+(?:\.[0-9]+)?)\s*(?:mm)?\s*[、，,]?\s*([0-9]+(?:\.[0-9]+)?)\s*层(?:的)?\s*[、，,:：\-—]?\s*/)
+        if (stale && boardValueForTitle && stale[1] != null && stale[2] != null) {
+          const sameSize = boardValueForTitle.width_mm != null && boardValueForTitle.height_mm != null
+            && Math.abs(Number(stale[1]) - Number(boardValueForTitle.width_mm)) < 1e-6
+            && Math.abs(Number(stale[2]) - Number(boardValueForTitle.height_mm)) < 1e-6
+          const sameLayers = boardValueForTitle.layers == null
+            || Math.abs(Number(stale[3]) - Number(boardValueForTitle.layers)) < 1e-6
+          if (!(sameSize && sameLayers)) {
+            const rest = first.slice(stale[0].length).trim()
+            if (rest) first = rest
+          }
+        }
+        const clean = first.replace(/\s+/g, ' ')
+        return clean.length > 56 ? clean.slice(0, 56) + '…' : clean
+      })()
+      const heroScene = String(state?.draft?.goal?.structured?.scene ?? '').trim()
+      const boardValue = state?.draft?.constraints?.board?.value ?? null
+      const boardChipText = boardValue && boardValue.width_mm != null && boardValue.height_mm != null
+        ? String(boardValue.width_mm) + ' × ' + String(boardValue.height_mm) + ' mm' : null
+      const layerChipText = boardValue && boardValue.layers ? String(boardValue.layers) + ' 层' : null
+      const partCount = Array.isArray(state?.draft?.parts) ? state.draft.parts.length : null
+      const netCount = Array.isArray(state?.draft?.nets) ? state.draft.nets.length : null
+      const sheetCount = Array.isArray(state?.draft?.sheets) ? state.draft.sheets.length : null
+      const dirName = workspace ? String(workspace).split('/').filter(Boolean).pop() : ''
+      const metaChips = []
+      if (boardChipText) metaChips.push(h('span', { key: 'board', className: 'mg-chip' }, boardChipText))
+      if (layerChipText) metaChips.push(h('span', { key: 'layers', className: 'mg-chip' }, layerChipText))
+      if (partCount != null) metaChips.push(h('span', { key: 'parts', className: 'mg-chip' }, partCount + ' 个器件'))
+      if (netCount != null) metaChips.push(h('span', { key: 'nets', className: 'mg-chip' }, netCount + ' 个网络'))
+      if (sheetCount != null) metaChips.push(h('span', { key: 'sheets', className: 'mg-chip' }, sheetCount + ' 页原理图'))
+      if (dirName) metaChips.push(h('span', { key: 'dir', className: 'mg-chip mg-meta-dir', title: workspace }, dirName))
+      const STAGE_INDEX = STAGE_ORDER.indexOf(stage)
+      const stepNodes = []
+      STAGE_ORDER.forEach((key, index) => {
+        const isCurrent = key === stage
+        const isDone = index < STAGE_INDEX
+        const isViewed = !isCurrent && viewStageResolved === key
+        const isFuture = index > STAGE_INDEX
+        if (index > 0) {
+          stepNodes.push(h('span', {
+            key: 'line-' + key,
+            className: 'mg-step-line' + (index <= STAGE_INDEX ? ' done' : ''),
+            'aria-hidden': 'true',
+          }))
+        }
+        stepNodes.push(h('button', {
+          key: 'step-' + key,
+          type: 'button',
+          className: 'mg-step' + (isCurrent ? ' current' : '') + (isDone && !isViewed ? ' done' : '') + (isViewed ? ' viewed' : ''),
+          disabled: isFuture,
+          'aria-current': isCurrent ? 'step' : undefined,
+          title: isFuture ? '还没到这一步' : (isCurrent ? '当前阶段' : (isDone ? '回看：' + STAGE_NAME[key] : STAGE_NAME[key])),
+          onClick: () => {
+            if (isFuture) return
+            if (isCurrent) { setViewStage(null); return }
+            setViewStage(viewStageResolved === key ? null : key)
+          },
+        },
+          h('span', { className: 'mg-step-dot', 'aria-hidden': 'true' }, isDone && !isViewed ? '✓' : String(index + 1)),
+          STAGE_NAME[key],
+        ))
+      })
+      const built4 = s4?.build ?? null
+      const report4 = s4?.report ?? null
+      const report5 = s5?.report ?? null
+      const fabFiles = report5?.fabrication?.written ?? []
+      const railItem = (key, section, label, value, tone) => h('button', {
+        key: 'rail-' + key,
+        type: 'button',
+        className: 'mg-rail-item ' + tone,
+        onClick: () => scrollToAnchor(section),
+      }, h('span', { className: 'mg-rail-k' }, label), h('span', { className: 'mg-rail-v' }, value))
+      const heroRail = lockedS3 && !reviewingStage
+        ? h('div', { className: 'mg-rail' },
+            railItem('project', 'project', '工程', built4 ? '已生成' : '未生成', built4 ? 'done' : 'todo'),
+            railItem('check', 'project', '检查', report4 ? s4Passed + '/' + s4Checks.length + ' 通过' : '未检查', report4 ? (report4.ok ? 'done' : 'bad') : 'todo'),
+            railItem('route', built4 ? 'route' : 'project', '布线', report5 ? (s5Stats?.routedEdges ?? 0) + '/' + (s5Stats?.edges ?? 0) + ' 连通' : '未布线', report5 ? (report5.ok ? 'done' : 'bad') : 'todo'),
+            railItem('fab', built4 ? 'route' : 'project', '制版', fabFiles.length ? fabFiles.length + ' 个文件' : '未导出', fabFiles.length ? 'done' : 'todo'),
+          )
+        : null
+      const hero = h('section', { className: 'mg-hero' },
+        h('div', { className: 'mg-hero-top' },
+          h('div', { className: 'mg-brand' },
+            h('span', { className: 'mg-brand-mark', 'aria-hidden': 'true' }, h(StageIcon, { size: 18 })),
+            h('div', null,
+              h('div', { className: 'mg-brand-name' }, 'MarginGuard'),
+              h('div', { className: 'mg-brand-sub' }, '设计工作台'),
+            ),
+          ),
+          h('div', { className: 'mg-hero-tools' },
+            h('button', { type: 'button', className: 'mg-ghost', disabled: busy, onClick: () => refresh(workspace) }, busy ? '读取中…' : '刷新'),
+            h('button', { type: 'button', className: 'mg-ghost', disabled: busy, onClick: runAudit }, '审计链'),
+            lockChip,
+          ),
+        ),
+        h('h1', { className: 'mg-hero-title', title: goalRaw || undefined }, heroTitle),
+        heroScene ? h('div', { className: 'mg-hero-scene', title: heroScene }, heroScene) : null,
+        metaChips.length > 0 ? h('div', { className: 'mg-meta' }, metaChips) : null,
+        h('div', { className: 'mg-steps', 'aria-label': '阶段' }, stepNodes),
+        heroRail,
+      )
+
+      // ── 注意力卡：这一屏只需要看这一件事 ──────────────────────────
+      const clip = (text, n = 90) => { const s = String(text); return s.length > n ? s.slice(0, n) + '…' : s }
+      const failureText = (failure) => {
+        if (typeof failure === 'string') return failure
+        const id = failure && failure.id ? String(failure.id) + ' ' : ''
+        const body = failure ? String(failure.message ?? failure.detail ?? '') : ''
+        return (id + body).trim() || '未通过'
+      }
+      const attentionButton = (label, onClick, primary) => h('button', {
+        type: 'button',
+        className: 'mg-btn' + (primary ? ' primary' : ''),
+        disabled: busy,
+        onClick,
+      }, label)
+      const attentionLink = (label, href) => h('a', {
+        className: 'mg-btn primary',
+        href,
+        target: '_blank',
+        rel: 'noreferrer',
+      }, label)
+      const attention = (() => {
+        if (reviewingStage || !workspace) return null
+        if (structure && !structure.initialized) {
+          return { tone: 'info', icon: '1', title: '建立工作区结构', desc: '初始化 .marginguard 目录；只增不改。', primary: attentionButton('建立目录结构', setup, true) }
+        }
+        if (state === null) {
+          return { tone: 'info', icon: '…', title: '正在读取项目状态', desc: '稍等片刻；如果一直没有内容，点右上角刷新。' }
+        }
+        if (!state.draft) {
+          return { tone: 'info', icon: '＋', title: '还没有方案草案', desc: '回到对话，用一句愿望告诉 AI 你想做什么板子；需求谈清后这里会出现五项意图与推进按钮。', primary: attentionButton('回到对话', goTalk, true) }
+        }
+        if (stage === 'S0') {
+          if (missingIntent.length > 0) {
+            return {
+              tone: 'warn', icon: '!',
+              title: '还有 ' + missingIntent.length + ' 项需求没谈清',
+              desc: '五项意图全绿才能进入方案阶段；回到对话补齐。',
+              items: missingIntent.map(([key]) => INTENT_LABEL[key] ?? key),
+              primary: attentionButton('回到对话补需求', goTalk, true),
+            }
+          }
+          return {
+            tone: 'success', icon: '✓',
+            title: '需求已谈清，可以进入方案阶段',
+            desc: '五项意图全部确认；下一步由你把阶段推到方案阶段。',
+            primary: attentionButton('进入方案阶段 →', advanceBoard, true),
+          }
+        }
+        if (stage === 'S1') {
+          const hardFailures = (state.draft_validation ?? []).filter(check => checkHard(check) && checkFails(check))
+          if (hardFailures.length > 0) {
+            return {
+              tone: 'danger', icon: '!',
+              title: '草案有 ' + hardFailures.length + ' 项硬性校验未过',
+              desc: '硬项不修不能进入定稿检查；回到对话让 AI 修改。',
+              items: hardFailures.slice(0, 4).map(failureText),
+              primary: attentionButton('回到对话修复', goTalk, true),
+              secondary: attentionButton(checkLabel, check),
+            }
+          }
+          return {
+            tone: 'info', icon: '→',
+            title: '方案草案就绪',
+            desc: '校验无硬性失败；可以进入定稿检查（由你在面板推进）。',
+            primary: attentionButton('进入定稿检查 →', () => advanceTo('S2'), true),
+            secondary: attentionButton(checkLabel, check),
+          }
+        }
+        if (stage === 'S2') {
+          const hard = report?.hard_failures ?? []
+          const soft = report?.soft_failures ?? []
+          if (hard.length > 0) {
+            return {
+              tone: 'danger', icon: '!',
+              title: '锁定校验有 ' + hard.length + ' 项硬性未过',
+              desc: '硬项不能接受，修完再做定稿；也可以先进入 S3 选型。',
+              items: hard.slice(0, 4).map(failureText),
+              primary: attentionButton('回到对话修复', goTalk, true),
+              secondary: attentionButton(checkLabel, check),
+            }
+          }
+          if (!report) {
+            return { tone: 'warn', icon: '?', title: '先跑定稿检查', desc: '锁定前需要 24 项校验结果；点这里运行（不推进阶段）。', primary: attentionButton('运行定稿校验', check, true) }
+          }
+          return {
+            tone: soft.length > 0 ? 'warn' : 'success', icon: soft.length > 0 ? '!' : '✓',
+            title: soft.length > 0 ? '定稿检查通过，有 ' + soft.length + ' 项建议项' : '定稿检查通过',
+            desc: soft.length > 0 ? '建议项可在锁定确认时接受；现在可进入 S3 选型。' : '可以进入 S3 选型；全部选型完成后在这里锁定一次。',
+            primary: attentionButton('进入选型阶段 →', () => advanceTo('S3'), true),
+            secondary: attentionButton(checkLabel, check),
+          }
+        }
+        // stage === 'S3'
+        if (lock?.status !== 'locked') {
+          if (lock?.status === 'lock_requested') {
+            return {
+              tone: 'warn', icon: '!',
+              title: '有一份锁定请求等你确认',
+              desc: '请逐项勾选确认框（有建议项再勾 soft）；锁定后方案冻结。',
+              primary: attentionButton('前往确认锁定', () => scrollToAnchor('lock'), true),
+              secondary: attentionButton(checkLabel, check),
+            }
+          }
+          if (!report) {
+            return { tone: 'info', icon: '?', title: '跑锁定校验（27 项）', desc: '锁定前的一次性检查；有硬项先回对话修。', primary: attentionButton('跑锁定校验', check, true) }
+          }
+          const hard = report.hard_failures ?? []
+          const soft = report.soft_failures ?? []
+          if (hard.length > 0) {
+            return {
+              tone: 'danger', icon: '!',
+              title: '锁定校验有 ' + hard.length + ' 项硬性未过',
+              desc: '硬项不能接受，修完再请求锁定。',
+              items: hard.slice(0, 4).map(failureText),
+              primary: attentionButton('回到对话修复', goTalk, true),
+              secondary: attentionButton(checkLabel, check),
+            }
+          }
+          if (soft.length > 0) {
+            return {
+              tone: 'warn', icon: '!',
+              title: '校验通过，有 ' + soft.length + ' 项建议项待接受',
+              desc: '请求锁定后需在锁定卡勾选同意建议项。',
+              primary: attentionButton('请求锁定', requestLockForUser, true),
+              secondary: attentionButton(checkLabel, check),
+            }
+          }
+          const pendingValues = unconfirmedCount + derivedUnconfirmed.length
+          if (pendingValues > 0) {
+            return {
+              tone: 'warn', icon: '!',
+              title: '有 ' + pendingValues + ' 个值等待确认',
+              desc: '有系统建议或 AI 推导值尚未确认；可在锁定卡批量确认，再请求锁定。',
+              primary: attentionButton('前往锁定', () => scrollToAnchor('lock'), true),
+            }
+          }
+          return {
+            tone: 'info', icon: '→',
+            title: '可以请求锁定',
+            desc: '所有校验通过；请求锁定后由你确认冻结方案。',
+            primary: attentionButton('请求锁定', requestLockForUser, true),
+            secondary: attentionButton(checkLabel, check),
+          }
+        }
+        // 已锁定 S3：按工程 → 检查 → 布线 → 制版推进
+        if (pendingChangeRequests.length > 0) {
+          return {
+            tone: 'warn', icon: '!',
+            title: '有 ' + pendingChangeRequests.length + ' 份变更请求（CR）待你处理',
+            desc: '确认或驳回后方案状态才会落定。',
+            items: pendingChangeRequests.slice(0, 4).map(entry => clip(String(entry.id ?? 'CR') + ' · ' + String(entry.trigger?.reason ?? entry.reason ?? '变更请求'), 100)),
+            primary: attentionButton('前往处理', () => scrollToAnchor('lock'), true),
+          }
+        }
+        const nextPath = nextStep && nextStep.button ? nextStep.button.path : null
+        if (nextPath === '/marginguard/s4/build') {
+          return { tone: 'info', icon: '→', title: '生成 EDA 工程', desc: nextStep.text, primary: attentionButton('生成工程', () => runPanelAction('/marginguard/s4/build'), true) }
+        }
+        if (report4 && report4.ok === false) {
+          const failed = (report4.checks ?? []).filter(check => check.verdict !== 'pass')
+          return {
+            tone: 'danger', icon: '!',
+            title: '工程检查未通过（' + failed.length + ' 项）',
+            desc: 'A1–A13 里还有未通过项；可以重新检查，或回到对话修方案。',
+            items: failed.slice(0, 4).map(failureText),
+            primary: attentionButton('重新检查', () => runPanelAction('/marginguard/s4/check'), true),
+            secondary: attentionButton('回到对话修复', goTalk),
+          }
+        }
+        if (nextPath === '/marginguard/s4/check') {
+          return { tone: 'info', icon: '→', title: '检查工程（A1–A13）', desc: nextStep.text, primary: attentionButton('检查工程', () => runPanelAction('/marginguard/s4/check'), true) }
+        }
+        if (nextPath === '/marginguard/s5/route') {
+          if (report5 && report5.ok === false) {
+            const stats = report5.plan?.stats ?? {}
+            const unrouted = report5.plan?.unrouted ?? []
+            const drc = report5.after?.drc ?? {}
+            const drcViolations = drc.violations ?? []
+            const items = [
+              ...unrouted.slice(0, 4).map(u => clip(String(u.net ?? u.name ?? 'net') + '：' + String(u.from ?? '?') + ' → ' + String(u.to ?? '?') + ' 没布通（' + String(u.reason ?? u.blockedBy ?? '') + '）', 100)),
+              ...drcViolations.slice(0, 2).map(v => clip(typeof v === 'string' ? v : [v.type ?? v.ruleName ?? 'DRC', v.net ?? v.obj1 ?? ''].filter(Boolean).join(' · '), 100)),
+            ]
+            return {
+              tone: 'danger', icon: '!',
+              title: '布线未通过',
+              desc: (stats.unroutedEdges ?? unrouted.length) + ' 条未布通、DRC ' + (drc.failedItems ?? '?') + ' 处；重新布线会重跑整板。',
+              items,
+              primary: attentionButton('重新布线', () => runPanelAction('/marginguard/s5/route'), true),
+            }
+          }
+          return { tone: 'info', icon: '→', title: '布线并校验', desc: nextStep.text, primary: attentionButton('布线并校验', () => runPanelAction('/marginguard/s5/route'), true) }
+        }
+        if (nextPath === '/marginguard/s5/fab') {
+          return { tone: 'info', icon: '→', title: '导出制版文件', desc: nextStep.text, primary: attentionButton('导出制版文件', () => runPanelAction('/marginguard/s5/fab'), true) }
+        }
+        const finalStats = report5?.plan?.stats ?? {}
+        return {
+          tone: 'success', icon: '✓',
+          title: '全部完成：方案已落地为可制版文件',
+          desc: (finalStats.routedEdges ?? 0) + '/' + (finalStats.edges ?? 0) + ' 条连接 · ' + (finalStats.vias ?? 0) + ' 过孔 · DRC ' + (report5?.after?.drc?.failedItems ?? 0) + ' 处 · ' + fabFiles.length + ' 个制版文件',
+          primary: attentionLink('下载 Gerber', '/marginguard/s5/gerber.zip?workspace=' + encodeURIComponent(workspace)),
+          secondary: attentionButton('查看出板详情', () => scrollToAnchor('route')),
+        }
+      })()
+      const renderAttention = (att) => {
+        if (!att) return null
+        return h('div', { className: 'mg-attn ' + (att.tone || 'info') },
+          h('div', { className: 'mg-attn-icon', 'aria-hidden': 'true' }, att.icon || '→'),
+          h('div', { style: { minWidth: 0 } },
+            h('div', { className: 'mg-attn-title' }, att.title),
+            att.desc ? h('div', { className: 'mg-attn-desc' }, att.desc) : null,
+            att.items && att.items.length > 0
+              ? h('div', { className: 'mg-attn-items' },
+                  att.items.map((text, i) => h('span', { key: 'item-' + i, className: 'mg-attn-item', title: String(text) }, text)))
+              : null,
+          ),
+          att.primary || att.secondary
+            ? h('div', { className: 'mg-attn-actions' }, att.primary || null, att.secondary || null)
+            : null,
+        )
+      }
+      const errorBanner = error
+        ? h('div', { className: 'mg-error', role: 'alert' },
+            h('span', { className: 'mg-error-icon', 'aria-hidden': 'true' }, '!'),
+            h('span', { style: { flex: 1, minWidth: 0, overflowWrap: 'anywhere' } }, String(error)),
+          )
+        : null
+
+      return h('div', { ref: pageRef, className: 'mg-page', style: CSS.page },
+        h('style', null, MG_STYLE),
+        hero,
+        errorBanner,
+        reviewingStage ? null : renderAttention(attention),
         reviewingStage ? reviewBar : null,
+        h(AuditPanel, { audit, onDismiss: () => setAudit(null) }),
         reviewingStage ? reviewBody : (stage === 'S0' ? s0Body : detailBody),
       )
     }
