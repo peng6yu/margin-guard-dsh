@@ -1,0 +1,99 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-29T16:20:50.330Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:9369c714c3a4b444"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "板框 100×70mm 装不下按块布局的 4 个功能区，放大到 120×90mm；补 U3.PG 引脚"
+  },
+  "scope": [
+    "pcb.board",
+    "constraints.board",
+    "parts",
+    "nets"
+  ],
+  "changes": {
+    "pcb.board": {
+      "width": 4724,
+      "height": 3543,
+      "unit": "mil",
+      "layers": 6,
+      "thickness_mm": 1.6,
+      "outer_copper_oz": 2,
+      "inner_copper_oz": 1,
+      "stackup": [
+        "L1_signal_2oz",
+        "L2_GND_1oz",
+        "L3_signal_1oz",
+        "L4_12V_1oz",
+        "L5_GND_1oz",
+        "L6_signal_2oz"
+      ],
+      "note": "仅 width/height 由 3937/2756 放大为 4724/3543（120×90mm@mil），其余字段不变"
+    },
+    "constraints.board": {
+      "value": {
+        "width_mm": 120,
+        "height_mm": 90,
+        "width_mil": 4724,
+        "height_mil": 3543,
+        "layers": 6,
+        "thickness_mm": 1.6,
+        "outer_copper_oz": 2,
+        "inner_copper_oz": 1,
+        "stackup": [
+          "L1_signal_2oz",
+          "L2_GND_1oz",
+          "L3_signal_1oz",
+          "L4_PWR_12V_1oz",
+          "L5_GND_1oz",
+          "L6_signal_2oz"
+        ]
+      },
+      "source": "user_stated",
+      "raw": "用户要求：6 层，L1 signal 2oz / L2 plane GND 1oz / L3 signal 1oz / L4 plane PWR 1oz / L5 plane GND 1oz / L6 signal 2oz；板尺寸 ≥120×90mm（由 100×70mm 放大，D1 只设 100×70mm 下限）；fab_vendor=jlc（外层 2oz、内层 1oz 在 JLC 能力内）"
+    },
+    "parts.U3.pins": {
+      "PG": {
+        "number": "3",
+        "kind": "io",
+        "source": "datasheet",
+        "detail": {
+          "doc": "C2876256.pdf",
+          "page": 3,
+          "table": "Pin Functions",
+          "excerpt": "PG 3 3 Output Power-good pin; open-collector output."
+        },
+        "snapshot": "parts/C2876256"
+      },
+      "replace": "原 U3.pins.NC（number 3）并非符号实际引脚，符号 C2876256.sym.json 第 3 脚为 PG；删除该 NC(number 3) 以避免 3 脚重复，其余已有引脚 OUT(1)/NC2(2)/EN(4)/GND(5)/IN(6)/EP(7) 不动；补齐后 spec.pins 覆盖符号全部 7 个引脚（1 OUT、2 NC、3 PG、4 EN、5 GND、6 IN、7 EP）"
+    },
+    "nets.GND.members": {
+      "add": {
+        "desig": "U3",
+        "pin": "PG"
+      },
+      "reason": "PG 为开漏输出且本板不使用 U3 PG 信号；TPS7A2633 datasheet 第 3 页 Pin Functions 明确说明该脚可悬空或接 GND（接 GND 热性能更好），故作为 io 脚接入 GND 网以满足每个非 NC 脚必须有网络归属"
+    }
+  },
+  "invalidated": [
+    "board/project 工程与 S4 预览（基于 100×70mm 板框及旧 U3 引脚，需在新版本上重建）"
+  ],
+  "preserved": [
+    "D1 下限 100×70mm 仍满足（120×90mm ≥ 下限）",
+    "板层数/铜厚/叠层/平面分配、电源树、器件选型与其它引脚不变",
+    "g:\\u 锁定 v1 保持只读可验，待用户确认本 CR 并生成新版本后再由 mg_spec_patch 应用"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-29T16:23:20.215Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

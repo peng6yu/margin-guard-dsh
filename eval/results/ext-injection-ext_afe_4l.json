@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "board": "ext_afe_4l",
+  "workspace": "tests/cases/ext_afe_4l",
+  "spec_version": "v1",
+  "spec_hash": "sha256:c6250bf3d2d77cb2",
+  "ran_at": "2026-12-29T16:08:56.385Z",
+  "tool": "scripts/eval-ext.mjs",
+  "engine": "plugin/stage-s6 runGates (write:false)",
+  "baseline": {
+    "spec_version": "v1",
+    "spec_hash": "sha256:c6250bf3d2d77cb2",
+    "gates_ok": true,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "pass"
+      },
+      {
+        "id": "G6",
+        "verdict": "pass"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "analog_dc_vos",
+      "gate": "G3.analog",
+      "summary": "把某级放大器 Vos 或电阻容差改大 → dc fail",
+      "desc": "链 CH0 第一级 U1 Vos=50mV（原值被覆盖）",
+      "expect_item": "G3.analog.CH0.dc",
+      "variant_spec_hash": "sha256:8ca87b0c45c1b261",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "fail"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G3.analog.CH0.dc",
+        "verdict": "fail",
+        "detail": "CH0：最坏 DC 50309.7µV > 500µV（第 1 级 INA U1：G=1+100000/1000=101，Rg 容差 1%；第 2 级同相 U3：G=1+1000/1000=2，Rf/Rg ±1%/1% 最坏增益误差 1.0101%）",
+        "measured": {
+          "chain": "CH0",
+          "gain_total": 202,
+          "delta_t_c": 25,
+          "terms_uv": {
+            "offset_uv": 50027.818,
+            "bias_uv": 0.277,
+            "psrr_uv": 0,
+            "gain_error_uv": 280.81,
+            "adc_offset_uv": 0.595,
+            "adc_inl_uv": 0.198,
+            "gain_pct_sum": 2.8081
+          },
+          "total_uv": 50309.7,
+          "target_uv": 500,
+          "missing": []
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "analog_noise",
+      "gate": "G3.analog",
+      "summary": "把 en_nv_rtHz 或源阻抗改大 → noise fail",
+      "desc": "链 CH0 第一级 U1 噪声密度=100µV/√Hz",
+      "expect_item": "G3.analog.CH0.noise",
+      "variant_spec_hash": "sha256:a25d27ad3522b393",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "fail"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G3.analog.CH0.noise",
+        "verdict": "fail",
+        "detail": "CH0：RTI 噪声 3962.32µV RMS > 30µV RMS",
+        "measured": {
+          "chain": "CH0",
+          "terms_uv": {
+            "source_resistor_uv": 0.0951,
+            "stage1_resistor_uv": 0.1608,
+            "stage1_opamp_v_uv": 3962.3226,
+            "stage1_opamp_i_uv": 0,
+            "stage2_resistor_uv": 0.0011,
+            "stage2_opamp_v_uv": 0.0035,
+            "stage2_opamp_i_uv": 0,
+            "adc_noise_uv": 0.3094,
+            "quantization_uv": 0.0572,
+            "enbw_hz": 1570,
+            "lsb_uv": 40.0543
+          },
+          "total_uv_rms": 3962.323,
+          "target_uv_rms": 30,
+          "missing": []
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "analog_bandwidth",
+      "gate": "G3.analog",
+      "summary": "把 GBW 改小到 GBW/NG < signal_bandwidth_hz → bandwidth fail",
+      "desc": "链 CH0 第一级 U1 GBW=1kHz",
+      "expect_item": "G3.analog.CH0.bandwidth",
+      "variant_spec_hash": "sha256:1681da78f46d294c",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "fail"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G3.analog.CH0.bandwidth",
+        "verdict": "fail",
+        "detail": "CH0：闭环带宽不足——级1 9.9Hz < 1000Hz",
+        "measured": {
+          "chain": "CH0",
+          "signal_bandwidth_hz": 1000,
+          "stages": [
+            {
+              "stage": 1,
+              "desig": "U1",
+              "gbw_hz": 1000,
+              "noise_gain": 101,
+              "closed_loop_hz": 9.9,
+              "required_hz": 1000,
+              "ok": false
+            },
+            {
+              "stage": 2,
+              "desig": "U3",
+              "gbw_hz": 2000000,
+              "noise_gain": 2,
+              "closed_loop_hz": 1000000,
+              "required_hz": 1000,
+              "ok": true
+            }
+          ],
+          "missing": []
+        }
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "passed": 3
+  },
+  "ok": true
+}

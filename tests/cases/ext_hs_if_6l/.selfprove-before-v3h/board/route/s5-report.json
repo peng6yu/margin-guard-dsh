@@ -1,0 +1,3123 @@
+{
+  "ran_at": "2027-01-01T15:43:24.372Z",
+  "duration_ms": 3093435,
+  "spec_version": "v3",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 4724.409,
+    "minY": 0,
+    "maxY": 3149.606,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 76,
+      "planeNets": [
+        "GND",
+        "GND",
+        "3V3_SYS"
+      ],
+      "planeVias": 118,
+      "multiPadNets": 76,
+      "edges": 126,
+      "routedEdges": 121,
+      "unroutedEdges": 5,
+      "segments": 1478,
+      "rawSegments": 1629,
+      "mergedSegments": 151,
+      "totalLengthMil": 110211.412,
+      "diagonalSegments": 664,
+      "writeLengthMil": 110211.412,
+      "ripups": 32,
+      "vias": 269,
+      "meanders": 23,
+      "addedLengthMil": 935.93,
+      "diffPairs": [
+        {
+          "id": "USB_HS",
+          "p": "USB_DP",
+          "n": "USB_DM",
+          "gapMil": 8,
+          "widthN": 10
+        },
+        {
+          "id": "ETH_TX",
+          "p": "ETH_TX_P",
+          "n": "ETH_TX_N",
+          "gapMil": 8,
+          "widthN": 10
+        },
+        {
+          "id": "ETH_RX",
+          "p": "ETH_RX_P",
+          "n": "ETH_RX_N",
+          "gapMil": 8,
+          "widthN": 10
+        },
+        {
+          "id": "CAN_FD",
+          "p": "CAN_H",
+          "n": "CAN_L",
+          "gapMil": 12,
+          "widthN": 10
+        }
+      ],
+      "lengthGroups": [
+        {
+          "id": "RMII",
+          "nets": [
+            "RMII_TXD0",
+            "RMII_TXD1",
+            "RMII_TX_EN",
+            "RMII_RXD0",
+            "RMII_RXD1",
+            "RMII_RX_CRS_DV",
+            "RMII_REF_CLK"
+          ],
+          "maxSkewMil": 100
+        }
+      ],
+      "netWidthByLayer": {
+        "USB_DP": {
+          "1": 11.6,
+          "2": 11.6,
+          "16": 9.5
+        },
+        "USB_DM": {
+          "1": 11.6,
+          "2": 11.6,
+          "16": 9.5
+        },
+        "ETH_TX_P": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "ETH_TX_N": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "ETH_RX_P": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "ETH_RX_N": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "CAN_H": {
+          "1": 7.7,
+          "2": 7.7,
+          "16": 5.3
+        },
+        "CAN_L": {
+          "1": 7.7,
+          "2": 7.7,
+          "16": 5.3
+        }
+      },
+      "highSpeed": {
+        "models": {
+          "1": {
+            "kind": "microstrip",
+            "h": 8,
+            "er": 4.2,
+            "t": 1.378,
+            "copperOz": 1
+          },
+          "2": {
+            "kind": "microstrip",
+            "h": 8,
+            "er": 4.2,
+            "t": 1.378,
+            "copperOz": 1
+          },
+          "16": {
+            "kind": "stripline",
+            "h": 29.378,
+            "er": 4.2,
+            "t": 1.378,
+            "copperOz": 1
+          }
+        },
+        "problems": [],
+        "lengthGroups": [
+          {
+            "id": "RMII",
+            "nets": [
+              "RMII_TXD0",
+              "RMII_TXD1",
+              "RMII_TX_EN",
+              "RMII_RXD0",
+              "RMII_RXD1",
+              "RMII_RX_CRS_DV",
+              "RMII_REF_CLK"
+            ],
+            "maxSkewMil": 100
+          }
+        ],
+        "pairs": [
+          {
+            "id": "USB_HS",
+            "p": "USB_DP",
+            "n": "USB_DM",
+            "gapMil": 8,
+            "targetOhm": 90,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 11.6,
+              "2": 11.6,
+              "16": 9.5
+            }
+          },
+          {
+            "id": "ETH_TX",
+            "p": "ETH_TX_P",
+            "n": "ETH_TX_N",
+            "gapMil": 8,
+            "targetOhm": 100,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 9.6,
+              "2": 9.6,
+              "16": 7.5
+            }
+          },
+          {
+            "id": "ETH_RX",
+            "p": "ETH_RX_P",
+            "n": "ETH_RX_N",
+            "gapMil": 8,
+            "targetOhm": 100,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 9.6,
+              "2": 9.6,
+              "16": 7.5
+            }
+          },
+          {
+            "id": "CAN_FD",
+            "p": "CAN_H",
+            "n": "CAN_L",
+            "gapMil": 12,
+            "targetOhm": 120,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 7.7,
+              "2": 7.7,
+              "16": 5.3
+            }
+          }
+        ]
+      },
+      "timeBudgetMs": 3600000,
+      "budgetExhausted": false,
+      "elapsedMs": 3001370,
+      "netStats": [
+        {
+          "net": "USB_RBIAS",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D2M",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_DP",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_DM",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED2_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LAN_VDDCR",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_LED2_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_LED1_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D2P",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "HUB_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "HUB_RESET",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_CC2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "BOOT0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "SWDIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_CC1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RX_N",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "HUB_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "MCU_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "SWCLK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RX_P",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_MDC",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_TX_N",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "NRST",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RBIAS",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_TX_P",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_REF_CLK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D1M",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED1_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 0,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D3",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D4",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "UART_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPARE_GPIO1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D5",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D6",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPARE_GPIO2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D7",
+          "pads": 2,
+          "edges": 1,
+          "routed": 0,
+          "widthMil": 10
+        },
+        {
+          "net": "UART_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_RX_CRS_DV",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_L",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D1P",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_RXD0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_RXD1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_FS_DP",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_FS_DM",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "VCAP",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_H",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "MCU_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_NXT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 0,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_DIR",
+          "pads": 2,
+          "edges": 1,
+          "routed": 0,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_TX_EN",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_STP",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_TXD1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_TXD0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RST",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_CLK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_RESET",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_MDIO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_INT",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "SPI_SCK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPI_MOSI",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPI_MISO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_CS",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "VBUS_RAW",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 15
+        },
+        {
+          "net": "1V8_PHY",
+          "pads": 8,
+          "edges": 7,
+          "routed": 7,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_IN",
+          "pads": 20,
+          "edges": 19,
+          "routed": 19,
+          "widthMil": 15
+        }
+      ],
+      "order": "length+relaxed",
+      "ordersTried": [
+        "length",
+        "length+promote",
+        "length+relaxed"
+      ]
+    },
+    "unrouted": [
+      {
+        "net": "USB_XO",
+        "from": "C28.1",
+        "to": "U4.27",
+        "reason": "blocked(conflicts=231)",
+        "timedOut": false,
+        "edgeIdx": 1
+      },
+      {
+        "net": "ULPI_D2",
+        "from": "U1.34",
+        "to": "U4.22",
+        "reason": "blocked(conflicts=988)",
+        "timedOut": false,
+        "edgeIdx": 0
+      },
+      {
+        "net": "ULPI_D7",
+        "from": "U1.39",
+        "to": "U4.17",
+        "reason": "blocked(conflicts=679)",
+        "timedOut": false,
+        "edgeIdx": 0
+      },
+      {
+        "net": "ULPI_NXT",
+        "from": "U1.18",
+        "to": "U4.11",
+        "reason": "no-shape",
+        "timedOut": false,
+        "edgeIdx": 0
+      },
+      {
+        "net": "ULPI_DIR",
+        "from": "U1.17",
+        "to": "U4.12",
+        "reason": "no-shape",
+        "timedOut": false,
+        "edgeIdx": 0
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [
+        "U8.3",
+        "U8.8"
+      ],
+      "failures": [],
+      "alreadyWired": 46,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "GND",
+        "USB_RBIAS",
+        "USB_D2M",
+        "USB_DP",
+        "USB_DM",
+        "LED2_A",
+        "LAN_VDDCR",
+        "ETH_LED2_A",
+        "ETH_LED1_A",
+        "USB_D2P",
+        "HUB_XO",
+        "HUB_RESET",
+        "CAN_XO",
+        "USB_CC2",
+        "BOOT0",
+        "CAN_XI",
+        "USB_XO",
+        "ETH_XO",
+        "SWDIO",
+        "USB_CC1",
+        "ETH_RX_N",
+        "USB_XI",
+        "HUB_XI",
+        "MCU_XO",
+        "SWCLK",
+        "ETH_RX_P",
+        "ETH_MDC",
+        "ETH_TX_N",
+        "ETH_XI",
+        "NRST",
+        "ETH_RBIAS",
+        "ETH_TX_P",
+        "RMII_REF_CLK",
+        "USB_D1M",
+        "CAN_TX",
+        "LED1_A",
+        "ULPI_D2",
+        "ULPI_D3",
+        "ULPI_D4",
+        "UART_TX",
+        "SPARE_GPIO1",
+        "ULPI_D5",
+        "ULPI_D1",
+        "CAN_RX",
+        "ULPI_D6",
+        "SPARE_GPIO2",
+        "ULPI_D7",
+        "UART_RX",
+        "RMII_RX_CRS_DV",
+        "CAN_L",
+        "USB_D1P",
+        "RMII_RXD0",
+        "ULPI_D0",
+        "RMII_RXD1",
+        "USB_FS_DP",
+        "USB_FS_DM",
+        "VCAP",
+        "CAN_H",
+        "MCU_XI",
+        "ULPI_NXT",
+        "ULPI_DIR",
+        "RMII_TX_EN",
+        "ULPI_STP",
+        "RMII_TXD1",
+        "RMII_TXD0",
+        "ETH_RST",
+        "ULPI_CLK",
+        "ULPI_RESET",
+        "ETH_MDIO",
+        "CAN_INT",
+        "SPI_SCK",
+        "SPI_MOSI",
+        "SPI_MISO",
+        "CAN_CS",
+        "VBUS_RAW",
+        "1V8_PHY",
+        "5V_IN",
+        "3V3_SYS"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 408,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 76,
+        "planeNets": [
+          "GND",
+          "GND",
+          "3V3_SYS"
+        ],
+        "planeVias": 118,
+        "multiPadNets": 76,
+        "edges": 126,
+        "routedEdges": 121,
+        "unroutedEdges": 5,
+        "segments": 1478,
+        "rawSegments": 1629,
+        "mergedSegments": 151,
+        "totalLengthMil": 110211.412,
+        "diagonalSegments": 664,
+        "writeLengthMil": 110211.412,
+        "ripups": 32,
+        "vias": 269,
+        "meanders": 23,
+        "addedLengthMil": 935.93,
+        "diffPairs": [
+          {
+            "id": "USB_HS",
+            "p": "USB_DP",
+            "n": "USB_DM",
+            "gapMil": 8,
+            "widthN": 10
+          },
+          {
+            "id": "ETH_TX",
+            "p": "ETH_TX_P",
+            "n": "ETH_TX_N",
+            "gapMil": 8,
+            "widthN": 10
+          },
+          {
+            "id": "ETH_RX",
+            "p": "ETH_RX_P",
+            "n": "ETH_RX_N",
+            "gapMil": 8,
+            "widthN": 10
+          },
+          {
+            "id": "CAN_FD",
+            "p": "CAN_H",
+            "n": "CAN_L",
+            "gapMil": 12,
+            "widthN": 10
+          }
+        ],
+        "lengthGroups": [
+          {
+            "id": "RMII",
+            "nets": [
+              "RMII_TXD0",
+              "RMII_TXD1",
+              "RMII_TX_EN",
+              "RMII_RXD0",
+              "RMII_RXD1",
+              "RMII_RX_CRS_DV",
+              "RMII_REF_CLK"
+            ],
+            "maxSkewMil": 100
+          }
+        ],
+        "netWidthByLayer": {
+          "USB_DP": {
+            "1": 11.6,
+            "2": 11.6,
+            "16": 9.5
+          },
+          "USB_DM": {
+            "1": 11.6,
+            "2": 11.6,
+            "16": 9.5
+          },
+          "ETH_TX_P": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "ETH_TX_N": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "ETH_RX_P": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "ETH_RX_N": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "CAN_H": {
+            "1": 7.7,
+            "2": 7.7,
+            "16": 5.3
+          },
+          "CAN_L": {
+            "1": 7.7,
+            "2": 7.7,
+            "16": 5.3
+          }
+        },
+        "highSpeed": {
+          "models": {
+            "1": {
+              "kind": "microstrip",
+              "h": 8,
+              "er": 4.2,
+              "t": 1.378,
+              "copperOz": 1
+            },
+            "2": {
+              "kind": "microstrip",
+              "h": 8,
+              "er": 4.2,
+              "t": 1.378,
+              "copperOz": 1
+            },
+            "16": {
+              "kind": "stripline",
+              "h": 29.378,
+              "er": 4.2,
+              "t": 1.378,
+              "copperOz": 1
+            }
+          },
+          "problems": [],
+          "lengthGroups": [
+            {
+              "id": "RMII",
+              "nets": [
+                "RMII_TXD0",
+                "RMII_TXD1",
+                "RMII_TX_EN",
+                "RMII_RXD0",
+                "RMII_RXD1",
+                "RMII_RX_CRS_DV",
+                "RMII_REF_CLK"
+              ],
+              "maxSkewMil": 100
+            }
+          ],
+          "pairs": [
+            {
+              "id": "USB_HS",
+              "p": "USB_DP",
+              "n": "USB_DM",
+              "gapMil": 8,
+              "targetOhm": 90,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 11.6,
+                "2": 11.6,
+                "16": 9.5
+              }
+            },
+            {
+              "id": "ETH_TX",
+              "p": "ETH_TX_P",
+              "n": "ETH_TX_N",
+              "gapMil": 8,
+              "targetOhm": 100,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 9.6,
+                "2": 9.6,
+                "16": 7.5
+              }
+            },
+            {
+              "id": "ETH_RX",
+              "p": "ETH_RX_P",
+              "n": "ETH_RX_N",
+              "gapMil": 8,
+              "targetOhm": 100,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 9.6,
+                "2": 9.6,
+                "16": 7.5
+              }
+            },
+            {
+              "id": "CAN_FD",
+              "p": "CAN_H",
+              "n": "CAN_L",
+              "gapMil": 12,
+              "targetOhm": 120,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 7.7,
+                "2": 7.7,
+                "16": 5.3
+              }
+            }
+          ]
+        },
+        "timeBudgetMs": 3600000,
+        "budgetExhausted": false,
+        "elapsedMs": 3001370,
+        "netStats": [
+          {
+            "net": "USB_RBIAS",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D2M",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_DP",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_DM",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED2_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LAN_VDDCR",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_LED2_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_LED1_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D2P",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "HUB_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "HUB_RESET",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_CC2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "BOOT0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "SWDIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_CC1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RX_N",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "HUB_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "MCU_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "SWCLK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RX_P",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_MDC",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_TX_N",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "NRST",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RBIAS",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_TX_P",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_REF_CLK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D1M",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED1_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 0,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D3",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D4",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "UART_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPARE_GPIO1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D5",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D6",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPARE_GPIO2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D7",
+            "pads": 2,
+            "edges": 1,
+            "routed": 0,
+            "widthMil": 10
+          },
+          {
+            "net": "UART_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_RX_CRS_DV",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_L",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D1P",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_RXD0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_RXD1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_FS_DP",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_FS_DM",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "VCAP",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_H",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "MCU_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_NXT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 0,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_DIR",
+            "pads": 2,
+            "edges": 1,
+            "routed": 0,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_TX_EN",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_STP",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_TXD1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_TXD0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RST",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_CLK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_RESET",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_MDIO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_INT",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "SPI_SCK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPI_MOSI",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPI_MISO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_CS",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "VBUS_RAW",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 15
+          },
+          {
+            "net": "1V8_PHY",
+            "pads": 8,
+            "edges": 7,
+            "routed": 7,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_IN",
+            "pads": 20,
+            "edges": 19,
+            "routed": 19,
+            "widthMil": 15
+          }
+        ],
+        "order": "length+relaxed",
+        "ordersTried": [
+          "length",
+          "length+promote",
+          "length+relaxed"
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 4724.409,
+        "minY": 0,
+        "maxY": 3149.606,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 1478,
+      "vias": 269,
+      "failures": [],
+      "cleared": {
+        "lines": 1587,
+        "vias": 283
+      },
+      "pours": [
+        {
+          "id": "09f1c20e8d0b8a61",
+          "net": "GND",
+          "layer": 1,
+          "name": "GND_TOP",
+          "fills": 268
+        },
+        {
+          "id": "87665e63302fc997",
+          "net": "GND",
+          "layer": 2,
+          "name": "GND_BOT",
+          "fills": 79
+        }
+      ],
+      "planeLayers": [
+        {
+          "net": "GND",
+          "layerId": 15,
+          "ok": true
+        },
+        {
+          "net": "GND",
+          "layerId": 18,
+          "ok": true
+        },
+        {
+          "net": "3V3_SYS",
+          "layerId": 17,
+          "ok": true
+        }
+      ],
+      "savedPours": true,
+      "drcRule": {
+        "min_spacing_mil": 6,
+        "safe_spacing_mm": 0.1524,
+        "via_outer_min_mm": 0.25,
+        "via_inner_min_mm": 0.15
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 1098,
+        "totalCount": 1098,
+        "types": [
+          "Safe Spacing",
+          "No Connection"
+        ],
+        "violations": [
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "8608c3a5e6180c24",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err0"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "8608c3a5e6180c24",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err1"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "b55ad18a6b506fcd",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err2"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "b55ad18a6b506fcd",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err3"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "b42a5ef8e1c668f0",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err4"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "b42a5ef8e1c668f0",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err5"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "486607d6f4259a00",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err6"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "486607d6f4259a00",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err7"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ea9e54e7960e238e",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err8"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ea9e54e7960e238e",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err9"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "0e24e75ad3570e97",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err10"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "0e24e75ad3570e97",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err11"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "3f2ed9090a5ada96",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err12"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "3f2ed9090a5ada96",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err13"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ef1922ad8fe963e4",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err14"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ef1922ad8fe963e4",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err15"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "dc773d91f7ac01ec",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err16"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "dc773d91f7ac01ec",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err17"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "6a4db0be93bd494d",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err18"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "6a4db0be93bd494d",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err19"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "db0df37681305bc5",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err20"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "db0df37681305bc5",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err21"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "abe4f227efe38e6e",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err22"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "abe4f227efe38e6e",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err23"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "41009babb99b5a80",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err24"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "41009babb99b5a80",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err25"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "26da602efd83faa9",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err26"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "26da602efd83faa9",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err27"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "2fbebeb468e819b6",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err28"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "2fbebeb468e819b6",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err29"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "f7651105f09cee12",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err30"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "f7651105f09cee12",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err31"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "4a56157f912f16eb",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err32"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "4a56157f912f16eb",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err33"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "6d4b8c6417664661",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err34"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "6d4b8c6417664661",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err35"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ed420b1bd688be61",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err36"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ed420b1bd688be61",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err37"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "a705a4d3ea0b0f56",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err38"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "a705a4d3ea0b0f56",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err39"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "39bc60f03729c5d6",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err40"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "39bc60f03729c5d6",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err41"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "4dbfd7b757a7d2b5",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err42"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "4dbfd7b757a7d2b5",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err43"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "c23af0ca7bd596e0",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err44"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "c23af0ca7bd596e0",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err45"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "56b00842f68f8150",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err46"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "56b00842f68f8150",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err47"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ee0e3972c3cc0faa",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err48"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "ee0e3972c3cc0faa",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err49"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "0a756dd649c58de9",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err50"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "0a756dd649c58de9",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err51"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "593a858d510c14b0",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err52"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "593a858d510c14b0",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err53"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "c575460961bd267d",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err54"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "c575460961bd267d",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err55"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "9b893950d73a1338",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err56"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "9b893950d73a1338",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err57"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "40aa7c7d4ee4cf6e",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err58"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "b06bc9a592ee7e83",
+            "obj1Type": "Plane Zone",
+            "obj2": "40aa7c7d4ee4cf6e",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err59"
+          }
+        ]
+      },
+      "saved": true,
+      "ratlines": 200
+    },
+    {
+      "step": "plane",
+      "patched": [],
+      "files": [],
+      "preRebuild": {
+        "failures": [],
+        "rebuilt": 165,
+        "rebuiltOuter": [
+          268,
+          79
+        ],
+        "saved": true
+      },
+      "rebuild": {
+        "failures": [],
+        "rebuilt": 165,
+        "rebuiltOuter": [
+          268,
+          79
+        ],
+        "saved": true
+      }
+    },
+    {
+      "step": "plane-islands",
+      "rounds": [],
+      "removed": []
+    }
+  ],
+  "after": {
+    "drcRule": {
+      "min_spacing_mil": 6,
+      "safe_spacing_mm": 0.1524,
+      "via_outer_min_mm": 0.25,
+      "via_inner_min_mm": 0.15
+    },
+    "drc": {
+      "state": "failed",
+      "failedItems": 10,
+      "totalCount": 10,
+      "violations": [
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "5b06a0b31a610449p28",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err0"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "a7adfd74bed92f1dp2",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err1"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "31fd04ba0628d79ap62",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err2"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "5b06a0b31a610449p18",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err3"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "31fd04ba0628d79ap67",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err4"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "5b06a0b31a610449p23",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err5"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "31fd04ba0628d79ap83",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err6"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "5b06a0b31a610449p12",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err7"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "31fd04ba0628d79ap84",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err8"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "5b06a0b31a610449p13",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err9"
+        }
+      ],
+      "keys": [
+        "state",
+        "totalCount",
+        "failedItems",
+        "violations",
+        "checkedAt",
+        "groups"
+      ]
+    },
+    "lines": 1445,
+    "vias": 269,
+    "nets": [
+      "GND",
+      "USB_RBIAS",
+      "USB_D2M",
+      "USB_DP",
+      "USB_DM",
+      "LED2_A",
+      "LAN_VDDCR",
+      "ETH_LED2_A",
+      "ETH_LED1_A",
+      "USB_D2P",
+      "HUB_XO",
+      "HUB_RESET",
+      "CAN_XO",
+      "USB_CC2",
+      "BOOT0",
+      "CAN_XI",
+      "USB_XO",
+      "ETH_XO",
+      "SWDIO",
+      "USB_CC1",
+      "ETH_RX_N",
+      "USB_XI",
+      "HUB_XI",
+      "MCU_XO",
+      "SWCLK",
+      "ETH_RX_P",
+      "ETH_MDC",
+      "ETH_TX_N",
+      "ETH_XI",
+      "NRST",
+      "ETH_RBIAS",
+      "ETH_TX_P",
+      "RMII_REF_CLK",
+      "USB_D1M",
+      "CAN_TX",
+      "LED1_A",
+      "ULPI_D3",
+      "ULPI_D4",
+      "UART_TX",
+      "SPARE_GPIO1",
+      "ULPI_D5",
+      "ULPI_D1",
+      "CAN_RX",
+      "ULPI_D6",
+      "SPARE_GPIO2",
+      "UART_RX",
+      "RMII_RX_CRS_DV",
+      "CAN_L",
+      "USB_D1P",
+      "RMII_RXD0",
+      "ULPI_D0",
+      "RMII_RXD1",
+      "USB_FS_DP",
+      "USB_FS_DM",
+      "VCAP",
+      "CAN_H",
+      "MCU_XI",
+      "RMII_TX_EN",
+      "ULPI_STP",
+      "RMII_TXD1",
+      "RMII_TXD0",
+      "ETH_RST",
+      "ULPI_CLK",
+      "ULPI_RESET",
+      "ETH_MDIO",
+      "CAN_INT",
+      "SPI_SCK",
+      "SPI_MOSI",
+      "SPI_MISO",
+      "CAN_CS",
+      "VBUS_RAW",
+      "1V8_PHY",
+      "5V_IN",
+      "3V3_SYS",
+      "ULPI_D7",
+      "ULPI_D2",
+      "ULPI_NXT",
+      "ULPI_DIR"
+    ],
+    "ratlines": 5,
+    "planeIslands": []
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/route/gerber/gerber.zip",
+        "bytes": 268382
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/route/gerber/pick-and-place.csv",
+        "bytes": 27102
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/route/gerber/bom.csv",
+        "bytes": 4405
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "pours": {
+    "planned": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT"
+      }
+    ],
+    "applied": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP",
+        "fills": 268
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT",
+        "fills": 79
+      }
+    ],
+    "failures": []
+  },
+  "stackup_used": {
+    "layers": 6,
+    "board_thickness_mm": 1.6,
+    "via_plating_um": 25
+  },
+  "power_integrity": null,
+  "signal_integrity": {
+    "models": {
+      "1": {
+        "kind": "microstrip",
+        "h": 8,
+        "er": 4.2,
+        "t": 1.378,
+        "copperOz": 1
+      },
+      "2": {
+        "kind": "microstrip",
+        "h": 8,
+        "er": 4.2,
+        "t": 1.378,
+        "copperOz": 1
+      },
+      "16": {
+        "kind": "stripline",
+        "h": 29.378,
+        "er": 4.2,
+        "t": 1.378,
+        "copperOz": 1
+      }
+    },
+    "netWidthByLayer": {
+      "USB_DP": {
+        "1": 11.6,
+        "2": 11.6,
+        "16": 9.5
+      },
+      "USB_DM": {
+        "1": 11.6,
+        "2": 11.6,
+        "16": 9.5
+      },
+      "ETH_TX_P": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "ETH_TX_N": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "ETH_RX_P": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "ETH_RX_N": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "CAN_H": {
+        "1": 7.7,
+        "2": 7.7,
+        "16": 5.3
+      },
+      "CAN_L": {
+        "1": 7.7,
+        "2": 7.7,
+        "16": 5.3
+      }
+    },
+    "pairs": [
+      {
+        "id": "USB_HS",
+        "p": "USB_DP",
+        "n": "USB_DM",
+        "gapMil": 8,
+        "targetOhm": 90,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 11.6,
+          "2": 11.6,
+          "16": 9.5
+        }
+      },
+      {
+        "id": "ETH_TX",
+        "p": "ETH_TX_P",
+        "n": "ETH_TX_N",
+        "gapMil": 8,
+        "targetOhm": 100,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        }
+      },
+      {
+        "id": "ETH_RX",
+        "p": "ETH_RX_P",
+        "n": "ETH_RX_N",
+        "gapMil": 8,
+        "targetOhm": 100,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        }
+      },
+      {
+        "id": "CAN_FD",
+        "p": "CAN_H",
+        "n": "CAN_L",
+        "gapMil": 12,
+        "targetOhm": 120,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 7.7,
+          "2": 7.7,
+          "16": 5.3
+        }
+      }
+    ],
+    "lengthGroups": [
+      {
+        "id": "RMII",
+        "nets": [
+          "RMII_TXD0",
+          "RMII_TXD1",
+          "RMII_TX_EN",
+          "RMII_RXD0",
+          "RMII_RXD1",
+          "RMII_RX_CRS_DV",
+          "RMII_REF_CLK"
+        ],
+        "maxSkewMil": 100
+      }
+    ],
+    "meanders": 23,
+    "addedLengthMil": 935.93,
+    "problems": []
+  },
+  "ok": false
+}

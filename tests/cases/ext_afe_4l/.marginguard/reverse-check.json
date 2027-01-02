@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-29T15:30:43.399Z",
+  "checked_by": "model",
+  "questions": {
+    "failure_mode": {
+      "answer": "模拟链直流/噪声预算超标或电源轨精度/压差不足；最敏感项为 INA333 失调+温漂+共模 CMRR 与两级电阻容差增益误差（全量输入 10mV 时约 273µV），以及 REF3025 初始+温漂误差。",
+      "basis": "G3.analog 公式按全输入 10mV、ΔT=15°C 手算：Vos 项约 51.8µV、增益误差约 273µV、ADC 失调/INL 约 0.76µV，总 DC 约 326µV < 500µV；噪声 RSS 约 2µV < 30µV RMS。"
+    },
+    "unverified_assumptions": {
+      "answer": "ADS1115 器件库标称内置基准，但本方案按验收要求把 2V5_REF 作为 ADC 基准轨声明并让 INA333 REF 共用；需在 S4/S5 出图与后续测试确认基准分配与引脚连接符合验收口径。",
+      "basis": "验收 acceptance.G3.analog 与 ext-criteria D3 要求 adc.vref_rail=2V5_REF；数据契约 G3.analog 仅按 vref_rail 计算 LSB 与基准误差，不校验芯片内部基准拓扑。"
+    },
+    "tradeoffs": {
+      "answer": "选用 1kΩ 增益电阻与 1% 容差电阻以压低增益误差、同时减少物料种类；代价是输入串联 1kΩ 会抬高源电阻噪声（已按 source 350Ω + 串联电阻计入 INA 前级噪声核算）且两级 OPA4188 只用 A 通道，其余 3 通道 NC。",
+      "basis": "G3.analog 噪声含源电阻热噪声与 INA 反馈电阻热噪声；实际 G1 网表 R9-R12 串联 1kΩ 已在说明中列为代价，后续测试需注意。"
+    },
+    "boundary": {
+      "answer": "不做 SI/PI/EMI/热仿真与 SPICE/蒙特卡洛；仅按 G3.analog 最坏情况算术、G2 规则 A-E 降额/结温/压差、G5/G6 工艺能力核对。",
+      "basis": "S0 exclusions 已明确排除仿真与安规认证，且 acceptance G1-G6 为确定性闸门。"
+    }
+  },
+  "risks": [
+    {
+      "what": "增益误差与基准误差主导 DC 预算",
+      "why": "两级增益误差之和约 2.25% × 10mV 全量程 ≈ 225µV，叠加 INA 失调/CMRR 与 REF3025 误差后总 DC 约 326µV，距 500µV 目标余量约 35%",
+      "mitigation": "保持 1% 电阻与 INA333/OPA4188 低失调选型；若后续实测超出可按 G3.analog 注入用例定位并换更小容差电阻/重算"
+    },
+    {
+      "what": "ADS1115 外部 2.5V 基准声明与芯片内置基准口径",
+      "why": "验收要求 adc.vref_rail=2V5_REF，但 ADS1115 库参数标注内置基准，属于方案口径与芯片能力的未验证假设",
+      "mitigation": "在 S4 出图/后续实测核对基准轨分配与 ADS1115 配置；如口径冲突走 CR 调整并在报告记录"
+    },
+    {
+      "what": "单电源 5V 下 OPA4188 同相 G=2 的输出摆幅",
+      "why": "INA333 输出以 2.5V 为共模中心时再经同相 G=2 会逼近 5V 轨；G3.analog 只核算 RTI 误差/噪声/GBW，不检查输出净空",
+      "mitigation": "后续实测/评审确认信号幅度与 REF 偏置；必要时调整 REF 偏置或第二级增益走 CR"
+    }
+  ]
+}

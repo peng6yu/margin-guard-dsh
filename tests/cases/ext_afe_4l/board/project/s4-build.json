@@ -1,0 +1,359 @@
+{
+  "built_at": "2026-12-29T15:54:20.264Z",
+  "spec_version": "v1",
+  "spec_hash": "sha256:c6250bf3d2d77cb2",
+  "project": "board/project/Board/Board.eprj3",
+  "project_dir": "board/project/Board",
+  "schematic": "Schematic1",
+  "sheet": "模拟前端两条链",
+  "sheets": [
+    {
+      "name": "analog",
+      "title": "模拟前端两条链",
+      "uuid": "d021ee567e1cdcf1",
+      "components": 14,
+      "frames": 2
+    },
+    {
+      "name": "power",
+      "title": "电源与基准",
+      "uuid": "2a4af6ff12e5c8ff",
+      "components": 23,
+      "frames": 1
+    },
+    {
+      "name": "io",
+      "title": "ADC 与接口",
+      "uuid": "873b7d51adc19986",
+      "components": 9,
+      "frames": 1
+    }
+  ],
+  "pcb": "PCB1",
+  "pcb_layout": {
+    "method": "constrained",
+    "hpwl_mil": 37470.66,
+    "crossings": 0,
+    "constraint_violations": 8,
+    "constraint_violation_items": [
+      {
+        "desig": "J1",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 526mil > 边缘带 400mil"
+      },
+      {
+        "desig": "J2",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 606.8mil > 边缘带 400mil"
+      },
+      {
+        "desig": "C16",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U2 中心 1190mil > 阈值 600mil（网络 2V5_REF）"
+      },
+      {
+        "desig": "C7",
+        "rule": "decoupling-distance",
+        "detail": "去耦电容距 U2 中心 684.2mil > 阈值 600mil（网络 2V5_REF）"
+      },
+      {
+        "desig": "U1",
+        "rule": "power-order",
+        "detail": "电源链路第 4 级（load）中心 x=1085.8 比第 3 级起点 x=1569.5 左移超过容差 300mil"
+      }
+    ],
+    "baseline": {
+      "hpwl_mil": 78270.734,
+      "crossings": 0,
+      "constraint_violations": 43
+    },
+    "improvements": {
+      "hpwl_delta_mil": -40800.1,
+      "hpwl_pct": -52.1,
+      "crossings_delta": 0,
+      "violations_delta": -35
+    },
+    "improvement_pct": -52.1
+  },
+  "pcb_zones": [
+    {
+      "key": "IO1",
+      "block": "IO",
+      "title": "IO",
+      "members": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "R13",
+        "R7",
+        "R8",
+        "U5"
+      ],
+      "frame": {
+        "minX": 35,
+        "minY": 35,
+        "maxX": 887.02,
+        "maxY": 1212.62
+      }
+    },
+    {
+      "key": "CH0",
+      "block": "AFE_CHAIN",
+      "title": "AFE_CHAIN",
+      "members": [
+        "R1",
+        "R10",
+        "R3",
+        "R4",
+        "R9",
+        "U1",
+        "U3"
+      ],
+      "frame": {
+        "minX": 947.02,
+        "minY": 35,
+        "maxX": 1592.68,
+        "maxY": 681.1
+      }
+    },
+    {
+      "key": "CH1",
+      "block": "AFE_CHAIN",
+      "title": "AFE_CHAIN",
+      "members": [
+        "R11",
+        "R12",
+        "R2",
+        "R5",
+        "R6",
+        "U2",
+        "U4"
+      ],
+      "frame": {
+        "minX": 1652.68,
+        "minY": 35,
+        "maxX": 2257.18,
+        "maxY": 681.1
+      }
+    },
+    {
+      "key": "PWR",
+      "block": "POWER",
+      "title": "POWER",
+      "members": [
+        "C1",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "D1",
+        "F1",
+        "R14",
+        "R15",
+        "R16",
+        "U6",
+        "U7"
+      ],
+      "frame": {
+        "minX": 947.02,
+        "minY": 741.1,
+        "maxX": 1840.66,
+        "maxY": 1465.65
+      }
+    }
+  ],
+  "pcb_block_layout": {
+    "method": "blocks",
+    "zones": 4,
+    "overlaps": 0,
+    "fit": true,
+    "gap": 60,
+    "margin": 35,
+    "attempts": 4,
+    "scaled": false
+  },
+  "files": 6,
+  "nets": {
+    "labeled": 130,
+    "failures": [],
+    "pages": [
+      {
+        "name": "analog",
+        "labeled": 46,
+        "comps": 14,
+        "aligned": 46
+      },
+      {
+        "name": "io",
+        "labeled": 34,
+        "comps": 9,
+        "aligned": 34
+      },
+      {
+        "name": "power",
+        "labeled": 50,
+        "comps": 23,
+        "aligned": 50
+      }
+    ]
+  },
+  "pcb_layers": {
+    "requested": 4,
+    "before": 2,
+    "after": 4,
+    "set": true,
+    "stackup": {
+      "layers": [
+        {
+          "layerId": 3,
+          "layerName": "Top Silkscreen Layer",
+          "layerType": "TOP_SILK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 1
+        },
+        {
+          "layerId": 7,
+          "layerName": "Top Paste Mask Layer",
+          "layerType": "TOP_PASTE_MASK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 2
+        },
+        {
+          "layerId": 5,
+          "layerName": "Top Solder Mask Layer",
+          "layerType": "TOP_SOLDER_MASK",
+          "kind": "other",
+          "material": "",
+          "thickness": 0.3937007,
+          "permittivity": 3.3,
+          "lossTangent": 0.02,
+          "isKeepIsland": true,
+          "zIndex": 3
+        },
+        {
+          "layerId": 1,
+          "layerName": "Top Layer",
+          "layerType": "TOP",
+          "kind": "copper",
+          "material": null,
+          "thickness": 1.3789524499999999,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 1000
+        },
+        {
+          "layerId": 361,
+          "layerName": "Dielectric1",
+          "layerType": "SUBSTRATE",
+          "kind": "dielectric",
+          "material": "FR4",
+          "thickness": 59.448805699999994,
+          "permittivity": 4.5,
+          "lossTangent": 0,
+          "isKeepIsland": true,
+          "zIndex": 1001
+        },
+        {
+          "layerId": 2,
+          "layerName": "Bottom Layer",
+          "layerType": "BOTTOM",
+          "kind": "copper",
+          "material": null,
+          "thickness": 1.37795245,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 9000
+        },
+        {
+          "layerId": 6,
+          "layerName": "Bottom Solder Mask Layer",
+          "layerType": "BOT_SOLDER_MASK",
+          "kind": "other",
+          "material": "",
+          "thickness": 0.3937007,
+          "permittivity": 3.3,
+          "lossTangent": 0.02,
+          "isKeepIsland": true,
+          "zIndex": 10000
+        },
+        {
+          "layerId": 8,
+          "layerName": "Bottom Paste Mask Layer",
+          "layerType": "BOT_PASTE_MASK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 10001
+        },
+        {
+          "layerId": 4,
+          "layerName": "Bottom Silkscreen Layer",
+          "layerType": "BOT_SILK",
+          "kind": "other",
+          "material": null,
+          "thickness": 0,
+          "permittivity": null,
+          "lossTangent": null,
+          "isKeepIsland": true,
+          "zIndex": 10002
+        }
+      ],
+      "totalThickness": 62.99311199999999,
+      "unit": "mil"
+    },
+    "layers": [
+      {
+        "id": 1,
+        "name": "Top Layer"
+      },
+      {
+        "id": 2,
+        "name": "Bottom Layer"
+      },
+      {
+        "id": 15,
+        "name": "Inner1"
+      },
+      {
+        "id": 16,
+        "name": "Inner2"
+      }
+    ],
+    "failures": []
+  },
+  "netlist": {
+    "file": "board/project/netlist_JLCEDA.json",
+    "bytes": 98929,
+    "sha256": "da9f4576ce100f0af803cac1b48c64d8a9fddbad2213cb0345c17a917f746834",
+    "netlistType": "JLCEDA"
+  },
+  "pcb_primitive_display_fixed": 3
+}

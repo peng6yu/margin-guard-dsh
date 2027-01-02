@@ -1,0 +1,693 @@
+{
+  "checked_at": "2027-01-02T02:00:54.094Z",
+  "spec_version": "v4",
+  "ok": true,
+  "checks": [
+    {
+      "id": "A1",
+      "verdict": "pass",
+      "detail": "结构完整：Board.eprj3 可解析，profile 有 1 个原理图 / 4 个图页 / 1 块 PCB",
+      "data": {
+        "projectDir": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/project/Board",
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/project/Board/Board.eprj3",
+        "dirName": "Board",
+        "indexName": "Board",
+        "counts": {
+          "schematics": 1,
+          "sheets": 4,
+          "pcbs": 1
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "verdict": "pass",
+      "detail": "5 个文件（4 .esch2 / 1 .epcb2）格式校验无 error，另有 14 条 warning",
+      "data": {
+        "files": [
+          {
+            "file": "sch/Schematic1/can_io.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/mcu.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/power.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "sch/Schematic1/usb_eth.esch2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 0,
+            "summary": {
+              "error": 0,
+              "warning": 0,
+              "info": 1,
+              "byCode": {
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "ok": true,
+            "errors": 0,
+            "warnings": 14,
+            "summary": {
+              "error": 0,
+              "warning": 14,
+              "info": 1,
+              "byCode": {
+                "REF_DANGLING": 14,
+                "REF_UNVERIFIABLE": 1
+              }
+            }
+          }
+        ],
+        "counts": {
+          "esch2": 4,
+          "epcb2": 1
+        },
+        "warnings": [
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 6764,
+            "message": "POURED 的父覆铜 \"033ebe698d698bc0\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 6765,
+            "message": "POURED 的父覆铜 \"b13b93011149632c\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 8765,
+            "message": "POURED 的父覆铜 \"fbe405af663801e3\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 8766,
+            "message": "POURED 的父覆铜 \"28121a4a973ea450\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 10787,
+            "message": "POURED 的父覆铜 \"9f6f4673dbc0e506\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 10788,
+            "message": "POURED 的父覆铜 \"591cd78481769cf9\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 12825,
+            "message": "POURED 的父覆铜 \"5b7484896b50b202\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 12826,
+            "message": "POURED 的父覆铜 \"0b4c728b3fae6058\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 14725,
+            "message": "POURED 的父覆铜 \"09f1c20e8d0b8a61\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 14726,
+            "message": "POURED 的父覆铜 \"87665e63302fc997\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 16368,
+            "message": "POURED 的父覆铜 \"4ccf971e0f412913\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 16369,
+            "message": "POURED 的父覆铜 \"559a9cffd37512f9\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 18060,
+            "message": "POURED 的父覆铜 \"a734e7e118ead681\" 不存在或不是 POUR"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "code": "REF_DANGLING",
+            "line": 18061,
+            "message": "POURED 的父覆铜 \"1b9dc0efc4358cdc\" 不存在或不是 POUR"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A3",
+      "verdict": "pass",
+      "detail": "工程已用真编辑器打开（session cad896e8-2846-4b4e-9420-179b537fb623，headless）",
+      "data": {
+        "projectFile": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/project/Board/Board.eprj3",
+        "sessionId": "cad896e8-2846-4b4e-9420-179b537fb623",
+        "headless": true,
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/project/Board/Board.eprj3"
+      }
+    },
+    {
+      "id": "A4",
+      "verdict": "pass",
+      "detail": "84 个位号全部放置、器件名一致，且工程内没有多余位号（4 个图页）",
+      "data": {
+        "specDesignators": [
+          "F1",
+          "D1",
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C8",
+          "C9",
+          "C12",
+          "C14",
+          "TP1",
+          "TP2",
+          "TP3",
+          "TP4",
+          "U2",
+          "U3",
+          "J8",
+          "U1",
+          "Y1",
+          "C15",
+          "C16",
+          "R1",
+          "C17",
+          "R2",
+          "J4",
+          "C18",
+          "C20",
+          "C23",
+          "C24",
+          "D2",
+          "R3",
+          "D3",
+          "R4",
+          "TP5",
+          "J7",
+          "J1",
+          "R5",
+          "R6",
+          "D4",
+          "U4",
+          "Y2",
+          "C27",
+          "C28",
+          "R7",
+          "C29",
+          "C31",
+          "U5",
+          "Y3",
+          "C33",
+          "C34",
+          "R8",
+          "C35",
+          "C36",
+          "C37",
+          "J5",
+          "J6",
+          "U6",
+          "Y4",
+          "C38",
+          "C39",
+          "R9",
+          "C40",
+          "C42",
+          "C44",
+          "R10",
+          "R11",
+          "R12",
+          "R13",
+          "J2",
+          "U7",
+          "U8",
+          "Y5",
+          "C47",
+          "C48",
+          "R16",
+          "C49",
+          "C51",
+          "R17",
+          "D6",
+          "J3",
+          "TP6",
+          "TP7",
+          "R18"
+        ],
+        "pageCount": 4,
+        "found": [
+          "F1",
+          "D1",
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C8",
+          "C9",
+          "C12",
+          "C14",
+          "TP1",
+          "TP2",
+          "TP3",
+          "TP4",
+          "U2",
+          "U3",
+          "J8",
+          "U1",
+          "Y1",
+          "C15",
+          "C16",
+          "R1",
+          "C17",
+          "R2",
+          "J4",
+          "C18",
+          "C20",
+          "C23",
+          "C24",
+          "D2",
+          "R3",
+          "D3",
+          "R4",
+          "TP5",
+          "J7",
+          "J1",
+          "R5",
+          "R6",
+          "D4",
+          "U4",
+          "Y2",
+          "C27",
+          "C28",
+          "R7",
+          "C29",
+          "C31",
+          "U5",
+          "Y3",
+          "C33",
+          "C34",
+          "R8",
+          "C35",
+          "C36",
+          "C37",
+          "J5",
+          "J6",
+          "U6",
+          "Y4",
+          "C38",
+          "C39",
+          "R9",
+          "C40",
+          "C42",
+          "C44",
+          "R10",
+          "R11",
+          "R12",
+          "R13",
+          "J2",
+          "U7",
+          "U8",
+          "Y5",
+          "C47",
+          "C48",
+          "R16",
+          "C49",
+          "C51",
+          "R17",
+          "D6",
+          "J3",
+          "TP6",
+          "TP7",
+          "R18"
+        ],
+        "enumerated": true,
+        "extra": []
+      }
+    },
+    {
+      "id": "A5",
+      "verdict": "pass",
+      "detail": "网表与 spec.nets 一致：78 个网络 / 340 个引脚键，格式 jlc-json",
+      "data": {
+        "expectedNets": 78,
+        "expectedPins": 340,
+        "bytes": 225851,
+        "netlistType": "JLCEDA",
+        "format": "jlc-json",
+        "actualNets": 78,
+        "actualDesignators": 84
+      }
+    },
+    {
+      "id": "A6",
+      "verdict": "pass",
+      "detail": "BOM 与 spec.parts 一致：84 个位号，器件名一致",
+      "data": {
+        "specParts": 84,
+        "encoding": "utf8",
+        "delimiter": "tab",
+        "rows": 84
+      }
+    },
+    {
+      "id": "A7",
+      "verdict": "pass",
+      "detail": "多图页预览已解包并验过 4 张 PNG：第一页 855371 字节",
+      "data": {
+        "path": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/project/Board/preview/schematic.png",
+        "writtenPath": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/project/Board/preview/schematic.png",
+        "bytes": 3681057,
+        "pages": [
+          {
+            "index": 1,
+            "name": "SCH_Schematic1_1-can_io_2027-01-02.png",
+            "bytes": 855371,
+            "file": "schematic.png"
+          },
+          {
+            "index": 2,
+            "name": "SCH_Schematic1_2-mcu_2027-01-02.png",
+            "bytes": 1460029,
+            "file": "preview-2.png"
+          },
+          {
+            "index": 3,
+            "name": "SCH_Schematic1_3-power_2027-01-02.png",
+            "bytes": 221339,
+            "file": "preview-3.png"
+          },
+          {
+            "index": 4,
+            "name": "SCH_Schematic1_4-usb_eth_2027-01-02.png",
+            "bytes": 1143694,
+            "file": "preview-4.png"
+          }
+        ],
+        "zipBytes": 3681057
+      }
+    },
+    {
+      "id": "A8",
+      "verdict": "pass",
+      "detail": "三方脚号一致：84 个位号、406 个符号脚、408 个焊盘；符号脚号全部可见，无机械脚以外的错配",
+      "data": {
+        "specParts": 84,
+        "files": [
+          "sch/Schematic1/can_io.esch2",
+          "sch/Schematic1/mcu.esch2",
+          "sch/Schematic1/power.esch2",
+          "sch/Schematic1/usb_eth.esch2"
+        ],
+        "counts": {
+          "symbols": 84,
+          "footprints": 84,
+          "pages": 4
+        },
+        "pinsChecked": 406,
+        "padsChecked": 408,
+        "missing": [],
+        "symbolFootprintMismatch": [],
+        "specMismatch": [],
+        "symbolPinsErrors": [],
+        "invisibleNumbers": []
+      }
+    },
+    {
+      "id": "A9",
+      "verdict": "pass",
+      "detail": "几何质量通过：84 个符号无 40×40 占位；84 个封装无 60×30 占位且多脚封装非单行；原理图 84 个元件重叠 0、压线 0",
+      "data": {
+        "symbols": 84,
+        "footprints": 84,
+        "placeholderSymbols": [],
+        "placeholderFootprints": [],
+        "singleRowFootprints": [],
+        "singleRowAllowed": [
+          {
+            "title": "P2.54mm_35",
+            "rows": 1,
+            "cols": 6,
+            "pads": 6,
+            "lcsc": "C37208"
+          },
+          {
+            "title": "P2.54mm_69",
+            "rows": 1,
+            "cols": 14,
+            "pads": 14,
+            "lcsc": "C5142340"
+          }
+        ],
+        "schematic": {
+          "placed": 84,
+          "overlaps": 0,
+          "crossings": 0,
+          "overlapPairs": [],
+          "crossingPairs": []
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "verdict": "pass",
+      "detail": "功能分区可读性通过：4 页、84 个元件全部落在 8 个分区框内，标题/网络标签齐全且无重叠压字",
+      "data": {
+        "pages": [
+          {
+            "name": "power",
+            "title": "P1 电源与保护（Type-C 输入 / 3V3_SYS / 1V8_PHY）",
+            "components": 18,
+            "frames": 4,
+            "texts": 5,
+            "netLabels": 39,
+            "expectedNets": 5,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 54,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 1170
+          },
+          {
+            "name": "mcu",
+            "title": "P2 主控（STM32H743 / 晶振 / 复位 / SWD / 去耦）",
+            "components": 18,
+            "frames": 1,
+            "texts": 2,
+            "netLabels": 97,
+            "expectedNets": 45,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 54,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 2910
+          },
+          {
+            "name": "usb_eth",
+            "title": "P3 USB 2.0 HS 与 100BASE-TX RMII 以太网",
+            "components": 34,
+            "frames": 2,
+            "texts": 3,
+            "netLabels": 158,
+            "expectedNets": 54,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 102,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 4740
+          },
+          {
+            "name": "can_io",
+            "title": "P4 CAN-FD（MCP2518FD / TJA1051 / 端子 / 测试点）",
+            "components": 14,
+            "frames": 1,
+            "texts": 2,
+            "netLabels": 46,
+            "expectedNets": 14,
+            "inside": 1,
+            "outside": [],
+            "textOverlaps": 0,
+            "textHits": [],
+            "attrTexts": 42,
+            "textOnBody": [],
+            "textPairOn": [],
+            "labelPairOn": [],
+            "labelOnBody": [],
+            "wireMil": 1380
+          }
+        ],
+        "totals": {
+          "frames": 8,
+          "components": 84,
+          "pages": 4
+        }
+      }
+    },
+    {
+      "id": "A11",
+      "verdict": "pass",
+      "detail": "PCB 功能分区框通过：8 个功能块全部落在 8 个不重叠的框内，标题齐全且都在板框内",
+      "data": {
+        "na": false,
+        "blocks": 8,
+        "frames": 8,
+        "rects": 8,
+        "strings": 8,
+        "components": 84,
+        "overlaps": 0,
+        "outOfBoard": 0,
+        "board": {
+          "minX": 0,
+          "minY": 0,
+          "maxX": 4724.409,
+          "maxY": 3149.606,
+          "source": "outline"
+        },
+        "members": [
+          {
+            "key": "INPUT1",
+            "title": "INPUT",
+            "members": 7
+          },
+          {
+            "key": "LDO331",
+            "title": "LDO33",
+            "members": 4
+          },
+          {
+            "key": "LDO181",
+            "title": "LDO18",
+            "members": 4
+          },
+          {
+            "key": "PWR_IO1",
+            "title": "PWR_IO",
+            "members": 3
+          },
+          {
+            "key": "MCU1",
+            "title": "MCU",
+            "members": 18
+          },
+          {
+            "key": "USB1",
+            "title": "USB",
+            "members": 21
+          },
+          {
+            "key": "ETH1",
+            "title": "ETH",
+            "members": 13
+          },
+          {
+            "key": "CAN1",
+            "title": "CAN",
+            "members": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "A12",
+      "verdict": "pass",
+      "detail": "PCB 丝印通过：84 个位号都不压焊盘、不重叠、不越板框",
+      "data": {
+        "components": 84,
+        "designators": 84,
+        "problems": 0,
+        "samples": []
+      }
+    },
+    {
+      "id": "A13",
+      "verdict": "pass",
+      "detail": "PCB 器件庭院通过：84 个器件不重叠、最小间距 79.92mil ≥ 40mil、都在板框内",
+      "data": {
+        "components": 84,
+        "pairs": 3486,
+        "minGapMil": 40,
+        "measuredMinGapMil": 79.92,
+        "problems": 0,
+        "samples": []
+      }
+    }
+  ],
+  "summary": {
+    "pass": 13,
+    "fail": 0,
+    "skipped": 0,
+    "undetermined": 0
+  }
+}

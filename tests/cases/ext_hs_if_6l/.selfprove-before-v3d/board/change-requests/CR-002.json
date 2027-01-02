@@ -1,0 +1,752 @@
+{
+  "id": "CR-002",
+  "at": "2027-01-01T11:05:39.124Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v2",
+    "hash": "sha256:ee3dd6bfe3f60625"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "HS 板差分对可布线性修订 v3：J2 由 HR911105A（两排错位 37mil 缝）换成 1x14P 2.54mm 排针 C5142340（外接带变压器 RJ45 模块），100mil 引脚间距允许差分对穿过；USB 对只用 Type-C A 面 Dp1/Dn1（B 面 Dp2/Dn2 置 nc），D4 ESD 移到下游口 USB_D1P/USB_D1M；D6 TVS 从 CAN 对移到 5V_IN；TP6 从 CAN_H 改为 GND 测试点；USB/ETH gap_mil 6→8（Intel 公式 L1 8mil/er4.2 下 90Ω=11.6mil、100Ω=9.6mil，与 19.7mil 焊盘节距匹配），CAN gap 12 不变；各对 max_uncoupled_mil 250→350（按实测扇出与绕障，CR-002 探针 4 对 uncoupled 71–332mil）；pcb.rules 增 route_clearance_margin_mil=0（净空仍 6mil，由 G5.drc 兜底）；同步更新 goal/architecture/interfaces/acceptance/unresolved 文字说明。"
+  },
+  "scope": [
+    "parts.36",
+    "parts.69",
+    "nets",
+    "pcb.rules",
+    "pcb.high_speed",
+    "interfaces.0.constraints",
+    "interfaces.1.constraints",
+    "interfaces.2.constraints",
+    "architecture.3",
+    "acceptance.G1.items.2",
+    "unresolved.2",
+    "goal.structured.main_function"
+  ],
+  "changes": {
+    "parts.69.requirement": "1x14P 2.54mm 排针（外接带变压器 RJ45 模块：TX±/RX±/LED/地）",
+    "parts.69.part_number": "2.54-1x14P直针",
+    "parts.69.lcsc": "C5142340",
+    "parts.69.footprint": "P2.54mm",
+    "parts.69.params": {
+      "current_rating": {
+        "value": 3,
+        "unit": "A",
+        "source": "datasheet",
+        "detail": {
+          "doc": "C37208.pdf",
+          "page": 1,
+          "table": "Elec",
+          "excerpt": "1-1.额定电流: 3A"
+        },
+        "snapshot": "parts/C37208"
+      }
+    },
+    "parts.69.pins": {
+      "1": {
+        "number": "1",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "2": {
+        "number": "2",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "3": {
+        "number": "3",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "4": {
+        "number": "4",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "5": {
+        "number": "5",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "6": {
+        "number": "6",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "7": {
+        "number": "7",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "8": {
+        "number": "8",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "9": {
+        "number": "9",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "10": {
+        "number": "10",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "11": {
+        "number": "11",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "12": {
+        "number": "12",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "13": {
+        "number": "13",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      },
+      "14": {
+        "number": "14",
+        "kind": "connector",
+        "source": "footprint",
+        "footprint": "P2.54mm"
+      }
+    },
+    "nets.0.members": [
+      {
+        "desig": "D1",
+        "pin": "2"
+      },
+      {
+        "desig": "C1",
+        "pin": "2"
+      },
+      {
+        "desig": "C2",
+        "pin": "2"
+      },
+      {
+        "desig": "C3",
+        "pin": "2"
+      },
+      {
+        "desig": "C4",
+        "pin": "2"
+      },
+      {
+        "desig": "C5",
+        "pin": "2"
+      },
+      {
+        "desig": "C8",
+        "pin": "2"
+      },
+      {
+        "desig": "C9",
+        "pin": "2"
+      },
+      {
+        "desig": "C12",
+        "pin": "2"
+      },
+      {
+        "desig": "C14",
+        "pin": "2"
+      },
+      {
+        "desig": "TP4",
+        "pin": "1"
+      },
+      {
+        "desig": "U2",
+        "pin": "GND"
+      },
+      {
+        "desig": "U2",
+        "pin": "EP"
+      },
+      {
+        "desig": "U3",
+        "pin": "GND"
+      },
+      {
+        "desig": "J8",
+        "pin": "4"
+      },
+      {
+        "desig": "U1",
+        "pin": "VSS"
+      },
+      {
+        "desig": "U1",
+        "pin": "VSSA"
+      },
+      {
+        "desig": "Y1",
+        "pin": "GND"
+      },
+      {
+        "desig": "C15",
+        "pin": "2"
+      },
+      {
+        "desig": "C16",
+        "pin": "2"
+      },
+      {
+        "desig": "C17",
+        "pin": "2"
+      },
+      {
+        "desig": "C18",
+        "pin": "2"
+      },
+      {
+        "desig": "C20",
+        "pin": "2"
+      },
+      {
+        "desig": "C23",
+        "pin": "2"
+      },
+      {
+        "desig": "C24",
+        "pin": "2"
+      },
+      {
+        "desig": "D2",
+        "pin": "2"
+      },
+      {
+        "desig": "D3",
+        "pin": "2"
+      },
+      {
+        "desig": "J4",
+        "pin": "4"
+      },
+      {
+        "desig": "J7",
+        "pin": "2"
+      },
+      {
+        "desig": "J1",
+        "pin": "GND"
+      },
+      {
+        "desig": "J1",
+        "pin": "EH"
+      },
+      {
+        "desig": "D4",
+        "pin": "2"
+      },
+      {
+        "desig": "U4",
+        "pin": "GND"
+      },
+      {
+        "desig": "U4",
+        "pin": "EP"
+      },
+      {
+        "desig": "U4",
+        "pin": "REG_EN"
+      },
+      {
+        "desig": "R5",
+        "pin": "2"
+      },
+      {
+        "desig": "R6",
+        "pin": "2"
+      },
+      {
+        "desig": "Y2",
+        "pin": "GND"
+      },
+      {
+        "desig": "C27",
+        "pin": "2"
+      },
+      {
+        "desig": "C28",
+        "pin": "2"
+      },
+      {
+        "desig": "R7",
+        "pin": "2"
+      },
+      {
+        "desig": "C29",
+        "pin": "2"
+      },
+      {
+        "desig": "C31",
+        "pin": "2"
+      },
+      {
+        "desig": "U5",
+        "pin": "GND"
+      },
+      {
+        "desig": "U5",
+        "pin": "PGANG"
+      },
+      {
+        "desig": "Y3",
+        "pin": "GND"
+      },
+      {
+        "desig": "C33",
+        "pin": "2"
+      },
+      {
+        "desig": "C34",
+        "pin": "2"
+      },
+      {
+        "desig": "C35",
+        "pin": "2"
+      },
+      {
+        "desig": "C36",
+        "pin": "2"
+      },
+      {
+        "desig": "C37",
+        "pin": "2"
+      },
+      {
+        "desig": "J5",
+        "pin": "4"
+      },
+      {
+        "desig": "J6",
+        "pin": "4"
+      },
+      {
+        "desig": "U6",
+        "pin": "PAD"
+      },
+      {
+        "desig": "Y4",
+        "pin": "GND"
+      },
+      {
+        "desig": "C38",
+        "pin": "2"
+      },
+      {
+        "desig": "C39",
+        "pin": "2"
+      },
+      {
+        "desig": "R9",
+        "pin": "2"
+      },
+      {
+        "desig": "C40",
+        "pin": "2"
+      },
+      {
+        "desig": "C42",
+        "pin": "2"
+      },
+      {
+        "desig": "C44",
+        "pin": "2"
+      },
+      {
+        "desig": "J2",
+        "pin": "6"
+      },
+      {
+        "desig": "J2",
+        "pin": "8"
+      },
+      {
+        "desig": "J2",
+        "pin": "9"
+      },
+      {
+        "desig": "J2",
+        "pin": "10"
+      },
+      {
+        "desig": "J2",
+        "pin": "11"
+      },
+      {
+        "desig": "U7",
+        "pin": "GND"
+      },
+      {
+        "desig": "U7",
+        "pin": "S"
+      },
+      {
+        "desig": "U8",
+        "pin": "VSS"
+      },
+      {
+        "desig": "Y5",
+        "pin": "GND"
+      },
+      {
+        "desig": "C47",
+        "pin": "2"
+      },
+      {
+        "desig": "C48",
+        "pin": "2"
+      },
+      {
+        "desig": "C49",
+        "pin": "2"
+      },
+      {
+        "desig": "C51",
+        "pin": "2"
+      },
+      {
+        "desig": "D6",
+        "pin": "3"
+      },
+      {
+        "desig": "J3",
+        "pin": "3"
+      },
+      {
+        "desig": "R1",
+        "pin": "2"
+      },
+      {
+        "desig": "TP7",
+        "pin": "1"
+      },
+      {
+        "desig": "TP6",
+        "pin": "1"
+      }
+    ],
+    "nets.1.members": [
+      {
+        "desig": "F1",
+        "pin": "2"
+      },
+      {
+        "desig": "D1",
+        "pin": "1"
+      },
+      {
+        "desig": "C1",
+        "pin": "1"
+      },
+      {
+        "desig": "C2",
+        "pin": "1"
+      },
+      {
+        "desig": "C3",
+        "pin": "1"
+      },
+      {
+        "desig": "C4",
+        "pin": "1"
+      },
+      {
+        "desig": "C12",
+        "pin": "1"
+      },
+      {
+        "desig": "C14",
+        "pin": "1"
+      },
+      {
+        "desig": "TP1",
+        "pin": "1"
+      },
+      {
+        "desig": "U2",
+        "pin": "IN"
+      },
+      {
+        "desig": "U2",
+        "pin": "EN"
+      },
+      {
+        "desig": "J8",
+        "pin": "1"
+      },
+      {
+        "desig": "U5",
+        "pin": "V5"
+      },
+      {
+        "desig": "C36",
+        "pin": "1"
+      },
+      {
+        "desig": "J5",
+        "pin": "1"
+      },
+      {
+        "desig": "J6",
+        "pin": "1"
+      },
+      {
+        "desig": "U7",
+        "pin": "VCC"
+      },
+      {
+        "desig": "C51",
+        "pin": "1"
+      },
+      {
+        "desig": "D6",
+        "pin": "1"
+      },
+      {
+        "desig": "D6",
+        "pin": "2"
+      }
+    ],
+    "nets.6.members": [
+      {
+        "desig": "J1",
+        "pin": "Dp1"
+      },
+      {
+        "desig": "U4",
+        "pin": "DP"
+      }
+    ],
+    "nets.7.members": [
+      {
+        "desig": "J1",
+        "pin": "Dn1"
+      },
+      {
+        "desig": "U4",
+        "pin": "DM"
+      }
+    ],
+    "nets.28.members": [
+      {
+        "desig": "U5",
+        "pin": "DP1"
+      },
+      {
+        "desig": "J5",
+        "pin": "3"
+      },
+      {
+        "desig": "D4",
+        "pin": "1"
+      },
+      {
+        "desig": "D4",
+        "pin": "6"
+      }
+    ],
+    "nets.29.members": [
+      {
+        "desig": "U5",
+        "pin": "DM1"
+      },
+      {
+        "desig": "J5",
+        "pin": "2"
+      },
+      {
+        "desig": "D4",
+        "pin": "3"
+      },
+      {
+        "desig": "D4",
+        "pin": "4"
+      }
+    ],
+    "nets.57.members": [
+      {
+        "desig": "U6",
+        "pin": "TXP"
+      },
+      {
+        "desig": "J2",
+        "pin": "1"
+      }
+    ],
+    "nets.58.members": [
+      {
+        "desig": "U6",
+        "pin": "TXN"
+      },
+      {
+        "desig": "J2",
+        "pin": "2"
+      }
+    ],
+    "nets.59.members": [
+      {
+        "desig": "U6",
+        "pin": "RXP"
+      },
+      {
+        "desig": "J2",
+        "pin": "3"
+      }
+    ],
+    "nets.60.members": [
+      {
+        "desig": "U6",
+        "pin": "RXN"
+      },
+      {
+        "desig": "J2",
+        "pin": "4"
+      }
+    ],
+    "nets.65.members": [
+      {
+        "desig": "R12",
+        "pin": "2"
+      },
+      {
+        "desig": "J2",
+        "pin": "5"
+      }
+    ],
+    "nets.66.members": [
+      {
+        "desig": "R13",
+        "pin": "2"
+      },
+      {
+        "desig": "J2",
+        "pin": "7"
+      }
+    ],
+    "nets.76.members": [
+      {
+        "desig": "U7",
+        "pin": "CANH"
+      },
+      {
+        "desig": "R16",
+        "pin": "1"
+      },
+      {
+        "desig": "J3",
+        "pin": "1"
+      }
+    ],
+    "nets.77.members": [
+      {
+        "desig": "U7",
+        "pin": "CANL"
+      },
+      {
+        "desig": "R16",
+        "pin": "2"
+      },
+      {
+        "desig": "J3",
+        "pin": "2"
+      }
+    ],
+    "parts.36.pins.Dp2.kind": "nc",
+    "parts.36.pins.Dn2.kind": "nc",
+    "pcb.rules.route_clearance_margin_mil": 0,
+    "pcb.high_speed.pairs": [
+      {
+        "id": "USB_HS",
+        "p": "USB_DP",
+        "n": "USB_DM",
+        "target_ohm": 90,
+        "tol_pct": 10,
+        "gap_mil": 8,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 350
+      },
+      {
+        "id": "ETH_TX",
+        "p": "ETH_TX_P",
+        "n": "ETH_TX_N",
+        "target_ohm": 100,
+        "tol_pct": 10,
+        "gap_mil": 8,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 350
+      },
+      {
+        "id": "ETH_RX",
+        "p": "ETH_RX_P",
+        "n": "ETH_RX_N",
+        "target_ohm": 100,
+        "tol_pct": 10,
+        "gap_mil": 8,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 350
+      },
+      {
+        "id": "CAN_FD",
+        "p": "CAN_H",
+        "n": "CAN_L",
+        "target_ohm": 120,
+        "tol_pct": 10,
+        "gap_mil": 12,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 350
+      }
+    ],
+    "goal.structured.main_function": "USB 2.0 HS（Type-C 母座 → USB3300 PHY → MCU ULPI；ESD 阵列位于下游口 USB_D1P/USB_D1M）、100BASE-TX RMII（MCU → LAN8720A → 1x14P 2.54mm 排针外接带变压器 RJ45 模块）、CAN-FD（MCU SPI → MCP2518FD → TJA1051 收发器 → 端子；5V_IN 上有 NUP2105 TVS）；电源 5V 输入经 F1 保险丝、TVS 与 LDO 产生 3V3_SYS、1V8_PHY、1V2_CORE 等轨；6 层板含完整 GND/PWR 参考平面。",
+    "interfaces.0.constraints": "Type-C VBUS 经 F1/TVS 保护为 5V_IN；USB_DP/USB_DM 由 Type-C A 面 Dp1/Dn1 直连 USB3300（ESD 阵列 D4 移到下游口 USB_D1P/USB_D1M），ULPI 接 MCU；90Ω 差分对 USB_DP/USB_DM",
+    "interfaces.1.constraints": "MCU RMII 9 线接 LAN8720A，TX/RX 100Ω 差分经 1x14P 2.54mm 排针引到外接带变压器 RJ45 模块；RMII 7 网等长 ≤100mil",
+    "interfaces.2.constraints": "MCU SPI 接 MCP2518FD，TXCAN/RXCAN 接 TJA1051T/3；CAN_H/CAN_L 120Ω 差分、120Ω 终端、3P 端子；NUP2105 TVS 挂在 5V_IN 上",
+    "architecture.3.choice": "100BASE-TX RMII：MCU RMII 9 线接 LAN8720AI-CP-ABC（U6，C511283）→ 差分 TX_P/TX_N、RX_P/RX_N → 1x14P 2.54mm 排针（J2，C5142340）外接带变压器 RJ45 模块；25MHz 晶振；MDC/MDIO 管理；RMII 7 网等长组 ≤100mil。",
+    "architecture.3.reason": "D3 要求 ethernet-100base-tx mode=rmii；排针 + 外接带变压器 RJ45 模块便于把 RJ45 磁件移出板外，且 100mil 间距允许差分对穿过连接器引脚区；原 HR911105A 两排错位 37mil 缝隙无法耦合。",
+    "acceptance.G1.items.2.check": "USB 2.0 HS：Type-C→USB3300 ULPI→MCU；以太网：MCU RMII→LAN8720A→1x14P 排针（外接带变压器 RJ45 模块）；CAN-FD：MCU SPI→MCP2518FD→TJA1051→CAN 端子；5V 输入经保险丝 F1 与 TVS 保护",
+    "unresolved.2.branches.0.option": "RMII（LAN8720AI-CP-ABC + 1x14P 2.54mm 排针 J2，外接带变压器 RJ45 模块）",
+    "unresolved.2.resolution": "D3 明确要求 ethernet-100base-tx mode=rmii，采用 LAN8720AI-CP-ABC + 1x14P 2.54mm 排针（外接带变压器 RJ45 模块）。"
+  },
+  "invalidated": [
+    "S4 布局（新增排针封装后重新装箱）",
+    "S5 全部布线（v2 路由作废）",
+    "S6 六道闸门（重新评估）"
+  ],
+  "preserved": [
+    "parts.36（J1）除 Dp2/Dn2 kind 外的字段",
+    "parts.69（J2）desig/sheet/part_number_source/electrical_exempt 字段",
+    "parts.0..35、37..68、70..83 全部",
+    "nets 中未列出的 64 个网",
+    "pcb.board/stackup/planes/fab_vendor、blocks、bom、thermal、design_estimates 全部",
+    "spec 其余所有路径"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2027-01-01T11:08:19.953Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

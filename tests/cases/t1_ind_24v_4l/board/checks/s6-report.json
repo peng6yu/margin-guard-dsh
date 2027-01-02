@@ -2,7 +2,7 @@
   "ok": true,
   "spec_version": "v5",
   "spec_hash": "sha256:696b8184c40c4a07",
-  "computed_at": "2026-12-29T09:24:29.111Z",
+  "computed_at": "2026-12-30T04:56:46.136Z",
   "tool": "margin-guard-dsh/plugin/stage-s6",
   "ruleset": "S6-gates-v1",
   "spec_path": "board/spec/v5.json",
@@ -609,6 +609,18 @@
             "unknown": 0,
             "total": 6
           },
+          "required": true
+        },
+        {
+          "id": "G1.protocol",
+          "check": "接口协议：协议模板必需信号已接且差分/等长约束已声明",
+          "verdict": "pass",
+          "detail": "未声明 protocol 接口（不适用）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
           "required": true
         }
       ]
@@ -3661,6 +3673,240 @@
             "tj_c": 96.62
           },
           "required": true
+        },
+        {
+          "id": "G2.E.5V.out",
+          "check": "规则 E1：稳压输出负载电流 L ≤ 0.6 × 额定输出 R",
+          "verdict": "pass",
+          "detail": "U1：L 0.6A（iout_max）vs 额定 3.5A（lib:iout_max）× 0.6 = 2.1A（占比 17.1%，降额来源 default）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            },
+            {
+              "file": "data/parts/C524806.json"
+            }
+          ],
+          "rule": "E",
+          "target": "5V",
+          "measured": {
+            "regulator": "U1",
+            "regulator_how": "rail.regulator=U1",
+            "load_a": 0.6,
+            "load_key": "iout_max",
+            "rated_a": 3.5,
+            "rated_source": "lib:iout_max",
+            "rated_kind": "regulator",
+            "derating": 0.6,
+            "derating_source": "default",
+            "allowed_a": 2.1,
+            "ratio_pct": 17.1
+          },
+          "required": true
+        },
+        {
+          "id": "G2.E.3V3.out",
+          "check": "规则 E1：稳压输出负载电流 L ≤ 0.6 × 额定输出 R",
+          "verdict": "pass",
+          "detail": "U2：L 0.25A（iout_max）vs 额定 0.5A（lib:output_current）× 0.6 = 0.3A（占比 50%，降额来源 default）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            },
+            {
+              "file": "data/parts/C404027.json"
+            }
+          ],
+          "rule": "E",
+          "target": "3V3",
+          "measured": {
+            "regulator": "U2",
+            "regulator_how": "rail.regulator=U2",
+            "load_a": 0.25,
+            "load_key": "iout_max",
+            "rated_a": 0.5,
+            "rated_source": "lib:output_current",
+            "rated_kind": "regulator",
+            "derating": 0.6,
+            "derating_source": "default",
+            "allowed_a": 0.3,
+            "ratio_pct": 50
+          },
+          "required": true
+        },
+        {
+          "id": "G2.E.1V8.out",
+          "check": "规则 E1：稳压输出负载电流 L ≤ 0.6 × 额定输出 R",
+          "verdict": "pass",
+          "detail": "U3：L 0.2A（iout_max）vs 额定 0.5A（lib:output_current）× 0.6 = 0.3A（占比 40%，降额来源 default）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            },
+            {
+              "file": "data/parts/C2877863.json"
+            }
+          ],
+          "rule": "E",
+          "target": "1V8",
+          "measured": {
+            "regulator": "U3",
+            "regulator_how": "rail.regulator=U3",
+            "load_a": 0.2,
+            "load_key": "iout_max",
+            "rated_a": 0.5,
+            "rated_source": "lib:output_current",
+            "rated_kind": "regulator",
+            "derating": 0.6,
+            "derating_source": "default",
+            "allowed_a": 0.3,
+            "ratio_pct": 40
+          },
+          "required": true
+        },
+        {
+          "id": "G2.E.24V_IN.in",
+          "check": "规则 E2：输入轨电流 L ≤ 0.75 × 保护器件额定 R",
+          "verdict": "pass",
+          "detail": "输入轨 24V_IN：L 0.3A（iout_max）vs 保护额定 1A（F1 lib:current_rating（经 Q1 上游））× 0.75 = 0.75A（占比 30%，降额来源 default）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "rule": "E",
+          "target": "24V_IN",
+          "measured": {
+            "net": "24V_IN",
+            "load_a": 0.3,
+            "load_key": "iout_max",
+            "fuse": "F1",
+            "upstream_path": [
+              "Q1"
+            ],
+            "fuses": [
+              {
+                "desig": "F1",
+                "lcsc": "C151135",
+                "rated_a": 1,
+                "rated_source": "lib:current_rating",
+                "upstream_path": [
+                  "Q1"
+                ]
+              }
+            ],
+            "rated_a": 1,
+            "rated_source": "F1 lib:current_rating（经 Q1 上游）",
+            "derating": 0.75,
+            "derating_source": "default",
+            "allowed_a": 0.75,
+            "ratio_pct": 30
+          },
+          "required": true
+        },
+        {
+          "id": "G2.E.24V_IN.budget",
+          "check": "规则 E3：父轨负载 ≥ 子轨输入需求（Σ I_in(c) ≤ Σ L_c）",
+          "verdict": "pass",
+          "detail": "父轨 24V_IN：5V I_in 0.142A / L 0.6A → Σ I_in 0.142A ≤ Σ L 0.6A",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "rule": "E",
+          "target": "24V_IN",
+          "measured": {
+            "parent_v": 24,
+            "parent_load_a": 0.3,
+            "children": [
+              {
+                "rail": "5V",
+                "load_a": 0.6,
+                "input_a": 0.142,
+                "switching": true,
+                "efficiency": 0.88,
+                "how": "switching: I_in = Vout 5V × L 0.6A / (Vin 24V × η 0.88)"
+              }
+            ],
+            "sum_in_a": 0.142,
+            "sum_L_a": 0.6
+          },
+          "required": true
+        },
+        {
+          "id": "G2.E.5V.budget",
+          "check": "规则 E3：父轨负载 ≥ 子轨输入需求（Σ I_in(c) ≤ Σ L_c）",
+          "verdict": "pass",
+          "detail": "父轨 5V：3V3 I_in 0.25A / L 0.25A → Σ I_in 0.25A ≤ Σ L 0.25A",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "rule": "E",
+          "target": "5V",
+          "measured": {
+            "parent_v": 5,
+            "parent_load_a": 0.6,
+            "children": [
+              {
+                "rail": "3V3",
+                "load_a": 0.25,
+                "input_a": 0.25,
+                "switching": false,
+                "efficiency": null,
+                "how": "linear: I_in = L"
+              }
+            ],
+            "sum_in_a": 0.25,
+            "sum_L_a": 0.25
+          },
+          "required": true
+        },
+        {
+          "id": "G2.E.3V3.budget",
+          "check": "规则 E3：父轨负载 ≥ 子轨输入需求（Σ I_in(c) ≤ Σ L_c）",
+          "verdict": "pass",
+          "detail": "父轨 3V3：1V8 I_in 0.2A / L 0.2A → Σ I_in 0.2A ≤ Σ L 0.2A",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "rule": "E",
+          "target": "3V3",
+          "measured": {
+            "parent_v": 3.3,
+            "parent_load_a": 0.25,
+            "children": [
+              {
+                "rail": "1V8",
+                "load_a": 0.2,
+                "input_a": 0.2,
+                "switching": false,
+                "efficiency": null,
+                "how": "linear: I_in = L"
+              }
+            ],
+            "sum_in_a": 0.2,
+            "sum_L_a": 0.2
+          },
+          "required": true
+        },
+        {
+          "id": "G2.F",
+          "check": "规则 F：开关电源母线电容纹波与寿命（声明 topology/inductor/bus_capacitors 后核算）",
+          "verdict": "pass",
+          "detail": "没有开关轨声明 G2.F 母线电容核算字段（topology / inductor / ripple_max_mv / capacitor_life_hours / bus_capacitors），不适用",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "rule": "F",
+          "target": null,
+          "required": true
         }
       ],
       "params": {
@@ -3668,6 +3914,12 @@
         "derating_source": "acceptance.G2.derating",
         "cap_voltage_derating": 0.5,
         "cap_voltage_derating_source": "default",
+        "current_derating": 0.6,
+        "current_derating_source": "default",
+        "input_protection_derating": 0.75,
+        "input_protection_derating_source": "default",
+        "capacitor_ripple_derating": 0.8,
+        "capacitor_ripple_derating_source": "default",
         "default_min_capacitors": 1,
         "default_min_effective_capacitance_f": 1e-7
       }
@@ -3835,6 +4087,18 @@
             "missing": []
           },
           "required": true
+        },
+        {
+          "id": "G3.analog",
+          "check": "模拟信号链精度预算（未声明 analog_chains）",
+          "verdict": "pass",
+          "detail": "spec.analog_chains 未声明，G3 模拟链预算不适用",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "required": true
         }
       ],
       "params": {
@@ -3909,15 +4173,15 @@
           "id": "G4.snapshot",
           "check": "价格快照带抓取时间",
           "verdict": "pass",
-          "detail": "价格快照 fetched_at=2026-12-25T17:45:43.762Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
+          "detail": "价格快照 fetched_at=2026-12-30T04:18:44.146Z（currency=CNY，source=https://pro.lceda.cn/api/eda/product/search）",
           "evidence": [
             {
               "file": "data/prices/cny-latest.json",
-              "quote": "fetched_at=2026-12-25T17:45:43.762Z"
+              "quote": "fetched_at=2026-12-30T04:18:44.146Z"
             }
           ],
           "measured": {
-            "fetched_at": "2026-12-25T17:45:43.762Z"
+            "fetched_at": "2026-12-30T04:18:44.146Z"
           },
           "required": true
         },
@@ -3925,7 +4189,7 @@
           "id": "G4.bom",
           "check": "总成本（BOM + 板面积）≤ 上限",
           "verdict": "pass",
-          "detail": "BOM 共 26 个 lcsc / 52 个器件，按快照 2026-12-25T17:45:43.762Z 阶梯计价合计 50.2449 CNY + 板面积成本 31.50724 cm² × 0.04 CNY/cm² = 1.2603 CNY，总成本 51.5052 CNY ≤ 上限 100",
+          "detail": "BOM 共 26 个 lcsc / 52 个器件，按快照 2026-12-30T04:18:44.146Z 阶梯计价合计 50.2449 CNY + 板面积成本 31.50724 cm² × 0.04 CNY/cm² = 1.2603 CNY，总成本 51.5052 CNY ≤ 上限 100",
           "evidence": [
             {
               "file": "data/fab/pcb-price.json"
@@ -3947,7 +4211,7 @@
             "bom_total_max": 100,
             "unpriced": 0,
             "currency": "CNY",
-            "fetched_at": "2026-12-25T17:45:43.762Z",
+            "fetched_at": "2026-12-30T04:18:44.146Z",
             "area_source": "https://www.jlc.com/"
           },
           "required": true
@@ -4160,7 +4424,7 @@
           "id": "G5.ipc.24V_IN_RAW",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "24V_IN_RAW 电流 0.3A（power_tree.net_currents.24V_IN_RAW），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 15mil",
+          "detail": "24V_IN_RAW 电流 0.3A（power_tree.net_currents.24V_IN_RAW），ΔT=10°C，最薄层铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 15mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4178,6 +4442,7 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
+            "stackup_used": false,
             "min_width_mil": 15,
             "required_mil": 2.247,
             "external": true,
@@ -4197,7 +4462,7 @@
           "id": "G5.ipc.24V_IN",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "24V_IN 电流 0.3A（power_tree.net_currents.24V_IN），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 15mil",
+          "detail": "24V_IN 电流 0.3A（power_tree.net_currents.24V_IN），ΔT=10°C，最薄层铜厚 1oz（1.378mil），要求线宽 ≥ 2.247mil，实际最小 15mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4215,6 +4480,7 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
+            "stackup_used": false,
             "min_width_mil": 15,
             "required_mil": 2.247,
             "external": true,
@@ -4234,7 +4500,7 @@
           "id": "G5.ipc.5V",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "5V 电流 0.6A（power_tree.net_currents.5V），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 5.846mil，实际最小 15mil",
+          "detail": "5V 电流 0.6A（power_tree.net_currents.5V），ΔT=10°C，最薄层铜厚 1oz（1.378mil），要求线宽 ≥ 5.846mil，实际最小 15mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4252,6 +4518,7 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
+            "stackup_used": false,
             "min_width_mil": 15,
             "required_mil": 5.846,
             "external": true,
@@ -4271,7 +4538,7 @@
           "id": "G5.ipc.3V3",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "3V3 平面网（层 16）：电流 0.25A，要求有效宽度 ≥ 4.546mil，板框短边 1772mil，via-in-pad 14 个",
+          "detail": "3V3 平面网（层 16）：电流 0.25A，累计铜厚 1.378mil，要求有效宽度 ≥ 4.546mil，可用宽度 1712mil，via-in-pad 14 个",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4287,9 +4554,14 @@
             "dT_c": 10,
             "dT_source": "default (10°C)",
             "copper_oz": 1,
+            "copper_source": "fab capability",
             "thickness_mil": 1.378,
+            "copper_layers": [],
+            "stackup_used": false,
             "required_mil": 4.546,
-            "plane_width_mil": 1772,
+            "plane_width_mil": 1712,
+            "plane_width_raw_mil": 1772,
+            "pour_edge_margin_mil": 30,
             "plane_layer": 16,
             "plane_vias": 14,
             "external": false,
@@ -4302,7 +4574,7 @@
           "id": "G5.ipc.1V8",
           "check": "IPC-2221 功率网走线宽度满足载流",
           "verdict": "pass",
-          "detail": "1V8 电流 0.2A（power_tree.net_currents.1V8），ΔT=10°C，铜厚 1oz（1.378mil），要求线宽 ≥ 1.285mil，实际最小 15mil",
+          "detail": "1V8 电流 0.2A（power_tree.net_currents.1V8），ΔT=10°C，最薄层铜厚 1oz（1.378mil），要求线宽 ≥ 1.285mil，实际最小 15mil",
           "evidence": [
             {
               "file": "board/route/routes.json"
@@ -4320,6 +4592,7 @@
             "copper_oz": 1,
             "copper_source": "fab capability",
             "thickness_mil": 1.378,
+            "stackup_used": false,
             "min_width_mil": 15,
             "required_mil": 1.285,
             "external": true,
@@ -4391,6 +4664,60 @@
             "basis": "实测 = routes.json 同层异网走线段边到边最小间距；焊盘/过孔间距由 S5 DRC 按板级规则检查"
           },
           "required": true
+        },
+        {
+          "id": "G5.ir_drop",
+          "check": "电源完整性：直流压降（IR drop）满足预算",
+          "verdict": "pass",
+          "detail": "规格未声明 pcb.power_integrity.nets，不适用",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G5.via_current",
+          "check": "电源完整性：过孔载流满足降额",
+          "verdict": "pass",
+          "detail": "规格未声明 pcb.power_integrity.nets，不适用",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G5.impedance",
+          "check": "受控阻抗：单端/差分按叠层与实际线宽/间距重算在容差内",
+          "verdict": "pass",
+          "detail": "未声明 pcb.high_speed（不适用）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            },
+            {
+              "file": "board/route/routes.json"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "G5.length_match",
+          "check": "等长：差分对偏斜/未耦合长度、等长组极差在限内",
+          "verdict": "pass",
+          "detail": "未声明 pcb.high_speed（不适用）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            },
+            {
+              "file": "board/route/routes.json"
+            }
+          ],
+          "required": true
         }
       ],
       "params": {
@@ -4416,7 +4743,8 @@
           "A11",
           "A12",
           "A13"
-        ]
+        ],
+        "power_integrity": null
       }
     },
     {
@@ -5131,16 +5459,16 @@
           "id": "G6.fab.snapshot",
           "check": "板厂工艺能力数据可用",
           "verdict": "pass",
-          "detail": "板厂能力来自 JLCPCB (嘉立创) 公开工艺能力页，fetched_at=2026-12-21，source=https://jlcpcb.com/capabilities/pcb-capabilities — JLCPCB Rigid PCB Manufacturing Capabilities 页面（2026-12-21 抓取）。页面为 JS 渲染，数值摘自页面内嵌文本：'Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer'、'2-layer: 0.15mm hole size / 0.25mm via diameter'、'Layer count 1-32 Layers'、'JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm'、'Finished Outer Layer Copper 2-layer: 1 oz / 2 oz ...'。",
+          "detail": "板厂能力来自 JLCPCB (嘉立创) 公开工艺能力页，fetched_at=2026-12-29，source=https://jlcpcb.com/capabilities/pcb-capabilities — JLCPCB Rigid PCB Manufacturing Capabilities 页面（2026-12-21 抓取）。页面为 JS 渲染，数值摘自页面内嵌文本：'Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer'、'2-layer: 0.15mm hole size / 0.25mm via diameter'、'Layer count 1-32 Layers'、'JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm'、'Finished Outer Layer Copper 2-layer: 1 oz / 2 oz ...'。",
           "evidence": [
             {
               "file": "data/fab/capability.json",
-              "quote": "fetched_at=2026-12-21"
+              "quote": "fetched_at=2026-12-29"
             }
           ],
           "measured": {
             "vendor": "JLCPCB (嘉立创) 公开工艺能力页",
-            "fetched_at": "2026-12-21"
+            "fetched_at": "2026-12-29"
           },
           "required": true
         },
@@ -5152,7 +5480,7 @@
           "evidence": [
             {
               "file": "data/fab/capability.json",
-              "quote": "min_trace_width_mil=4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)\"}"
+              "quote": "min_trace_width_mil=4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)\",\"fetched_at\":\"2026-12-21\"}"
             },
             {
               "file": "board/route/routes.json",
@@ -5165,7 +5493,8 @@
             "unit": "mil",
             "source": {
               "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
-              "quote": "Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)"
+              "quote": "Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)",
+              "fetched_at": "2026-12-21"
             }
           },
           "required": true
@@ -5178,7 +5507,7 @@
           "evidence": [
             {
               "file": "data/fab/capability.json",
-              "quote": "min_trace_spacing_mil=4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)\"}"
+              "quote": "min_trace_spacing_mil=4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)\",\"fetched_at\":\"2026-12-21\"}"
             },
             {
               "file": "board/spec/v5.json",
@@ -5191,7 +5520,8 @@
             "unit": "mil",
             "source": {
               "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
-              "quote": "Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)"
+              "quote": "Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer: 0.10 / 0.10 mm (4 / 4 mil)",
+              "fetched_at": "2026-12-21"
             }
           },
           "required": true
@@ -5204,7 +5534,7 @@
           "evidence": [
             {
               "file": "data/fab/capability.json",
-              "quote": "min_drill_mm=0.15 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"2-layer: 0.15mm hole size / 0.25mm via diameter (0.1mm hole size / 0.2mm via diameter only available for board thickness ≤1mm)\"}"
+              "quote": "min_drill_mm=0.15 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"2-layer: 0.15mm hole size / 0.25mm via diameter (0.1mm hole size / 0.2mm via diameter only available for board thickness ≤1mm)\",\"fetched_at\":\"2026-12-21\"}"
             },
             {
               "file": "board/route/routes.json",
@@ -5217,7 +5547,8 @@
             "unit": "mm",
             "source": {
               "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
-              "quote": "2-layer: 0.15mm hole size / 0.25mm via diameter (0.1mm hole size / 0.2mm via diameter only available for board thickness ≤1mm)"
+              "quote": "2-layer: 0.15mm hole size / 0.25mm via diameter (0.1mm hole size / 0.2mm via diameter only available for board thickness ≤1mm)",
+              "fetched_at": "2026-12-21"
             }
           },
           "required": true
@@ -5230,7 +5561,7 @@
           "evidence": [
             {
               "file": "data/fab/capability.json",
-              "quote": "min_board_thickness_mm=0.4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm.\"}"
+              "quote": "min_board_thickness_mm=0.4 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm.\",\"fetched_at\":\"2026-12-21\"}"
             },
             {
               "file": "board/spec/v5.json",
@@ -5243,7 +5574,8 @@
             "unit": "mm",
             "source": {
               "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
-              "quote": "JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm."
+              "quote": "JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm.",
+              "fetched_at": "2026-12-21"
             }
           },
           "required": true
@@ -5256,7 +5588,7 @@
           "evidence": [
             {
               "file": "data/fab/capability.json",
-              "quote": "max_layers=32 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Layer count 1-32 Layers\"}"
+              "quote": "max_layers=32 source={\"url\":\"https://jlcpcb.com/capabilities/pcb-capabilities\",\"quote\":\"Layer count 1-32 Layers\",\"fetched_at\":\"2026-12-21\"}"
             },
             {
               "file": "board/spec/v5.json",
@@ -5269,8 +5601,24 @@
             "unit": "层",
             "source": {
               "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
-              "quote": "Layer count 1-32 Layers"
+              "quote": "Layer count 1-32 Layers",
+              "fetched_at": "2026-12-21"
             }
+          },
+          "required": true
+        },
+        {
+          "id": "G6.fab.copper_oz",
+          "check": "板厂铜厚选项覆盖设计叠层",
+          "verdict": "pass",
+          "detail": "spec.pcb.stackup 未声明各层 copper_oz，本项不适用（铜厚按板厂默认工艺；声明 stackup 后按逐层核对）",
+          "evidence": [
+            {
+              "file": "board/spec/v5.json"
+            }
+          ],
+          "measured": {
+            "declared": false
           },
           "required": true
         },
@@ -5301,14 +5649,41 @@
         "allow_discontinued": false,
         "fab_capability": {
           "vendor": "JLCPCB (嘉立创) 公开工艺能力页",
-          "fetched_at": "2026-12-21",
+          "fetched_at": "2026-12-29",
           "source": "https://jlcpcb.com/capabilities/pcb-capabilities — JLCPCB Rigid PCB Manufacturing Capabilities 页面（2026-12-21 抓取）。页面为 JS 渲染，数值摘自页面内嵌文本：'Min. track width and spacing (1 oz) 0.10 / 0.10 mm (4 / 4 mil) 1- and 2-layer'、'2-layer: 0.15mm hole size / 0.25mm via diameter'、'Layer count 1-32 Layers'、'JLCPCB offers standard thicknesses from 0.4 mm to 3.2 mm'、'Finished Outer Layer Copper 2-layer: 1 oz / 2 oz ...'。",
           "min_trace_width_mil": 4,
           "min_trace_spacing_mil": 4,
           "min_drill_mm": 0.15,
           "min_board_thickness_mm": 0.4,
           "max_board_thickness_mm": 3.2,
-          "max_layers": 32
+          "max_layers": 32,
+          "copper_options": {
+            "value": {
+              "outer_oz_2layer": [
+                1,
+                2,
+                2.5,
+                3.5,
+                4.5
+              ],
+              "outer_oz_multilayer": [
+                1,
+                2
+              ],
+              "inner_oz": [
+                0.5,
+                1,
+                2
+              ],
+              "default_inner_oz": 0.5
+            },
+            "unit": "oz",
+            "source": {
+              "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+              "quote": "Finished Outer Layer Copper 2-layer: 1 oz / 2 oz / 2.5 oz / 3.5 oz / 4.5oz Multi-layer: 1 oz / 2 oz Finished Inner Layer Copper 0.5 oz / 1 oz / 2 oz Finished copper weight of inner layer is 0.5oz by default.",
+              "fetched_at": "2026-12-29"
+            }
+          }
         }
       }
     }

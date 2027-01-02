@@ -1,0 +1,2696 @@
+{
+  "ran_at": "2027-01-01T14:43:05.382Z",
+  "duration_ms": 1153383,
+  "spec_version": "v3",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 4724.409,
+    "minY": 0,
+    "maxY": 3149.606,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 76,
+      "planeNets": [
+        "GND",
+        "GND",
+        "3V3_SYS"
+      ],
+      "planeVias": 118,
+      "multiPadNets": 76,
+      "edges": 126,
+      "routedEdges": 126,
+      "unroutedEdges": 0,
+      "segments": 1595,
+      "rawSegments": 1756,
+      "mergedSegments": 161,
+      "totalLengthMil": 123219.824,
+      "diagonalSegments": 669,
+      "writeLengthMil": 123219.824,
+      "ripups": 199,
+      "vias": 283,
+      "meanders": 23,
+      "addedLengthMil": 1426.22,
+      "diffPairs": [
+        {
+          "id": "USB_HS",
+          "p": "USB_DP",
+          "n": "USB_DM",
+          "gapMil": 8,
+          "widthN": 10
+        },
+        {
+          "id": "ETH_TX",
+          "p": "ETH_TX_P",
+          "n": "ETH_TX_N",
+          "gapMil": 8,
+          "widthN": 10
+        },
+        {
+          "id": "ETH_RX",
+          "p": "ETH_RX_P",
+          "n": "ETH_RX_N",
+          "gapMil": 8,
+          "widthN": 10
+        },
+        {
+          "id": "CAN_FD",
+          "p": "CAN_H",
+          "n": "CAN_L",
+          "gapMil": 12,
+          "widthN": 10
+        }
+      ],
+      "lengthGroups": [
+        {
+          "id": "RMII",
+          "nets": [
+            "RMII_TXD0",
+            "RMII_TXD1",
+            "RMII_TX_EN",
+            "RMII_RXD0",
+            "RMII_RXD1",
+            "RMII_RX_CRS_DV",
+            "RMII_REF_CLK"
+          ],
+          "maxSkewMil": 100
+        }
+      ],
+      "netWidthByLayer": {
+        "USB_DP": {
+          "1": 11.6,
+          "2": 11.6,
+          "16": 9.5
+        },
+        "USB_DM": {
+          "1": 11.6,
+          "2": 11.6,
+          "16": 9.5
+        },
+        "ETH_TX_P": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "ETH_TX_N": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "ETH_RX_P": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "ETH_RX_N": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        },
+        "CAN_H": {
+          "1": 7.7,
+          "2": 7.7,
+          "16": 5.3
+        },
+        "CAN_L": {
+          "1": 7.7,
+          "2": 7.7,
+          "16": 5.3
+        }
+      },
+      "highSpeed": {
+        "models": {
+          "1": {
+            "kind": "microstrip",
+            "h": 8,
+            "er": 4.2,
+            "t": 1.378,
+            "copperOz": 1
+          },
+          "2": {
+            "kind": "microstrip",
+            "h": 8,
+            "er": 4.2,
+            "t": 1.378,
+            "copperOz": 1
+          },
+          "16": {
+            "kind": "stripline",
+            "h": 29.378,
+            "er": 4.2,
+            "t": 1.378,
+            "copperOz": 1
+          }
+        },
+        "problems": [],
+        "lengthGroups": [
+          {
+            "id": "RMII",
+            "nets": [
+              "RMII_TXD0",
+              "RMII_TXD1",
+              "RMII_TX_EN",
+              "RMII_RXD0",
+              "RMII_RXD1",
+              "RMII_RX_CRS_DV",
+              "RMII_REF_CLK"
+            ],
+            "maxSkewMil": 100
+          }
+        ],
+        "pairs": [
+          {
+            "id": "USB_HS",
+            "p": "USB_DP",
+            "n": "USB_DM",
+            "gapMil": 8,
+            "targetOhm": 90,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 11.6,
+              "2": 11.6,
+              "16": 9.5
+            }
+          },
+          {
+            "id": "ETH_TX",
+            "p": "ETH_TX_P",
+            "n": "ETH_TX_N",
+            "gapMil": 8,
+            "targetOhm": 100,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 9.6,
+              "2": 9.6,
+              "16": 7.5
+            }
+          },
+          {
+            "id": "ETH_RX",
+            "p": "ETH_RX_P",
+            "n": "ETH_RX_N",
+            "gapMil": 8,
+            "targetOhm": 100,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 9.6,
+              "2": 9.6,
+              "16": 7.5
+            }
+          },
+          {
+            "id": "CAN_FD",
+            "p": "CAN_H",
+            "n": "CAN_L",
+            "gapMil": 12,
+            "targetOhm": 120,
+            "tolPct": 10,
+            "maxSkewMil": 50,
+            "maxUncoupledMil": 350,
+            "widthByLayer": {
+              "1": 7.7,
+              "2": 7.7,
+              "16": 5.3
+            }
+          }
+        ]
+      },
+      "timeBudgetMs": 3600000,
+      "budgetExhausted": false,
+      "elapsedMs": 1061630,
+      "netStats": [
+        {
+          "net": "USB_RBIAS",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D2M",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_DP",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_DM",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED2_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LAN_VDDCR",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_LED2_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_LED1_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D2P",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "HUB_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "HUB_RESET",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_CC2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "BOOT0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "SWDIO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_CC1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RX_N",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "HUB_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "MCU_XO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "SWCLK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RX_P",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_MDC",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_TX_N",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "NRST",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RBIAS",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_TX_P",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_REF_CLK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D1M",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED1_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D3",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D4",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "UART_TX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPARE_GPIO1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D5",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D6",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPARE_GPIO2",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D7",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "UART_RX",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_RX_CRS_DV",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_L",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_D1P",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_RXD0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_D0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_RXD1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_FS_DP",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "USB_FS_DM",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "VCAP",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_H",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "MCU_XI",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_NXT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_DIR",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_TX_EN",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_STP",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_TXD1",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "RMII_TXD0",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_RST",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_CLK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ULPI_RESET",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "ETH_MDIO",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_INT",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "SPI_SCK",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPI_MOSI",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SPI_MISO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "CAN_CS",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "VBUS_RAW",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 15
+        },
+        {
+          "net": "1V8_PHY",
+          "pads": 8,
+          "edges": 7,
+          "routed": 7,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_IN",
+          "pads": 20,
+          "edges": 19,
+          "routed": 19,
+          "widthMil": 15
+        }
+      ],
+      "order": "length",
+      "ordersTried": [
+        "length"
+      ]
+    },
+    "unrouted": []
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [
+        "U8.3",
+        "U8.8"
+      ],
+      "failures": [],
+      "alreadyWired": 46,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "GND",
+        "USB_RBIAS",
+        "USB_D2M",
+        "USB_DP",
+        "USB_DM",
+        "LED2_A",
+        "LAN_VDDCR",
+        "ETH_LED2_A",
+        "ETH_LED1_A",
+        "USB_D2P",
+        "HUB_XO",
+        "HUB_RESET",
+        "CAN_XO",
+        "USB_CC2",
+        "BOOT0",
+        "CAN_XI",
+        "USB_XO",
+        "ETH_XO",
+        "SWDIO",
+        "USB_CC1",
+        "ETH_RX_N",
+        "USB_XI",
+        "HUB_XI",
+        "MCU_XO",
+        "SWCLK",
+        "ETH_RX_P",
+        "ETH_MDC",
+        "ETH_TX_N",
+        "ETH_XI",
+        "NRST",
+        "ETH_RBIAS",
+        "ETH_TX_P",
+        "RMII_REF_CLK",
+        "USB_D1M",
+        "CAN_TX",
+        "LED1_A",
+        "ULPI_D2",
+        "ULPI_D3",
+        "ULPI_D4",
+        "UART_TX",
+        "SPARE_GPIO1",
+        "ULPI_D5",
+        "ULPI_D1",
+        "CAN_RX",
+        "ULPI_D6",
+        "SPARE_GPIO2",
+        "ULPI_D7",
+        "UART_RX",
+        "RMII_RX_CRS_DV",
+        "CAN_L",
+        "USB_D1P",
+        "RMII_RXD0",
+        "ULPI_D0",
+        "RMII_RXD1",
+        "USB_FS_DP",
+        "USB_FS_DM",
+        "VCAP",
+        "CAN_H",
+        "MCU_XI",
+        "ULPI_NXT",
+        "ULPI_DIR",
+        "RMII_TX_EN",
+        "ULPI_STP",
+        "RMII_TXD1",
+        "RMII_TXD0",
+        "ETH_RST",
+        "ULPI_CLK",
+        "ULPI_RESET",
+        "ETH_MDIO",
+        "CAN_INT",
+        "SPI_SCK",
+        "SPI_MOSI",
+        "SPI_MISO",
+        "CAN_CS",
+        "VBUS_RAW",
+        "1V8_PHY",
+        "5V_IN",
+        "3V3_SYS"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 408,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 76,
+        "planeNets": [
+          "GND",
+          "GND",
+          "3V3_SYS"
+        ],
+        "planeVias": 118,
+        "multiPadNets": 76,
+        "edges": 126,
+        "routedEdges": 126,
+        "unroutedEdges": 0,
+        "segments": 1595,
+        "rawSegments": 1756,
+        "mergedSegments": 161,
+        "totalLengthMil": 123219.824,
+        "diagonalSegments": 669,
+        "writeLengthMil": 123219.824,
+        "ripups": 199,
+        "vias": 283,
+        "meanders": 23,
+        "addedLengthMil": 1426.22,
+        "diffPairs": [
+          {
+            "id": "USB_HS",
+            "p": "USB_DP",
+            "n": "USB_DM",
+            "gapMil": 8,
+            "widthN": 10
+          },
+          {
+            "id": "ETH_TX",
+            "p": "ETH_TX_P",
+            "n": "ETH_TX_N",
+            "gapMil": 8,
+            "widthN": 10
+          },
+          {
+            "id": "ETH_RX",
+            "p": "ETH_RX_P",
+            "n": "ETH_RX_N",
+            "gapMil": 8,
+            "widthN": 10
+          },
+          {
+            "id": "CAN_FD",
+            "p": "CAN_H",
+            "n": "CAN_L",
+            "gapMil": 12,
+            "widthN": 10
+          }
+        ],
+        "lengthGroups": [
+          {
+            "id": "RMII",
+            "nets": [
+              "RMII_TXD0",
+              "RMII_TXD1",
+              "RMII_TX_EN",
+              "RMII_RXD0",
+              "RMII_RXD1",
+              "RMII_RX_CRS_DV",
+              "RMII_REF_CLK"
+            ],
+            "maxSkewMil": 100
+          }
+        ],
+        "netWidthByLayer": {
+          "USB_DP": {
+            "1": 11.6,
+            "2": 11.6,
+            "16": 9.5
+          },
+          "USB_DM": {
+            "1": 11.6,
+            "2": 11.6,
+            "16": 9.5
+          },
+          "ETH_TX_P": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "ETH_TX_N": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "ETH_RX_P": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "ETH_RX_N": {
+            "1": 9.6,
+            "2": 9.6,
+            "16": 7.5
+          },
+          "CAN_H": {
+            "1": 7.7,
+            "2": 7.7,
+            "16": 5.3
+          },
+          "CAN_L": {
+            "1": 7.7,
+            "2": 7.7,
+            "16": 5.3
+          }
+        },
+        "highSpeed": {
+          "models": {
+            "1": {
+              "kind": "microstrip",
+              "h": 8,
+              "er": 4.2,
+              "t": 1.378,
+              "copperOz": 1
+            },
+            "2": {
+              "kind": "microstrip",
+              "h": 8,
+              "er": 4.2,
+              "t": 1.378,
+              "copperOz": 1
+            },
+            "16": {
+              "kind": "stripline",
+              "h": 29.378,
+              "er": 4.2,
+              "t": 1.378,
+              "copperOz": 1
+            }
+          },
+          "problems": [],
+          "lengthGroups": [
+            {
+              "id": "RMII",
+              "nets": [
+                "RMII_TXD0",
+                "RMII_TXD1",
+                "RMII_TX_EN",
+                "RMII_RXD0",
+                "RMII_RXD1",
+                "RMII_RX_CRS_DV",
+                "RMII_REF_CLK"
+              ],
+              "maxSkewMil": 100
+            }
+          ],
+          "pairs": [
+            {
+              "id": "USB_HS",
+              "p": "USB_DP",
+              "n": "USB_DM",
+              "gapMil": 8,
+              "targetOhm": 90,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 11.6,
+                "2": 11.6,
+                "16": 9.5
+              }
+            },
+            {
+              "id": "ETH_TX",
+              "p": "ETH_TX_P",
+              "n": "ETH_TX_N",
+              "gapMil": 8,
+              "targetOhm": 100,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 9.6,
+                "2": 9.6,
+                "16": 7.5
+              }
+            },
+            {
+              "id": "ETH_RX",
+              "p": "ETH_RX_P",
+              "n": "ETH_RX_N",
+              "gapMil": 8,
+              "targetOhm": 100,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 9.6,
+                "2": 9.6,
+                "16": 7.5
+              }
+            },
+            {
+              "id": "CAN_FD",
+              "p": "CAN_H",
+              "n": "CAN_L",
+              "gapMil": 12,
+              "targetOhm": 120,
+              "tolPct": 10,
+              "maxSkewMil": 50,
+              "maxUncoupledMil": 350,
+              "widthByLayer": {
+                "1": 7.7,
+                "2": 7.7,
+                "16": 5.3
+              }
+            }
+          ]
+        },
+        "timeBudgetMs": 3600000,
+        "budgetExhausted": false,
+        "elapsedMs": 1061630,
+        "netStats": [
+          {
+            "net": "USB_RBIAS",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D2M",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_DP",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_DM",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED2_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LAN_VDDCR",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_LED2_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_LED1_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D2P",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "HUB_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "HUB_RESET",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_CC2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "BOOT0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "SWDIO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_CC1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RX_N",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "HUB_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "MCU_XO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "SWCLK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RX_P",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_MDC",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_TX_N",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "NRST",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RBIAS",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_TX_P",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_REF_CLK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D1M",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED1_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D3",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D4",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "UART_TX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPARE_GPIO1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D5",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D6",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPARE_GPIO2",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D7",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "UART_RX",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_RX_CRS_DV",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_L",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_D1P",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_RXD0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_D0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_RXD1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_FS_DP",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "USB_FS_DM",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "VCAP",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_H",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "MCU_XI",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_NXT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_DIR",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_TX_EN",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_STP",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_TXD1",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "RMII_TXD0",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_RST",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_CLK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ULPI_RESET",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "ETH_MDIO",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_INT",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "SPI_SCK",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPI_MOSI",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SPI_MISO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "CAN_CS",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "VBUS_RAW",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 15
+          },
+          {
+            "net": "1V8_PHY",
+            "pads": 8,
+            "edges": 7,
+            "routed": 7,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_IN",
+            "pads": 20,
+            "edges": 19,
+            "routed": 19,
+            "widthMil": 15
+          }
+        ],
+        "order": "length",
+        "ordersTried": [
+          "length"
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 4724.409,
+        "minY": 0,
+        "maxY": 3149.606,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 1595,
+      "vias": 283,
+      "failures": [],
+      "cleared": {
+        "lines": 1571,
+        "vias": 283
+      },
+      "pours": [
+        {
+          "id": "5b7484896b50b202",
+          "net": "GND",
+          "layer": 1,
+          "name": "GND_TOP",
+          "fills": 269
+        },
+        {
+          "id": "0b4c728b3fae6058",
+          "net": "GND",
+          "layer": 2,
+          "name": "GND_BOT",
+          "fills": 82
+        }
+      ],
+      "planeLayers": [
+        {
+          "net": "GND",
+          "layerId": 15,
+          "ok": true
+        },
+        {
+          "net": "GND",
+          "layerId": 18,
+          "ok": true
+        },
+        {
+          "net": "3V3_SYS",
+          "layerId": 17,
+          "ok": true
+        }
+      ],
+      "savedPours": true,
+      "drcRule": {
+        "min_spacing_mil": 6,
+        "safe_spacing_mm": 0.1524,
+        "via_outer_min_mm": 0.25,
+        "via_inner_min_mm": 0.15
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 365,
+        "totalCount": 365,
+        "types": [
+          "No Connection"
+        ],
+        "violations": [
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "4ecb074560954dc4",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err0"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "9ca817f67df05f87",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err1"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "4223d7f23eb9e26d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err2"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "0646829010386819p7",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err3"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "c29f89085032d101",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err4"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "0bbadf60cf42ab64",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err5"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "0d39453c68a8cbf5",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err6"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "2dbd78e969f32519p6",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err7"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "c4cb445355aebdcf",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err8"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "ff4a3a60118c64fb",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err9"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "66a2635d9c6caf04",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err10"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "0646829010386819p1",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err11"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "948f8348e4bc85bc",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err12"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "02565ab063256d4e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err13"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "ab2ceed7699303ff",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err14"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "0646829010386819p13",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err15"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "3dc6dbc005836eae",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err16"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "9e3004203bdc3b5a",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err17"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "99205215c398fa36p10",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err18"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "30fd6f3b33557d13",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err19"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "4d97bcef6cda4c6c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err20"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "a93c4f3ac17a47bd",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err21"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "68d46f86070c2b20",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err22"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "af9bb9337e8e9e2c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err23"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "edbe5611d0396ce3",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err24"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "070362547a5dec4e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err25"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "294510f9390c2e37",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err26"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "100245d6e6ef9f53",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err27"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "1f98f746f3b5e487",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err28"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "969c42bca5d5e17e",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err29"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "66e1acee5dc934da",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err30"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "1cb95911f69a9628",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err31"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5b06a0b31a610449p28",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err32"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "97abb1bf8f8c1669",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err33"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "2b3919c3df5cd566",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err34"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "d01e1dcfac332e39",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err35"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "31fd04ba0628d79ap29",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err36"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "a0afad7c07d17118",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err37"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "d53f5cee77912279",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err38"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "ffbeadfbb3a8b2cc",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err39"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "b97c1c6baf549edf",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err40"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5b06a0b31a610449p29",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err41"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "2d7d887bfaad1b69",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err42"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "27c2dab80cad6276",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err43"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "78868412174ab683",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err44"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "61cfafc3b0fe26c5",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err45"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "5e1b9985f2face74",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err46"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "8aa12166ca03e6d6",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err47"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "4412a60184d5335d",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err48"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "a285aad11adba0bc",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err49"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "0646829010386819p2",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err50"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "fb905a9399a9febc",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err51"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "d6723aeb27bd17b5",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err52"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "31fd04ba0628d79ap88",
+            "obj1Type": "SMD Pad",
+            "explanation": "Common",
+            "globalIndex": "err53"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "d7f9c277426c49b2",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err54"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "1eca03023a19d4e6",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err55"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "7b96dbcae4141048",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err56"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              2
+            ],
+            "obj1": "3048e824226cac3b",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err57"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              1
+            ],
+            "obj1": "a19a060720ae28e9",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err58"
+          },
+          {
+            "type": "No Connection",
+            "rule": "Common",
+            "layerIds": [
+              16
+            ],
+            "obj1": "b6e81bbfb15c381c",
+            "obj1Type": "Track",
+            "explanation": "Common",
+            "globalIndex": "err59"
+          }
+        ]
+      },
+      "saved": true,
+      "ratlines": 207
+    },
+    {
+      "step": "plane",
+      "patched": [],
+      "files": [],
+      "preRebuild": {
+        "failures": [],
+        "rebuilt": 165,
+        "rebuiltOuter": [
+          269,
+          82
+        ],
+        "saved": true
+      },
+      "rebuild": {
+        "failures": [],
+        "rebuilt": 165,
+        "rebuiltOuter": [
+          269,
+          82
+        ],
+        "saved": true
+      }
+    },
+    {
+      "step": "plane-islands",
+      "rounds": [],
+      "removed": []
+    }
+  ],
+  "after": {
+    "drcRule": {
+      "min_spacing_mil": 6,
+      "safe_spacing_mm": 0.1524,
+      "via_outer_min_mm": 0.25,
+      "via_inner_min_mm": 0.15
+    },
+    "drc": {
+      "state": "passed",
+      "failedItems": 0,
+      "totalCount": 0,
+      "violations": [],
+      "keys": [
+        "state",
+        "totalCount",
+        "failedItems",
+        "violations",
+        "checkedAt",
+        "groups"
+      ]
+    },
+    "lines": 1558,
+    "vias": 283,
+    "nets": [
+      "GND",
+      "USB_RBIAS",
+      "USB_D2M",
+      "USB_DP",
+      "USB_DM",
+      "LED2_A",
+      "LAN_VDDCR",
+      "ETH_LED2_A",
+      "ETH_LED1_A",
+      "USB_D2P",
+      "HUB_XO",
+      "HUB_RESET",
+      "CAN_XO",
+      "USB_CC2",
+      "BOOT0",
+      "CAN_XI",
+      "USB_XO",
+      "ETH_XO",
+      "SWDIO",
+      "USB_CC1",
+      "ETH_RX_N",
+      "USB_XI",
+      "HUB_XI",
+      "MCU_XO",
+      "SWCLK",
+      "ETH_RX_P",
+      "ETH_MDC",
+      "ETH_TX_N",
+      "ETH_XI",
+      "NRST",
+      "ETH_RBIAS",
+      "ETH_TX_P",
+      "RMII_REF_CLK",
+      "USB_D1M",
+      "CAN_TX",
+      "LED1_A",
+      "ULPI_D2",
+      "ULPI_D3",
+      "ULPI_D4",
+      "UART_TX",
+      "SPARE_GPIO1",
+      "ULPI_D5",
+      "ULPI_D1",
+      "CAN_RX",
+      "ULPI_D6",
+      "SPARE_GPIO2",
+      "ULPI_D7",
+      "UART_RX",
+      "RMII_RX_CRS_DV",
+      "CAN_L",
+      "USB_D1P",
+      "RMII_RXD0",
+      "ULPI_D0",
+      "RMII_RXD1",
+      "USB_FS_DP",
+      "USB_FS_DM",
+      "VCAP",
+      "CAN_H",
+      "MCU_XI",
+      "ULPI_NXT",
+      "ULPI_DIR",
+      "RMII_TX_EN",
+      "ULPI_STP",
+      "RMII_TXD1",
+      "RMII_TXD0",
+      "ETH_RST",
+      "ULPI_CLK",
+      "ULPI_RESET",
+      "ETH_MDIO",
+      "CAN_INT",
+      "SPI_SCK",
+      "SPI_MOSI",
+      "SPI_MISO",
+      "CAN_CS",
+      "VBUS_RAW",
+      "1V8_PHY",
+      "5V_IN",
+      "3V3_SYS"
+    ],
+    "ratlines": 0,
+    "planeIslands": []
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/route/gerber/gerber.zip",
+        "bytes": 274367
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/route/gerber/pick-and-place.csv",
+        "bytes": 27102
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_hs_if_6l/board/route/gerber/bom.csv",
+        "bytes": 4405
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "pours": {
+    "planned": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT"
+      }
+    ],
+    "applied": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP",
+        "fills": 269
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT",
+        "fills": 82
+      }
+    ],
+    "failures": []
+  },
+  "stackup_used": {
+    "layers": 6,
+    "board_thickness_mm": 1.6,
+    "via_plating_um": 25
+  },
+  "power_integrity": null,
+  "signal_integrity": {
+    "models": {
+      "1": {
+        "kind": "microstrip",
+        "h": 8,
+        "er": 4.2,
+        "t": 1.378,
+        "copperOz": 1
+      },
+      "2": {
+        "kind": "microstrip",
+        "h": 8,
+        "er": 4.2,
+        "t": 1.378,
+        "copperOz": 1
+      },
+      "16": {
+        "kind": "stripline",
+        "h": 29.378,
+        "er": 4.2,
+        "t": 1.378,
+        "copperOz": 1
+      }
+    },
+    "netWidthByLayer": {
+      "USB_DP": {
+        "1": 11.6,
+        "2": 11.6,
+        "16": 9.5
+      },
+      "USB_DM": {
+        "1": 11.6,
+        "2": 11.6,
+        "16": 9.5
+      },
+      "ETH_TX_P": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "ETH_TX_N": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "ETH_RX_P": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "ETH_RX_N": {
+        "1": 9.6,
+        "2": 9.6,
+        "16": 7.5
+      },
+      "CAN_H": {
+        "1": 7.7,
+        "2": 7.7,
+        "16": 5.3
+      },
+      "CAN_L": {
+        "1": 7.7,
+        "2": 7.7,
+        "16": 5.3
+      }
+    },
+    "pairs": [
+      {
+        "id": "USB_HS",
+        "p": "USB_DP",
+        "n": "USB_DM",
+        "gapMil": 8,
+        "targetOhm": 90,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 11.6,
+          "2": 11.6,
+          "16": 9.5
+        }
+      },
+      {
+        "id": "ETH_TX",
+        "p": "ETH_TX_P",
+        "n": "ETH_TX_N",
+        "gapMil": 8,
+        "targetOhm": 100,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        }
+      },
+      {
+        "id": "ETH_RX",
+        "p": "ETH_RX_P",
+        "n": "ETH_RX_N",
+        "gapMil": 8,
+        "targetOhm": 100,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 9.6,
+          "2": 9.6,
+          "16": 7.5
+        }
+      },
+      {
+        "id": "CAN_FD",
+        "p": "CAN_H",
+        "n": "CAN_L",
+        "gapMil": 12,
+        "targetOhm": 120,
+        "tolPct": 10,
+        "maxSkewMil": 50,
+        "maxUncoupledMil": 350,
+        "widthByLayer": {
+          "1": 7.7,
+          "2": 7.7,
+          "16": 5.3
+        }
+      }
+    ],
+    "lengthGroups": [
+      {
+        "id": "RMII",
+        "nets": [
+          "RMII_TXD0",
+          "RMII_TXD1",
+          "RMII_TX_EN",
+          "RMII_RXD0",
+          "RMII_RXD1",
+          "RMII_RX_CRS_DV",
+          "RMII_REF_CLK"
+        ],
+        "maxSkewMil": 100
+      }
+    ],
+    "meanders": 23,
+    "addedLengthMil": 1426.22,
+    "problems": []
+  },
+  "ok": true
+}

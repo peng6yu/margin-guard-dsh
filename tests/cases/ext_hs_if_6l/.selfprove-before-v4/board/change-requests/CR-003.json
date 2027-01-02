@@ -1,0 +1,65 @@
+{
+  "id": "CR-003",
+  "at": "2027-01-02T01:56:51.919Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v3",
+    "hash": "sha256:98da79bc3b7e603c"
+  },
+  "trigger": {
+    "tool": "model",
+    "reason": "S6 闸门 G5.ipc 三项 undetermined：VBUS_RAW/VCAP/LAN_VDDCR 是功率网（VBUS_RAW 经 F1 到 5V_IN；VCAP 为 U1 内核 LDO 输出；LAN_VDDCR 为 U6 内部 1.2V 稳压输出），spec.power_tree 缺其负载电流声明。按契约在 power_tree.net_currents 补上限值（VBUS_RAW 0.45A、VCAP 0.10A、LAN_VDDCR 0.06A，均带 model_derived 推导与 confirmed_at），使 G5.ipc 可按 IPC-2221B 校验线宽；不改几何/网表/其它字段。"
+  },
+  "scope": [
+    "power_tree.net_currents"
+  ],
+  "changes": {
+    "power_tree.net_currents": {
+      "VBUS_RAW": {
+        "value": 0.45,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "VBUS 经 F1 保险丝成为 5V_IN；USB3300 VBUS 为高阻检测脚，电流上限取 5V_IN 输入轨 0.45A",
+          "confirmed_at": "2027-01-02T02:00:00.000Z"
+        }
+      },
+      "VCAP": {
+        "value": 0.1,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "STM32H743 VCAP 为内核 LDO 输出，负载电流不超过 MCU 3V3 用量 0.10A（3V3_SYS 预算）",
+          "confirmed_at": "2027-01-02T02:00:00.000Z"
+        }
+      },
+      "LAN_VDDCR": {
+        "value": 0.06,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "LAN8720A VDDCR 为内部 1.2V 核稳压输出，负载电流不超过 LAN8720 3V3 用量 0.06A（3V3_SYS 预算）",
+          "confirmed_at": "2027-01-02T02:00:00.000Z"
+        }
+      }
+    }
+  },
+  "invalidated": [
+    "S4 布局检查报告（版本号需升级为 v4 并复核）",
+    "S5 布线报告（版本号需升级为 v4 并复核布通/DRC/铺铜）",
+    "S6 六道闸门报告（补电流后重新评估 G5.ipc）",
+    "S5 D5 缺陷注入报告（须对应当前锁定版本）"
+  ],
+  "preserved": [
+    "parts/nets/pcb 布局布线几何/stackup/interfaces/architecture/goal/acceptance 全部字段",
+    "已锁定的 v3 版本文件（一个字节不改）"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2027-01-02T01:57:49.252Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "curl/8.18.0",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

@@ -1,0 +1,713 @@
+{
+  "schema": 1,
+  "board": "ext_pwrdc_6l",
+  "workspace": "tests/cases/ext_pwrdc_6l",
+  "spec_version": "v3",
+  "spec_hash": "sha256:352ef4a1d373d855",
+  "ran_at": "2027-01-02T10:52:22.472Z",
+  "tool": "scripts/eval-ext.mjs",
+  "engine": "plugin/stage-s6 runGates (write:false)",
+  "baseline": {
+    "spec_version": "v3",
+    "spec_hash": "sha256:352ef4a1d373d855",
+    "gates_ok": true,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "pass"
+      },
+      {
+        "id": "G6",
+        "verdict": "pass"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "cap_ripple_current",
+      "gate": "G2.F",
+      "summary": "减小电容 ripple_current_rating 或减少并联颗数 → ripple_in/out fail",
+      "desc": "轨 12V 的 input 母线电容（C1,C2,C3,C4,C5,C6,C7,C8）额定纹波电流改 0.1mA",
+      "expect_item": "G2.F.12V.ripple_in",
+      "variant_spec_hash": "sha256:a925226fa8ef1bcd",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.F.12V.ripple_in",
+        "verdict": "fail",
+        "detail": "轨 12V 输入母线：I_C=2.1354A，需 Σ额定 ≥ I_C/0.8 = 2.6693A，实际 Σ额定 0.0008A（C1 0.0001A + C2 0.0001A + C3 0.0001A + C4 0.0001A + C5 0.0001A + C6 0.0001A + C7 0.0001A + C8 0.0001A，降额来源 acceptance.G2.capacitor_ripple_derating）",
+        "measured": {
+          "topology": "buck",
+          "regulator": "U1",
+          "regulator_how": "rail.regulator=U1",
+          "vin_v": 50,
+          "vout_v": 12,
+          "load_a": 5,
+          "load_key": "iout_max",
+          "fsw_hz": 400000,
+          "fsw_source": "lib:frequency_switching",
+          "inductor": "L1",
+          "inductance_uh": 10,
+          "inductance_source": "spec:inductance_uh",
+          "duty": 0.24,
+          "delta_il_a": 2.28,
+          "i_cap_a": 2.1354,
+          "bank": "输入",
+          "derating": 0.8,
+          "derating_source": "acceptance.G2.capacitor_ripple_derating",
+          "caps": [
+            {
+              "desig": "C1",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            },
+            {
+              "desig": "C2",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            },
+            {
+              "desig": "C3",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            },
+            {
+              "desig": "C4",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            },
+            {
+              "desig": "C5",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            },
+            {
+              "desig": "C6",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            },
+            {
+              "desig": "C7",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            },
+            {
+              "desig": "C8",
+              "i_ripple_rated_a": 0.0001,
+              "key": "ripple_current_rating",
+              "source": "spec"
+            }
+          ],
+          "sum_rated_a": 0.0008,
+          "need_sum_rated_a": 2.6693
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "cap_ripple_voltage",
+      "gate": "G2.F",
+      "summary": "减小 ripple_max_mv 或增大电感/增大 fsw → ripple_v fail",
+      "desc": "轨 12V ripple_max_mv=0.0001mV",
+      "expect_item": "G2.F.12V.ripple_v",
+      "variant_spec_hash": "sha256:18d50530182625a7",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.F.12V.ripple_v",
+        "verdict": "fail",
+        "detail": "轨 12V：ΔI_L 2.28A × (ESR_bank 0.04Ω + 1/(8·400000Hz·660µF)) = ΔV 92.28mV > 目标 0.0001mV",
+        "measured": {
+          "topology": "buck",
+          "regulator": "U1",
+          "regulator_how": "rail.regulator=U1",
+          "vin_v": 50,
+          "vout_v": 12,
+          "load_a": 5,
+          "load_key": "iout_max",
+          "fsw_hz": 400000,
+          "fsw_source": "lib:frequency_switching",
+          "inductor": "L1",
+          "inductance_uh": 10,
+          "inductance_source": "spec:inductance_uh",
+          "duty": 0.24,
+          "delta_il_a": 2.28,
+          "caps": [
+            {
+              "desig": "C17",
+              "capacitance_uf": 330,
+              "esr_ohm": 0.08
+            },
+            {
+              "desig": "C18",
+              "capacitance_uf": 330,
+              "esr_ohm": 0.08
+            }
+          ],
+          "ripple_max_mv": 0.0001,
+          "c_bank_uf": 660,
+          "esr_bank_ohm": 0.04,
+          "esr_missing": [],
+          "dv_mv": 92.2795
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "cap_life",
+      "gate": "G2.F",
+      "summary": "降低电容 max_temp_c 或 life_hours 或抬高温升 → life fail",
+      "desc": "轨 12V capacitor_life_hours=1e12h",
+      "expect_item": "G2.F.12V.life",
+      "variant_spec_hash": "sha256:e2123e81f77933b6",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "fail"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G2.F.12V.life",
+        "verdict": "fail",
+        "detail": "轨 12V：环境 25°C（constraints.thermal.ambient_c），input 银行最小 431521.8h；output 银行最小 486080.7h → 最短 431521.8h < 目标 1000000000000h",
+        "measured": {
+          "topology": "buck",
+          "regulator": "U1",
+          "regulator_how": "rail.regulator=U1",
+          "vin_v": 50,
+          "vout_v": 12,
+          "load_a": 5,
+          "load_key": "iout_max",
+          "fsw_hz": 400000,
+          "fsw_source": "lib:frequency_switching",
+          "inductor": "L1",
+          "inductance_uh": 10,
+          "inductance_source": "spec:inductance_uh",
+          "duty": 0.24,
+          "delta_il_a": 2.28,
+          "ambient_c": 25,
+          "ambient_source": "constraints.thermal.ambient_c",
+          "banks": {
+            "input": [
+              {
+                "desig": "C1",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              },
+              {
+                "desig": "C2",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              },
+              {
+                "desig": "C3",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              },
+              {
+                "desig": "C4",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              },
+              {
+                "desig": "C5",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              },
+              {
+                "desig": "C6",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              },
+              {
+                "desig": "C7",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              },
+              {
+                "desig": "C8",
+                "i_cap_a": 0.2669,
+                "ripple_rated_a": 0.38,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 2.4671,
+                "t_cap_c": 27.467,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 431521.8
+              }
+            ],
+            "output": [
+              {
+                "desig": "C17",
+                "i_cap_a": 0.3291,
+                "ripple_rated_a": 0.85,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 0.7495,
+                "t_cap_c": 25.749,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 486080.7
+              },
+              {
+                "desig": "C18",
+                "i_cap_a": 0.3291,
+                "ripple_rated_a": 0.85,
+                "ripple_temp_rise_c": 5,
+                "ripple_temp_source": "default 5 °C",
+                "delta_t_c": 0.7495,
+                "t_cap_c": 25.749,
+                "life_rated_h": 2000,
+                "max_temp_c": 105,
+                "life_hours": 486080.7
+              }
+            ]
+          },
+          "bank_life_min_hours": {
+            "input": 431521.8,
+            "output": 486080.7
+          },
+          "target_hours": 1000000000000,
+          "min_life_hours": 431521.8
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ir_drop",
+      "gate": "G5.ir_drop",
+      "summary": "把某声明网走线宽砍半或把预算改小 → fail",
+      "desc": "PI 网 48V_IN 走线宽缩到 15%（129 段），max_drop_mv=0.0001mV",
+      "expect_item": "G5.ir_drop.48V_IN",
+      "variant_spec_hash": "sha256:fa37f43aa1a0f1c5",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "fail"
+        },
+        {
+          "id": "G6",
+          "verdict": "fail"
+        }
+      ],
+      "item": {
+        "id": "G5.ir_drop.48V_IN",
+        "verdict": "fail",
+        "detail": "48V_IN 电流 1.8A（power_tree.rails.48V_IN.iout_max），最坏负载 C6.1 有效电阻 0.23633Ω，压降 425.393mV > 预算 0mV",
+        "measured": {
+          "net": "48V_IN",
+          "source_desig": "D2",
+          "current_a": 1.8,
+          "current_source": "power_tree.rails.48V_IN.iout_max",
+          "max_drop_mv": 0.0001,
+          "max_drop_source": "power_integrity.nets[48V_IN].max_drop_mv",
+          "copper_temp_c": 25,
+          "rho_ohm_m": 1.7578766e-8,
+          "stackup": true,
+          "board_thickness_mm": 1.6,
+          "via_plating_um": 25,
+          "nodes": 492,
+          "segments": 129,
+          "vias": 28,
+          "sources": [
+            "D2.1"
+          ],
+          "sinks": 19,
+          "unreachable_sinks": [],
+          "r_eff_max_ohm": 0.23633,
+          "drop_mv": 425.3931,
+          "worst_sink": "C6.1"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "via_current",
+      "gate": "G5.via_current",
+      "summary": "删掉某声明网过孔或改小孔径（holeMil）→ fail",
+      "desc": "PI 网 48V_IN 的 28 个过孔 holeMil=0.5mil",
+      "expect_item": "G5.via_current.48V_IN",
+      "variant_spec_hash": "sha256:352ef4a1d373d855",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "fail"
+        },
+        {
+          "id": "G6",
+          "verdict": "fail"
+        }
+      ],
+      "item": {
+        "id": "G5.via_current.48V_IN",
+        "verdict": "fail",
+        "detail": "48V_IN 电流 1.8A（power_tree.rails.48V_IN.iout_max），28 个过孔（最小孔径 0.5mil，镀铜 0.984mil）总载流 2.538A，降额 0.6 后允许 1.523A",
+        "measured": {
+          "net": "48V_IN",
+          "current_a": 1.8,
+          "current_source": "power_tree.rails.48V_IN.iout_max",
+          "vias": 28,
+          "hole_mils": [
+            0.5
+          ],
+          "hole_mil_max": 0.5,
+          "per_via_a": 0.0907,
+          "total_capacity_a": 2.5384,
+          "allowed_a": 1.523,
+          "derating": 0.6,
+          "dT_c": 10,
+          "dT_source": "constraints.thermal.max_temp_rise_c",
+          "plating_um": 25,
+          "plating_mil": 0.9843,
+          "k_internal": 0.024,
+          "stackup": true
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "copper_2oz",
+      "gate": "G5.ipc",
+      "summary": "把外层铜厚改回 1oz → 2oz 载流检查 fail（或 G6 工艺不符）",
+      "desc": "外层铜厚 2oz→1oz（2 层）",
+      "expect_item": "G5.ipc",
+      "variant_spec_hash": "sha256:7ea934e3bac67530",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "fail"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G5.ipc.48V_IN",
+        "verdict": "fail",
+        "detail": "48V_IN 电流 1.8A（power_tree.rails.48V_IN.iout_max），ΔT=10°C，最薄层铜厚 1oz，要求线宽 ≥ 26.603mil，实际最小 6mil（46 段不足）；颈部 5 段（最短 6mil，最长 23.7mil，按 rules.neckdown 接受）",
+        "measured": {
+          "current_a": 1.8,
+          "current_source": "power_tree.rails.48V_IN.iout_max",
+          "dT_c": 10,
+          "dT_source": "constraints.thermal.max_temp_rise_c",
+          "copper_oz": 1,
+          "copper_source": "spec.pcb.stackup.layers[1].copper_oz",
+          "thickness_mil": 1.378,
+          "stackup_used": true,
+          "min_width_mil": 6,
+          "required_mil": 26.603,
+          "external": true,
+          "layer": 1,
+          "k": 0.048,
+          "segments": 129,
+          "failed_segments": 46,
+          "neck_segments": 5,
+          "neck_min_width_mil": 6,
+          "neck_max_len_mil": 23.7,
+          "neck_total_len_mil": 74.949,
+          "neckdown_rule": {
+            "minRatio": 0.12,
+            "maxLenMil": 60,
+            "minTrackMil": 6
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "spacing_48v",
+      "gate": "G5.spacing",
+      "summary": "把 48V 网与其他网间距改小到 IPC 档位之下 → fail",
+      "desc": "48V 网 48V_IN_TERM 的段旁 2mil 加一条 GND 平行段（层 1）",
+      "expect_item": "G5.spacing",
+      "variant_spec_hash": "sha256:352ef4a1d373d855",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "fail"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G5.spacing",
+        "verdict": "fail",
+        "detail": "间距不足 3 对：层 1 上 48V_IN_TERM/GND 间距 0mm < 要求 ≥ 0.13mm（A5 列，ΔV=48V 档 31–50V）",
+        "measured": {
+          "vmax": 50,
+          "vmin": 0,
+          "voltage_range_v": 50,
+          "class3_nets": [
+            "48V_IN"
+          ],
+          "copper_layers": [
+            1,
+            15,
+            16,
+            17,
+            18,
+            2
+          ],
+          "conformal_coating": true,
+          "pairs": 116934,
+          "violations": 3,
+          "layers": [
+            {
+              "layer": 1,
+              "column": "A5",
+              "pairs": 93704,
+              "min_spacing_mm": 0,
+              "required_mm": 0.13
+            },
+            {
+              "layer": 2,
+              "column": "A5",
+              "pairs": 3880,
+              "min_spacing_mm": 0.3226,
+              "required_mm": 0.13
+            },
+            {
+              "layer": 16,
+              "column": "B1",
+              "pairs": 19350,
+              "min_spacing_mm": 0.2286,
+              "required_mm": 0.05
+            }
+          ],
+          "worst": {
+            "layer": 1,
+            "a": "48V_IN_TERM",
+            "b": "GND",
+            "spacing_mm": 0,
+            "required_mm": 0.13,
+            "diff_v": 48,
+            "tightened": false,
+            "column": "A5"
+          },
+          "basis": "实测 = routes.json 同层异网走线段边到边最小间距；焊盘/过孔间距由 S5 DRC 按板级规则检查"
+        }
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "passed": 7
+  },
+  "ok": true
+}

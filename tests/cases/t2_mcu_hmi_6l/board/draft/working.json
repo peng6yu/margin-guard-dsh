@@ -1,15 +1,15 @@
 {
   "state": {
     "stage": "S3",
-    "spec_version": "v7",
-    "spec_hash": "sha256:e184113ff48da415",
+    "spec_version": "v8",
+    "spec_hash": "sha256:c2fa69c39d99aec8",
     "lock": {
       "status": "locked",
-      "version": "v7",
-      "hash": "sha256:e184113ff48da415",
-      "base_version": "v6",
-      "base_hash": "sha256:be63a3005270e166",
-      "locked_at": "2026-12-28T07:37:50.239Z",
+      "version": "v8",
+      "hash": "sha256:c2fa69c39d99aec8",
+      "base_version": "v7",
+      "base_hash": "sha256:e184113ff48da415",
+      "locked_at": "2026-12-30T05:04:30.171Z",
       "locked_by": "user",
       "unlocked_at": null,
       "unlocked_by": null,
@@ -9980,6 +9980,78 @@
         "source": null,
         "before": null,
         "after": "2026-12-28T07:35:20.677Z"
+      },
+      {
+        "seq": 507,
+        "at": "2026-12-30T05:03:42.413Z",
+        "path": "parts.1",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "{\"desig\":\"F1\",\"sheet\":\"power\",\"requirement\":\"1206 保险丝 2A/63V\",\"part_number_source\":\"library\",\"part_number\":\"0468002.NRHF\",\"lcsc\":\"C187611\",\"footprint\":\"1206\",\"params\":{\"rated_current_a\":{\"value\":2,\"un"
+        },
+        "after": {
+          "truncated": true,
+          "preview": "{\"desig\":\"F1\",\"sheet\":\"power\",\"requirement\":\"1206 保险丝 5A/63V（5V_IN 1.8A ≤ 0.75×5A）\",\"part_number_source\":\"library\",\"part_number\":\"0440005.WRA\",\"lcsc\":\"C1972666\",\"footprint\":\"1206\",\"params\":{\"current_r"
+        }
+      },
+      {
+        "seq": 508,
+        "at": "2026-12-30T05:03:46.197Z",
+        "path": "architecture.1.choice",
+        "kind": "model_confirmed",
+        "actor": "model",
+        "source": null,
+        "before": "Type-C VBUS → F1 2A 保险丝 → D1 SMBJ6.5A TVS 钳位（6.5V stand-off > 5.25V vmax，避免 5V 谷值导通）→ 5V_IN；C1 10µF + C2 100nF 去耦；USB DP/DM 经 D4 USBLC6-2SC6 ESD 阵列；CC1/CC2 各 5.1kΩ 下拉",
+        "after": "Type-C VBUS → F1 5A 保险丝 → D1 SMBJ6.5A TVS 钳位（6.5V stand-off > 5.25V vmax，避免 5V 谷值导通）→ 5V_IN；C1 10µF + C2 100nF 去耦；USB DP/DM 经 D4 USBLC6-2SC6 ESD 阵列；CC1/CC2 各 5.1kΩ 下拉"
+      },
+      {
+        "seq": 509,
+        "at": "2026-12-30T05:03:46.238Z",
+        "path": "interfaces.0.constraints",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": "VBUS 经 F1 2A 保险丝与 D1 SMBJ6.5A TVS（6.5V standoff > 5.25V vmax）后为 5V_IN；CC1/CC2 各经 5.1kΩ Rd 下拉（R37/R38）作为 UFP；DP/DM 各经 USBLC6 通道到 MCU PA12/PA11；DP 上用 MCU 内部 1.5k 上拉；SBU1/SBU2 与 Type-C 空脚标 NC",
+        "after": "VBUS 经 F1 5A 保险丝与 D1 SMBJ6.5A TVS（6.5V standoff > 5.25V vmax）后为 5V_IN；CC1/CC2 各经 5.1kΩ Rd 下拉（R37/R38）作为 UFP；DP/DM 各经 USBLC6 通道到 MCU PA12/PA11；DP 上用 MCU 内部 1.5k 上拉；SBU1/SBU2 与 Type-C 空脚标 NC"
+      },
+      {
+        "seq": 510,
+        "at": "2026-12-30T05:04:00.932Z",
+        "path": "risks",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R1\",\"risk\":\"1V0_PLL 由 3V3_SYS 直降，Tj≈107°C，余量 18°C\",\"impact\":\"高温/超载过热保护\",\"mitigation\":\"S6 G2.D 复算\"},{\"id\":\"R2\",\"risk\":\"3V3_ADC 与 3V3_SYS 双源差 ~100mV\",\"impact\":\"ADC 精度/IO 电平\",\"mitigation\":\"G2/G3 "
+        },
+        "after": {
+          "truncated": true,
+          "preview": "[{\"id\":\"R-CR008-1\",\"risk\":\"F1 由 2A 换为 5A 后，5V_IN 短路保护阈值由 2A 提高到 5A，保护灵敏度下降\",\"impact\":\"短路/过流时熔断时间延长，5V_IN 走线与下游器件承受更高电流\",\"mitigation\":\"S6 G2/G5 复算载流与保护配合，确认 5V_IN 铜箔/平面满足 1.8A 连续及短时过流\"},{\"id\":\"R-CR008-"
+        }
+      },
+      {
+        "seq": 511,
+        "at": "2026-12-30T05:04:00.978Z",
+        "path": "followups",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": [],
+        "after": []
+      },
+      {
+        "seq": 512,
+        "at": "2026-12-30T05:04:01.010Z",
+        "path": "reverse_checked_at",
+        "kind": "none",
+        "actor": "model",
+        "source": null,
+        "before": null,
+        "after": "2026-12-30T05:04:00.904Z"
       }
     ],
     "asking": {
@@ -9997,7 +10069,7 @@
     },
     "revisions": [],
     "created_at": "2026-12-23T12:51:32.407Z",
-    "locked_at": "2026-12-28T07:37:50.239Z"
+    "locked_at": "2026-12-30T05:04:30.171Z"
   },
   "spec": {
     "schema_version": "1.0",
@@ -10026,7 +10098,7 @@
         "path": "power.input_protection",
         "state": "decided",
         "blocking": true,
-        "choice": "Type-C VBUS → F1 2A 保险丝 → D1 SMBJ6.5A TVS 钳位（6.5V stand-off > 5.25V vmax，避免 5V 谷值导通）→ 5V_IN；C1 10µF + C2 100nF 去耦；USB DP/DM 经 D4 USBLC6-2SC6 ESD 阵列；CC1/CC2 各 5.1kΩ 下拉",
+        "choice": "Type-C VBUS → F1 5A 保险丝 → D1 SMBJ6.5A TVS 钳位（6.5V stand-off > 5.25V vmax，避免 5V 谷值导通）→ 5V_IN；C1 10µF + C2 100nF 去耦；USB DP/DM 经 D4 USBLC6-2SC6 ESD 阵列；CC1/CC2 各 5.1kΩ 下拉",
         "reason": "USB Type-C 供电需过流/过压/ESD 保护；1A 保险丝与 1.8A 峰值负载留裕量由后续 G2 复算，CC 下拉使板作为 UFP 从设备",
         "decided_by": "model",
         "confirmed_at": "2026-12-23T13:12:00.000Z"
@@ -10666,7 +10738,7 @@
           "GND"
         ],
         "voltage": 5,
-        "constraints": "VBUS 经 F1 2A 保险丝与 D1 SMBJ6.5A TVS（6.5V standoff > 5.25V vmax）后为 5V_IN；CC1/CC2 各经 5.1kΩ Rd 下拉（R37/R38）作为 UFP；DP/DM 各经 USBLC6 通道到 MCU PA12/PA11；DP 上用 MCU 内部 1.5k 上拉；SBU1/SBU2 与 Type-C 空脚标 NC",
+        "constraints": "VBUS 经 F1 5A 保险丝与 D1 SMBJ6.5A TVS（6.5V standoff > 5.25V vmax）后为 5V_IN；CC1/CC2 各经 5.1kΩ Rd 下拉（R37/R38）作为 UFP；DP/DM 各经 USBLC6 通道到 MCU PA12/PA11；DP 上用 MCU 内部 1.5k 上拉；SBU1/SBU2 与 Type-C 空脚标 NC",
         "sheets": [
           "power",
           "io"
@@ -12972,23 +13044,23 @@
       {
         "desig": "F1",
         "sheet": "power",
-        "requirement": "1206 保险丝 2A/63V",
+        "requirement": "1206 保险丝 5A/63V（5V_IN 1.8A ≤ 0.75×5A）",
         "part_number_source": "library",
-        "part_number": "0468002.NRHF",
-        "lcsc": "C187611",
+        "part_number": "0440005.WRA",
+        "lcsc": "C1972666",
         "footprint": "1206",
         "params": {
-          "rated_current_a": {
-            "value": 2,
+          "current_rating": {
+            "value": 5,
             "unit": "A",
             "source": "datasheet",
             "detail": {
-              "doc": "data/datasheets/C187611.pdf",
+              "doc": "data/datasheets/C1972666.pdf",
               "page": 1,
-              "table": "Agency Approvals — AMPERE RANGE",
-              "excerpt": "0.5A - 3A"
+              "table": "Electrical Specifications by Item",
+              "excerpt": "5 005. 63 0.0120 4.761"
             },
-            "snapshot": "parts/C187611"
+            "snapshot": "parts/C1972666"
           }
         },
         "pins": {
@@ -13006,8 +13078,8 @@
           }
         },
         "electrical_exempt": {
-          "reason": "保险丝为无源保护件，无「绝对最大电压」字段；按额定电流 2A / 额定电压 63V 校核，5V_IN 5.25V 远低于 63V",
-          "evidence": "data/datasheets/C187611.pdf p1 Electrical Specifications（63V 额定）"
+          "reason": "保险丝为无源保护件，无「绝对最大电压」字段；按额定电流 5A / 额定电压 63V 校核，5V_IN 5.25V 远低于 63V",
+          "evidence": "data/datasheets/C1972666.pdf p1 Electrical Specifications"
         }
       },
       {
@@ -20884,80 +20956,26 @@
     ],
     "risks": [
       {
-        "id": "R1",
-        "risk": "1V0_PLL 由 3V3_SYS 直降，Tj≈107°C，余量 18°C",
-        "impact": "高温/超载过热保护",
-        "mitigation": "S6 G2.D 复算"
+        "id": "R-CR008-1",
+        "risk": "F1 由 2A 换为 5A 后，5V_IN 短路保护阈值由 2A 提高到 5A，保护灵敏度下降",
+        "impact": "短路/过流时熔断时间延长，5V_IN 走线与下游器件承受更高电流",
+        "mitigation": "S6 G2/G5 复算载流与保护配合，确认 5V_IN 铜箔/平面满足 1.8A 连续及短时过流"
       },
       {
-        "id": "R2",
-        "risk": "3V3_ADC 与 3V3_SYS 双源差 ~100mV",
-        "impact": "ADC 精度/IO 电平",
-        "mitigation": "G2/G3 复算；FB2+100nF；C37–C39+C49/C50 去耦"
+        "id": "R-CR008-2",
+        "risk": "USB VBUS 来源电流能力与 5A 保险丝及下游保险丝/限流保护配合未实测",
+        "impact": "若 VBUS 源限流低于 5A，短路可能先触发源限流而非 F1 熔断",
+        "mitigation": "S6 复核 USB 供电假设，必要时在方案/测试中明确 VBUS 源限流与 F1 I²t 配合"
       },
       {
-        "id": "R3",
-        "risk": "USB FS 无阻抗控制",
-        "impact": "枚举稳定性",
-        "mitigation": "D4 紧贴 J1、短并行走线"
-      },
-      {
-        "id": "R4",
-        "risk": "按键无硬件 RC",
-        "impact": "强 EMI 误触发",
-        "mitigation": "固件多次采样"
-      },
-      {
-        "id": "R5",
-        "risk": "按功能块重排后 S5 可能增拥塞或局部 DRC 回归",
-        "impact": "S5 可能未全通或 DRC 非 0，需再调摆位/重跑",
-        "mitigation": "新版本生成后重跑 mg_build_project/mg_route_board/mg_gates 并看 plan.stats 与 DRC；必要时按 CR 约束再调 placements"
-      },
-      {
-        "id": "R6",
-        "risk": "D1 改 6.5V standoff 后钳位升到 11.2V",
-        "impact": "后级需耐压 ≥12V",
-        "mitigation": "已核对 U1/65V、C1/25V、C2/50V、U3/20V"
-      },
-      {
-        "id": "R7",
-        "risk": "GND/3V3_SYS 走平面，依赖 via 连接",
-        "impact": "平面开槽时载流变差",
-        "mitigation": "S6 G5.ipc 平面有效宽度复核（v5 pass）"
-      },
-      {
-        "id": "R8",
-        "risk": "5V_IN/VBUS_RAW 颈部段载流下降",
-        "impact": "颈区局部温升/压降上升；越界则 G5 fail",
-        "mitigation": "S6 G5 按 measured.neck_* 复核；新版本重测"
-      },
-      {
-        "id": "R9",
-        "risk": "D1/LS1 使用 electrical_exempt 豁免 60% 降额",
-        "impact": "若审查不认可豁免理由仍可能判 fail",
-        "mitigation": "豁免已附 datasheet 页码+原文（C113978 p2、C96127 p2）"
-      },
-      {
-        "id": "R10",
-        "risk": "按块分区后部分去耦电容距其 IC 中心可能略远",
-        "impact": "局部去耦效果弱（SI/PI 不在范围）",
-        "mitigation": "G2.B 计数已满足；如需要可后续 CR 调近"
-      },
-      {
-        "id": "R11",
-        "risk": "edges 估算 139+12=151 仅高出 D9 阀值 1 条",
-        "impact": "若任意非平面焊盘被删/合并会跌破 150",
-        "mitigation": "重跑 S5 后核对 plan.stats.edges=151；后续不再删减非平面焊盘"
-      },
-      {
-        "id": "R12",
-        "risk": "BOM 成本因新增 12 颗电容 ≈+0.79 CNY（≈100.38 CNY）",
-        "impact": "S7 selfprove 仍可能将 cost 记为 regressed（G4 仍 pass≤500）",
-        "mitigation": "如实记录；用户已接受 CR-005 成本口径，变更后如实报告"
+        "id": "R-CR008-3",
+        "risk": "F1 换为 C1972666（0440005.WRA）保持 1206 封装与两脚 passive 焊盘不变的原因需确认",
+        "impact": "封装焊盘与布局兼容性若不符会影响 S4/S5 焊接与载流",
+        "mitigation": "C1972666 快照确认 1206 封装、两脚；S4/S5 检查几何与布局"
       }
     ],
     "followups": [],
-    "reverse_checked_at": "2026-12-28T07:35:20.677Z",
+    "reverse_checked_at": "2026-12-30T05:04:00.904Z",
     "revisions": [],
     "quality": {
       "completeness": null,

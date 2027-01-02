@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "checked_at": "2027-01-02T01:58:21.118Z",
+  "checked_by": "model",
+  "questions": {
+    "failure_mode": {
+      "answer": "补的是 VBUS_RAW=0.45A（经 F1 到 5V_IN，取 5V_IN 轨输入电流上限）、VCAP=0.10A（STM32H743 内核 LDO 输出上限）、LAN_VDDCR=0.06A（LAN8720A 内部 1.2V 稳压输出上限），只补 power_tree.net_currents 的声明值，不改网表/几何；若上限估低会低估 IPC 线宽需求，若估高只会更保守。",
+      "basis": "CR-003 confirmed changes 与 power_tree.rails 预算推导（5V_IN 0.45A、MCU 0.10A、LAN8720 0.06A）"
+    },
+    "unverified_assumptions": {
+      "answer": "G5.ipc 用这些电流按 IPC-2221B 判三网线宽是否足够（0.45A 约需 3.9mil，实测三网 10–15mil 富余）尚未在 v4 下重新跑 S5/S6 复验；S5 路由净宽下限计算会新增三网条目（均低于 6mil 最小线宽，预计不影响走线宽度）尚未实跑验证。",
+      "basis": "当前 v3 报告不覆盖新声明；需锁定 v4 后由 MG 重跑 S4/S5/S6"
+    },
+    "tradeoffs": {
+      "answer": "选择声明 model_derived 上限而非跳过 G5.ipc（不弱化闸门，与 T1/T2 板 net_currents 口径一致）；新增的 ir_drop/via_current 只遍历 pcb.power_integrity.nets，仍不适用。",
+      "basis": "CR-003 trigger 与 G5.ipc 闸门口径"
+    },
+    "boundary": {
+      "answer": "只改 ext_hs_if_6l 的 spec.power_tree.net_currents；parts/nets/pcb/stackup/interfaces/architecture/goal/acceptance 一个字节不动；已锁 v3 文件不动。",
+      "basis": "CR-003 scope=[power_tree.net_currents] 且 v3 校验 intact"
+    }
+  },
+  "risks": [
+    {
+      "id": "R11",
+      "topic": "电流为模型推导上限而非实测",
+      "description": "VBUS_RAW 0.45A / VCAP 0.10A / LAN_VDDCR 0.06A 为 model_derived 上限（非实测），G5.ipc 结论依赖该声明。",
+      "mitigation": "在 v4 下重新跑 G5.ipc，并保留推导依据供复核。"
+    },
+    {
+      "id": "R12",
+      "topic": "G5.ipc 三项需在 v4 下重新评估",
+      "description": "补电流后 VBUS_RAW/VCAP/LAN_VDDCR 三网 IPC-2221B 线宽结论尚未在 v4 下重新评估。",
+      "mitigation": "面板锁定 v4 后重跑 S4 检查→S5 布线→S6 闸门并复核 G5.ipc。"
+    }
+  ]
+}

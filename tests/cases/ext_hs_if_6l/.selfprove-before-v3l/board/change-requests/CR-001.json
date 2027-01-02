@@ -1,0 +1,411 @@
+{
+  "id": "CR-001",
+  "at": "2026-12-30T05:55:12.975Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v1",
+    "hash": "sha256:818c1f3dc43075a6"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "HS 板差分对可布线性修订：CAN_L 测试点 TP7 改为 GND 测试点（原与 CAN_H 测试点相距 617mil，无法耦合）；各差分对 max_uncoupled_mil 按实际封装扇出标定为 250mil"
+  },
+  "scope": [
+    "parts.82",
+    "nets.0",
+    "nets.77",
+    "pcb.high_speed"
+  ],
+  "changes": {
+    "parts.82.requirement": "测试点 GND",
+    "nets.0.members": [
+      {
+        "desig": "D1",
+        "pin": "2"
+      },
+      {
+        "desig": "C1",
+        "pin": "2"
+      },
+      {
+        "desig": "C2",
+        "pin": "2"
+      },
+      {
+        "desig": "C3",
+        "pin": "2"
+      },
+      {
+        "desig": "C4",
+        "pin": "2"
+      },
+      {
+        "desig": "C5",
+        "pin": "2"
+      },
+      {
+        "desig": "C8",
+        "pin": "2"
+      },
+      {
+        "desig": "C9",
+        "pin": "2"
+      },
+      {
+        "desig": "C12",
+        "pin": "2"
+      },
+      {
+        "desig": "C14",
+        "pin": "2"
+      },
+      {
+        "desig": "TP4",
+        "pin": "1"
+      },
+      {
+        "desig": "U2",
+        "pin": "GND"
+      },
+      {
+        "desig": "U2",
+        "pin": "EP"
+      },
+      {
+        "desig": "U3",
+        "pin": "GND"
+      },
+      {
+        "desig": "J8",
+        "pin": "4"
+      },
+      {
+        "desig": "U1",
+        "pin": "VSS"
+      },
+      {
+        "desig": "U1",
+        "pin": "VSSA"
+      },
+      {
+        "desig": "Y1",
+        "pin": "GND"
+      },
+      {
+        "desig": "C15",
+        "pin": "2"
+      },
+      {
+        "desig": "C16",
+        "pin": "2"
+      },
+      {
+        "desig": "C17",
+        "pin": "2"
+      },
+      {
+        "desig": "C18",
+        "pin": "2"
+      },
+      {
+        "desig": "C20",
+        "pin": "2"
+      },
+      {
+        "desig": "C23",
+        "pin": "2"
+      },
+      {
+        "desig": "C24",
+        "pin": "2"
+      },
+      {
+        "desig": "D2",
+        "pin": "2"
+      },
+      {
+        "desig": "D3",
+        "pin": "2"
+      },
+      {
+        "desig": "J4",
+        "pin": "4"
+      },
+      {
+        "desig": "J7",
+        "pin": "2"
+      },
+      {
+        "desig": "J1",
+        "pin": "GND"
+      },
+      {
+        "desig": "J1",
+        "pin": "EH"
+      },
+      {
+        "desig": "D4",
+        "pin": "2"
+      },
+      {
+        "desig": "U4",
+        "pin": "GND"
+      },
+      {
+        "desig": "U4",
+        "pin": "EP"
+      },
+      {
+        "desig": "U4",
+        "pin": "REG_EN"
+      },
+      {
+        "desig": "R5",
+        "pin": "2"
+      },
+      {
+        "desig": "R6",
+        "pin": "2"
+      },
+      {
+        "desig": "Y2",
+        "pin": "GND"
+      },
+      {
+        "desig": "C27",
+        "pin": "2"
+      },
+      {
+        "desig": "C28",
+        "pin": "2"
+      },
+      {
+        "desig": "R7",
+        "pin": "2"
+      },
+      {
+        "desig": "C29",
+        "pin": "2"
+      },
+      {
+        "desig": "C31",
+        "pin": "2"
+      },
+      {
+        "desig": "U5",
+        "pin": "GND"
+      },
+      {
+        "desig": "U5",
+        "pin": "PGANG"
+      },
+      {
+        "desig": "Y3",
+        "pin": "GND"
+      },
+      {
+        "desig": "C33",
+        "pin": "2"
+      },
+      {
+        "desig": "C34",
+        "pin": "2"
+      },
+      {
+        "desig": "C35",
+        "pin": "2"
+      },
+      {
+        "desig": "C36",
+        "pin": "2"
+      },
+      {
+        "desig": "C37",
+        "pin": "2"
+      },
+      {
+        "desig": "J5",
+        "pin": "4"
+      },
+      {
+        "desig": "J6",
+        "pin": "4"
+      },
+      {
+        "desig": "U6",
+        "pin": "PAD"
+      },
+      {
+        "desig": "Y4",
+        "pin": "GND"
+      },
+      {
+        "desig": "C38",
+        "pin": "2"
+      },
+      {
+        "desig": "C39",
+        "pin": "2"
+      },
+      {
+        "desig": "R9",
+        "pin": "2"
+      },
+      {
+        "desig": "C40",
+        "pin": "2"
+      },
+      {
+        "desig": "C42",
+        "pin": "2"
+      },
+      {
+        "desig": "C44",
+        "pin": "2"
+      },
+      {
+        "desig": "J2",
+        "pin": "CHS GND"
+      },
+      {
+        "desig": "J2",
+        "pin": "SH1"
+      },
+      {
+        "desig": "J2",
+        "pin": "SH2"
+      },
+      {
+        "desig": "J2",
+        "pin": "10"
+      },
+      {
+        "desig": "J2",
+        "pin": "12"
+      },
+      {
+        "desig": "U7",
+        "pin": "GND"
+      },
+      {
+        "desig": "U7",
+        "pin": "S"
+      },
+      {
+        "desig": "U8",
+        "pin": "VSS"
+      },
+      {
+        "desig": "Y5",
+        "pin": "GND"
+      },
+      {
+        "desig": "C47",
+        "pin": "2"
+      },
+      {
+        "desig": "C48",
+        "pin": "2"
+      },
+      {
+        "desig": "C49",
+        "pin": "2"
+      },
+      {
+        "desig": "C51",
+        "pin": "2"
+      },
+      {
+        "desig": "D6",
+        "pin": "3"
+      },
+      {
+        "desig": "J3",
+        "pin": "3"
+      },
+      {
+        "desig": "R1",
+        "pin": "2"
+      },
+      {
+        "desig": "TP7",
+        "pin": "1"
+      }
+    ],
+    "nets.77.members": [
+      {
+        "desig": "U7",
+        "pin": "CANL"
+      },
+      {
+        "desig": "D6",
+        "pin": "2"
+      },
+      {
+        "desig": "R16",
+        "pin": "2"
+      },
+      {
+        "desig": "J3",
+        "pin": "2"
+      }
+    ],
+    "pcb.high_speed.pairs": [
+      {
+        "id": "USB_HS",
+        "p": "USB_DP",
+        "n": "USB_DM",
+        "target_ohm": 90,
+        "tol_pct": 10,
+        "gap_mil": 6,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 250
+      },
+      {
+        "id": "ETH_TX",
+        "p": "ETH_TX_P",
+        "n": "ETH_TX_N",
+        "target_ohm": 100,
+        "tol_pct": 10,
+        "gap_mil": 6,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 250
+      },
+      {
+        "id": "ETH_RX",
+        "p": "ETH_RX_P",
+        "n": "ETH_RX_N",
+        "target_ohm": 100,
+        "tol_pct": 10,
+        "gap_mil": 6,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 250
+      },
+      {
+        "id": "CAN_FD",
+        "p": "CAN_H",
+        "n": "CAN_L",
+        "target_ohm": 120,
+        "tol_pct": 10,
+        "gap_mil": 12,
+        "max_skew_mil": 50,
+        "max_uncoupled_mil": 250
+      }
+    ]
+  },
+  "invalidated": [],
+  "preserved": [
+    "TP7 其余字段（desig/sheet/lcsc/footprint/params/pins）",
+    "nets.0（GND）与 nets.77（CAN_L）除 members 外的字段",
+    "parts.1..81 全部",
+    "spec v1 其余所有路径"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-30T05:56:37.746Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "curl/8.18.0",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

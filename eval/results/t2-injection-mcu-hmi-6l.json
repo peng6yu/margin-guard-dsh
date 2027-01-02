@@ -2,14 +2,14 @@
   "schema": 1,
   "board": "MCU-HMI-6L",
   "workspace": "t2_mcu_hmi_6l",
-  "spec_version": "v7",
-  "spec_hash": "sha256:e184113ff48da415",
-  "ran_at": "2026-12-28T10:11:24.465Z",
+  "spec_version": "v8",
+  "spec_hash": "sha256:c2fa69c39d99aec8",
+  "ran_at": "2026-12-30T06:40:11.081Z",
   "tool": "scripts/t2-inject.mjs",
   "engine": "plugin/stage-s6 runGates (write:false)",
   "baseline": {
-    "spec_version": "v7",
-    "spec_hash": "sha256:e184113ff48da415",
+    "spec_version": "v8",
+    "spec_hash": "sha256:c2fa69c39d99aec8",
     "gates_ok": true,
     "gates": [
       {
@@ -55,7 +55,7 @@
       ],
       "expect_rule": "A",
       "expect_item": "G2.A.U8",
-      "variant_spec_hash": "sha256:e044861e27ad9e1e",
+      "variant_spec_hash": "sha256:20d4f48d80152775",
       "gates_ok": false,
       "gates": [
         {
@@ -122,7 +122,7 @@
       ],
       "expect_rule": "B",
       "expect_item": "G2.B.U6.OUT",
-      "variant_spec_hash": "sha256:15f543eaff2d8eec",
+      "variant_spec_hash": "sha256:be37f403bd529e03",
       "gates_ok": false,
       "gates": [
         {
@@ -179,7 +179,7 @@
       ],
       "expect_rule": "C",
       "expect_item": "G2.C.en.2V5_REF",
-      "variant_spec_hash": "sha256:6fe9b255f4a40472",
+      "variant_spec_hash": "sha256:21e95a5baf301eea",
       "gates_ok": false,
       "gates": [
         {

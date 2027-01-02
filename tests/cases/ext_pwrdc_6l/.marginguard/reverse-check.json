@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-30T04:43:29.544Z",
+  "checked_by": "model",
+  "questions": {
+    "failure_mode": {
+      "answer": "D1 维持 SMBJ58A 对 48V 降额不足；L1 维持原电感 Isat 不足",
+      "basis": "C224023.pdf p2 VRWM 60V；C305223.pdf p2 Isat 15.5A"
+    },
+    "unverified_assumptions": {
+      "answer": "D1 钳位 96.8V 低于 LM5146 100V、L1 Isat 满足 5A 降额按手册典型值",
+      "basis": "CR-003 与两份手册"
+    },
+    "tradeoffs": {
+      "answer": "增大电感体积与成本；L1 换 13.5x12.5mm 大封装",
+      "basis": "C305223 封装"
+    },
+    "boundary": {
+      "answer": "48V 间距按 IPC-2221B A5 列（保形涂覆）；未做热仿真",
+      "basis": "ext-criteria 与方案 §7"
+    }
+  },
+  "risks": [
+    {
+      "kind": "thermal",
+      "text": "L1 13.5x12.5mm 大电感与 5A 走线需关注温升（G5.ipc 按 10C 温升）"
+    }
+  ]
+}

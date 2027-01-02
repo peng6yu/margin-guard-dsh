@@ -1,0 +1,549 @@
+{
+  "id": "CR-002",
+  "at": "2026-12-30T04:22:27.485Z",
+  "status": "rejected",
+  "base": {
+    "spec": "v2",
+    "hash": "sha256:64414ece370d28c6"
+  },
+  "trigger": {
+    "kind": "user",
+    "reason": "功率板电气安全与可布线性修订"
+  },
+  "scope": [
+    "parts",
+    "power_tree.rails",
+    "power_tree.net_voltages",
+    "power_tree.net_currents",
+    "pcb.rules",
+    "pcb.conformal_coating",
+    "pcb.power_integrity"
+  ],
+  "changes": {
+    "parts.D1": {
+      "desig": "D1",
+      "sheet": "p1_input",
+      "requirement": "SMBJ60A TVS 60V",
+      "part_number": "SMBJ60A",
+      "part_number_source": "library",
+      "lcsc": "C224023",
+      "footprint": "DO-214AA",
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "DO-214AA"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "DO-21444"
+        }
+      },
+      "params": {
+        "voltage_rating": {
+          "value": 60,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "SMBJ60A SMBJ60CA NK DK 60.0 66.70 73.70 1 96.8 6.2 1 0.103 X"
+          },
+          "snapshot": "parts/C224023"
+        },
+        "reverse_stand_off_voltage_vrwm": {
+          "value": 60,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "SMBJ60A SMBJ60CA NK DK 60.0 66.70 73.70 1 96.8 6.2 1 0.103 X"
+          },
+          "snapshot": "parts/C224023"
+        },
+        "clamp_voltage_v": {
+          "value": 96.8,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "SMBJ60A SMBJ60CA NK DK 60.0 66.70 73.70 1 96.8 6.2 1 0.103 X"
+          },
+          "snapshot": "parts/C224023"
+        },
+        "breakdown_voltage_min_v": {
+          "value": 66.7,
+          "unit": "V",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "SMBJ60A SMBJ60CA NK DK 60.0 66.70 73.70 1 96.8 6.2 1 0.103 X"
+          },
+          "snapshot": "parts/C224023"
+        },
+        "peak_pulse_current_a": {
+          "value": 6.2,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 2,
+            "table": "Electrical Characteristics",
+            "excerpt": "SMBJ60A SMBJ60CA NK DK 60.0 66.70 73.70 1 96.8 6.2 1 0.103 X"
+          },
+          "snapshot": "parts/C224023"
+        },
+        "peak_pulse_power_w": {
+          "value": 600,
+          "unit": "W",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 1,
+            "table": "Features",
+            "excerpt": "600 W peak pulse power"
+          },
+          "snapshot": "parts/C224023"
+        },
+        "tj_max": {
+          "value": 150,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 1,
+            "table": "Maximum Ratings and Thermal Characteristics",
+            "excerpt": "Operating Temperature Range TJ -65 to 150 °C"
+          },
+          "snapshot": "parts/C224023"
+        },
+        "storage_temp_max_c": {
+          "value": 175,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C224023.pdf",
+            "page": 1,
+            "table": "Maximum Ratings and Thermal Characteristics",
+            "excerpt": "Storage Temperature Range TSTG -65 to 175 °C"
+          },
+          "snapshot": "parts/C224023"
+        }
+      }
+    },
+    "parts.L1": {
+      "desig": "L1",
+      "sheet": "p2_buck12",
+      "requirement": "10µH 功率电感",
+      "part_number": "TMPC1265HP-100MG-D",
+      "part_number_source": "library",
+      "lcsc": "C305223",
+      "footprint": "SMD13.5x12.5",
+      "pins": {
+        "1": {
+          "number": "1",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SMD13.5x12.5"
+        },
+        "2": {
+          "number": "2",
+          "kind": "passive",
+          "source": "footprint",
+          "footprint": "SMD13.5x12.5"
+        }
+      },
+      "electrical_exempt": {
+        "reason": "电感无电气绝对最大额定",
+        "evidence": "C305223.pdf 已核对的电感无绝对最大额定依据"
+      },
+      "params": {
+        "inductance_uh": {
+          "value": 10,
+          "unit": "µH",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C305223.pdf",
+            "page": 2,
+            "table": "5. Specification",
+            "excerpt": "TMPC1265HP-100MG-D 10.0 10.0 15.5 13.2 16.5 leadframe"
+          },
+          "snapshot": "parts/C305223"
+        },
+        "saturation_current_a": {
+          "value": 15.5,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C305223.pdf",
+            "page": 2,
+            "table": "5. Specification",
+            "excerpt": "TMPC1265HP-100MG-D 10.0 10.0 15.5 13.2 16.5 leadframe"
+          },
+          "snapshot": "parts/C305223"
+        },
+        "rms_current_a": {
+          "value": 10,
+          "unit": "A",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C305223.pdf",
+            "page": 2,
+            "table": "5. Specification",
+            "excerpt": "TMPC1265HP-100MG-D 10.0 10.0 15.5 13.2 16.5 leadframe"
+          },
+          "snapshot": "parts/C305223"
+        },
+        "dcr_mohm": {
+          "value": 13.2,
+          "unit": "mΩ",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C305223.pdf",
+            "page": 2,
+            "table": "5. Specification",
+            "excerpt": "TMPC1265HP-100MG-D 10.0 10.0 15.5 13.2 16.5 leadframe"
+          },
+          "snapshot": "parts/C305223"
+        },
+        "operating_temp_max_c": {
+          "value": 125,
+          "unit": "°C",
+          "source": "datasheet",
+          "detail": {
+            "doc": "C305223.pdf",
+            "page": 1,
+            "table": "1. Features",
+            "excerpt": "Operating temperature -40~+125℃(Including self - temperature rise)"
+          },
+          "snapshot": "parts/C305223"
+        }
+      }
+    },
+    "power_tree.rails.48V_IN.iout_max": 1.8,
+    "power_tree.rails.48V_IN.current_max_a": 1.8,
+    "power_tree.rails.48V_IN.source.derivation": "48V 直流输入范围 45–50V；保护后 48V_IN 供 12V/5A buck，输入电流约 1.32A（η=0.95）并留裕量取 1.8A；F1 5A 保险丝满足 1.8A ≤ 0.75×5A；48V 轨标 spacing_class3 加严档",
+    "power_tree.net_voltages.48V_IN_TERM": {
+      "value": 48,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "J1 输入端子 48V 直流标称输入（45–50V 范围），F1/D1 前端",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.48V_FUSED": {
+      "value": 48,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "经 F1 保险丝后、D1 TVS 与 D2 防反接输入端，稳态标称 48V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U1_EN": {
+      "value": 1.2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LM5146 EN/UVLO 使能门限典型 1.2V，经分压网络由 48V_IN 使能",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U1_RT": {
+      "value": 2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LM5146 RT 引脚设定开关频率（400kHz）时典型偏置 2V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U1_FB_MID": {
+      "value": 4,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LM5146 反馈分压中间节点，介于 12V 输出与 FB 0.8V 之间，按 4V 计",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U1_ILIM": {
+      "value": 1,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LM5146 ILIM 限流阈值/设定节点典型 1V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U1_HO": {
+      "value": 19.5,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "高侧栅极驱动输出（SW 12V + VCC 7.5V）绝对电平 19.5V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.Q1_G": {
+      "value": 19.5,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "高侧 MOSFET 栅极电压（SW 12V + 自举 7.5V）",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U1_LO": {
+      "value": 7.5,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "低侧栅极驱动输出，VCC 7.5V 供电",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.Q2_G": {
+      "value": 7.5,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "低侧 MOSFET 栅极电压，由 VCC 7.5V 驱动",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U1_PGOOD": {
+      "value": 5,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "PGOOD 经 R11 10k 上拉至 5V 轨，正常工作为 5V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U2_EN": {
+      "value": 1.2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "TPS54560 EN 使能门限典型 1.2V，经分压网络由 12V 使能",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U2_RT": {
+      "value": 1,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "TPS54560 RT/CLK 设定 500kHz 频率时节点电压约 1V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.U2_FB": {
+      "value": 0.8,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "TPS54560 FB 基准 0.8V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.LED1_A": {
+      "value": 2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LED1 阳极工作正向压降约 2V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.LED2_A": {
+      "value": 2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LED2 阳极工作正向压降约 2V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.LED3_A": {
+      "value": 2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LED3 阳极工作正向压降约 2V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.LED4_A": {
+      "value": 2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "LED4 阳极工作正向压降约 2V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.48V_SENSE": {
+      "value": 2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "48V 经 R24/R25 分压后的采样节点电压约 2V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.12V_SENSE": {
+      "value": 2,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "12V 经 R26/R27 分压后的采样节点电压约 2V",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_voltages.SNUB_12": {
+      "value": 12,
+      "unit": "V",
+      "source": {
+        "type": "model_derived",
+        "derivation": "12V buck 开关/吸收节点稳态平均电平按 12V 输出轨校核",
+        "confirmed_at": "2026-12-30T04:21:51.000Z"
+      }
+    },
+    "power_tree.net_currents": {
+      "SW_12": {
+        "value": 5,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "12V buck 输出 5A，开关节点平均/有效电流按 5A 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "VCC_7V5": {
+        "value": 0.02,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "LM5146 内部 VCC 稳压偏置负载约 20mA",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "U1_HO": {
+        "value": 0.05,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "高侧栅极驱动瞬态平均电流按 50mA 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "Q1_G": {
+        "value": 0.05,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "Q1 栅极驱动支路电流（含 R9 串联栅阻）按 50mA 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "U1_LO": {
+        "value": 0.05,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "低侧栅极驱动瞬态平均电流按 50mA 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "Q2_G": {
+        "value": 0.05,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "Q2 栅极驱动支路电流（含 R10 串联栅阻）按 50mA 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "SW_5V": {
+        "value": 3,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "5V buck 输出 3A，开关节点平均/有效电流按 3A 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "U1_BST": {
+        "value": 0.05,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "LM5146 自举电容/自举二极管支路平均电流按 50mA 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      },
+      "U2_BOOT": {
+        "value": 0.05,
+        "unit": "A",
+        "source": {
+          "type": "model_derived",
+          "derivation": "TPS54560 BOOT 自举支路平均电流按 50mA 计",
+          "confirmed_at": "2026-12-30T04:21:51.000Z"
+        }
+      }
+    },
+    "pcb.rules.neckdown.minRatio": 0.12,
+    "pcb.conformal_coating": true,
+    "pcb.power_integrity.nets": [
+      {
+        "net": "48V_IN",
+        "source_desig": "D2",
+        "max_drop_mv": 600
+      },
+      {
+        "net": "12V_OUT",
+        "source_desig": "F2",
+        "max_drop_mv": 252
+      },
+      {
+        "net": "5V",
+        "source_desig": "L2",
+        "max_drop_mv": 250
+      }
+    ]
+  },
+  "invalidated": [
+    "锁定 v2 派生工程/布线/闸门结果（D1 TVS、L1 电感、net_voltages/net_currents、PCB 规则/涂覆/压降预算变更后需在新版本上重建并复验）"
+  ],
+  "preserved": [
+    "6 层叠层/铜厚/平面分配、板框 120×90mm、U1/U2/U3/Q1/Q2/D2/F1 等其它器件选型与网表不变",
+    "pcb.power_integrity 中 48V_IN max_drop_mv=600、12V_OUT max_drop_mv=252 不变",
+    "pcb.rules.neckdown.maxLenMil=60 不变",
+    "pcb.conformal_coating=true：组装后保形涂覆，48V 外层间距按 IPC-2221B A5 列 0.13mm；8mil 走线余量即可满足 spacing_class3",
+    "锁定 v2 保持只读可验，待用户确认本 CR 并生成新版本后再由 mg_spec_patch 应用；不自行确认锁定"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": null,
+  "confirmed_by": null,
+  "rejected_at": "2026-12-30T04:26:55.066Z",
+  "rejected_by": "user",
+  "rejected_reason": "笔误：parts.D1.pins.2.footprint 写成 DO-21444，应为 DO-214AA；请重新登记修正版 CR",
+  "reject_client": {
+    "user_agent": "curl/8.18.0",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

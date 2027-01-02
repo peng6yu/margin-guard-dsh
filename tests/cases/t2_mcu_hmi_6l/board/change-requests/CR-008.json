@@ -1,0 +1,135 @@
+{
+  "id": "CR-008",
+  "at": "2026-12-30T05:01:33.758Z",
+  "status": "confirmed",
+  "base": {
+    "spec": "v7",
+    "hash": "sha256:e184113ff48da415"
+  },
+  "trigger": {
+    "tool": "model",
+    "reason": "S6 G2.E.5V_IN.in fail：5V_IN 负载 1.8A 超过 F1(2A)×0.75=1.5A；将 F1 换为同封装 1206 的 5A/63V 保险丝 C1972666（0440005.WRA）"
+  },
+  "scope": [
+    "parts.1",
+    "architecture.1",
+    "interfaces.0"
+  ],
+  "changes": [
+    {
+      "action": "modify",
+      "path": "parts.1",
+      "summary": "F1 由 0468002.NRHF/C187611（2A/63V，1206）换为 0440005.WRA/C1972666（5A/63V，1206），更新 requirement/params/electrical_exempt；pins/footprint 不变",
+      "why": "G2.E.5V_IN.in fail：5V_IN iout_max=1.8A > 2A×0.75=1.5A；5A×0.75=3.75A ≥ 1.8A，且 63V 远高于 5.25V",
+      "fields": {
+        "lcsc": {
+          "from": "C187611",
+          "to": "C1972666"
+        },
+        "part_number": {
+          "from": "0468002.NRHF",
+          "to": "0440005.WRA"
+        },
+        "requirement": {
+          "from": "1206 保险丝 2A/63V",
+          "to": "1206 保险丝 5A/63V（5V_IN 1.8A ≤ 0.75×5A）"
+        },
+        "params": {
+          "from": {
+            "rated_current_a": {
+              "value": 2,
+              "unit": "A",
+              "source": "datasheet",
+              "detail": {
+                "doc": "data/datasheets/C187611.pdf",
+                "page": 1,
+                "table": "Agency Approvals — AMPERE RANGE",
+                "excerpt": "0.5A - 3A"
+              },
+              "snapshot": "parts/C187611"
+            }
+          },
+          "to": {
+            "current_rating": {
+              "value": 5,
+              "unit": "A",
+              "source": "datasheet",
+              "detail": {
+                "doc": "data/datasheets/C1972666.pdf",
+                "page": 1,
+                "table": "Electrical Specifications by Item",
+                "excerpt": "5 005. 63 0.0120 4.761"
+              },
+              "snapshot": "parts/C1972666"
+            }
+          }
+        },
+        "electrical_exempt": {
+          "from": {
+            "reason": "保险丝为无源保护件，无「绝对最大电压」字段；按额定电流 2A / 额定电压 63V 校核，5V_IN 5.25V 远低于 63V",
+            "evidence": "data/datasheets/C187611.pdf p1 Electrical Specifications（63V 额定）"
+          },
+          "to": {
+            "reason": "保险丝为无源保护件，无「绝对最大电压」字段；按额定电流 5A / 额定电压 63V 校核，5V_IN 5.25V 远低于 63V",
+            "evidence": "data/datasheets/C1972666.pdf p1 Electrical Specifications"
+          }
+        },
+        "footprint": {
+          "unchanged": "1206"
+        },
+        "pins": {
+          "unchanged": {
+            "1": {
+              "number": "1",
+              "kind": "passive",
+              "source": "footprint",
+              "footprint": "1206"
+            },
+            "2": {
+              "number": "2",
+              "kind": "passive",
+              "source": "footprint",
+              "footprint": "1206"
+            }
+          }
+        }
+      },
+      "verified_with": {
+        "mg_part": "C1972666 快照 parts/C1972666：current_rating 5A（p1 Electrical Specifications by Item，quote '5 005. 63 0.0120 4.761'）、voltage_rating 63V、封装 1206、两脚",
+        "mg_datasheet": "data/datasheets/C1972666.pdf p1：440A Series, 1206 High I2t Fuse，Electrical Specifications by Item 含 5A 档"
+      }
+    },
+    {
+      "action": "modify",
+      "path": "architecture.1.choice",
+      "summary": "power.input_protection choice 中 \"F1 2A 保险丝\" 改为 \"F1 5A 保险丝\"，其余不变",
+      "why": "与 F1 换料后的方案一致",
+      "from": "Type-C VBUS → F1 2A 保险丝 → D1 SMBJ6.5A TVS 钳位（6.5V stand-off > 5.25V vmax，避免 5V 谷值导通）→ 5V_IN；C1 10µF + C2 100nF 去耦；USB DP/DM 经 D4 USBLC6-2SC6 ESD 阵列；CC1/CC2 各 5.1kΩ 下拉",
+      "to": "Type-C VBUS → F1 5A 保险丝 → D1 SMBJ6.5A TVS 钳位（6.5V stand-off > 5.25V vmax，避免 5V 谷值导通）→ 5V_IN；C1 10µF + C2 100nF 去耦；USB DP/DM 经 D4 USBLC6-2SC6 ESD 阵列；CC1/CC2 各 5.1kΩ 下拉"
+    },
+    {
+      "action": "modify",
+      "path": "interfaces.0.constraints",
+      "summary": "interfaces[0].constraints 中 \"F1 2A 保险丝\" 改为 \"F1 5A 保险丝\"，其余不变",
+      "why": "与 F1 换料后的方案一致",
+      "from": "VBUS 经 F1 2A 保险丝与 D1 SMBJ6.5A TVS（6.5V standoff > 5.25V vmax）后为 5V_IN；CC1/CC2 各经 5.1kΩ Rd 下拉（R37/R38）作为 UFP；DP/DM 各经 USBLC6 通道到 MCU PA12/PA11；DP 上用 MCU 内部 1.5k 上拉；SBU1/SBU2 与 Type-C 空脚标 NC",
+      "to": "VBUS 经 F1 5A 保险丝与 D1 SMBJ6.5A TVS（6.5V standoff > 5.25V vmax）后为 5V_IN；CC1/CC2 各经 5.1kΩ Rd 下拉（R37/R38）作为 UFP；DP/DM 各经 USBLC6 通道到 MCU PA12/PA11；DP 上用 MCU 内部 1.5k 上拉；SBU1/SBU2 与 Type-C 空脚标 NC"
+    }
+  ],
+  "invalidated": [],
+  "preserved": [
+    "F1 pins（两脚 passive，footprint 1206）",
+    "F1 footprint 1206",
+    "architecture.1 其余字段（state/blocking/reason/decided_by/confirmed_at）",
+    "interfaces.0 其余字段（name/pins/voltage/sheets）",
+    "spec v7 其余所有路径"
+  ],
+  "reentry_stage": "S1",
+  "confirmed_at": "2026-12-30T05:02:35.904Z",
+  "confirmed_by": "user",
+  "confirm_client": {
+    "user_agent": "curl/8.18.0",
+    "sec_fetch_site": "same-origin",
+    "origin": "http://127.0.0.1:3099"
+  }
+}

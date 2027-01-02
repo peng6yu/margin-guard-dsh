@@ -1,0 +1,452 @@
+{
+  "schema": 1,
+  "board": "ext_hs_if_6l",
+  "workspace": "tests/cases/ext_hs_if_6l",
+  "spec_version": "v4",
+  "spec_hash": "sha256:82e3677c611e91ff",
+  "ran_at": "2027-01-02T02:17:16.143Z",
+  "tool": "scripts/eval-ext.mjs",
+  "engine": "plugin/stage-s6 runGates (write:false)",
+  "baseline": {
+    "spec_version": "v4",
+    "spec_hash": "sha256:82e3677c611e91ff",
+    "gates_ok": true,
+    "gates": [
+      {
+        "id": "G1",
+        "verdict": "pass"
+      },
+      {
+        "id": "G2",
+        "verdict": "pass"
+      },
+      {
+        "id": "G3",
+        "verdict": "pass"
+      },
+      {
+        "id": "G4",
+        "verdict": "pass"
+      },
+      {
+        "id": "G5",
+        "verdict": "pass"
+      },
+      {
+        "id": "G6",
+        "verdict": "pass"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "prot_missing_signal",
+      "gate": "G1.protocol",
+      "summary": "删掉某协议接口必需信号映射或映射到不存在的网 → fail",
+      "desc": "接口 USB_HS（usb2-hs）删掉信号 D_PLUS 的网映射",
+      "expect_item": "G1.protocol.usb2-hs",
+      "variant_spec_hash": "sha256:d63204ece8c7be4c",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "fail"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "pass"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G1.protocol.usb2-hs",
+        "verdict": "fail",
+        "detail": "协议核对失败 2 项：必需信号 D_PLUS 未映射到网络；差分对 D_PLUS/D_MINUS 的信号未映射",
+        "measured": {
+          "protocol": "usb2-hs",
+          "mode": null,
+          "required_signals": [
+            "D_PLUS",
+            "D_MINUS",
+            "VBUS"
+          ],
+          "fails": [
+            "必需信号 D_PLUS 未映射到网络",
+            "差分对 D_PLUS/D_MINUS 的信号未映射"
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "impedance_width",
+      "gate": "G5.impedance",
+      "summary": "把一条受控网/差分段的宽度改到目标阻抗 ±tol 之外 → fail",
+      "desc": "受控网线宽 USB_DP@L1 11.6→5.22mil, USB_DP@L1 11.6→5.22mil, USB_DP@L1 11.6→5.22mil, USB_DP@L1 11.6→5.22mil（23 段）",
+      "expect_item": "G5.impedance",
+      "variant_spec_hash": "sha256:82e3677c611e91ff",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "fail"
+        },
+        {
+          "id": "G6",
+          "verdict": "fail"
+        }
+      ],
+      "item": {
+        "id": "G5.impedance",
+        "verdict": "fail",
+        "detail": "阻抗超差 1 项：差分对 USB_HS 无耦合段（耦合长度 0）：p/n 须同层平行、间距 8±1.6mil",
+        "measured": {
+          "singles": [],
+          "pairs": [
+            {
+              "pair": "ETH_TX",
+              "layer": 1,
+              "widthMil": 9.6,
+              "gap_mil": 8.8,
+              "zdiff": 101.85,
+              "dev_pct": 1.85,
+              "tol_pct": 10
+            },
+            {
+              "pair": "ETH_RX",
+              "layer": 1,
+              "widthMil": 9.6,
+              "gap_mil": 8.8,
+              "zdiff": 101.85,
+              "dev_pct": 1.85,
+              "tol_pct": 10
+            },
+            {
+              "pair": "CAN_FD",
+              "layer": 1,
+              "widthMil": 7.7,
+              "gap_mil": 12.8,
+              "zdiff": 121.73,
+              "dev_pct": 1.44,
+              "tol_pct": 10
+            }
+          ],
+          "stackup_problems": []
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "length_skew",
+      "gate": "G5.length_match",
+      "summary": "把对/组内某网长度改到 skew 超限 → fail",
+      "desc": "差分对 USB_HS 的 USB_DP 末端加长 1000mil",
+      "expect_item": "G5.length_match",
+      "variant_spec_hash": "sha256:82e3677c611e91ff",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "fail"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G5.length_match",
+        "verdict": "fail",
+        "detail": "等长不达标 2 项：差分对 USB_HS 偏斜 991.9mil > 50mil（p 1256.4 / n 264.4mil）；差分对 USB_HS p 未耦合长度 1050.7mil > 350mil",
+        "measured": {
+          "pairs": [
+            {
+              "id": "USB_HS",
+              "p": "USB_DP",
+              "n": "USB_DM",
+              "len_p_mil": 1256.35,
+              "len_n_mil": 264.4,
+              "skew_mil": 991.95,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 205.65,
+              "coupled_n_mil": 205.65,
+              "uncoupled_p_mil": 1050.7,
+              "uncoupled_n_mil": 58.75,
+              "max_uncoupled_mil": 350
+            },
+            {
+              "id": "ETH_TX",
+              "p": "ETH_TX_P",
+              "n": "ETH_TX_N",
+              "len_p_mil": 1132.21,
+              "len_n_mil": 1100.47,
+              "skew_mil": 31.74,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 1013.94,
+              "coupled_n_mil": 1013.94,
+              "uncoupled_p_mil": 118.27,
+              "uncoupled_n_mil": 86.53,
+              "max_uncoupled_mil": 350
+            },
+            {
+              "id": "ETH_RX",
+              "p": "ETH_RX_P",
+              "n": "ETH_RX_N",
+              "len_p_mil": 1037.21,
+              "len_n_mil": 1002.92,
+              "skew_mil": 34.29,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 933.43,
+              "coupled_n_mil": 933.43,
+              "uncoupled_p_mil": 103.77,
+              "uncoupled_n_mil": 69.49,
+              "max_uncoupled_mil": 350
+            },
+            {
+              "id": "CAN_FD",
+              "p": "CAN_H",
+              "n": "CAN_L",
+              "len_p_mil": 1398.83,
+              "len_n_mil": 1382.19,
+              "skew_mil": 16.64,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 1225.08,
+              "coupled_n_mil": 1225.08,
+              "uncoupled_p_mil": 173.75,
+              "uncoupled_n_mil": 157.11,
+              "max_uncoupled_mil": 350
+            }
+          ],
+          "groups": [
+            {
+              "id": "RMII",
+              "nets": [
+                {
+                  "net": "RMII_TXD0",
+                  "len_mil": 1953.92
+                },
+                {
+                  "net": "RMII_TXD1",
+                  "len_mil": 1949.37
+                },
+                {
+                  "net": "RMII_TX_EN",
+                  "len_mil": 1875.85
+                },
+                {
+                  "net": "RMII_RXD0",
+                  "len_mil": 1874.91
+                },
+                {
+                  "net": "RMII_RXD1",
+                  "len_mil": 1965.44
+                },
+                {
+                  "net": "RMII_RX_CRS_DV",
+                  "len_mil": 1874.91
+                },
+                {
+                  "net": "RMII_REF_CLK",
+                  "len_mil": 1873.19
+                }
+              ],
+              "range_mil": 92.25,
+              "max_skew_mil": 100
+            }
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "uncoupled",
+      "gate": "G5.length_match",
+      "summary": "删除差分对一条网的耦合主干使未耦合长度超 max_uncoupled → fail",
+      "desc": "差分对 CAN_FD 的 CAN_L 整网平移 600mil（P/N 不再平行耦合；该对全长 1398.8/1382.2mil > 上限 350mil）",
+      "expect_item": "G5.length_match",
+      "variant_spec_hash": "sha256:82e3677c611e91ff",
+      "gates_ok": false,
+      "gates": [
+        {
+          "id": "G1",
+          "verdict": "pass"
+        },
+        {
+          "id": "G2",
+          "verdict": "pass"
+        },
+        {
+          "id": "G3",
+          "verdict": "pass"
+        },
+        {
+          "id": "G4",
+          "verdict": "pass"
+        },
+        {
+          "id": "G5",
+          "verdict": "fail"
+        },
+        {
+          "id": "G6",
+          "verdict": "pass"
+        }
+      ],
+      "item": {
+        "id": "G5.length_match",
+        "verdict": "fail",
+        "detail": "等长不达标 2 项：差分对 CAN_FD p 未耦合长度 1398.8mil > 350mil；差分对 CAN_FD n 未耦合长度 1382.2mil > 350mil",
+        "measured": {
+          "pairs": [
+            {
+              "id": "USB_HS",
+              "p": "USB_DP",
+              "n": "USB_DM",
+              "len_p_mil": 256.35,
+              "len_n_mil": 264.4,
+              "skew_mil": 8.05,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 205.65,
+              "coupled_n_mil": 205.65,
+              "uncoupled_p_mil": 50.7,
+              "uncoupled_n_mil": 58.75,
+              "max_uncoupled_mil": 350
+            },
+            {
+              "id": "ETH_TX",
+              "p": "ETH_TX_P",
+              "n": "ETH_TX_N",
+              "len_p_mil": 1132.21,
+              "len_n_mil": 1100.47,
+              "skew_mil": 31.74,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 1013.94,
+              "coupled_n_mil": 1013.94,
+              "uncoupled_p_mil": 118.27,
+              "uncoupled_n_mil": 86.53,
+              "max_uncoupled_mil": 350
+            },
+            {
+              "id": "ETH_RX",
+              "p": "ETH_RX_P",
+              "n": "ETH_RX_N",
+              "len_p_mil": 1037.21,
+              "len_n_mil": 1002.92,
+              "skew_mil": 34.29,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 933.43,
+              "coupled_n_mil": 933.43,
+              "uncoupled_p_mil": 103.77,
+              "uncoupled_n_mil": 69.49,
+              "max_uncoupled_mil": 350
+            },
+            {
+              "id": "CAN_FD",
+              "p": "CAN_H",
+              "n": "CAN_L",
+              "len_p_mil": 1398.83,
+              "len_n_mil": 1382.19,
+              "skew_mil": 16.64,
+              "max_skew_mil": 50,
+              "coupled_p_mil": 0,
+              "coupled_n_mil": 0,
+              "uncoupled_p_mil": 1398.83,
+              "uncoupled_n_mil": 1382.19,
+              "max_uncoupled_mil": 350
+            }
+          ],
+          "groups": [
+            {
+              "id": "RMII",
+              "nets": [
+                {
+                  "net": "RMII_TXD0",
+                  "len_mil": 1953.92
+                },
+                {
+                  "net": "RMII_TXD1",
+                  "len_mil": 1949.37
+                },
+                {
+                  "net": "RMII_TX_EN",
+                  "len_mil": 1875.85
+                },
+                {
+                  "net": "RMII_RXD0",
+                  "len_mil": 1874.91
+                },
+                {
+                  "net": "RMII_RXD1",
+                  "len_mil": 1965.44
+                },
+                {
+                  "net": "RMII_RX_CRS_DV",
+                  "len_mil": 1874.91
+                },
+                {
+                  "net": "RMII_REF_CLK",
+                  "len_mil": 1873.19
+                }
+              ],
+              "range_mil": 92.25,
+              "max_skew_mil": 100
+            }
+          ]
+        }
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "passed": 4
+  },
+  "ok": true
+}

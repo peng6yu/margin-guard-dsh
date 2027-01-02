@@ -1,0 +1,1936 @@
+{
+  "ran_at": "2026-12-30T07:44:20.727Z",
+  "duration_ms": 3121855,
+  "spec_version": "v3",
+  "project": "board/project/Board/Board.eprj3",
+  "box": {
+    "minX": 0,
+    "maxX": 4724,
+    "minY": 0,
+    "maxY": 3543,
+    "source": "outline",
+    "mirrored": false
+  },
+  "plan": {
+    "stats": {
+      "nets": 39,
+      "planeNets": [
+        "GND",
+        "12V",
+        "GND"
+      ],
+      "planeVias": 64,
+      "multiPadNets": 39,
+      "edges": 92,
+      "routedEdges": 90,
+      "unroutedEdges": 2,
+      "segments": 774,
+      "rawSegments": 923,
+      "mergedSegments": 149,
+      "totalLengthMil": 65861.878,
+      "diagonalSegments": 269,
+      "writeLengthMil": 65861.878,
+      "ripups": 25,
+      "vias": 162,
+      "meanders": 0,
+      "addedLengthMil": 0,
+      "diffPairs": [],
+      "lengthGroups": [],
+      "netWidthByLayer": {},
+      "highSpeed": null,
+      "timeBudgetMs": 3600000,
+      "budgetExhausted": false,
+      "elapsedMs": 3010199,
+      "netStats": [
+        {
+          "net": "12V_SENSE",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "48V_SENSE",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 15
+        },
+        {
+          "net": "U2_COMP_RC",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_FB_MID",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_BST",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_LO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SNUB_12",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_PGOOD",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "VCC_7V5",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "LED2_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED3_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED4_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "Q1_G",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_EN",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_RT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_COMP_RC",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "LED1_A",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U2_EN",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_SS",
+          "pads": 2,
+          "edges": 1,
+          "routed": 0,
+          "widthMil": 10
+        },
+        {
+          "net": "Q2_G",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_FB",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_ILIM",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SNUB_5",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "48V_IN_TERM",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "U2_FB",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "U2_COMP",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_HO",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "3V3",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "U2_BOOT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "U1_COMP",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 10
+        },
+        {
+          "net": "3V3_OUT",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 15
+        },
+        {
+          "net": "SW_5V",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 10
+        },
+        {
+          "net": "12V_OUT",
+          "pads": 5,
+          "edges": 4,
+          "routed": 4,
+          "widthMil": 15
+        },
+        {
+          "net": "5V_OUT",
+          "pads": 4,
+          "edges": 3,
+          "routed": 3,
+          "widthMil": 15
+        },
+        {
+          "net": "48V_FUSED",
+          "pads": 3,
+          "edges": 2,
+          "routed": 2,
+          "widthMil": 15
+        },
+        {
+          "net": "U2_RT",
+          "pads": 2,
+          "edges": 1,
+          "routed": 1,
+          "widthMil": 10
+        },
+        {
+          "net": "SW_12",
+          "pads": 12,
+          "edges": 11,
+          "routed": 11,
+          "widthMil": 10
+        },
+        {
+          "net": "5V",
+          "pads": 7,
+          "edges": 6,
+          "routed": 6,
+          "widthMil": 15
+        },
+        {
+          "net": "48V_IN",
+          "pads": 20,
+          "edges": 19,
+          "routed": 18,
+          "widthMil": 15
+        }
+      ],
+      "order": "length",
+      "ordersTried": [
+        "length",
+        "length+promote",
+        "length+relaxed"
+      ]
+    },
+    "unrouted": [
+      {
+        "net": "U1_SS",
+        "from": "C11.1",
+        "to": "U1.3",
+        "reason": "blocked-terminal",
+        "timedOut": false,
+        "edgeIdx": 0
+      },
+      {
+        "net": "48V_IN",
+        "from": "U1.20",
+        "to": "R1.1",
+        "reason": "blocked(conflicts=85)",
+        "timedOut": false,
+        "edgeIdx": 18
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step": "label",
+      "labeled": 0,
+      "skipped": [],
+      "failures": [],
+      "alreadyWired": 28,
+      "savedSch": true,
+      "imported": true,
+      "savedPcb": true,
+      "nets": [
+        "GND",
+        "12V_SENSE",
+        "48V_SENSE",
+        "U2_COMP_RC",
+        "U1_FB_MID",
+        "U1_BST",
+        "U1_LO",
+        "SNUB_12",
+        "U1_PGOOD",
+        "VCC_7V5",
+        "LED2_A",
+        "LED3_A",
+        "LED4_A",
+        "Q1_G",
+        "U1_EN",
+        "U1_RT",
+        "U1_COMP_RC",
+        "LED1_A",
+        "U2_EN",
+        "U1_SS",
+        "Q2_G",
+        "U1_FB",
+        "U1_ILIM",
+        "SNUB_5",
+        "48V_IN_TERM",
+        "U2_FB",
+        "U2_COMP",
+        "U1_HO",
+        "3V3",
+        "U2_BOOT",
+        "U1_COMP",
+        "3V3_OUT",
+        "SW_5V",
+        "12V_OUT",
+        "5V_OUT",
+        "48V_FUSED",
+        "U2_RT",
+        "SW_12",
+        "5V",
+        "48V_IN",
+        "12V"
+      ]
+    },
+    {
+      "step": "geometry",
+      "pads": 204,
+      "outlines": 1
+    },
+    {
+      "step": "plan",
+      "stats": {
+        "nets": 39,
+        "planeNets": [
+          "GND",
+          "12V",
+          "GND"
+        ],
+        "planeVias": 64,
+        "multiPadNets": 39,
+        "edges": 92,
+        "routedEdges": 90,
+        "unroutedEdges": 2,
+        "segments": 774,
+        "rawSegments": 923,
+        "mergedSegments": 149,
+        "totalLengthMil": 65861.878,
+        "diagonalSegments": 269,
+        "writeLengthMil": 65861.878,
+        "ripups": 25,
+        "vias": 162,
+        "meanders": 0,
+        "addedLengthMil": 0,
+        "diffPairs": [],
+        "lengthGroups": [],
+        "netWidthByLayer": {},
+        "highSpeed": null,
+        "timeBudgetMs": 3600000,
+        "budgetExhausted": false,
+        "elapsedMs": 3010199,
+        "netStats": [
+          {
+            "net": "12V_SENSE",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "48V_SENSE",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 15
+          },
+          {
+            "net": "U2_COMP_RC",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_FB_MID",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_BST",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_LO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SNUB_12",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_PGOOD",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "VCC_7V5",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "LED2_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED3_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED4_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "Q1_G",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_EN",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_RT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_COMP_RC",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "LED1_A",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U2_EN",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_SS",
+            "pads": 2,
+            "edges": 1,
+            "routed": 0,
+            "widthMil": 10
+          },
+          {
+            "net": "Q2_G",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_FB",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_ILIM",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SNUB_5",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "48V_IN_TERM",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "U2_FB",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "U2_COMP",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_HO",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "3V3",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "U2_BOOT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "U1_COMP",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 10
+          },
+          {
+            "net": "3V3_OUT",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 15
+          },
+          {
+            "net": "SW_5V",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 10
+          },
+          {
+            "net": "12V_OUT",
+            "pads": 5,
+            "edges": 4,
+            "routed": 4,
+            "widthMil": 15
+          },
+          {
+            "net": "5V_OUT",
+            "pads": 4,
+            "edges": 3,
+            "routed": 3,
+            "widthMil": 15
+          },
+          {
+            "net": "48V_FUSED",
+            "pads": 3,
+            "edges": 2,
+            "routed": 2,
+            "widthMil": 15
+          },
+          {
+            "net": "U2_RT",
+            "pads": 2,
+            "edges": 1,
+            "routed": 1,
+            "widthMil": 10
+          },
+          {
+            "net": "SW_12",
+            "pads": 12,
+            "edges": 11,
+            "routed": 11,
+            "widthMil": 10
+          },
+          {
+            "net": "5V",
+            "pads": 7,
+            "edges": 6,
+            "routed": 6,
+            "widthMil": 15
+          },
+          {
+            "net": "48V_IN",
+            "pads": 20,
+            "edges": 19,
+            "routed": 18,
+            "widthMil": 15
+          }
+        ],
+        "order": "length",
+        "ordersTried": [
+          "length",
+          "length+promote",
+          "length+relaxed"
+        ]
+      },
+      "box": {
+        "minX": 0,
+        "maxX": 4724,
+        "minY": 0,
+        "maxY": 3543,
+        "source": "outline",
+        "mirrored": false
+      }
+    },
+    {
+      "step": "apply",
+      "lines": 774,
+      "vias": 162,
+      "failures": [],
+      "cleared": {
+        "lines": 718,
+        "vias": 165
+      },
+      "pours": [
+        {
+          "id": "7f89e21fcdfa23f8",
+          "net": "GND",
+          "layer": 1,
+          "name": "GND_TOP",
+          "fills": 180
+        },
+        {
+          "id": "a90e32f87d03d17b",
+          "net": "GND",
+          "layer": 2,
+          "name": "GND_BOT",
+          "fills": 16
+        }
+      ],
+      "planeLayers": [
+        {
+          "net": "GND",
+          "layerId": 15,
+          "ok": true
+        },
+        {
+          "net": "12V",
+          "layerId": 17,
+          "ok": true
+        },
+        {
+          "net": "GND",
+          "layerId": 18,
+          "ok": true
+        }
+      ],
+      "savedPours": true,
+      "drcRule": {
+        "min_spacing_mil": 6,
+        "safe_spacing_mm": 0.1524,
+        "via_outer_min_mm": 0.25,
+        "via_inner_min_mm": 0.15
+      },
+      "drc": {
+        "state": "failed",
+        "failedItems": 354,
+        "totalCount": 354,
+        "types": [
+          "Safe Spacing",
+          "No Connection"
+        ],
+        "violations": [
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "3f6529f735e56870",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.05098300562502692,
+            "clearance": 0.6,
+            "globalIndex": "err3"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "1b7d765a4300d517",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err4"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "1b7d765a4300d517",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err5"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "6a884669b5c94669",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err6"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "6a884669b5c94669",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err7"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "21c0fcda574e7930",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err8"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "21c0fcda574e7930",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err9"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "b9a20c70df60cf85",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err10"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "b9a20c70df60cf85",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err11"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "022868605cba8f8a",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err12"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "022868605cba8f8a",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err13"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "ca80b160b8a6ccc3",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err14"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "ca80b160b8a6ccc3",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err15"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "fbd1d09264544af9",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err16"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "fbd1d09264544af9",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err17"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "1d79206709ffb3c3",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err18"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "1d79206709ffb3c3",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err19"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "231d411e2f8881c5",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err20"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "231d411e2f8881c5",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err21"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "eb31b727a0627fbf",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err22"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "eb31b727a0627fbf",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err23"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "02be6a698727753e",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.3599978891746738,
+            "clearance": 0.6,
+            "globalIndex": "err24"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "ff28baee07de0cec",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err25"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "ff28baee07de0cec",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err26"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "278ab480e5e52e27",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err27"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "278ab480e5e52e27",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err28"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "a352dd417a86f009",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err29"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "a352dd417a86f009",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err30"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "dd79dde1c6b38848",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err31"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "dd79dde1c6b38848",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err32"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "d2a22757c44a1fc4",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err33"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "d2a22757c44a1fc4",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err34"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "950f1d01733b6c35",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err35"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "950f1d01733b6c35",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err36"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "414f3a7d528887c6",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err37"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "414f3a7d528887c6",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0.5028949311765798,
+            "clearance": 0.6,
+            "globalIndex": "err38"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "d589ab8d06e01133",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err39"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "d589ab8d06e01133",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err40"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "989b26d1e8b365db",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err41"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "989b26d1e8b365db",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err42"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "e05f1218390bfeab",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err43"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "e05f1218390bfeab",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err44"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "759c8be082e2e1a1",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err45"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "759c8be082e2e1a1",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err46"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "f3d6f3a88bf6a34a",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.11000000000001364,
+            "clearance": 0.6,
+            "globalIndex": "err47"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "0b15ffee5bf2589d",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err48"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "0b15ffee5bf2589d",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err49"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "c53ca381a543c016",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.11000000000001364,
+            "clearance": 0.6,
+            "globalIndex": "err50"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "d909d0fd9cba037d",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.35999639099602515,
+            "clearance": 0.6,
+            "globalIndex": "err51"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "0201a21f925a5929",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.11000000000001364,
+            "clearance": 0.6,
+            "globalIndex": "err52"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "40e61c833e21b8ad",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.11000000000001364,
+            "clearance": 0.6,
+            "globalIndex": "err53"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "ccf31fe163becb6c",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.11000000000001364,
+            "clearance": 0.6,
+            "globalIndex": "err54"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "a002ff5fda7dbc58",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.11000000000001364,
+            "clearance": 0.6,
+            "globalIndex": "err55"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "54c872f5d3e3cd66",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err56"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "54c872f5d3e3cd66",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err57"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "1d23d0604d9156af",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err58"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              15,
+              12
+            ],
+            "obj1": "6d795efdc63b2efe",
+            "obj1Type": "Plane Zone",
+            "obj2": "1d23d0604d9156af",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err59"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              17
+            ],
+            "obj1": "85fb358aa40e9677",
+            "obj1Type": "Plane Zone",
+            "obj2": "3f6529f735e56870",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0.05098300562502692,
+            "clearance": 0.6,
+            "globalIndex": "err60"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              17
+            ],
+            "obj1": "85fb358aa40e9677",
+            "obj1Type": "Plane Zone",
+            "obj2": "1b7d765a4300d517",
+            "obj2Type": "Via",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err61"
+          },
+          {
+            "type": "Safe Spacing",
+            "rule": "safeClearance",
+            "layerIds": [
+              17,
+              12
+            ],
+            "obj1": "85fb358aa40e9677",
+            "obj1Type": "Plane Zone",
+            "obj2": "1b7d765a4300d517",
+            "obj2Type": "Hole",
+            "explanation": "safeClearance",
+            "minDistance": 0,
+            "clearance": 0.6,
+            "globalIndex": "err62"
+          }
+        ]
+      },
+      "saved": true,
+      "ratlines": 103
+    },
+    {
+      "step": "plane",
+      "patched": [],
+      "files": [],
+      "preRebuild": {
+        "failures": [],
+        "rebuilt": 37,
+        "rebuiltOuter": [
+          180,
+          16
+        ],
+        "saved": true
+      },
+      "rebuild": {
+        "failures": [],
+        "rebuilt": 37,
+        "rebuiltOuter": [
+          180,
+          16
+        ],
+        "saved": true
+      }
+    },
+    {
+      "step": "plane-islands",
+      "rounds": [],
+      "removed": []
+    }
+  ],
+  "after": {
+    "drcRule": {
+      "min_spacing_mil": 6,
+      "safe_spacing_mm": 0.1524,
+      "via_outer_min_mm": 0.25,
+      "via_inner_min_mm": 0.15
+    },
+    "drc": {
+      "state": "failed",
+      "failedItems": 4,
+      "totalCount": 4,
+      "violations": [
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "31fd04ba0628d79ap2",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err0"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "d9dfb92d8b5efa93p2",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err1"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "31fd04ba0628d79ap19",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err2"
+        },
+        {
+          "type": "No Connection",
+          "rule": "Common",
+          "layerIds": [
+            1
+          ],
+          "obj1": "50a8379b70f4a5dcp2",
+          "obj1Type": "SMD Pad",
+          "explanation": "Common",
+          "globalIndex": "err3"
+        }
+      ],
+      "keys": [
+        "state",
+        "totalCount",
+        "failedItems",
+        "violations",
+        "checkedAt",
+        "groups"
+      ]
+    },
+    "lines": 777,
+    "vias": 162,
+    "nets": [
+      "GND",
+      "12V_SENSE",
+      "48V_SENSE",
+      "U2_COMP_RC",
+      "U1_FB_MID",
+      "U1_BST",
+      "U1_LO",
+      "SNUB_12",
+      "U1_PGOOD",
+      "VCC_7V5",
+      "LED2_A",
+      "LED3_A",
+      "LED4_A",
+      "Q1_G",
+      "U1_EN",
+      "U1_RT",
+      "U1_COMP_RC",
+      "LED1_A",
+      "U2_EN",
+      "Q2_G",
+      "U1_FB",
+      "U1_ILIM",
+      "SNUB_5",
+      "48V_IN_TERM",
+      "U2_FB",
+      "U2_COMP",
+      "U1_HO",
+      "3V3",
+      "U2_BOOT",
+      "U1_COMP",
+      "3V3_OUT",
+      "SW_5V",
+      "12V_OUT",
+      "5V_OUT",
+      "48V_FUSED",
+      "U2_RT",
+      "SW_12",
+      "5V",
+      "48V_IN",
+      "12V",
+      "U1_SS"
+    ],
+    "ratlines": 2,
+    "planeIslands": []
+  },
+  "fabrication": {
+    "written": [
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_pwrdc_6l/board/route/gerber/gerber.zip",
+        "bytes": 167140
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_pwrdc_6l/board/route/gerber/pick-and-place.csv",
+        "bytes": 25494
+      },
+      {
+        "file": "/home/peng/peng_workspace/shared_project/EDA比赛/margin-guard-dsh/tests/cases/ext_pwrdc_6l/board/route/gerber/bom.csv",
+        "bytes": 4204
+      }
+    ],
+    "raw": {
+      "gerberErr": null,
+      "pnpErr": null,
+      "bomErr": null
+    }
+  },
+  "pours": {
+    "planned": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT"
+      }
+    ],
+    "applied": [
+      {
+        "net": "GND",
+        "layer": 1,
+        "name": "GND_TOP",
+        "fills": 180
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_BOT",
+        "fills": 16
+      }
+    ],
+    "failures": []
+  },
+  "stackup_used": {
+    "layers": 6,
+    "board_thickness_mm": 1.6,
+    "via_plating_um": 25
+  },
+  "power_integrity": {
+    "enabled": true,
+    "nets": [
+      {
+        "net": "48V_IN",
+        "source_desig": "D2",
+        "max_drop_mv": 600
+      },
+      {
+        "net": "12V_OUT",
+        "source_desig": "F2",
+        "max_drop_mv": 252
+      },
+      {
+        "net": "5V",
+        "source_desig": "L2",
+        "max_drop_mv": 250
+      }
+    ],
+    "copper_temp_c": 25,
+    "via_derating": 0.6
+  },
+  "signal_integrity": null,
+  "ok": false
+}

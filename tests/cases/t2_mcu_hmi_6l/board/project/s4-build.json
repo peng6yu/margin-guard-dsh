@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-29T09:05:24.015Z",
-  "spec_version": "v7",
-  "spec_hash": "sha256:e184113ff48da415",
+  "built_at": "2026-12-30T06:24:23.792Z",
+  "spec_version": "v8",
+  "spec_hash": "sha256:c2fa69c39d99aec8",
   "project": "board/project/Board/Board.eprj3",
   "project_dir": "board/project/Board",
   "schematic": "Schematic1",
@@ -39,10 +39,15 @@
   "pcb": "PCB1",
   "pcb_layout": {
     "method": "constrained",
-    "hpwl_mil": 148869.213,
+    "hpwl_mil": 143097.933,
     "crossings": 0,
-    "constraint_violations": 19,
+    "constraint_violations": 22,
     "constraint_violation_items": [
+      {
+        "desig": "J1",
+        "rule": "connector-edge",
+        "detail": "连接器中心距板边 1427.6mil > 边缘带 400mil"
+      },
       {
         "desig": "J2",
         "rule": "connector-edge",
@@ -61,12 +66,7 @@
       {
         "desig": "J1",
         "rule": "connector-mouth",
-        "detail": "连接器开口方向 (0, -1) 未朝向最近板边（外法线 (-1, 0)）"
-      },
-      {
-        "desig": "C1",
-        "rule": "decoupling-distance",
-        "detail": "去耦电容距 U1 中心 3666.8mil > 阈值 600mil（网络 5V_IN）"
+        "detail": "连接器开口方向 (-1, 0) 未朝向最近板边（外法线 (0, 1)）"
       }
     ],
     "baseline": {
@@ -75,12 +75,12 @@
       "constraint_violations": 30
     },
     "improvements": {
-      "hpwl_delta_mil": 19379.8,
-      "hpwl_pct": 15,
+      "hpwl_delta_mil": 13608.5,
+      "hpwl_pct": 10.5,
       "crossings_delta": 0,
-      "violations_delta": -11
+      "violations_delta": -8
     },
-    "improvement_pct": 15
+    "improvement_pct": 10.5
   },
   "pcb_zones": [
     {
@@ -296,24 +296,6 @@
       }
     },
     {
-      "key": "BZ1",
-      "block": "BUZZER",
-      "title": "BUZZER",
-      "members": [
-        "C36",
-        "D6",
-        "LS1",
-        "Q2",
-        "R20"
-      ],
-      "frame": {
-        "minX": 2106.98,
-        "minY": 1387.18,
-        "maxX": 2819.22,
-        "maxY": 2312.15
-      }
-    },
-    {
       "key": "IN1",
       "block": "INPUT",
       "title": "INPUT",
@@ -329,10 +311,42 @@
         "R38"
       ],
       "frame": {
+        "minX": 2106.98,
+        "minY": 1387.18,
+        "maxX": 2862.56,
+        "maxY": 2189.65
+      }
+    },
+    {
+      "key": "BZ1",
+      "block": "BUZZER",
+      "title": "BUZZER",
+      "members": [
+        "C36",
+        "D6",
+        "LS1",
+        "Q2",
+        "R20"
+      ],
+      "frame": {
         "minX": 75,
         "minY": 1568.01,
-        "maxX": 919.25,
-        "maxY": 2406.08
+        "maxX": 787.23,
+        "maxY": 2492.98
+      }
+    },
+    {
+      "key": "UE1",
+      "block": "USBESD",
+      "title": "USBESD",
+      "members": [
+        "D4"
+      ],
+      "frame": {
+        "minX": 862.23,
+        "minY": 1568.01,
+        "maxX": 1084.42,
+        "maxY": 1873.19
       }
     },
     {
@@ -371,25 +385,10 @@
         "R34"
       ],
       "frame": {
-        "minX": 2894.22,
+        "minX": 2937.56,
         "minY": 2232.99,
-        "maxX": 3600.46,
+        "maxX": 3643.81,
         "maxY": 2839.92
-      }
-    },
-    {
-      "key": "PI1",
-      "block": "PWRIND",
-      "title": "PWRIND",
-      "members": [
-        "D3",
-        "R6"
-      ],
-      "frame": {
-        "minX": 3675.46,
-        "minY": 2232.99,
-        "maxX": 3926.1,
-        "maxY": 2592.71
       }
     },
     {
@@ -405,10 +404,10 @@
         "U5"
       ],
       "frame": {
-        "minX": 994.25,
-        "minY": 2365.24,
-        "maxX": 1479.43,
-        "maxY": 2825.47
+        "minX": 2106.98,
+        "minY": 2264.65,
+        "maxX": 2592.17,
+        "maxY": 2724.88
       }
     },
     {
@@ -422,9 +421,9 @@
         "U6"
       ],
       "frame": {
-        "minX": 1554.43,
+        "minX": 862.23,
         "minY": 2365.24,
-        "maxX": 1928.88,
+        "maxX": 1236.68,
         "maxY": 2779.64
       }
     },
@@ -440,24 +439,10 @@
         "U4"
       ],
       "frame": {
-        "minX": 2003.88,
-        "minY": 2387.15,
-        "maxX": 2403.49,
-        "maxY": 2908.57
-      }
-    },
-    {
-      "key": "UE1",
-      "block": "USBESD",
-      "title": "USBESD",
-      "members": [
-        "D4"
-      ],
-      "frame": {
-        "minX": 2478.49,
-        "minY": 2387.15,
-        "maxX": 2700.68,
-        "maxY": 2692.34
+        "minX": 1311.68,
+        "minY": 2365.24,
+        "maxX": 1711.29,
+        "maxY": 2886.65
       }
     },
     {
@@ -472,10 +457,25 @@
         "U2"
       ],
       "frame": {
-        "minX": 75,
-        "minY": 2481.08,
-        "maxX": 443.89,
-        "maxY": 2986.15
+        "minX": 3718.81,
+        "minY": 2545.45,
+        "maxX": 4087.7,
+        "maxY": 3050.52
+      }
+    },
+    {
+      "key": "PI1",
+      "block": "PWRIND",
+      "title": "PWRIND",
+      "members": [
+        "D3",
+        "R6"
+      ],
+      "frame": {
+        "minX": 4162.7,
+        "minY": 2545.45,
+        "maxX": 4413.33,
+        "maxY": 2905.17
       }
     }
   ],
@@ -669,8 +669,8 @@
   },
   "netlist": {
     "file": "board/project/netlist_JLCEDA.json",
-    "bytes": 274196,
-    "sha256": "9b4c6c48ca0e405b0331f4764ff39b3312cc6b0178725d9140c529f87967d6d7",
+    "bytes": 277409,
+    "sha256": "fb21d84075e2c58d4017ac4fa9918e546e161667c6ada21d9fc58efb77bb8f5c",
     "netlistType": "JLCEDA"
   },
   "pcb_primitive_display_fixed": 3
