@@ -791,6 +791,175 @@ window.__ModuleLoader__.load({
       })
     }
 
+    const FLOORPLAN_COLORS = ['#60a5fa', '#34d399', '#fbbf24', '#a78bfa', '#22d3ee', '#fb7185', '#f97316', '#818cf8', '#4ade80', '#f472b6', '#38bdf8', '#facc15']
+
+    /** 估算文字宽度：中文按 1em，其余按 0.62em，防止分区标题和件数叠在一起。 */
+    function floorplanTextFactor(text) {
+      return /[^\x00-\x7F]/.test(String(text ?? '')) ? 1 : 0.62
+    }
+
+    /**
+     * 方案阶段的 PCB 排版分区预览（纯 SVG，只读）。
+     *
+     * 数据来自 state.floorplan：与 S4 出图同一套布局函数（约束布局 + 按块装箱），
+     * 因此锁定前看到的分区与器件位置就是锁定后要生成的工程布局。不写状态、不发请求。
+     */
+    function FloorplanCard({ floorplan, lock, compact }) {
+      const [activeZone, setActiveZone] = react.useState(null)
+      const locked = lock?.status === 'locked'
+      const box = compact
+        ? { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, padding: '9px 10px', marginTop: 10, background: 'var(--dsw-alias-bg-secondary)' }
+        : CSS.pgCard
+      const head = compact ? { display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 5 } : CSS.pgCardHead
+      const title = compact ? { fontSize: 12, fontWeight: 600 } : CSS.pgCardTitle
+      const meta = compact ? { fontSize: 10, color: 'var(--dsw-alias-label-secondary)' } : CSS.pgCardCount
+      const hint = compact
+        ? { fontSize: 10.5, lineHeight: 1.5, color: 'var(--dsw-alias-label-secondary)', marginBottom: 5 }
+        : { ...CSS.pgHint, marginBottom: 8 }
+      if (!floorplan) return null
+      const titleText = 'PCB 排版分区'
+      const statusText = locked ? `已锁定 ${lock?.version ?? ''}` : '锁定前预演'
+      if (!floorplan.ok) {
+        return h('div', { style: box },
+          h('div', { style: head },
+            h('span', { style: title }, titleText),
+            h('span', { style: { ...meta, marginLeft: 'auto' } }, statusText),
+          ),
+          h('div', { style: { ...hint, color: '#f59e0b' } }, floorplan.message ?? '暂时无法计算分区。'),
+        )
+      }
+      const board = floorplan.board ?? {}
+      const W = Math.max(1, Number(board.width) || 1)
+      const H = Math.max(1, Number(board.height) || 1)
+      const base = Math.max(W, H)
+      const pad = base * 0.012
+      const stroke = base * 0.002
+      const zones = Array.isArray(floorplan.zones) ? floorplan.zones : []
+      const titleCounts = new Map()
+      for (const zone of zones) {
+        const name = zone.title || zone.key
+        titleCounts.set(name, (titleCounts.get(name) ?? 0) + 1)
+      }
+      const active = activeZone ? zones.find(zone => zone.key === activeZone) : null
+      const boardLabel = `${board.width_mm ?? '?'} × ${board.height_mm ?? '?'} mm` + (board.layers ? ` · ${board.layers} 层` : '')
+      const summary = `${zones.length} 个分区 · ${floorplan.stats?.parts ?? 0} 个器件`
+      const svg = h('svg', {
+        viewBox: `${-pad} ${-pad} ${W + pad * 2} ${H + pad * 2}`,
+        role: 'img',
+        'aria-label': `PCB 排版分区：${boardLabel}，${summary}`,
+        style: { width: '100%', height: 'auto', display: 'block', maxHeight: compact ? 280 : 640 },
+      },
+        h('rect', { x: 0, y: 0, width: W, height: H, rx: base * 0.004, fill: 'currentColor', fillOpacity: 0.035, stroke: 'currentColor', strokeOpacity: 0.35, strokeWidth: stroke }),
+        zones.map((zone, zi) => {
+          const frame = zone.frame ?? { minX: 0, minY: 0, maxX: 1, maxY: 1 }
+          const fw = Math.max(1, frame.maxX - frame.minX)
+          const fh = Math.max(1, frame.maxY - frame.minY)
+          const color = zone.key === 'other' ? '#94a3b8' : FLOORPLAN_COLORS[zi % FLOORPLAN_COLORS.length]
+          const dim = activeZone !== null && activeZone !== zone.key
+          const isActive = activeZone === zone.key
+          const baseLabel = zone.title || zone.key
+          const label = zone.key === 'other'
+            ? '未归属（Other）'
+            : ((titleCounts.get(baseLabel) ?? 0) > 1 ? `${baseLabel} · ${zone.key}` : baseLabel)
+          const labelFactor = floorplanTextFactor(label)
+          const labelLen = Math.max(4, String(label).length)
+          const fontTitle = Math.min(base * 0.0135, (fw * 0.84) / (labelLen * labelFactor), fh * 0.20)
+          const fontSub = Math.min(base * 0.0105, fh * 0.16)
+          const titleX = frame.minX + Math.min(fw * 0.05, base * 0.008)
+          const titleY = frame.minY + Math.min(fh * 0.22, Math.max(fontTitle * 0.9, base * 0.012))
+          const countText = `${zone.members?.length ?? zone.parts?.length ?? 0} 件`
+          const titleWidth = labelLen * fontTitle * labelFactor
+          const countWidth = String(countText).length * fontSub * floorplanTextFactor(countText)
+          const showCount = titleX + titleWidth + base * 0.01 + countWidth <= frame.maxX - base * 0.004
+          return h('g', {
+            key: zone.key,
+            onMouseEnter: () => setActiveZone(zone.key),
+            onMouseLeave: () => setActiveZone(current => current === zone.key ? null : current),
+            style: { cursor: 'default' },
+          },
+            h('rect', { x: frame.minX, y: frame.minY, width: fw, height: fh, rx: base * 0.003, fill: color, fillOpacity: isActive ? 0.2 : 0.09, stroke: color, strokeOpacity: dim ? 0.35 : 1, strokeWidth: isActive ? stroke * 2.2 : stroke }),
+            (zone.parts ?? []).map(part => h('rect', {
+              key: part.desig,
+              x: part.minX, y: part.minY,
+              width: Math.max(1, part.maxX - part.minX),
+              height: Math.max(1, part.maxY - part.minY),
+              rx: base * 0.0012,
+              fill: color,
+              fillOpacity: dim ? 0.22 : (isActive ? 0.62 : 0.42),
+            }, h('title', null, `${part.desig} · ${zone.title || zone.key}`))),
+            h('text', {
+              x: titleX, y: titleY,
+              fontSize: fontTitle, fontWeight: 600,
+              fill: dim ? 'currentColor' : color,
+              fillOpacity: dim ? 0.45 : 1,
+              style: { pointerEvents: 'none' },
+            }, label),
+            showCount ? h('text', {
+              x: frame.maxX - Math.min(fw * 0.05, base * 0.006),
+              y: titleY,
+              fontSize: fontSub,
+              textAnchor: 'end',
+              fill: 'currentColor',
+              fillOpacity: dim ? 0.35 : 0.68,
+              style: { pointerEvents: 'none' },
+            }, countText) : null,
+          )
+        }),
+      )
+      const warnings = Array.isArray(floorplan.warnings) ? floorplan.warnings : []
+      return h('div', { style: box },
+        h('div', { style: head },
+          h('span', { style: title }, titleText),
+          h('span', { style: { ...meta, marginLeft: 'auto' } }, statusText),
+        ),
+        h('div', { style: hint },
+          `${boardLabel} · ${summary}。` + (locked
+            ? '锁定版本的分区预演：与 S4 出图用同一套布局函数（约束布局 + 按块装箱）；实际出图以工程预览为准。'
+            : '锁定前预演：分区框与器件位置来自 S4 同一套布局函数（约束布局 + 按块装箱），锁定不会改变排版算法。'),
+        ),
+        h('div', { style: { border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 8, overflow: 'hidden', background: 'rgba(0,0,0,0.10)' } }, svg),
+        h('div', {
+          style: {
+            display: 'grid',
+            gridTemplateColumns: compact ? '1fr 1fr' : 'repeat(auto-fill, minmax(190px, 1fr))',
+            gap: compact ? '4px 8px' : '5px 12px',
+            marginTop: 8,
+          },
+        }, zones.map((zone, zi) => {
+          const color = zone.key === 'other' ? '#94a3b8' : FLOORPLAN_COLORS[zi % FLOORPLAN_COLORS.length]
+          const isActive = activeZone === zone.key
+          const dim = activeZone !== null && !isActive
+          return h('div', {
+            key: zone.key,
+            onMouseEnter: () => setActiveZone(zone.key),
+            onMouseLeave: () => setActiveZone(current => current === zone.key ? null : current),
+            style: { display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: compact ? 10 : 11.5, opacity: dim ? 0.5 : 1, cursor: 'default' },
+          },
+            h('span', { style: { flex: '0 0 auto', width: compact ? 8 : 9, height: compact ? 8 : 9, borderRadius: 2, background: color } }),
+            h('span', { style: { fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
+              zone.key === 'other'
+                ? 'Other'
+                : ((titleCounts.get(zone.title || zone.key) ?? 0) > 1 ? `${zone.title || zone.key} · ${zone.key}` : (zone.title || zone.key))),
+            h('span', { style: { color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' } }, `${zone.members?.length ?? 0}`),
+          )
+        })),
+        active
+          ? h('div', { style: { marginTop: 8, fontSize: compact ? 10.5 : 12, lineHeight: 1.6 } },
+              h('span', { style: { fontWeight: 600 } }, `${active.title || active.key}（${active.key}）`),
+              h('span', { style: { color: 'var(--dsw-alias-label-secondary)' } }, ` · ${active.members?.length ?? 0} 个器件：`),
+              h('span', null, (active.members ?? []).join('、') + ((active.members?.length ?? 0) > 24 ? ' …' : '')),
+            )
+          : h('div', { style: { marginTop: 6, fontSize: compact ? 10 : 11, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.5 } },
+              '悬停分区查看成员；方框内的小矩形是器件本体。',
+            ),
+        warnings.length > 0
+          ? h('div', { style: { marginTop: 8, padding: '7px 9px', borderRadius: 7, border: '1px solid rgba(245,158,11,.45)', background: 'rgba(245,158,11,.07)', fontSize: compact ? 10 : 11.5, lineHeight: 1.55 } },
+              warnings.map((warning, i) => h('div', { key: warning.code ?? i }, warning.text ?? String(warning))),
+            )
+          : null,
+      )
+    }
+
     /**
      * 锁定前给用户看的两块（§5.5 + §5.6），纯展示：
      * 数据只来自 state.draft / state.reverse_check，不发请求、不写状态、不放按钮。
@@ -3098,6 +3267,9 @@ window.__ModuleLoader__.load({
           h('div', { ref: cardBodyRef, style: CSS.cardBody },
             plan ? h(CardStats, { state, report }) : null,
             plan && versions.length > 0 ? h(VersionTimeline, { versions, lock }) : null,
+            plan && state?.floorplan && (state.floorplan.ok || ['RESOLVE_FAILED', 'LAYOUT_FAILED'].includes(state.floorplan.code))
+              ? h(FloorplanCard, { floorplan: state.floorplan, lock, compact: true })
+              : null,
             sections.length
               ? sections.map(renderSection)
               : h('div', { style: CSS.cardMeta }, '还没有方案。先在对话里描述需求。'),
@@ -3817,24 +3989,35 @@ window.__ModuleLoader__.load({
             ),
           )
 
+      // 方案阶段的分区预演：server 端与 S4 同一套布局函数算好，这里只读展示。
+      // 无 blocks.instances（NO_BLOCKS/NO_PARTS）时静默不显示；解析/布局失败要让人看见。
+      const floorplan = state?.floorplan ?? null
+      const floorplanVisible = Boolean(floorplan && (floorplan.ok || ['RESOLVE_FAILED', 'LAYOUT_FAILED'].includes(floorplan.code)))
+      const floorplanSection = floorplanVisible ? [{ id: 'floorplan', kind: 'floorplan', title: 'PCB 排版分区', items: [] }] : []
+
       // ── S1 起：完整分区 + 该阶段的收尾动作 ───────────────
       // 简化渲染：只显示每项的 label / value / note。card 分支里那套
       // 内联编辑、折叠、图表是给窄侧栏设计的，page 视图不需要。
-      const renderSimpleSection = section => h('div', { key: section.id, style: CSS.pgCard },
-        h('div', { style: CSS.pgCardHead },
-          h('span', { style: CSS.pgCardTitle }, section.title),
-          h('span', { style: CSS.pgCardCount }, `${section.items.length} 条`),
-        ),
-        h('div', { style: CSS.pgList },
-          section.items.map(item => h('div', { key: item.key, style: CSS.pgListItem },
-            h('span', { style: CSS.pgListLabel }, item.label ?? ''),
-            h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: CSS.pgListValue }, item.value ?? ''),
-              item.note ? h('div', { style: CSS.pgItemNote }, item.note) : null,
-            ),
-          )),
-        ),
-      )
+      const renderSimpleSection = section => {
+        if (section.kind === 'floorplan') {
+          return h(FloorplanCard, { key: section.id, floorplan, lock, compact: false })
+        }
+        return h('div', { key: section.id, style: CSS.pgCard },
+          h('div', { style: CSS.pgCardHead },
+            h('span', { style: CSS.pgCardTitle }, section.title),
+            h('span', { style: CSS.pgCardCount }, `${section.items.length} 条`),
+          ),
+          h('div', { style: CSS.pgList },
+            section.items.map(item => h('div', { key: item.key, style: CSS.pgListItem },
+              h('span', { style: CSS.pgListLabel }, item.label ?? ''),
+              h('div', { style: { flex: 1, minWidth: 0 } },
+                h('div', { style: CSS.pgListValue }, item.value ?? ''),
+                item.note ? h('div', { style: CSS.pgItemNote }, item.note) : null,
+              ),
+            )),
+          ),
+        )
+      }
 
       // S1 → S2：同样只能由用户点。漏了这个，S1 就永远停在草案，
       // 锁定的入口（stage==='S2' 才渲染）也就永远不出现。
@@ -3923,10 +4106,13 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
           )
         : null
       const planCards = sections.filter(s => s.id !== 'goal')
+      // S1/S2 把分区预演排在方案内容最前面；S3 锁定后它常显在折叠卡外，折叠列表不重复。
+      const planCardsWithFloorplan = [...floorplanSection, ...planCards]
       const detailBody = h('div', { style: CSS.pgBody },
         // S3 已锁定：按用户做板的顺序排——下一步 → 设计图 → 工程 → 出板 → 锁定/方案
         lockedS3 ? nextStepCard : null,
         lockedS3 && pendingChangeRequests.length > 0 ? lockPanel : null,
+        lockedS3 && floorplanVisible ? h(FloorplanCard, { floorplan, lock, compact: false }) : null,
         lockedS3 ? h(ViewerCard) : null,
         lockedS3 ? h(S4Card) : null,
         lockedS3 && s4?.build ? h(S5Card) : null,
@@ -3947,7 +4133,7 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
             )
           : null,
         // 锁定之前：方案内容 + 该阶段的推进/确认动作。
-        lockedS3 ? null : planCards.map(renderSimpleSection),
+        lockedS3 ? null : planCardsWithFloorplan.map(renderSimpleSection),
         lockedS3 ? null : advanceS2Card,
         lockedS3 ? null : advanceS3Card,
         // 锁定卡片上方：先把"能给你什么 / 花多少 / 要接受什么"和四问摆出来。
@@ -3990,11 +4176,11 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
         } else if (viewStageResolved === 'S0') {
           reviewBody = h('div', { style: CSS.pgBody }, intentCard, goalCard, qualityCard)
         } else if (viewStageResolved === 'S1') {
-          reviewBody = h('div', { style: CSS.pgBody }, planCards.map(renderSimpleSection))
+          reviewBody = h('div', { style: CSS.pgBody }, planCardsWithFloorplan.map(renderSimpleSection))
         } else if (viewStageResolved === 'S2') {
           reviewBody = h('div', { style: CSS.pgBody },
             h(LockReview, { spec: state?.draft ?? null, reverseCheck, compact: false }),
-            planCards.filter(section => section.id !== 'reverse-check').map(renderSimpleSection),
+            planCardsWithFloorplan.filter(section => section.id !== 'reverse-check').map(renderSimpleSection),
           )
         } else {
           reviewBody = reviewNotice('这一步没有可回看的内容', '回到当前阶段继续。')

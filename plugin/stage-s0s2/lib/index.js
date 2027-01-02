@@ -36,6 +36,7 @@ import {
 import { withNext } from './domain/refusal.js'
 import { actorForTool, panelActor } from './domain/attribution.js'
 import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
+import { floorplanPreviewCached } from './domain/floorplan.js'
 import { buildS4, checkS4, previewS4, s4State, projectDirFor, projectZipFile } from './s4.js'
 import { layoutPcbByBlocks } from '../../stage-s4/lib/pcbLayout.js'
 import { specFromLocked } from '../../stage-s4/lib/adapter.js'
@@ -302,6 +303,9 @@ export function apply(ctx, config = {}) {
     const asking = state?.asking ?? null
     return {
       ...view(state, draft),
+      // 方案阶段的分区预演：与 S4 同一套布局函数，只读、按内容缓存。
+      // 没有 blocks.instances 或还没有器件时返回 {ok:false, code, message}。
+      floorplan: draft ? floorplanPreviewCached(draft) : null,
       lock: state?.lock ?? null,
       change_requests: await listChangeRequests(ws),
       reverse_check: await readReverseCheck(ws),

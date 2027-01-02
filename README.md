@@ -35,7 +35,7 @@ npm start
 ```
 
 - `fetch-dsh.sh` 会校验 `DSH_SOURCE` 的版本必须等于 `0.2.2-rc.5`；版本不符请换同版本安装或让脚本从 npm 安装（`scripts/fetch-dsh.sh:14`）。**npm 回退路径尚未实测成功**：2026-12-21 测试中下载到 1.5G/2019 个包后 `npm error code ECONNRESET` 并回滚（约 15 分钟）；优先用 `DSH_SOURCE`。
-- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线（2027-01-02 复跑 `npm test`）：**929 项 / 923 pass / 6 skip / 0 fail**（S0–S3 391、S4 131（126 pass/5 skip）、S5 145（144 pass/1 skip）、S6 258、外部导入产物复算 4）。
+- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线（2027-01-02 复跑 `npm test`）：**935 项 / 929 pass / 6 skip / 0 fail**（S0–S3 397、S4 131（126 pass/5 skip）、S5 145（144 pass/1 skip）、S6 258、外部导入产物复算 4）。
 - fresh clone 复核（2026-12-21，提交 8822f57）：从 GitHub 克隆后 `npm test` 621/615/0/6 exit 0、`node scripts/gates.mjs tests/cases/c2_sequence --json --no-write` ok=true 六道全 pass、`node scripts/check-capability-parity.mjs` 33/33 无缺口、`node scripts/search.mjs tests/cases/c2_sequence/board/spec/v1.json --json --workspace tests/cases/c2_sequence` status=solved survivors=4、`TMPDIR=/tmp node eval/run.mjs` clean 3 板 G2 pass / 召回 100%/100%/100% / 修复 20/20 回归 0 / 探针 4/4 / 真实板 6 注入全检出；完整命令与输出见 `docs/evidence/fresh-clone-verification.md`。
 - 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会失败——`plugin/stage-s0s2/lib/domain/guidance.js:9-23` 的 `findRoot` 从 cwd 向上 5 层找 `board/`，仓库内临时目录会找到仓库根的 `board/`，把普通临时工作区误判为 MarginGuard 工作区；`TMPDIR=/tmp npm test` 全绿。
 - `bootstrap.sh` 初始化 `DSH_HOME`（默认仓库内 `.dsh-home/`，可用 `MARGINGUARD_DSH_HOME` 覆盖），并重放全部改造步骤；反代部署时把外部 Host 写入 `MARGINGUARD_TRUSTED_HOSTS`（`scripts/start.sh:13-14`）。
@@ -48,7 +48,7 @@ npm start
 | `npm run bootstrap` | 初始化并改造 profile（链插件、写 bundle 行、裁剪预设、替换品牌资源） |
 | `npm run check` | 不启动服务检查组合（被去掉的能力不可见、品牌行在、预设无残留） |
 | `npm start` | 启动 Web UI，固定 3099 端口；端口占用或未 bootstrap 直接拒绝 |
-| `npm test` | 全部插件单测（node:test；2027-01-02 实测 **929 tests / 923 pass / 6 skip / 0 fail**：S0–S3 391、S4 131（126 pass/5 skip）、S5 145（144 pass/1 skip，含 S5 DRC 实跑 1）、S6 258（gates/g1/g2a/g2b/g2c/g2e/g2f/g3/g3-analog/g4/g5/g6/g5-pi/highspeed/ipc2221b-spacing/search/selfprove 等）、外部导入产物复算 4） |
+| `npm test` | 全部插件单测（node:test；2027-01-02 实测 **935 tests / 929 pass / 6 skip / 0 fail**：S0–S3 397、S4 131（126 pass/5 skip）、S5 145（144 pass/1 skip，含 S5 DRC 实跑 1）、S6 258（gates/g1/g2a/g2b/g2c/g2e/g2f/g3/g3-analog/g4/g5/g6/g5-pi/highspeed/ipc2221b-spacing/search/selfprove 等）、外部导入产物复算 4） |
 | `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
@@ -174,6 +174,7 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 - **按块重排后的离线探针**（2026-12-28 `e77eceb` 的 MaxRects 装箱 + A12 丝印；lead 离线验证，非 MG 阶段证据；六板 MG 重跑后以 `docs/evidence/2026-12-27-route-quality-and-zones.md` 交付数字为准）：六板全部 100% 布通——t2_daq 163/163、t2_mcu 151/151、t2_pwr 187/187、t1_pwr 78/78、t1_daq 111/111、t1_ind 108/108；拐角/边 2.73–3.99、jog/边 0.30–0.40、90° 占比 93–96%（对照 2026-12-26 基线：拐角/边 2.73–10.08、jog/边 0.33–1.15）；T2 三块按块重排后总长与过孔更省（t2_mcu 127269 mil / 312 vias vs 170710 / 383，t2_daq 113136 / 314 vs 145958 / 309，t2_pwr 129974 / 319 vs 239539 / 419）；六板离线 A12 丝印 pass（位号 35/43/52/135/131/151 个、0 压焊盘/0 互压），`pcb_block_layout` 全 `fit=true`、`scaled=false`、0 重叠。
 - 条款与基线：`docs/设计/布线质量与功能分区规范.md`（F1–F6 分区、R1–R4 飞线、Q1–Q9 布线质量；§6 前后基线表）；s4-checks A11 口径见 `docs/参考/s4-checks.md`。
 - 离线预览（按块重排 + 新 router 探针 + 分区框，lead 离线渲染，非 EDA 截图）：`docs/evidence/2026-12-29-zones-{t2_mcu_hmi_6l,t2_daq_mix_6l,t2_pwr_dist_6l,t1_pwr_mgmt_4l,t1_daq_mix_4l,t1_ind_24v_4l}.png`。
+- **方案阶段 PCB 分区预演（2027-01-02，用户反馈「方案那里是按区域设计的，应该可以提前把 PCB 排版分区可视化出来」）**：面板「EDA画板」在方案页（S1）、定稿检查（S2）、锁定后的方案回看以及步骤条只读回看（需求/方案/锁定）中常显只读「PCB 排版分区」卡片；数据来自 `GET /marginguard/state` 的 `floorplan` 字段（`plugin/stage-s0s2/lib/domain/floorplan.js` 的 `floorplanPreviewCached`，与 S4 同源：`specFromLocked` → `layoutPcbConstrained`（`pcb.constrainedLayout !== false`）→ `layoutPcbByBlocks` → `layoutPartBoxes`），展示板框、分区框、器件本体矩形、每区件数/图例与悬停成员；同区标题重复时标出分区键（如 `AFE_CHAIN · CH0`）。未声明 `blocks.instances` 时不显示；解析/布局失败、`fit=false`、重叠、未归属器件给出 warning；只读、不改方案与锁定语义。测试：`plugin/stage-s0s2/test/floorplan.test.js`（6 项，与 S4 `pcb_zones` 逐项一致）。界面截图：`docs/evidence/2027-01-02-floorplan-preview.png`（HS v4 锁定页，8 分区/84 器件）。
 ## 四类电气能力扩展与三块新板（2026-12-30 / 2027-01-02）
 
 **背景**：用户 2026-12-30 确认扩展方案（`docs/设计/扩展能力与三块新板方案.md`，D-1..D-8 默认；判据 `docs/验收/ext-criteria.json`，计分卡 `docs/验收/ext-scorecard.md`，检查清单 `docs/设计/检查清单.md` §十二）。目标：在不破坏既有六板与六道闸门的前提下，把「能跑」扩展到四类电子设计自动化能力，并用三块全新板型由 MG 自己跑出来（K14：板级产物全部来自 `mg_*` 工具；lead 只写工具、判据与验收脚本）。

@@ -1543,3 +1543,35 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   const fit = chosen.fits && overlaps.length === 0 && inBoard
   return { placements, zones, overlaps, fit, gap: chosen.gap, margin: chosen.margin, attempts, scaled }
 }
+
+/**
+ * 把一份摆位换算成每个器件的包围盒（mil）。
+ *
+ * 方案步骤条（S1/S2）要在锁定前预览分区图，器件矩形必须和 S4 画进 PCB 的
+ * 本体尺寸同源——所以这里复用同一个 geometryOf/boxAt，不接受外部自算的框。
+ * 返回按位号升序，缺摆位的器件跳过。
+ */
+export function layoutPartBoxes(parts, placements) {
+  const staticCtx = buildStatic(parts, { pcb: {} })
+  const map = normalisePlacementMap(placements)
+  const boxes = []
+  for (const part of staticCtx.parts) {
+    const pl = map.get(part.desig)
+    if (!pl) continue
+    const geom = staticCtx.geoms.get(part.desig) || geometryOf(part)
+    const box = boxAt(pl, geom)
+    boxes.push({
+      desig: part.desig,
+      x: round1(pl.x),
+      y: round1(pl.y),
+      rotation: pl.rotation,
+      minX: round2(box.minX),
+      minY: round2(box.minY),
+      maxX: round2(box.maxX),
+      maxY: round2(box.maxY),
+      w: round2(box.maxX - box.minX),
+      h: round2(box.maxY - box.minY),
+    })
+  }
+  return boxes
+}
