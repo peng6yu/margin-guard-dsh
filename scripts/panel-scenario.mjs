@@ -10,6 +10,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { expectedLockCheckIds } from '../plugin/stage-s0s2/lib/domain/validator.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const [, , only = 'all', flag1 = ''] = process.argv;
@@ -18,8 +19,28 @@ const hs = FIX.hs; const base = {};
 for (const k of ['state','structure','versions','lock-check','s4/state','s5/state']) base[k] = structuredClone(hs[k].body);
 function unlocked(s) { s.lock = { ...s.lock, status: 'unlocked', version: null, hash: null, base_version: null, base_hash: null, locked_at: null, locked_by: null }; return s; }
 function noReport(s) { s.lock = { ...s.lock, status: 'unlocked', version: null, hash: null }; return s; }
-function softReport(r, n = 2) { r.soft_failures = [{ id: 'lock.soft.example1', message: '差分对估算长度与目标阻抗存在偏差，建议复核' }, { id: 'lock.soft.example2', message: '丝印位号密度偏高，建议复核装配可读性' }].slice(0, n); r.can_lock = true; r.can_lock_accept_soft = true; r.summary = '有 ' + n + ' 项建议项，可接受后锁定'; return r; }
-function hardReport(r) { r.hard_failures = [{ id: 'lock.hard.device_fact', message: 'U7 的电流额定值缺少 datasheet 来源' }]; r.can_lock = false; r.summary = '有 1 项硬性未过，不能锁定'; return r; }
+// 校验项数与 validator 同源：基础板 S2=24 / S3=27；声明扩展字段的板（本夹具 HS）S2=25 / S3=28。
+function checkIdsForStage(stage) { return expectedLockCheckIds(base.state.draft, stage === 'S3' ? 'S3' : 'S2'); }
+function expectedForStage(stage) { const ids = checkIdsForStage(stage); return { stage, check_ids: ids, count: ids.length }; }
+function failCheck(r, id, message, details = []) {
+  r.checks = r.checks.map(c => String(c.id) === id ? { ...c, ok: false, verdict: 'fail', message, details } : c);
+}
+function softReport(r, n = 2) {
+  const candidates = [['20.sheet_binding', '2 处元件的页绑定与分区不一致，建议归页'], ['15.followups_described', '2 项后续动作没有写清阶段与负责人']].slice(0, n);
+  r.checks = r.checks.map(c => {
+    const hit = candidates.find(([id]) => String(c.id) === id);
+    return hit ? { ...c, ok: false, verdict: 'fail', message: hit[1], details: ['建议项示例（夹具）'] } : c;
+  });
+  r.soft_failures = candidates.map(([id]) => id);
+  r.can_lock = true; r.can_lock_accept_soft = true; r.summary = '有 ' + r.soft_failures.length + ' 项建议项，可接受后锁定';
+  return r;
+}
+function hardReport(r) {
+  const id = '12.risks_reverse_check';
+  failCheck(r, id, '反向检查还有 2 条风险没有处理结论', ['USB 差分对走线长度待约束']);
+  r.hard_failures = [id]; r.soft_failures = []; r.can_lock = false; r.summary = '有 1 项硬性未过，不能锁定';
+  return r;
+}
 const pendingCR = { ...structuredClone(base.state.change_requests[0]), id: 'CR-004', status: 'pending', trigger: { kind: 'user', reason: '把 5V 输入保护由单颗 TVS 改为两级保护并复核 5V_IN 载流' }, confirmed_at: undefined, confirmed_by: undefined, confirm_client: undefined };
 const SCENARIOS = {
   base: { desc: '完成态（真实夹具）' },
@@ -51,6 +72,37 @@ const SCENARIOS = {
   'folds': { desc: '展开设计图预览与版本方案折叠', actions: [{ type: 'click', text: '设计图预览', wait: 900 }, { type: 'click', text: '版本与方案', wait: 700 }] },
   'error': { desc: '操作失败错误条', actions: [{ type: 'click', text: '重新生成工程', wait: 800 }], responses: { 's4/build': () => ({ error: '模拟错误：重新生成工程失败，请检查 EDA 项目是否被占用' }) } },
 };
+const EXPECT = {
+  base: { title: '全部完成：方案已落地为可制版文件', buttons: ['下载 Gerber', '查看出板详情'], heroButtonsInclude: ['重跑 28 项校验'], pending: null },
+  's0-missing': { title: '还有 3 项需求没谈清', buttons: ['回到对话补需求'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's0-ready': { title: '需求已谈清；还有 78 项决策待过目', buttons: ['回到对话补来源', '进入方案阶段 →'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's1-ready': { title: '方案草案就绪', buttons: ['进入定稿检查 →', '跑锁定校验（25 项）'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's1-hard': { title: '草案有 1 项硬性校验未过', buttons: ['回到对话修复', '跑锁定校验（25 项）'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's2-ready': { title: '定稿检查通过', buttons: ['进入选型阶段 →', '重跑 25 项校验'], heroButtonsInclude: ['重跑 25 项校验'], descIncludes: ['可以进入 S3 选型'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's2-to-s3-stale': { title: '跑锁定校验（28 项）', buttons: ['跑锁定校验'], heroButtonsInclude: ['跑锁定校验（28 项）'], descIncludes: ['28 项'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's3-stale-s2': { title: '跑锁定校验（28 项）', buttons: ['跑锁定校验'], descIncludes: ['28 项'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's0-pending': { title: '需求已谈清；还有 78 项决策待过目', buttons: ['回到对话补来源', '进入方案阶段 →'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's3-derived-pending': { title: '有 1 个值等待确认', buttons: ['确认 1 个推导值', '到锁定卡确认'], pendingMeta: '当前草案 1 个待确认值 · 历史账本 78 条' },
+  's2-soft': { title: '定稿检查通过，有 2 项建议项', buttons: ['进入选型阶段 →', '重跑 25 项校验'], descIncludes: ['建议项可在锁定确认时接受'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's2-hard': { title: '定稿检查有 1 项硬性未过', buttons: ['回到对话修复', '重跑 25 项校验'], descIncludes: ['硬项不能接受'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's3-fresh': { title: '跑锁定校验（28 项）', buttons: ['跑锁定校验'], heroButtonsInclude: ['跑锁定校验（28 项）'], descIncludes: ['锁定前的一次性检查（28 项）'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's3-new': { title: '校验通过；还有 78 条来源记录待过目', buttons: ['请求锁定', '回到对话补来源'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's3-soft': { title: '校验通过，有 2 项建议项待接受', buttons: ['请求锁定', '重跑 28 项校验'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  's3-ready': { title: '校验通过；还有 78 条来源记录待过目', buttons: ['请求锁定', '回到对话补来源'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  lockreq: { title: '有一份锁定请求等你确认', buttons: ['前往确认锁定', '重跑 28 项校验'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  'lockreq-panel': { title: '有一份锁定请求等你确认', buttons: ['前往确认锁定', '重跑 28 项校验'], pendingMeta: '当前草案 0 个待确认值 · 历史账本 78 条' },
+  'pending-cr': { title: '有 1 份变更请求（CR）待你处理', buttons: ['前往处理'], pending: null },
+  'locked-build': { title: '生成 EDA 工程', buttons: ['生成工程'], heroButtonsInclude: ['重跑 28 项校验'], pending: null },
+  'locked-s4fail': { title: '工程检查未通过（2 项）', buttons: ['重新检查', '回到对话修复'], pending: null },
+  'locked-route-fail': { title: '布线未通过', buttons: ['重新布线'], pending: null },
+  'locked-fab': { title: '导出制版文件', buttons: ['导出制版文件'], pending: null },
+  'review-s0': { attention: false },
+  mobile: { title: '全部完成：方案已落地为可制版文件', buttons: ['下载 Gerber', '查看出板详情'] },
+  light: { title: '全部完成：方案已落地为可制版文件', buttons: ['下载 Gerber', '查看出板详情'] },
+  folds: { title: '全部完成：方案已落地为可制版文件', buttons: ['下载 Gerber', '查看出板详情'] },
+  error: { title: '全部完成：方案已落地为可制版文件', buttons: ['下载 Gerber', '查看出板详情'], errorIncludes: '模拟错误：重新生成工程失败，请检查 EDA 项目是否被占用' },
+};
+
 function findShell() {
   if (process.env.CHROME_HEADLESS_SHELL) return process.env.CHROME_HEADLESS_SHELL;
   const base = join(homedir(), '.cache', 'ms-playwright');
@@ -96,6 +148,7 @@ if (flag1 === '--list' || only === '--list') {
 mkdirSync(OUT_DIR, { recursive: true });
 const profileRoot = mkdtempSync(join(OUT_DIR, 'profile-'));
 const targetList = only === 'all' ? Object.keys(SCENARIOS) : only.split(',');
+const failedAssertions = [];
 for (const name of targetList) {
   const sc = SCENARIOS[name]; if (!sc) { console.log('unknown scenario', name); continue; }
   if (flag1 === '--no-shots' && false) {}
@@ -118,11 +171,18 @@ for (const name of targetList) {
   const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
   const ctx = sc.ctx || {};
   const stateForScenario = () => {
-    if (sc.responses && sc.responses.state) return sc.responses.state(structuredClone(base.state), ctx);
-    return structuredClone(base.state);
+    const s = sc.responses && sc.responses.state ? sc.responses.state(structuredClone(base.state), ctx) : structuredClone(base.state);
+    s.expected_lock_checks = expectedForStage(s.stage ?? 'S0');
+    return s;
   };
   const responseFor = (key, method) => {
     if (key === 'token') return { token: 'ui-test-token' };
+    if (key === 'state') {
+      const ov = sc.responses && sc.responses.state;
+      const s = ov ? structuredClone(ov(structuredClone(base.state), ctx)) : structuredClone(base.state);
+      s.expected_lock_checks = expectedForStage(s.stage ?? 'S0');
+      return s;
+    }
     if (key === 'lock-check') {
       let src = base[key] !== undefined ? structuredClone(base[key]) : {};
       if (sc.responses && sc.responses[key]) src = sc.responses[key](src, ctx);
@@ -133,6 +193,16 @@ for (const name of targetList) {
         src.spec_hash = st.spec_hash ?? null;
         src.checked_at = new Date().toISOString();
       }
+      // 场景里的 report 必须与所在阶段的校验项集合一致（S2 25 项 / S3 28 项），不能把 S3 形状的 28 项报告塞给 S2。
+      const stage = src.stage ?? stateForScenario().stage ?? 'S0';
+      const ids = checkIdsForStage(stage);
+      const byId = new Map((src.checks || []).map(c => [String(c.id), c]));
+      src.checks = ids.map(id => byId.get(id)).filter(Boolean);
+      src.expected_check_ids = ids;
+      const present = new Set(src.checks.map(c => String(c.id)));
+      const keep = (id) => present.has(typeof id === 'string' ? id : String(id?.id));
+      src.hard_failures = (src.hard_failures || []).filter(keep);
+      src.soft_failures = (src.soft_failures || []).filter(keep);
       return src;
     }
     const ov = sc.responses && sc.responses[key];
@@ -162,13 +232,18 @@ for (const name of targetList) {
   let ready = false;
   for (let i = 0; i < 120; i++) { await sleep(250); const r = await send('Runtime.evaluate', { expression: `!!document.querySelector('.mg-page')`, returnByValue: true }).catch(() => null); if (r && r.result && r.result.value) { ready = true; break; } }
   await sleep(1400);
+  const actionFails = [];
   for (const act of sc.actions || []) {
     if (act.type === 'click') {
       const r = await send('Runtime.evaluate', { expression: `(() => { const all = [...document.querySelectorAll('.mg-page button, .mg-page a')]; const b = all.find(x => x.textContent.trim() === ${JSON.stringify(act.text)}) || all.find(x => x.textContent.includes(${JSON.stringify(act.text)})); if (!b) return 'notfound:' + [...document.querySelectorAll('.mg-page button')].map(x => x.textContent.trim()).join('|'); b.click(); return 'clicked:' + b.textContent.trim().slice(0, 30); })()`, returnByValue: true });
-      console.log(name, 'action', act.type, act.text, '->', r.result && r.result.value);
+      const v = r.result && r.result.value;
+      console.log(name, 'action', act.type, act.text, '->', v);
+      if (typeof v !== 'string' || (!v.startsWith('clicked') && v !== 'clicked-step')) actionFails.push(act.type + ' ' + act.text + ' -> ' + v);
     } else if (act.type === 'clickStep') {
       const r = await send('Runtime.evaluate', { expression: `(() => { const b = [...document.querySelectorAll('.mg-step')][${act.index}]; if (!b) return 'nostep'; b.click(); return 'clicked-step'; })()`, returnByValue: true });
-      console.log(name, 'action', act.type, '->', r.result && r.result.value);
+      const v = r.result && r.result.value;
+      console.log(name, 'action', act.type, '->', v);
+      if (v !== 'clicked-step') actionFails.push(act.type + ' [' + act.index + '] -> ' + v);
     }
     await sleep(act.wait || 600);
   }
@@ -184,6 +259,33 @@ for (const name of targetList) {
   let info = { ready: false }; try { info = JSON.parse(infoR.result.value); } catch {}
   console.log('=== ' + name + ' (' + (sc.desc || '') + ') ===');
   console.log(JSON.stringify(info, null, 1));
+  const exp = EXPECT[name];
+  const fails = [...actionFails];
+  if (!info.ready) fails.push('页面未就绪（.mg-page 未出现）');
+  else if (!exp) fails.push('缺少 EXPECT 断言');
+  else {
+    const att = info.attention;
+    if (exp.attention === false) {
+      if (att) fails.push('attention 应为空，实际标题=' + JSON.stringify(att.title));
+    } else {
+      if (!att) fails.push('attention 缺失');
+      else {
+        if (exp.title !== undefined && att.title !== exp.title) fails.push('标题期望=' + JSON.stringify(exp.title) + ' 实际=' + JSON.stringify(att.title));
+        if (exp.buttons && JSON.stringify(att.buttons || []) !== JSON.stringify(exp.buttons)) fails.push('按钮期望=' + JSON.stringify(exp.buttons) + ' 实际=' + JSON.stringify(att.buttons || []));
+        for (const part of exp.descIncludes || []) if (!String(att.desc || '').includes(part)) fails.push('描述缺 ' + JSON.stringify(part) + ' 实际=' + JSON.stringify(att.desc));
+        if (exp.pending === null && att.pending) fails.push('待确认决策块应为空');
+        if (exp.pendingMeta !== undefined && (att.pending?.meta ?? null) !== exp.pendingMeta) fails.push('待确认 meta 期望=' + JSON.stringify(exp.pendingMeta) + ' 实际=' + JSON.stringify(att.pending?.meta ?? null));
+      }
+    }
+    for (const part of exp.heroButtonsInclude || []) if (!(info.heroButtons || []).includes(part)) fails.push('工具条缺按钮 ' + JSON.stringify(part) + ' 实际=' + JSON.stringify(info.heroButtons || []));
+    if (exp.errorIncludes && !String(info.error || '').includes(exp.errorIncludes)) fails.push('错误条缺 ' + JSON.stringify(exp.errorIncludes) + ' 实际=' + JSON.stringify(info.error));
+  }
+  if (fails.length) {
+    failedAssertions.push(name);
+    console.log('ASSERT FAIL ' + name + ': ' + fails.join('; '));
+  } else {
+    console.log('ASSERT OK ' + name);
+  }
   if (info.ready) {
     const [left, top, width, height] = info.rect;
     const scrollerSel = `(() => { const p = document.querySelector('.mg-page'); let sc = p; while (sc && !(sc.scrollHeight > sc.clientHeight + 5 && getComputedStyle(sc).overflowY !== 'visible')) sc = sc.parentElement; return sc; })()`;
@@ -202,5 +304,9 @@ for (const name of targetList) {
     console.log('shots', idx);
   }
   ws.close(); child.kill('SIGTERM'); await sleep(200);
+}
+if (failedAssertions.length) {
+  console.log('ASSERTIONS FAILED (' + failedAssertions.length + '): ' + failedAssertions.join(', '));
+  process.exit(1);
 }
 process.exit(0);

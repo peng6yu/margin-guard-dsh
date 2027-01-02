@@ -798,7 +798,11 @@ window.__ModuleLoader__.load({
       }
       const report = input.report ?? null
       const checkList = Array.isArray(report?.checks) ? report.checks : []
-      const checkLabel = input.checkLabel ?? (stage === 'S3' ? '跑锁定校验（27 项）' : '跑锁定校验（24 项）')
+      // 项数只认服务端契约（state.expected_lock_checks / lock-check 回包），
+      // 不再在客户端写死 24/27：声明扩展字段的板 S2=25 / S3=28。
+      const expectedCount = Number.isInteger(input.expectedCheckCount) && input.expectedCheckCount > 0
+        ? input.expectedCheckCount : null
+      const checkLabel = input.checkLabel ?? ('跑锁定校验' + (expectedCount ? '（' + expectedCount + ' 项）' : ''))
 
       if (stage === 'S0') {
         const seven = state.intent_items ?? state.seven_questions ?? {}
@@ -879,11 +883,13 @@ window.__ModuleLoader__.load({
 
       if (stage === 'S2') {
         if (!report) {
+          const needCheck = expectedCount ? ' ' + expectedCount + ' 项' : ''
+          const runCheck = expectedCount ? '先跑 ' + expectedCount + ' 项定稿检查' : '先跑一次定稿检查'
           return withPending({
             tone: 'warn', icon: '?', title: '先跑定稿检查',
             desc: input.reportStale
-              ? '进入当前阶段 / 版本后还没有校验结果（上一次结果已失效）；锁定前先跑 24 项定稿检查（不推进阶段）。'
-              : '锁定前需要 24 项校验结果；点这里运行（不推进阶段）。',
+              ? '进入当前阶段 / 版本后还没有校验结果（上一次结果已失效）；锁定前' + runCheck + '（不推进阶段）。'
+              : '锁定前需要' + (needCheck || '一次') + '定稿校验结果；点这里运行（不推进阶段）。',
             primary: attentionAction('check', '运行定稿校验', true),
           })
         }
@@ -899,7 +905,7 @@ window.__ModuleLoader__.load({
           }
           return withPending({
             tone: 'danger', icon: '!',
-            title: '锁定校验有 ' + hardIds.length + ' 项硬性未过',
+            title: '定稿检查有 ' + hardIds.length + ' 项硬性未过',
             desc: '硬项不能接受，修完再做定稿；也可以先进入 S3 选型。',
             items: hardIds.slice(0, 4).map(id => attentionFailureText(id, checkList)),
             primary: attentionAction('goTalk', '回到对话修复', true),
@@ -937,11 +943,12 @@ window.__ModuleLoader__.load({
           })
         }
         if (!report) {
+          const runCheck = expectedCount ? '先跑 ' + expectedCount + ' 项锁定校验' : '先跑一次锁定校验'
           return withPending({
-            tone: 'info', icon: '?', title: '跑锁定校验（27 项）',
+            tone: 'info', icon: '?', title: '跑锁定校验' + (expectedCount ? '（' + expectedCount + ' 项）' : ''),
             desc: input.reportStale
-              ? '进入当前阶段 / 版本后还没有校验结果（上一次结果已失效）；锁定前先跑 27 项锁定校验，有硬项先回对话修。'
-              : '锁定前的一次性检查；有硬项先回对话修。',
+              ? '进入当前阶段 / 版本后还没有校验结果（上一次结果已失效）；锁定前' + runCheck + '，有硬项先回对话修。'
+              : ('锁定前的一次性检查' + (expectedCount ? '（' + expectedCount + ' 项）' : '') + '；有硬项先回对话修。'),
             primary: attentionAction('check', '跑锁定校验', true),
           })
         }
@@ -3701,16 +3708,23 @@ window.__ModuleLoader__.load({
       }
 
       const seven = state?.intent_items ?? state?.seven_questions ?? {}
-      // 只认「属于当前阶段与当前 spec 版本」的校验结果：S2 的 24 项报告不能带到 S3 当 27 项用。
+      // 只认「属于当前阶段与当前 spec 版本」的校验结果：S2 的报告不能带到 S3 当锁定校验用。
       const currentReport = report && reportMatchesState(report, state) ? report : null
       const errorReport = error?.report && reportMatchesState(error.report, state) ? error.report : null
       const shownReport = errorReport ?? currentReport
       const reportStale = Boolean(report) && !currentReport
       const checks = currentReport?.checks ?? []
-      // 项数不写死：检查条数会随阶段变化（S2 定稿 24、S3 锁定 27），写死就会过期。
-      const expectedChecks = state?.stage === 'S3' ? 27 : 24
+      // 项数不写死：由服务端按当前阶段 / 草案算出（扩展字段板 +1，S3 再加 3 项）。
+      // 没有契约值时不显示数字，宁可不写也不写错。
+      const expectedFromContract = state?.expected_lock_checks?.count
+      const expectedChecks = Number.isInteger(expectedFromContract) && expectedFromContract > 0
+        ? expectedFromContract
+        : (Number.isInteger(currentReport?.expected_check_ids?.length) && currentReport.expected_check_ids.length > 0
+            ? currentReport.expected_check_ids.length : null)
+      const knownCount = checks.length > 0 ? checks.length : expectedChecks
       const checkLabel = checks.length > 0
-        ? `重跑 ${checks.length} 项校验` : (state?.stage === 'S3' ? '跑锁定校验（27 项）' : '跑锁定校验（24 项）')
+        ? `重跑 ${checks.length} 项校验`
+        : (expectedChecks ? `跑锁定校验（${expectedChecks} 项）` : '跑锁定校验')
       // 意图五项全绿才允许推进：这是阶段门的判据，面板只是提前告诉用户。
       const intentAllGreen = Object.keys(seven).length > 0 && Object.values(seven).every(Boolean)
 
@@ -5164,9 +5178,11 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
                   disabled: busy,
                   onClick: check,
                   title: lockedS3
-                    ? '锁定后仍可重跑方案校验（27 项）；不会改方案'
+                    ? ('锁定后仍可重跑方案校验' + (knownCount ? '（' + knownCount + ' 项）' : '') + '；不会改方案')
                     : (currentReport ? '当前结果属于本阶段与当前版本' : '还没有当前阶段/版本的校验结果，点这里重跑'),
-                }, lockedS3 ? '重跑锁定校验' : checkLabel)
+                }, lockedS3
+                  ? (knownCount ? `重跑 ${knownCount} 项校验` : '重跑锁定校验')
+                  : checkLabel)
               : null,
             h('button', { type: 'button', className: 'mg-ghost', disabled: busy, onClick: () => refresh(workspace) }, busy ? '读取中…' : '刷新'),
             h('button', { type: 'button', className: 'mg-ghost', disabled: busy, onClick: runAudit }, '审计链'),
@@ -5202,7 +5218,7 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
       }
       const attention = evaluateAttention({
         workspace, structure, state, stage, reviewingStage, lock, s4, s5, nextStep,
-        pending: pendingDecisions, report, reportStale, checkLabel,
+        pending: pendingDecisions, report, reportStale, checkLabel, expectedCheckCount: knownCount,
       })
       const attentionElement = (action, key) => {
         if (!action) return null

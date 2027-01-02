@@ -35,7 +35,7 @@ import {
 } from './domain/s0.js'
 import { withNext } from './domain/refusal.js'
 import { actorForTool, panelActor } from './domain/attribution.js'
-import { intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
+import { expectedLockCheckIds, intentStatus, qualityMetrics, validateDraft, validateLock } from './domain/validator.js'
 import { floorplanPreviewCached } from './domain/floorplan.js'
 import { buildS4, checkS4, previewS4, s4State, projectDirFor, projectZipFile } from './s4.js'
 import { layoutPcbByBlocks } from '../../stage-s4/lib/pcbLayout.js'
@@ -301,6 +301,7 @@ export function apply(ctx, config = {}) {
     const ws = workspaceOf({ workspace }, exec)
     const { state, draft } = await ensured(ws)
     const asking = state?.asking ?? null
+    const expectedCheckIds = draft ? expectedLockCheckIds(draft, state?.stage ?? 'S2') : []
     return {
       ...view(state, draft),
       // 方案阶段的分区预演：与 S4 同一套布局函数，只读、按内容缓存。
@@ -310,6 +311,11 @@ export function apply(ctx, config = {}) {
       change_requests: await listChangeRequests(ws),
       reverse_check: await readReverseCheck(ws),
       draft_validation: draft ? validateDraft(draft) : null,
+      // 当前阶段「应有的校验项」：与 validateLock 同源（扩展字段板 +1，S3 +3）。
+      // 面板在还没跑校验时用它显示项数，不再写死 24/27。无草案时为 null。
+      expected_lock_checks: draft
+        ? { stage: state?.stage ?? 'S2', check_ids: expectedCheckIds, count: expectedCheckIds.length }
+        : null,
       // S0 纪律：提问轮次、是否该停止追问、AI 未确认的决策明细。
       asking: askingView(asking),
       // "需要过目"的两类：AI 定的没确认 + 完全没标来源。
@@ -433,6 +439,7 @@ export function apply(ctx, config = {}) {
         spec_version: state?.spec_version ?? null,
         spec_hash: state?.spec_hash ?? null,
         checked_at: new Date().toISOString(),
+        expected_check_ids: expectedLockCheckIds(draft, state?.stage ?? 'S2'),
       }
     }
     const reverseCheck = await readReverseCheck(ws)
@@ -456,6 +463,7 @@ export function apply(ctx, config = {}) {
       spec_version: state?.spec_version ?? null,
       spec_hash: state?.spec_hash ?? null,
       checked_at: new Date().toISOString(),
+      expected_check_ids: expectedLockCheckIds(draft, state?.stage ?? 'S2'),
     }
   }
 

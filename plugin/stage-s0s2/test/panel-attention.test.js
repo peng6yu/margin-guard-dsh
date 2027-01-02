@@ -280,6 +280,28 @@ test('evaluateAttention：S2 没有报告 → 先跑定稿检查；旧报告失�
   assert.match(att.desc, /上一次结果已失效/)
 })
 
+test('evaluateAttention：无报告时项数只用传入的契约值（HS 板 S2=25 / S3=28），未知则省略数字', () => {
+  const s2 = stateWith({ stage: 'S2' })
+  const att2 = evaluateAttention(evalInput(s2, { stage: 'S2', report: null, expectedCheckCount: 25 }))
+  assert.match(att2.desc, /25 项定稿/)
+  assert.doesNotMatch(att2.desc, /24 项/)
+  const att2Stale = evaluateAttention(evalInput(s2, { stage: 'S2', report: null, reportStale: true, expectedCheckCount: 25 }))
+  assert.match(att2Stale.desc, /25 项定稿检查/)
+  const att2Unknown = evaluateAttention(evalInput(s2, { stage: 'S2', report: null }))
+  assert.doesNotMatch(att2Unknown.desc, /\d+ 项/)
+
+  const s3 = stateWith()
+  const att3 = evaluateAttention(evalInput(s3, { report: null, expectedCheckCount: 28 }))
+  assert.equal(att3.title, '跑锁定校验（28 项）')
+  assert.match(att3.desc, /28 项/)
+  assert.doesNotMatch(att3.title, /27 项/)
+  const att3Stale = evaluateAttention(evalInput(s3, { report: null, reportStale: true, expectedCheckCount: 28 }))
+  assert.match(att3Stale.desc, /28 项锁定校验/)
+  const att3Unknown = evaluateAttention(evalInput(s3, { report: null }))
+  assert.equal(att3Unknown.title, '跑锁定校验')
+  assert.doesNotMatch(att3Unknown.desc, /\d+ 项/)
+})
+
 test('evaluateAttention：S2 + 定稿报告只有 check 4 硬项 → 确认推导值后重跑', () => {
   const state = stateWith({ stage: 'S2', draft: draftReady() })
   const report = reportWith({

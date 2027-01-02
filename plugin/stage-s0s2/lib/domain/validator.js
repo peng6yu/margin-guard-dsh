@@ -1167,6 +1167,55 @@ function checkPartSelected(spec) {
   return gaps
 }
 
+/**
+ * 锁定校验的检查项顺序（与 validateLock 实际 append 的顺序一致）。
+ *
+ * 服务端只读契约（panel state / lock-check）用它在「还没有跑过校验」时也告诉
+ * 面板当前阶段应当跑几项；不要在客户端写死 24/27——声明了 pcb 扩展字段的板
+ * 会在 22 之后追加 26.pcb_extension_fields（S2=25 / S3=28）。
+ * 测试用 validateLock(...).checks.map(c => c.id) 与这里逐项比对，防漂移。
+ */
+const LOCK_CHECK_IDS_BASE = [
+  '1.schema_version',
+  '2.blocking_architecture',
+  '3.unresolved_branches',
+  '4.model_derived_confirmed',
+  '13a.slot_coverage',
+  '13b.binding_consistent',
+  '13c.part_selection',
+  '14.part_params_present',
+  '5.device_fact_source',
+  '5b.constraint_source',
+  '6.detail_four_elements',
+  '7.acceptance',
+  '8a.power_tree_cycle',
+  '8b.power_tree_order',
+  '9.net_names',
+  '10.block_port_map',
+  '11.snapshot_refs',
+  '12.risks_reverse_check',
+  '15.followups_described',
+  '16.electrical_safety',
+  '18.net_members_defined',
+  '20.sheet_binding',
+  '21.rail_voltage_consistency',
+  '22.interface_level_mismatch',
+]
+const LOCK_CHECK_IDS_S3 = ['17.pin_coverage', '19.pin_used', '25.part_selected']
+
+/**
+ * 某一阶段、某份草案在锁定校验里应当出现的检查项 id（按实际顺序）。
+ * 与 validateLock 的追加条件同源：扩展字段看 pcbExtensionProblems(spec).declared，
+ * S3 的 17 / 19 / 25 只在 options.stage === 'S3' 时追加。
+ */
+export function expectedLockCheckIds(maybeSpec, stage = 'S2') {
+  const spec = asArrays(maybeSpec)
+  const ids = [...LOCK_CHECK_IDS_BASE]
+  if (pcbExtensionProblems(spec).declared) ids.push('26.pcb_extension_fields')
+  if (stage === 'S3') ids.push(...LOCK_CHECK_IDS_S3)
+  return ids
+}
+
 export function validateLock(maybeSpec, manifest = null, reverseCheck = null, library = null, options = {}) {
   const spec = asArrays(maybeSpec)
   const checks = []
