@@ -1,6 +1,6 @@
 # 证据存档（索引）
 
-> 更新：2026-12-21。规则：**没有原始产物 = 这个环节不算跑过**；本目录只增不改。
+> 更新：2027-01-02。规则：**没有原始产物 = 这个环节不算跑过**；本目录只增不改。
 > 阶段证据（K14）：只认 MG 在自己的会话里经 `mg_*` 工具产生的结果（事件带真实触发者 `by` + `tool` + `session`）。
 > 12-17 及之前的事件没有 tool/session 字段、`by` 曾硬编码为 model，不能证明 MG 自跑，**不作 K14 阶段证据**，只作历史产物保留。
 > 离线夹具/lead 脚本代跑的数字只作根因定位与对照，不冒充阶段验收。
@@ -114,3 +114,12 @@
 - 间距实测：routes 同层异网最小 8.5–11.4mil（T1 10.5+，t1_ind 无 <20mil 邻对），via-via ≥8.0、via-track 6.2–7.5；经编辑器同网平行线合并复核（`merge-check`）六板 0 条 gap<6mil。
 - 测试：`TMPDIR=/tmp npm test` **841/835/6**；`check-t1` 161 项、`check-t2` 832 项全过；`stage-s6` 206 tests 全过。
 - 预览：`docs/evidence/2026-12-29-zones-*.png`（2026-12-29 第二轮最终布局重生成，基于真实板 epcb2 分区框 + MG 输出 routes）。
+
+## 十一、2027-01-02 四类电气能力扩展与三块新板（MG 自跑）
+
+- 记录：`docs/evidence/2027-01-02-ext-hs_if_6l.md`、`docs/evidence/2026-12-30-ext-afe_4l.md`、`docs/evidence/2027-01-02-ext-pwrdc_6l.md`；方案 `docs/设计/扩展能力与三块新板方案.md`；判据 `docs/验收/ext-criteria.json`（achieved 3/3，三块板 status=done）；计分卡 `docs/验收/ext-scorecard.md`（223 项，未通过 0）。
+- 三块新板锁定版：`ext_hs_if_6l` v4 `sha256:82e3677c611e91ff`（CR-001 TP7→GND / max_uncoupled 250；CR-002 gap 8mil / max_uncoupled 350；CR-003 补 `power_tree.net_currents`，均经面板确认与锁定）；`ext_afe_4l` v1 `sha256:c6250bf3d2d77cb2`；`ext_pwrdc_6l` v3 `sha256:352ef4a1d373d855`（CR-001 板框 120×90 / 补 U3.PG；CR-002 驳回；CR-003 电气安全修订）。
+- MG 自跑结果（K14；事件链见三份证据）：`ext_hs_if_6l` S4 13/13、S5 126/126、DRC 0、飞线 0、GND 铺铜 254/81、S6 6/6、S7 improved、Gerber 三件（280412/27102/4421B）；`ext_afe_4l` S4 13/13、S5 55/55、DRC 0、铺铜 91/23、S6 6/6、S7 unchanged、Gerber 117898B；`ext_pwrdc_6l` S4 13/13、S5 92/92、DRC 0、飞线 0、铺铜 180/16、S6 6/6、S7 improved、Gerber 三件（166851/25494/4204B）。
+- 验收：`node scripts/check-ext.mjs` **223 项全过**（HS 71 + AFE 73 + PWRDC 79，D1–D6）；D5 缺陷注入 4+3+7 全过（`eval/results/ext-injection-ext_*.json`，`spec_hash` 与当前锁一致、baseline 六道全过、目标闸 fail）；`node scripts/check-templates.mjs` 4 模板通过；既有六板回归 `check-t1` 185 项、`check-t2` 856 项全过。
+- 工具提交：`e77d450`（W7：差分对早段束状 A*（拐角泛化、转向代价、相位匹配）、窄颈重试与 `min_track_mil` 颈宽、精确几何复核仅终端救援、压弯/倒角连通保护、蛇形等长阈值与收尾补长、G5.ir_drop 焊盘铜皮侧边搭接、eval-ext uncoupled 选全长 > 上限的对；新板库数据 data/parts、data/libgeo、data/datasheets）；W1–W6 提交 `b8505c0`→`878d5a7`→`52fdf55`→`b145592`→`98e3112`→`bd845ba`。
+- 测试：`TMPDIR=/tmp npm test` **929 tests / 923 pass / 6 skip / 0 fail**（S0–S3 391、S4 131（126 pass/5 skip）、S5 145（144 pass/1 skip）、S6 258、imported 4）。

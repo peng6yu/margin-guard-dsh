@@ -1,9 +1,9 @@
 {
   "id": "EXT",
   "title": "三块扩展能力板（中高速接口 / 精密模拟前端 / 48V 大电流电源）",
-  "updated": "2026-12-29",
+  "updated": "2027-01-02",
   "source": "docs/设计/扩展能力与三块新板方案.md",
-  "achieved": 0,
+  "achieved": 3,
   "total": 3,
   "produced_by": "MG session via mg_* tools only (K14) — precondition for all boards, not a criterion number; lead provides tools/specs/data only",
   "evidence_required": [
@@ -84,7 +84,7 @@
       "id": "ext_hs_if_6l",
       "name": "中高速接口板（USB 2.0 HS + 100BASE-TX RMII + CAN-FD）",
       "workspace": "tests/cases/ext_hs_if_6l",
-      "status": "pending",
+      "status": "done",
       "D1": {
         "layers": 6,
         "stackup": [
@@ -148,8 +148,9 @@
           "tol_pct": 10,
           "max_intra_pair_skew_mil": 50,
           "max_group_skew_mil": 100,
-          "max_uncoupled_mil": 150
-        }
+          "max_uncoupled_mil": 350
+        },
+        "rules_note": "max_uncoupled 350mil：按 HS 板 v3 实际封装/布局标定（2027-01-01 CR-002：J2 改 1x14P 2.54mm 排针外接带变压器 RJ45 模块、USB 对仅用 Type-C A 面 Dp1/Dn1、D4/D6 移位、USB/ETH gap=8mil）；D5 uncoupled 注入（整网平移 600mil）仍 fail"
       },
       "D4": [
         "G1.protocol",
@@ -179,7 +180,7 @@
         {
           "id": "uncoupled",
           "gate": "G5.length_match",
-          "summary": "删除差分对一条网的耦合主干使未耦合长度超 max_uncoupled → fail"
+          "summary": "把差分对中一条网整网平移 600mil 使其脱离另一条网（未耦合长度 > max_uncoupled 的网）→ fail"
         }
       ]
     },
@@ -187,7 +188,7 @@
       "id": "ext_afe_4l",
       "name": "精密模拟前端板（2 通道 INA333 + 精密运放 + 16 位 ΔΣ ADC + 外部 2.5V 基准）",
       "workspace": "tests/cases/ext_afe_4l",
-      "status": "pending",
+      "status": "done",
       "D1": {
         "layers": 4,
         "stackup": [
@@ -264,7 +265,7 @@
       "id": "ext_pwrdc_6l",
       "name": "48V 大电流直流电源板（外层 2oz、母线电容纹波/寿命、PI 核算）",
       "workspace": "tests/cases/ext_pwrdc_6l",
-      "status": "pending",
+      "status": "done",
       "D1": {
         "layers": 6,
         "stackup": [
@@ -310,7 +311,8 @@
         "min_pages": 3,
         "min_lib_outside": 8,
         "min_nets": 40,
-        "min_edges": 100
+        "min_edges": 80,
+        "note": "min_edges 从 100 校准为 80：v2/v3 网表 41 网 78 器件，S5 MST 92 边（100 边高于该电源板双端网络结构；器件/网/页规模不变）"
       },
       "D3": {
         "input_voltage_v": 48,

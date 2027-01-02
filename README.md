@@ -35,7 +35,7 @@ npm start
 ```
 
 - `fetch-dsh.sh` 会校验 `DSH_SOURCE` 的版本必须等于 `0.2.2-rc.5`；版本不符请换同版本安装或让脚本从 npm 安装（`scripts/fetch-dsh.sh:14`）。**npm 回退路径尚未实测成功**：2026-12-21 测试中下载到 1.5G/2019 个包后 `npm error code ECONNRESET` 并回滚（约 15 分钟）；优先用 `DSH_SOURCE`。
-- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线（2026-12-26 复跑 `npm test`）：**781 项 / 775 pass / 6 skip / 0 fail**（S0–S3 369、S4 104（99 pass/5 skip）、S5 107（106 pass/1 skip）、S6 197、外部导入产物复算 4）。
+- 干净 clone 实测（2026-12-21，提交 08fb44f）：`DSH_SOURCE=<本机>/vendor/dsh bash scripts/fetch-dsh.sh` → copied 1.2G exit 0；`npm run bootstrap` exit 0；`npm run check` exit 0；`npm test` 当时 438 项 / 433 pass / 5 skip / 0 fail（12.5s）。当前基线（2027-01-02 复跑 `npm test`）：**929 项 / 923 pass / 6 skip / 0 fail**（S0–S3 391、S4 131（126 pass/5 skip）、S5 145（144 pass/1 skip）、S6 258、外部导入产物复算 4）。
 - fresh clone 复核（2026-12-21，提交 8822f57）：从 GitHub 克隆后 `npm test` 621/615/0/6 exit 0、`node scripts/gates.mjs tests/cases/c2_sequence --json --no-write` ok=true 六道全 pass、`node scripts/check-capability-parity.mjs` 33/33 无缺口、`node scripts/search.mjs tests/cases/c2_sequence/board/spec/v1.json --json --workspace tests/cases/c2_sequence` status=solved survivors=4、`TMPDIR=/tmp node eval/run.mjs` clean 3 板 G2 pass / 召回 100%/100%/100% / 修复 20/20 回归 0 / 探针 4/4 / 真实板 6 注入全检出；完整命令与输出见 `docs/evidence/fresh-clone-verification.md`。
 - 排错：若 `TMPDIR` 设在仓库内，`guidance.test.js` 有 2 项会失败——`plugin/stage-s0s2/lib/domain/guidance.js:9-23` 的 `findRoot` 从 cwd 向上 5 层找 `board/`，仓库内临时目录会找到仓库根的 `board/`，把普通临时工作区误判为 MarginGuard 工作区；`TMPDIR=/tmp npm test` 全绿。
 - `bootstrap.sh` 初始化 `DSH_HOME`（默认仓库内 `.dsh-home/`，可用 `MARGINGUARD_DSH_HOME` 覆盖），并重放全部改造步骤；反代部署时把外部 Host 写入 `MARGINGUARD_TRUSTED_HOSTS`（`scripts/start.sh:13-14`）。
@@ -48,7 +48,7 @@ npm start
 | `npm run bootstrap` | 初始化并改造 profile（链插件、写 bundle 行、裁剪预设、替换品牌资源） |
 | `npm run check` | 不启动服务检查组合（被去掉的能力不可见、品牌行在、预设无残留） |
 | `npm start` | 启动 Web UI，固定 3099 端口；端口占用或未 bootstrap 直接拒绝 |
-| `npm test` | 全部插件单测（node:test；2026-12-29 实测 **841 tests / 835 pass / 6 skip / 0 fail**：S0–S3 369、S4 104（99 pass/5 skip）、S5 107（106 pass/1 skip，含 S5 DRC 实跑 1）、S6 197（gates/g1/g2a/g2b/g2c/g3/g4/g5/g6/search/selfprove 等）、外部导入产物复算 4） |
+| `npm test` | 全部插件单测（node:test；2027-01-02 实测 **929 tests / 923 pass / 6 skip / 0 fail**：S0–S3 391、S4 131（126 pass/5 skip）、S5 145（144 pass/1 skip，含 S5 DRC 实跑 1）、S6 258（gates/g1/g2a/g2b/g2c/g2e/g2f/g3/g3-analog/g4/g5/g6/g5-pi/highspeed/ipc2221b-spacing/search/selfprove 等）、外部导入产物复算 4） |
 | `npm run test:s4` | S4 构建/桥接的集成自检（`project.check.mjs`、`bridge.check.mjs`） |
 | `npm run test:archive` | 旧契约归档测试（不并入 `test:all`） |
 | `node scripts/gates.mjs <工作区...> [--json] [--no-write]` | 六道闸门 G1–G6 的 CLI 入口（不调 LLM，确定性核验；默认写 `<工作区>/board/checks/s6-report.json`；退出码 0 六道全过 / 1 有 fail 或 undetermined / 2 用法或致命错误） |
@@ -56,6 +56,10 @@ npm start
 | `node scripts/import.mjs <eprj3> <out-workspace> [--name name] [--rails '5V=5.0,3V3=3.3'] [--extract-dir dir] [--recheck] [--force] [--json]` | 外部 .eprj3 导入（lceda-pro 抽取网表/BOM → review-mode 草稿工作区；`--recheck` 往返/跨格式/BOM/重导出核对；证据落 `<out>/board/source/import/`；退出码 0 成功 / 2 用法 / 3 抽取 / 4 核对；4 条复跑命令见 `tests/imported/README.md`） |
 | `node eval/run.mjs` | 缺陷注入评测（`eval/fixtures/build-fixtures.mjs` 重建 2 块合成夹具；注入 20 个合成夹具主注入 A8/B6/C6 + 6 个真实公开板 c2_sequence 注入 + clean baseline 3 块 + golden fix 复算 + 4 跨板探针；结果写入 `eval/results/w4-results.{md,json}`） |
 | `node bench/run.mjs --case tests/cases/<例> --all --run-id <id>` | 多厂商横评（同版本×同案例×同提示；每厂商存 events.jsonl/stderr.log/exit-code.txt/verdict.json/s6-report.json/netlist.sha256） |
+| `node scripts/check-t1.mjs` / `check-t2.mjs` / `check-ext.mjs [--board <id>]` | 判据核对：T1 三块 / T2 三块 / 扩展三块（D1–D6；`check-ext` 输出逐项结果，`--json` 供计分卡读取） |
+| `node scripts/eval-ext.mjs <boardId>` | 扩展缺陷注入（D5）：对锁定 spec/routes 副本打最小补丁、重跑六道闸门，预期新闸门 item 判 fail；写 `eval/results/ext-injection-<board>.json` |
+| `node scripts/check-templates.mjs` | 校验 `data/templates/` 4 份模板 spec（pi-dc / hs-interface / precision-analog / power-electronics）与数据契约一致 |
+| `node scripts/ext-scorecard.mjs` | 生成 `docs/验收/ext-scorecard.md`（内部调 `check-ext.mjs --json`） |
 
 用户侧不需要记 `mg_*` 工具：在 Web UI 里直接用中文说出愿望或问题，由 MG 调用自己的工具完成（`mg_s0_ask`、`mg_spec_patch`、`mg_request_lock`、`mg_build_project`、`mg_check_project`、`mg_route_board`、`mg_export_fab`、`mg_gates`、`mg_part_param`、`mg_pull_libgeo` 等，完整清单见 `plugin/stage-s0s2/lib/index.js` 注册表）。
 
@@ -76,11 +80,11 @@ npm start
 
 | 闸门 | 查什么 | 判不了时 |
 | --- | --- | --- |
-| G1 功能 | 引脚覆盖 + 跨页归属（器件↔页绑定、多页板跨页网络 scope=global）+ 典型应用同构（datasheet Typical Application DSL） | 无 `sheets[]` 或无典型应用定义 → `undetermined` |
-| G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout（`vin_min − vout_max − Iout×R_drop ≥ dropout`）与上电时序（EN 链）；规则 D 稳压器结温 `Tj = Ta + P·θJA ≤ tj_max`（线性 `P=(Vin_max−Vout)×Iout`，开关 `P=Vout×Iout×(1/η−1)`；算术估算，非热仿真） | 缺手册数值/缺 R_drop 出处/缺 θJA 或 η → `undetermined` |
-| G3 精度 | 最坏情况法 + RSS 双口径 vs 输出精度目标 | 缺容差 → `undetermined` |
+| G1 功能 | 引脚覆盖 + 跨页归属（器件↔页绑定、多页板跨页网络 scope=global）+ 典型应用同构（datasheet Typical Application DSL）；扩展 `G1.protocol` 协议信号核对（usb2-hs / ethernet-100base-tx rmii / can-fd，按 `data/standards/interface-protocols.json`；未声明协议 → pass N/A） | 无 `sheets[]` 或无典型应用定义 → `undetermined`；缺协议模板 → `undetermined` |
+| G2 电气裕量 | 规则 A 电压域/绝对最大额定（含降额）；规则 B 去耦/电容 DC-Bias 插值/额定电压降额；规则 C LDO dropout（`vin_min − vout_max − Iout×R_drop ≥ dropout`）与上电时序（EN 链）；规则 D 稳压器结温 `Tj = Ta + P·θJA ≤ tj_max`（线性 `P=(Vin_max−Vout)×Iout`，开关 `P=Vout×Iout×(1/η−1)`；算术估算，非热仿真）；扩展 `G2.E` 电源预算与带载（稳压 ≤0.6、输入保护 ≤0.75、父轨预算）、`G2.F` 开关轨 buck 母线电容纹波/寿命（0.8 降额、ΔV、10°C 寿命倍增） | 缺手册数值/缺 R_drop 出处/缺 θJA 或 η → `undetermined`；缺电流/电容参数 → `undetermined` |
+| G3 精度 | 最坏情况法 + RSS 双口径 vs 输出精度目标；扩展 `G3.analog.<chain>.dc/.noise/.bandwidth`（RTI 最坏直流误差、RSS 噪声、GBW/NG 带宽，声明 `spec.analog_chains` 后算） | 缺容差/缺模拟参数 → `undetermined` |
 | G4 成本 | 阶梯价×数量 + 板面积×单价（`data/fab/pcb-price.json`）≤ 预算；显式 `cost_candidates` 候选比价；跨候选解空间搜索由 `plugin/stage-s6/lib/search.js`（`scripts/search.mjs`，逐闸剪枝取最小成本）提供 | 价格/面积/单价缺失 → `undetermined`；板面积单价为官网起步价 ¥20/5片 ÷ 100cm² 的假设推导（0.04 CNY/cm²，见文件内 `assumptions`），属低置信度估算 |
-| G5 布线规范 | S4 A1–A13 + S5 B1–B8 + DRC 0 + 飞线 0（G5.ratlines）+ 外层 GND 铺铜已填充（G5.pour）+ 布线质量（G5.quality：折弯/边、尖角/边、jog/边、倒角覆盖率）+ IPC-2221 载流线宽 | — |
+| G5 布线规范 | S4 A1–A13 + S5 B1–B8 + DRC 0 + 飞线 0（G5.ratlines）+ 外层 GND 铺铜已填充（G5.pour）+ 布线质量（G5.quality：折弯/边、尖角/边、jog/边、倒角覆盖率）+ IPC-2221 载流线宽；扩展 `G5.ir_drop` 直流压降、`G5.via_current` 过孔载流、`G5.ipc` 叠层铜厚与平面载流、`G5.spacing` IPC-2221B Table 6-1 档位、`G5.impedance` 受控阻抗（IPC-2141A 近似，0.1≤w/h≤2.0）、`G5.length_match` 差分偏斜/未耦合与等长组 | 压降/过孔/平面/阻抗缺声明或参数 → `undetermined`；超限或未布 → `fail` |
 | G6 可制造 | 库存/在售 + 工艺能力（最小线宽/线距/钻孔/板厚） | 缺工艺数据 → `undetermined` |
 
 跑法：① MG 会话内由 MG 调 `mg_gates`（`plugin/stage-s0s2/lib/index.js` 注册；返回 `ok` 只有六道全 pass 才为 true，未过项带 `detail/next/evidence`，全量 items 落盘）；② 人或评测用 CLI：`node scripts/gates.mjs <工作区>`。被测工作区需含锁定版本 `vN`、器件库、价格、S4/S5 报告；`data/fab/capability.json` 已入库（JLCPCB 公开工艺能力页，带 URL/引文/fetched_at）；spec 缺板厚/线宽等设计值时对应项报 `undetermined`（缺数据不当通过）。详细字段与规则见 `docs/设计/S6六道闸门实现口径.md`、`docs/设计/流程与阶段.md`、`docs/设计/检查清单.md`（S6 节）。
@@ -170,6 +174,43 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 - **按块重排后的离线探针**（2026-12-28 `e77eceb` 的 MaxRects 装箱 + A12 丝印；lead 离线验证，非 MG 阶段证据；六板 MG 重跑后以 `docs/evidence/2026-12-27-route-quality-and-zones.md` 交付数字为准）：六板全部 100% 布通——t2_daq 163/163、t2_mcu 151/151、t2_pwr 187/187、t1_pwr 78/78、t1_daq 111/111、t1_ind 108/108；拐角/边 2.73–3.99、jog/边 0.30–0.40、90° 占比 93–96%（对照 2026-12-26 基线：拐角/边 2.73–10.08、jog/边 0.33–1.15）；T2 三块按块重排后总长与过孔更省（t2_mcu 127269 mil / 312 vias vs 170710 / 383，t2_daq 113136 / 314 vs 145958 / 309，t2_pwr 129974 / 319 vs 239539 / 419）；六板离线 A12 丝印 pass（位号 35/43/52/135/131/151 个、0 压焊盘/0 互压），`pcb_block_layout` 全 `fit=true`、`scaled=false`、0 重叠。
 - 条款与基线：`docs/设计/布线质量与功能分区规范.md`（F1–F6 分区、R1–R4 飞线、Q1–Q9 布线质量；§6 前后基线表）；s4-checks A11 口径见 `docs/参考/s4-checks.md`。
 - 离线预览（按块重排 + 新 router 探针 + 分区框，lead 离线渲染，非 EDA 截图）：`docs/evidence/2026-12-29-zones-{t2_mcu_hmi_6l,t2_daq_mix_6l,t2_pwr_dist_6l,t1_pwr_mgmt_4l,t1_daq_mix_4l,t1_ind_24v_4l}.png`。
+## 四类电气能力扩展与三块新板（2026-12-30 / 2027-01-02）
+
+**背景**：用户 2026-12-30 确认扩展方案（`docs/设计/扩展能力与三块新板方案.md`，D-1..D-8 默认；判据 `docs/验收/ext-criteria.json`，计分卡 `docs/验收/ext-scorecard.md`，检查清单 `docs/设计/检查清单.md` §十二）。目标：在不破坏既有六板与六道闸门的前提下，把「能跑」扩展到四类电子设计自动化能力，并用三块全新板型由 MG 自己跑出来（K14：板级产物全部来自 `mg_*` 工具；lead 只写工具、判据与验收脚本）。
+
+### 四类能力与泛化项
+
+| 类别 | 新增 schema / 闸门 | 口径（要点） | 单测 |
+| --- | --- | --- | --- |
+| 电源完整性 DC | `G2.E` 电源预算；`G5.ir_drop`；`G5.via_current`；`G5.ipc` 叠层铜厚/平面载流；`routes.json` 带 `pads` | 稳压 ≥0.6 降额、输入保护 ≥0.75 降额、父轨串联需求一致；压降用节点电阻网络（焊盘中心/走线/过孔；焊盘铜皮侧边搭接建 0Ω 接触）解有效电阻 × 电流 ≤ `max_drop_mv`（缺省 2%）；过孔按 IPC-2221B 桶壁截面求和 ×0.6；G5.ipc 按层 `copper_oz` 与平面累计铜厚算载流 | `g2e.test.js`、`g5-pi.test.js` |
+| 中高速接口 | `pcb.stackup`（`kind`/`net`/`copper_oz`/`dielectric`）；`pcb.high_speed.{pairs,groups,nets}`；`G1.protocol`；`G5.impedance`；`G5.length_match` | 协议信号核对按 `data/standards/interface-protocols.json`（usb2-hs / ethernet-100base-tx rmii / can-fd）；受控阻抗 IPC-2141A 近似（`0.1 ≤ w/h ≤ 2.0`）；耦合段=同层平行（夹角 ≤1°）且 gap 在 `±max(1, 0.2gap)`；差分偏斜 ≤ `max_skew_mil`、未耦合 ≤ `max_uncoupled_mil`（缺省 150，HS 板按封装扇出标定 350）、等长组极差 ≤ `max_group_skew_mil`；S5 差分对耦合布线（早段束状 A* 通道）与蛇形等长 | `highspeed.test.js` |
+| 精密模拟 | `spec.analog_chains`；`G3.analog.<chain>.{dc,noise,bandwidth}` | 输入折算最坏情况直流误差（失调/漂移/偏置/CMRR/增益误差/基准/ADC）与 RSS 噪声（源与反馈电阻热噪声/运放电压电流噪声/ADC 噪声/量化）；ENBW=1.57×BW、T=298.15K；分项缺参 → undetermined，不混算 | `g3-analog.test.js` |
+| 功率电子 DC | `G2.F` 开关轨母线电容；`G5.ipc` 2oz 铜厚；`G5.spacing` 48V Class 3；`G2.D` 结温 | buck：I_Cin=Iout·√(D(1−D))、I_Cout=ΔI_L/√12，0.8 降额；ΔV=ΔI_L(ESR+1/(8fC))；寿命 L=life·2^((Tmax−Tcap)/10) ≥ 声明值；IPC-2221B Table 6-1 间距档（`spacing_class3` 加严 48V 外层 0.6mm）；2oz 铜厚与平面/铺铜载流；结温 Tj=Ta+P·θJA | `g2f.test.js`、`ipc2221b-spacing.test.js` |
+| 泛化项 | `scripts/eval-ext.mjs`、`scripts/check-ext.mjs`、`scripts/ext-scorecard.mjs`、`scripts/check-templates.mjs`；`data/fab/capability-{jlc,pcbway,hqpcb}.json`；`data/templates/{pi-dc,hs-interface,precision-analog,power-electronics}.json` | D5 缺陷注入三板 4+3+7 用例（按当前锁 hash 的 spec 打补丁→`runGates(write:false)`→`eval/results/ext-injection-<board>.json`，要求 baseline 六道全过且目标闸 fail）；多板厂工艺表按 `spec.pcb.fab_vendor` 供 G6 查能力；4 份 spec 模板与校验；`check-ext` 223 项逐板 D1–D6 核对 | `ext-regressions.test.js` |
+
+**通用性约束（用户要求）**：新增能力全部由 spec 声明驱动（缺声明/缺参数 → undetermined 或 pass N/A），不按板名/器件名硬编码；阈值来自 IPC 公开标准、器件手册或项目标定并在判据/方案中写明；扩展后既有六板回归全过（`check-t1` 185 项、`check-t2` 856 项；`t2_mcu` 经 CR-008 换 5A 保险丝后 v8 重跑）。
+
+### 三块新板（全部 MG 自跑）
+
+| 板 | 定位 / 规模 | 锁定版 | S4 / S5（布通·DRC·飞线·铺铜） | S6 六道 | 关键实测 | S7 / Gerber / 验收 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ext_hs_if_6l` 中高速接口 | 6 层 120×80mm；USB2 HS + 100BASE-TX(RMII) + CAN FD；84 件 / 4 页 / 13 库外件 / 78 网 / 126 边 | v4 `sha256:82e3677c611e91ff`（CR-003 补 `power_tree.net_currents`） | 13/13；126/126；DRC 0；飞线 0；GND 铺铜 254/81 | 6/6 | 阻抗：USB_HS 91.89Ω(−2.1%) / ETH_TX·RX 101.85Ω(+1.85%) / CAN_FD 121.73Ω(+1.44%)；等长：USB_HS 偏斜 8.05mil、未耦合 58.75；ETH_TX 31.74/118.27；ETH_RX 34.29/103.77；CAN_FD 16.64/173.75；RMII 组极差 92.25≤100；G5.quality 折弯/边 5.41、尖角/边 1、jog/边 0.17、倒角 95.4%；G5.ipc 7 个功率网全 pass；G2.E 3 轨全 pass | S7 improved；Gerber 三件（280412/27102/4421B）；D5 4/4；`check-ext` 71/71 |
+| `ext_afe_4l` 精密模拟 | 4 层 60×40mm；双通道模拟前端链（INA + 同相放大 + 滤波 + ADC）；46 件 / 3 页 / 7 库外件 / 31 网 / 55 边 | v1 `sha256:c6250bf3d2d77cb2` | 13/13；55/55；DRC 0；飞线 0；GND 铺铜 91/23 | 6/6 | G3.analog：DC 最坏误差 334.7µV ≤ 500µV、RTI 噪声 2.01µVrms ≤ 30µVrms、最低闭环带宽 3465Hz ≥ 1000Hz（双通道）；G2.E 3 轨全 pass；G2.F 不适用 | S7 unchanged；Gerber 117898B；D5 3/3；`check-ext` 73/73 |
+| `ext_pwrdc_6l` 功率电子 DC | 6 层 120×90mm；48V 输入 → 12V/5A、5V/3A、3.3V/0.3A（双 buck + LDO）；L1/L6 2oz；78 件 / 4 页 / 27 库外件 / 41 网 / 92 边 | v3 `sha256:352ef4a1d373d855` | 13/13；92/92；DRC 0；飞线 0；GND 铺铜 180/16 | 6/6 | G2.F：12V ΔI_L 2.28A、I_Cin 2.1354A、ΔV 92.28mV≤150mV、寿命 43.15 万 h；5V ΔV 48.71mV≤100mV、寿命 45.65 万 h；G2.E 48V_IN 36%、12V 32.3%、5V 60%、3V3 60%，G2.D Tj 141.21/79.78/67.88°C；G5.ir_drop 48V_IN 75.86mV≤600mV、12V_OUT 59.86≤252、5V 207.11≤250；G5.via_current 15.25A≥1.8A；G5.ipc 2oz/1oz 全 pass（48V_IN 颈段 6mil）；G5.spacing 最紧 0.2286mm≥0.13mm；G5.quality 折弯/边 3.32、倒角 97.8% | S7 improved；Gerber 三件（166851/25494/4204B）；D5 7/7；`check-ext` 79/79 |
+
+**证据**：`docs/evidence/2026-12-30-ext-afe_4l.md`、`docs/evidence/2027-01-02-ext-hs_if_6l.md`、`docs/evidence/2027-01-02-ext-pwrdc_6l.md`；索引 `docs/evidence/README.md` §十一；方案 `docs/设计/扩展能力与三块新板方案.md`；验收 `docs/验收/ext-criteria.json`、`docs/验收/ext-scorecard.md`；注入 `eval/results/ext-injection-ext_*.json`。
+
+**复现命令**：
+
+```bash
+npm test                                                  # 全量单测
+node scripts/check-ext.mjs                                # 三块新板 D1–D6（223 项）
+node scripts/eval-ext.mjs ext_hs_if_6l                    # D5 缺陷注入（可换 ext_afe_4l / ext_pwrdc_6l）
+node scripts/check-templates.mjs                          # 4 份 spec 模板 × 校验
+node scripts/ext-scorecard.mjs                            # 重生成 docs/验收/ext-scorecard.md
+node scripts/check-t1.mjs && node scripts/check-t2.mjs    # 六板回归
+```
+
 ## 目标验收表（摘要）
 
 完整表（逐条承诺、出处、证据行号、备注）见 [`docs/验收/目标验收表.md`](docs/验收/目标验收表.md)。状态三档：已达成 / 部分 / 未达成；**无证据不写已达成**。
@@ -220,13 +261,13 @@ Qwen：当前网关无可用模型，如实说明，不以其他厂商冒充（�
 
 - **立项 §三 不支持**：SI/PI 电磁分析、环路稳定性、EMI、热仿真、SPICE 仿真。
 - **目标-v2 §五 边界**：不保证自动布局布线到可制造水准（只做 G5 检查与 S5 布线，不做自动布线保证）。2026-12-26 起 S5 布线器带质量代价（层方向偏好、斜步惩罚、层权重、正交化简化、多网序重试），**能布通且更整洁**；「可制造水准」仍由 G5 规则闸与 DRC 把关，不是设计签核；不生成功能块库之外的任意拓扑（库外拒绝）；不做 SPICE/时序仿真/环路稳定性；不做 SI/PI 电磁、EMI、热仿真；不自动爬取全部器件手册（手工入库+出处，覆盖不到报无法判定）；不预测成本涨跌（只报抓取当日价）。
-- **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）、D（稳压器结温算术估算 `Tj = Ta + P·θJA`，需器件库 `theta_ja`/`efficiency` 出处；**不是热仿真**），另有 G3 输出轨直流精度、G5 IPC-2221 载流线宽；爬电距离/电气隔离/保护器件/电池曲线等不在当前自动化范围，相关检查报「无法判定」或不在清单。射频/频率计算（阻抗、S 参数、纹波、环路带宽、时序等）也不在自动化范围。
+- **电气安全范围**：已自动化的是规则 A（电压域/绝对最大额定，含降额）、B（去耦/有效容值/DC-Bias/额定电压降额）、C（LDO dropout/上电时序）、D（稳压器结温算术估算 `Tj = Ta + P·θJA`，需器件库 `theta_ja`/`efficiency` 出处；**不是热仿真**）、G3 输出轨直流精度、G5 IPC-2221 载流线宽；2026-12-30/2027-01-02 扩展后新增：G2.E 电源预算与带载能力（稳压 ≤0.6、输入保护 ≤0.75、父轨预算）、G2.F 开关轨母线电容纹波与寿命（buck，10°C 寿命倍增规则）、G3.analog 模拟链直流误差/噪声/带宽、G5.ir_drop 直流压降（声明后算）、G5.via_current 过孔载流、G5.ipc 每层铜厚（外层 2oz）与平面/铺铜累计截面、G5.spacing 48V Class 3 档、G1.protocol 协议信号核对（usb2-hs/ethernet-100base-tx rmii/can-fd）、G5.impedance 受控阻抗（IPC-2141A 近似，适用 `0.1 ≤ w/h ≤ 2.0`）、G5.length_match 差分偏斜/未耦合与等长组、结构化叠层与多板厂工艺表。仍不在自动化范围（如实写）：爬电距离/污染等级/绝缘认证（IEC 60664）、安规认证（UL/CE）、保护器件选型配合与电池曲线、热仿真/CFD、SI/PI 交流与 EMC/EMI 仿真、SPICE、环路稳定性、RF 射频/匹配网络/S 参数/频率规划、PCIe/SATA/DDR/多千兆以太网/SerDes、HDI/盲埋孔/柔板、BMS/电池；相关检查报「无法判定」或不在清单。
 - **外部导入是 review-mode**：`scripts/import.mjs` 把公开 .eprj3 抽成未锁定草稿工作区；多原理图工程只取首张、页归属缺失、器件库外器件报 undetermined；4 块公开板上 G1 因真实悬空脚 fail、G2 审阅 openemg/gps/ra6e2 fail（B 去耦缺失 / A 额定越界）、ethbridge undetermined，不代表这些板子设计错误（库覆盖有限）。限制与库缺口见 `docs/设计/外部导入.md`、`tests/imported/library-gaps.md`。
 - **C3『不支持此功能块』拒绝已代码级**：S0 功能域白名单（`plugin/stage-s0s2/lib/domain/function-domain.js`）+ 拒绝码 `UNSUPPORTED_FUNCTION_DOMAIN`，在 patchDraft（写 goal）与 advanceStage（S0→S1）两处拒绝；agent 级对话实测仍被网关 402 阻塞（未验证）。A（参数不足 `INTENT_INCOMPLETE`）/B（24V 直驱 `LOCK_BLOCKED`）同样是代码级。
 - **DC-Bias 曲线**：库内 4 颗 MLCC（C15850/C106858/C14663/C100042）已从厂商官方产品页内嵌 datasheetData / K-SIM 仿真工具补入真实 DC-Bias 曲线数据点（带 URL、抓取时间与引文写入 `data/parts`，非 PDF 页码）；C6119868、C15849 仍无曲线，用到它们的槽位按「容值未知、只增不减」处理或保持 `undetermined`，不编造数据。C2 因此六道全过。
 - **合成夹具不是真实案例**：`plugin/stage-s6/test/helpers/fixture.js` 的六道全过基线仅用于单测；真实案例 C2 六道全过、C1 如实 G3 fail、C4 演示 fail→改→全过。
 - **画板规范基线 = IPC 公开标准族（DJI/华为内部规范未公开）/ T1 已达成（3/3）**：顶层需求 §2.9（2026-12-21）登记了「三块高难度板子 + 通过 DJI/华为级画板规范」。定义已由项目自行确认（用户 m02661）：三块板 `PWR-MGMT-4L` / `DAQ-MIX-4L` / `IND-24V-4L`（均 4 层），基线 = IPC 公开标准族（默认 Class 2、板 3 工业入口段按项目自定 Class 3）+ 嘉立创工艺能力快照 + 器件手册数据；DJI/华为内部规范未公开、不引用。**三块板 3/3**（2026-12-29 第二轮重跑交付态：板 1 `PWR-MGMT-4L` v8（`sha256:7a8279619cbd0728`）、板 2 `DAQ-MIX-4L` v14（`sha256:e10d4f5254284174`）、板 3 `IND-24V-4L` v5（`sha256:696b8184c40c4a07`），三块均 S4 **A1–A13 13/13**（A11 功能分区框 7/10/8、A12 位号 35/43/52 problems 0、A13 器件庭院 35/43/52 件最小间距 59.94/39.92/39.94mil）、S5 34/34·59/59·54/54 布通、DRC 0、飞线 0、六道闸门 6/6、内层平面铺铜（`LAYER_FILL` L15/L16 21/8、37/5、17/9）+ 外层顶/底 GND 铺铜（`G5.pour` pass；applied fills 97/21、117/39、102/18；Gerber GTL/GBL G36 8/3、12/4、4/2）、`G5.quality` pass（折弯/边 2.74–3.53、尖角/边 0.59–2.47、jog/边 0.15–0.22、倒角覆盖 76.3–82.7%）、Gerber 三件；S7 自证板 1/2 improved、板 3 regressed 仅因 BOM 成本相对 v1 快照 47.91→51.51 CNY（新增去耦电容，G4 仍 pass）；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md` 与各板原交付证据 `docs/evidence/2026-12-22-t1-pwr-mgmt-4l.md` / `2026-12-23-t1-daq-mix-4l.md` / `2026-12-23-t1-ind-24v-4l.md`），**T1 已达成**；详见 `docs/设计/高难度板清单与规范基线.md`；判据机读版 `docs/验收/t1-criteria.json`（`node scripts/check-t1.mjs` 校验全部通过，项数以脚本输出为准；D4 依赖边按引脚判 `en`/`power`，D5 含 60% 降额；计分卡 `docs/验收/t1-scorecard.md`）。
-- **T2 中大型板（6 层 / ≥100 位号 / ≥150 布线边）：3/3**：定义见 `docs/设计/中大型板清单与规范基线.md` 与 `docs/验收/t2-criteria.json`（D1–D9）。板 1 `MCU-HMI-6L` 已由 MG 自跑完成（v7：`sha256:e184113ff48da415`，S4 135 件 **A1–A13 13/13**（A11 20 框、A12 135 位号、A13 庭院 135 件最小 59.94mil）、S5 151/151 边全布通、DRC 0、飞线 0、六道 6/6、内层平面铺铜 + 外层顶/底 GND 铺铜（`G5.pour` pass；applied fills 307/35）、`G5.quality` pass（折弯/边 3.81、尖角/边 0.71、jog/边 0.16、倒角覆盖 81.6%）、Gerber 三件；S7 regressed 仅 BOM 成本 99.197→100.2758 CNY（v2 快照→新增去耦电容，G4 pass）与 1 条 3V3_SYS 精度 undetermined（v2 无精度模型），其余 63 项改善；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md` 与原证据 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-mcu-hmi-6l.json`）；`node scripts/check-t2.mjs` 校验通过（832 项；D1–D9 证据块、库外件 K3 取证、注入报告、事件链、报告字段断言），计分卡 `docs/验收/t2-scorecard.md`。板 2 `DAQ-MIX-6L` 已由 MG 自跑完成（v4：`sha256:701edf2981f6b96b`，S4 131 件 **A1–A13 13/13**（A11 18 框、A12 131 位号、A13 庭院 131 件最小 59.92mil）、S5 163/163 边全布通、DRC 0、飞线 0、六道 6/6、内层平面铺铜 + 外层 GND 铺铜（`s5-report.pours` applied 302/56，`G5.pour`/`G5.quality` pass，折弯/边 4.01、倒角 77.8%）、S7 improved、Gerber 三件；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-daq-mix-6l.json`）；板 3 `PWR-DIST-6L` 已由 MG 自跑完成（v3：`sha256:ef46851e60e3a621`，S4 151 件 **A1–A13 13/13**（A11 13 框、A12 151 位号、A13 庭院 151 件最小 39.91mil）、S5 187/187 边全布通、DRC 0、飞线 0、六道 6/6、内层平面铺铜 + 外层 GND 铺铜（applied 330/62，`G5.pour`/`G5.quality` pass，折弯/边 3.57、倒角 82.0%）、S7 improved、Gerber 三件；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-pwr-dist-6l.json`）。三块板 3/3 达成，`node scripts/check-t2.mjs` 832 项全过。
+- **T2 中大型板（6 层 / ≥100 位号 / ≥150 布线边）：3/3**：定义见 `docs/设计/中大型板清单与规范基线.md` 与 `docs/验收/t2-criteria.json`（D1–D9）。板 1 `MCU-HMI-6L` 已由 MG 自跑完成（v8：`sha256:c2fa69c39d99aec8`，2026-12-30 CR-008 按 G2.E 输入保护 1.8A/0.75=2.4A 把 F1 从 2A `C187611` 换为 5A `C1972666` 0440005.WRA → MG 重跑 S4–S7；S4 135 件 **A1–A13 13/13**（A11 20 框、A12 135 位号、A13 庭院 135 件最小 59.92mil）、S5 151/151 边全布通、DRC 0、飞线 0、六道 6/6（G2.E.5V_IN.in pass：1.8A ≤ 0.75×5A）、内层平面铺铜 + 外层顶/底 GND 铺铜（`G5.pour` pass；applied fills 298/36）、`G5.quality` pass（折弯/边 4.07、尖角/边 0.79、jog/边 0.21、倒角覆盖 81.8%）、Gerber 三件；S7 regressed（如实：improved 64、regressed 1 仅 BOM 成本 99.197→101.1813 CNY（+1.9843，G4 pass）、undetermined 1（3V3_SYS 精度无模型）、unchanged 5；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md` 与原证据 `docs/evidence/2026-12-25-t2-mcu-hmi-6l.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-mcu-hmi-6l.json`）；`node scripts/check-t2.mjs` 校验通过（856 项；D1–D9 证据块、库外件 K3 取证、注入报告、事件链、报告字段断言），计分卡 `docs/验收/t2-scorecard.md`。板 2 `DAQ-MIX-6L` 已由 MG 自跑完成（v4：`sha256:701edf2981f6b96b`，S4 131 件 **A1–A13 13/13**（A11 18 框、A12 131 位号、A13 庭院 131 件最小 59.92mil）、S5 163/163 边全布通、DRC 0、飞线 0、六道 6/6、内层平面铺铜 + 外层 GND 铺铜（`s5-report.pours` applied 302/56，`G5.pour`/`G5.quality` pass，折弯/边 4.01、倒角 77.8%）、S7 improved、Gerber 三件；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-daq-mix-6l.json`）；板 3 `PWR-DIST-6L` 已由 MG 自跑完成（v3：`sha256:ef46851e60e3a621`，S4 151 件 **A1–A13 13/13**（A11 13 框、A12 151 位号、A13 庭院 151 件最小 39.91mil）、S5 187/187 边全布通、DRC 0、飞线 0、六道 6/6、内层平面铺铜 + 外层 GND 铺铜（applied 330/62，`G5.pour`/`G5.quality` pass，折弯/边 3.57、倒角 82.0%）、S7 improved、Gerber 三件；证据 `docs/evidence/2026-12-27-route-quality-and-zones.md`；D7 整板故障注入 3/3 见 `eval/results/t2-injection-pwr-dist-6l.json`）。三块板 3/3 达成，`node scripts/check-t2.mjs` 856 项全过。
 - 已知：12 项检查中的 `12.risks_reverse_check` 在离线复算时间戳路径尚未通过（不影响已锁版本完整性）；详见 `docs/evidence/2026-12-17-M级项目全流程-案例说明.md`。
 
 ## 方法论声明
