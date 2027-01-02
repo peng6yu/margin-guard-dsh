@@ -307,6 +307,22 @@ window.__ModuleLoader__.load({
       '.mg-attn-desc { margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--mg-text2); overflow-wrap: anywhere; }',
       '.mg-attn-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }',
       '.mg-attn-item { max-width: 100%; padding: 2px 8px; border: 1px solid var(--mg-line); border-radius: 6px; background: rgba(0,0,0,.18); color: var(--mg-text2); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }',
+      '/* 注意力卡里的待确认决策：计数 + 样例，不把上百条账本记录铺满页面 */',
+      '.mg-attn-pending { margin-top: 10px; padding: 9px 11px; border: 1px solid var(--mg-line2); border-radius: 10px; background: rgba(0,0,0,.18); }',
+      '.mg-attn-pending-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }',
+      '.mg-attn-pending-title { color: var(--mg-text); font-size: 12px; font-weight: 650; }',
+      '.mg-attn-pending-meta { color: var(--mg-text3); font-size: 10.5px; line-height: 1.5; }',
+      '.mg-attn-pending-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }',
+      '.mg-attn-pending-chip { padding: 1px 7px; border: 1px solid var(--mg-line2); border-radius: 999px; background: rgba(255,255,255,.03); color: var(--mg-text2); font-size: 10.5px; line-height: 1.5; }',
+      '.mg-attn-pending-chip.warn { color: var(--mg-amber); border-color: var(--mg-amber-line); background: var(--mg-amber-bg); }',
+      '.mg-attn-pending-chip.info { color: var(--mg-blue); border-color: var(--mg-blue-line); background: var(--mg-blue-bg); }',
+      '.mg-attn-pending-list { display: flex; flex-wrap: wrap; gap: 5px; }',
+      '.mg-attn-pending-item { max-width: 100%; padding: 1px 7px; border: 1px solid var(--mg-line); border-radius: 6px; background: rgba(0,0,0,.18); color: var(--mg-text2); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }',
+      '.mg-attn-pending-item b { margin-right: 4px; color: var(--mg-text3); font-weight: 500; }',
+      '.mg-attn-pending-more { margin-top: 5px; color: var(--mg-text4); font-size: 10.5px; line-height: 1.5; }',
+      '.mg-attn-pending-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }',
+      '.mg-attn-pending-actions .mg-btn { height: 26px; padding: 0 9px; border: 1px solid var(--mg-line2); background: rgba(255,255,255,.03); color: var(--mg-text); font-size: 11.5px; font-weight: 500; white-space: normal; text-align: center; }',
+      '.mg-attn-pending-counts { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--mg-line); color: var(--mg-text4); font-size: 10.5px; line-height: 1.55; overflow-wrap: anywhere; }',
       '.mg-attn-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 144px; }',
       '.mg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--mg-line2); border-radius: 9px; background: rgba(255,255,255,.04); color: var(--mg-text); font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;',
       '  transition: background .15s ease, border-color .15s ease, filter .15s ease; }',
@@ -505,6 +521,571 @@ window.__ModuleLoader__.load({
       walk(spec, '')
       return found
     }
+
+    // ── 校验结果新鲜度与待确认决策 ────────────────────────────────
+    // 面板的 report 可能是上一阶段 / 上一版本的旧结果（例如 S2 的 24 项
+    // 定稿检查被带到 S3，看起来像已经跑过 27 项锁定校验）。服务端自 v4
+    // 起在 lock-check 回包里盖 stage / spec_version / spec_hash，客户端
+    // 只认与当前状态完全对得上的报告；对不上就当作没有结果，必须重跑。
+    const CONFIRMED_DECISION_SOURCES = new Set([
+      'datasheet', 'cli_library', 'library', 'footprint', 'measured', 'simulated', 'vendor',
+    ])
+
+    function sourceTypeOf(node) {
+      if (!node || typeof node !== 'object') return null
+      const src = node.source
+      if (src && typeof src === 'object') return src.type ?? src.source ?? null
+      return src ?? null
+    }
+
+    function confirmedAtOf(node) {
+      if (!node || typeof node !== 'object') return ''
+      const sourceObj = typeof node.source === 'object' && node.source !== null ? node.source : null
+      return String(node.confirmed_at ?? sourceObj?.confirmed_at ?? '').trim()
+    }
+
+    function resolveSpecPath(root, path) {
+      if (!path) return undefined
+      let node = root
+      for (const part of String(path).split('.')) {
+        if (node === null || node === undefined) return undefined
+        if (Array.isArray(node)) {
+          const index = Number(part)
+          if (!Number.isInteger(index)) return undefined
+          node = node[index]
+        } else if (typeof node === 'object') {
+          node = node[part]
+        } else {
+          return undefined
+        }
+      }
+      return node
+    }
+
+    function reportMatchesState(report, state) {
+      if (!report || !state) return false
+      const reportStage = report.stage ?? null
+      const stateStage = state.stage ?? 'S0'
+      if (!reportStage || reportStage !== stateStage) return false
+      if (report.spec_hash != null && state.spec_hash != null
+        && String(report.spec_hash) !== String(state.spec_hash)) return false
+      if (report.spec_version != null && state.spec_version != null
+        && String(report.spec_version) !== String(state.spec_version)) return false
+      return true
+    }
+
+    /**
+     * 把「需要你过目」的决策分成三层：
+     *   1. 当前草案里 AI 推导 / 系统建议但还没确认的值（check 4 的输入）；
+     *   2. 当前草案里架构节点缺 decided_by（同样会让 check 4 失败，但只能回对话补）；
+     *   3. 决策账本里还没标来源 / 待确认的历史记录（state.unconfirmed，append-only，
+     *      同一条路径可能有多条，按最近一条去重，并且剔除已经被第 1/2 层覆盖、
+     *      或当前草案里已经确认 / 用户拍板的路径）。
+     * 全部按 specPath 去重，避免 architecture 节点在 derived 与账本里被算两次。
+     */
+    function collectPendingDecisions(state) {
+      const draft = state?.draft ?? null
+      const counts = state?.decision_counts ?? {}
+      const empty = {
+        derived: [], architectureSystem: [], otherDerived: [], missingArchitecture: [], ledger: [],
+        derivedCount: 0, architectureSystemCount: 0, otherDerivedCount: 0,
+        missingArchitectureCount: 0, ledgerCount: 0, ledgerNoneCount: 0, ledgerModelCount: 0,
+        total: 0, counts,
+      }
+      if (!draft || typeof draft !== 'object') return empty
+      const derivedAll = collectUnconfirmedModelValues(draft)
+      const architecture = Array.isArray(draft.architecture) ? draft.architecture : []
+      const missingArchitecture = []
+      const architectureSystem = []
+      architecture.forEach((node, index) => {
+        if (!node || typeof node !== 'object') return
+        const specPath = 'architecture.' + index
+        const label = node.path ? specPath + '（' + node.path + '）' : (node.name ? specPath + '（' + node.name + '）' : specPath)
+        if (!node.decided_by) {
+          missingArchitecture.push({ specPath, label })
+          return
+        }
+        if (DIRECT_USER_DECIDED.has(node.decided_by) || confirmedAtOf(node)) return
+        architectureSystem.push({ specPath, label })
+      })
+      const missingPaths = new Set(missingArchitecture.map(item => item.specPath))
+      // 缺 decided_by 的架构节点可能也会被 collectUnconfirmedModelValues 扫到；
+      // 它归第 2 层，不能再计成可一键确认的推导值。
+      const derived = derivedAll.filter(item => !missingPaths.has(item.specPath))
+      const architecturePaths = new Set(architectureSystem.map(item => item.specPath))
+      const otherDerived = derived.filter(item => !architecturePaths.has(item.specPath))
+
+      const latestByPath = new Map()
+      for (const entry of Array.isArray(state?.unconfirmed) ? state.unconfirmed : []) {
+        if (!entry || !entry.path) continue
+        const previous = latestByPath.get(entry.path)
+        const at = Date.parse(entry.at ?? '') || 0
+        const prevAt = previous ? (Date.parse(previous.at ?? '') || 0) : -1
+        if (!previous || at >= prevAt) latestByPath.set(entry.path, entry)
+      }
+      const covered = new Set([...derived.map(item => item.specPath), ...missingArchitecture.map(item => item.specPath)])
+      const ledger = []
+      for (const entry of latestByPath.values()) {
+        if (covered.has(entry.path)) continue
+        const node = resolveSpecPath(draft, entry.path)
+        if (node === undefined || node === null) continue
+        if (node && typeof node === 'object') {
+          if (confirmedAtOf(node)) continue
+          if (node.decided_by && DIRECT_USER_DECIDED.has(node.decided_by)) continue
+          const source = sourceTypeOf(node)
+          if (source && CONFIRMED_DECISION_SOURCES.has(source)) continue
+          if (source === 'user' || source === 'user_stated' || source === 'user_confirmed') continue
+          // 仍在 draft 里的 model_derived / 非用户 decided_by 已被第 1 层覆盖；
+          // 走到这里说明 collectUnconfirmedModelValues 没有抓到（例如祖先已确认），
+          // 不再重复列为账本待办。
+          if (source === 'model_derived' || node.decided_by) continue
+        }
+        ledger.push({
+          specPath: entry.path,
+          label: entry.path,
+          kind: entry.kind ?? 'none',
+          source: entry.source ?? null,
+          note: entry.note ?? '',
+          at: entry.at ?? null,
+        })
+      }
+      ledger.sort((a, b) => (Date.parse(b.at ?? '') || 0) - (Date.parse(a.at ?? '') || 0))
+      const ledgerModelCount = ledger.filter(item => String(item.kind).toLowerCase() === 'model_unconfirmed').length
+      const ledgerNoneCount = ledger.length - ledgerModelCount
+      return {
+        derived,
+        architectureSystem,
+        otherDerived,
+        missingArchitecture,
+        ledger,
+        derivedCount: derived.length,
+        architectureSystemCount: architectureSystem.length,
+        otherDerivedCount: otherDerived.length,
+        missingArchitectureCount: missingArchitecture.length,
+        ledgerCount: ledger.length,
+        ledgerNoneCount,
+        ledgerModelCount,
+        total: derived.length + missingArchitecture.length + ledger.length,
+        counts,
+      }
+    }
+
+    function attentionFailureText(failure, checks) {
+      if (failure && typeof failure === 'object') {
+        const id = failure.id ? String(failure.id) + ' ' : ''
+        const body = String(failure.message ?? failure.detail ?? '')
+        return (id + body).trim() || '未通过'
+      }
+      const text = failure === null || failure === undefined ? '' : String(failure)
+      const check = Array.isArray(checks) ? checks.find(item => String(item?.id) === text) : null
+      if (check) {
+        const body = String(check.message ?? check.detail ?? '').trim()
+        return body ? text + ' · ' + body : text
+      }
+      return text.trim() || '未通过'
+    }
+
+    function clipAttentionText(text, n = 100) {
+      const s = String(text)
+      return s.length > n ? s.slice(0, n) + '…' : s
+    }
+
+    function attentionAction(id, label, primary = false, extra = {}) {
+      return { id, label, primary: Boolean(primary), ...extra }
+    }
+
+    function hardFailureIds(report) {
+      const checks = Array.isArray(report?.checks) ? report.checks : []
+      const raw = Array.isArray(report?.hard_failures) ? report.hard_failures : []
+      const ids = raw
+        .map(item => typeof item === 'string' ? item : String(item?.id ?? item?.check ?? ''))
+        .filter(Boolean)
+      if (ids.length > 0) return ids
+      return checks.filter(check => checkHard(check) && checkFails(check)).map(check => String(check.id))
+    }
+
+    /** 把 pending 数据整理成注意力卡里的摘要块（计数 + 少量样例 + 可执行动作）。 */
+    function describePending(pending) {
+      if (!pending || pending.total <= 0) return null
+      const chips = []
+      if (pending.derivedCount > 0) chips.push({ text: 'AI 推导 / 系统建议待确认 ' + pending.derivedCount, tone: 'warn' })
+      if (pending.missingArchitectureCount > 0) chips.push({ text: '架构缺决定者 ' + pending.missingArchitectureCount, tone: 'warn' })
+      if (pending.ledgerNoneCount > 0) chips.push({ text: '无来源记录 ' + pending.ledgerNoneCount, tone: 'info' })
+      if (pending.ledgerModelCount > 0) chips.push({ text: '账本待确认 ' + pending.ledgerModelCount, tone: 'info' })
+      const samples = []
+      const pushSample = (item, tag) => {
+        if (samples.length >= 4) return
+        samples.push({ label: item.label ?? item.specPath, tag, note: item.note ?? '' })
+      }
+      ;(pending.missingArchitecture ?? []).slice(0, 2).forEach(item => pushSample(item, '缺决定者'))
+      ;(pending.architectureSystem ?? []).slice(0, 1).forEach(item => pushSample(item, '系统建议'))
+      ;(pending.otherDerived ?? []).slice(0, 2).forEach(item => pushSample(item, 'AI 推导'))
+      ;(pending.ledger ?? []).slice(0, 2).forEach(item => pushSample(
+        item,
+        String(item.kind).toLowerCase() === 'model_unconfirmed' ? '账本待确认' : '无来源',
+      ))
+      const more = pending.total - samples.length
+      const actions = []
+      if (pending.derivedCount > 0) actions.push(attentionAction('confirmDerived', '确认 ' + pending.derivedCount + ' 个推导值'))
+      if (pending.missingArchitectureCount > 0 || pending.ledgerCount > 0) {
+        const label = pending.missingArchitectureCount > 0
+          ? (pending.ledgerCount > 0 ? '回到对话补决定者与来源' : '回到对话补决定者')
+          : '回到对话补来源'
+        actions.push(attentionAction('goTalk', label))
+      }
+      const counts = pending.counts ?? {}
+      const countParts = []
+      if (counts.user !== undefined) countParts.push('你已定 ' + counts.user)
+      if (counts.model_confirmed !== undefined) countParts.push('已验证 ' + counts.model_confirmed)
+      if (counts.model_unconfirmed !== undefined) countParts.push('AI 待确认 ' + counts.model_unconfirmed)
+      if (counts.none !== undefined) countParts.push('无来源 ' + counts.none)
+      return {
+        chips,
+        samples,
+        more,
+        actions,
+        countsText: countParts.length > 0 ? '决策账本累计：' + countParts.join(' · ') : '',
+        total: pending.total,
+        derivedCount: pending.derivedCount,
+        architectureSystemCount: pending.architectureSystemCount,
+        otherDerivedCount: pending.otherDerivedCount,
+        missingArchitectureCount: pending.missingArchitectureCount,
+        ledgerCount: pending.ledgerCount,
+        ledgerNoneCount: pending.ledgerNoneCount,
+        ledgerModelCount: pending.ledgerModelCount,
+      }
+    }
+
+    /**
+     * 注意力卡判定：只做决定，不碰 React。返回 { tone, icon, title, desc, items, primary, secondary, pending }。
+     * 行动用稳定 id 表达（setup / goTalk / advanceBoard / advanceToS2 / advanceToS3 / check /
+     * requestLock / scrollLock / confirmDerived / s4build / s4check / s5route / s5fab / scrollRoute / gerber），
+     * 由组件映射回已有 handler。这样状态矩阵可以脱离浏览器做单测。
+     */
+    function evaluateAttention(input) {
+      const { workspace, structure, state, reviewingStage, lock, s4, s5, nextStep } = input
+      const stage = input.stage ?? state?.stage ?? 'S0'
+      if (reviewingStage || !workspace) return null
+      if (structure && !structure.initialized) {
+        return {
+          tone: 'info', icon: '1', title: '建立工作区结构',
+          desc: '初始化 .marginguard 目录；只增不改。',
+          primary: attentionAction('setup', '建立目录结构', true),
+        }
+      }
+      if (state == null) {
+        return { tone: 'info', icon: '…', title: '正在读取项目状态', desc: '稍等片刻；如果一直没有内容，点右上角刷新。' }
+      }
+      if (!state.draft) {
+        return {
+          tone: 'info', icon: '＋', title: '还没有方案草案',
+          desc: '回到对话，用一句愿望告诉 AI 你想做什么板子；需求谈清后这里会出现五项意图与推进按钮。',
+          primary: attentionAction('goTalk', '回到对话', true),
+        }
+      }
+      const p = {
+        total: 0, derivedCount: 0, architectureSystemCount: 0, otherDerivedCount: 0,
+        missingArchitectureCount: 0, ledgerCount: 0, ledgerNoneCount: 0, ledgerModelCount: 0,
+        counts: {}, derived: [], architectureSystem: [], otherDerived: [], missingArchitecture: [], ledger: [],
+        ...(input.pending ?? {}),
+      }
+      const pendingDescription = describePending(p)
+      const withPending = (descriptor) => {
+        if (!pendingDescription) return descriptor
+        const next = { ...descriptor, pending: pendingDescription }
+        if (next.tone === 'success') next.tone = 'warn'
+        return next
+      }
+      const report = input.report ?? null
+      const checkList = Array.isArray(report?.checks) ? report.checks : []
+      const checkLabel = input.checkLabel ?? (stage === 'S3' ? '跑锁定校验（27 项）' : '跑锁定校验（24 项）')
+
+      if (stage === 'S0') {
+        const seven = state.intent_items ?? state.seven_questions ?? {}
+        const missingIntent = Object.entries(seven).filter(([, ok]) => !ok)
+        if (missingIntent.length > 0) {
+          return withPending({
+            tone: 'warn', icon: '!',
+            title: '还有 ' + missingIntent.length + ' 项需求没谈清',
+            desc: '五项意图全绿才能进入方案阶段；回到对话补齐。',
+            items: missingIntent.map(([key]) => INTENT_LABELS[key] ?? key),
+            primary: attentionAction('goTalk', '回到对话补需求', true),
+          })
+        }
+        if (p.total > 0) {
+          const primary = p.missingArchitectureCount > 0 || p.derivedCount === 0
+            ? attentionAction('goTalk', p.missingArchitectureCount > 0 ? '回到对话补决定者' : '回到对话补来源', true)
+            : attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值', true)
+          return withPending({
+            tone: 'success', icon: '✓',
+            title: '需求已谈清；还有 ' + p.total + ' 项决策待过目',
+            desc: '五项意图全部确认；待确认决策不挡进入方案阶段，但锁定前要处理完。',
+            primary,
+            secondary: attentionAction('advanceBoard', '进入方案阶段 →'),
+          })
+        }
+        return {
+          tone: 'success', icon: '✓', title: '需求已谈清，可以进入方案阶段',
+          desc: '五项意图全部确认；下一步由你把阶段推到方案阶段。',
+          primary: attentionAction('advanceBoard', '进入方案阶段 →', true),
+        }
+      }
+
+      if (stage === 'S1') {
+        const hardFailures = (state.draft_validation ?? []).filter(check => checkHard(check) && checkFails(check))
+        if (hardFailures.length > 0) {
+          return withPending({
+            tone: 'danger', icon: '!',
+            title: '草案有 ' + hardFailures.length + ' 项硬性校验未过',
+            desc: '硬项不修不能进入定稿检查；回到对话让 AI 修改。',
+            items: hardFailures.slice(0, 4).map(check => attentionFailureText(check)),
+            primary: attentionAction('goTalk', '回到对话修复', true),
+            secondary: attentionAction('check', checkLabel),
+          })
+        }
+        return withPending({
+          tone: 'info', icon: '→', title: '方案草案就绪',
+          desc: '校验无硬性失败；可以进入定稿检查（由你在面板推进）。',
+          primary: attentionAction('advanceToS2', '进入定稿检查 →', true),
+          secondary: attentionAction('check', checkLabel),
+        })
+      }
+
+      const resolveCheck4 = (phase) => {
+        if (p.missingArchitectureCount > 0) {
+          return {
+            tone: 'danger', icon: '!',
+            title: '有 ' + p.missingArchitectureCount + ' 条架构没写决定者',
+            desc: '硬校验「推导值已确认」卡在架构节点的 decided_by；回到对话补齐后再跑' + (phase === 'S2' ? '定稿' : '锁定') + '检查。',
+            primary: attentionAction('goTalk', '回到对话补决定者', true),
+            secondary: phase === 'S2'
+              ? (p.derivedCount > 0 ? attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值') : attentionAction('check', checkLabel))
+              : (p.derivedCount > 0 ? attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值') : attentionAction('scrollLock', '到锁定卡确认')),
+          }
+        }
+        if (p.derivedCount > 0) {
+          return {
+            tone: 'warn', icon: '!',
+            title: '有 ' + p.derivedCount + ' 个值等待确认',
+            desc: phase === 'S2'
+              ? '硬项「推导值已确认」未过：系统建议 / AI 推导值还没确认；确认后再重跑定稿检查。'
+              : '硬项「推导值已确认」未过：系统建议 / AI 推导值还没确认；可在锁定卡或这里批量确认，再重跑锁定校验。',
+            primary: attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值', true),
+            secondary: phase === 'S2' ? attentionAction('check', checkLabel) : attentionAction('scrollLock', '到锁定卡确认'),
+          }
+        }
+        return null
+      }
+
+      if (stage === 'S2') {
+        if (!report) {
+          return withPending({
+            tone: 'warn', icon: '?', title: '先跑定稿检查',
+            desc: input.reportStale
+              ? '进入当前阶段 / 版本后还没有校验结果（上一次结果已失效）；锁定前先跑 24 项定稿检查（不推进阶段）。'
+              : '锁定前需要 24 项校验结果；点这里运行（不推进阶段）。',
+            primary: attentionAction('check', '运行定稿校验', true),
+          })
+        }
+        const hardIds = hardFailureIds(report)
+        const softIds = Array.isArray(report.soft_failures) ? report.soft_failures : []
+        const check4Failed = hardIds.includes('4.model_derived_confirmed')
+          || checkList.some(check => String(check.id) === '4.model_derived_confirmed' && checkHard(check) && checkFails(check))
+        const otherHard = hardIds.filter(id => id !== '4.model_derived_confirmed')
+        if (hardIds.length > 0) {
+          if (check4Failed && otherHard.length === 0) {
+            const resolved = resolveCheck4('S2')
+            if (resolved) return withPending(resolved)
+          }
+          return withPending({
+            tone: 'danger', icon: '!',
+            title: '锁定校验有 ' + hardIds.length + ' 项硬性未过',
+            desc: '硬项不能接受，修完再做定稿；也可以先进入 S3 选型。',
+            items: hardIds.slice(0, 4).map(id => attentionFailureText(id, checkList)),
+            primary: attentionAction('goTalk', '回到对话修复', true),
+            secondary: p.derivedCount > 0 && p.missingArchitectureCount === 0
+              ? attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值')
+              : attentionAction('check', checkLabel),
+          })
+        }
+        if (softIds.length > 0) {
+          return withPending({
+            tone: 'warn', icon: '!',
+            title: '定稿检查通过，有 ' + softIds.length + ' 项建议项',
+            desc: '建议项可在锁定确认时接受；现在可进入 S3 选型。',
+            items: softIds.slice(0, 4).map(id => attentionFailureText(id, checkList)),
+            primary: attentionAction('advanceToS3', '进入选型阶段 →', true),
+            secondary: attentionAction('check', checkLabel),
+          })
+        }
+        return withPending({
+          tone: 'success', icon: '✓', title: '定稿检查通过',
+          desc: '可以进入 S3 选型；全部选型完成后在这里锁定一次。',
+          primary: attentionAction('advanceToS3', '进入选型阶段 →', true),
+          secondary: attentionAction('check', checkLabel),
+        })
+      }
+
+      // stage === 'S3'
+      if (lock?.status !== 'locked') {
+        if (lock?.status === 'lock_requested') {
+          return withPending({
+            tone: 'warn', icon: '!', title: '有一份锁定请求等你确认',
+            desc: '请逐项勾选确认框（有建议项再勾 soft）；锁定后方案冻结。',
+            primary: attentionAction('scrollLock', '前往确认锁定', true),
+            secondary: attentionAction('check', checkLabel),
+          })
+        }
+        if (!report) {
+          return withPending({
+            tone: 'info', icon: '?', title: '跑锁定校验（27 项）',
+            desc: input.reportStale
+              ? '进入当前阶段 / 版本后还没有校验结果（上一次结果已失效）；锁定前先跑 27 项锁定校验，有硬项先回对话修。'
+              : '锁定前的一次性检查；有硬项先回对话修。',
+            primary: attentionAction('check', '跑锁定校验', true),
+          })
+        }
+        const hardIds = hardFailureIds(report)
+        const softIds = Array.isArray(report.soft_failures) ? report.soft_failures : []
+        const check4Failed = hardIds.includes('4.model_derived_confirmed')
+          || checkList.some(check => String(check.id) === '4.model_derived_confirmed' && checkHard(check) && checkFails(check))
+        const otherHard = hardIds.filter(id => id !== '4.model_derived_confirmed')
+        if (hardIds.length > 0) {
+          if (check4Failed && otherHard.length === 0) {
+            const resolved = resolveCheck4('S3')
+            if (resolved) return withPending(resolved)
+          }
+          return withPending({
+            tone: 'danger', icon: '!',
+            title: '锁定校验有 ' + hardIds.length + ' 项硬性未过',
+            desc: '硬项不能接受，修完再请求锁定。',
+            items: hardIds.slice(0, 4).map(id => attentionFailureText(id, checkList)),
+            primary: attentionAction('goTalk', '回到对话修复', true),
+            secondary: p.derivedCount > 0 && p.missingArchitectureCount === 0
+              ? attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值')
+              : attentionAction('check', checkLabel),
+          })
+        }
+        if (softIds.length > 0) {
+          return withPending({
+            tone: 'warn', icon: '!',
+            title: '校验通过，有 ' + softIds.length + ' 项建议项待接受',
+            desc: '请求锁定后需在锁定卡勾选同意建议项。',
+            primary: attentionAction('requestLock', '请求锁定', true),
+            secondary: attentionAction('check', checkLabel),
+          })
+        }
+        if (p.missingArchitectureCount > 0) {
+          return withPending({
+            tone: 'danger', icon: '!',
+            title: '有 ' + p.missingArchitectureCount + ' 条架构没写决定者',
+            desc: '锁定前需要补上这些节点由谁决定；回到对话补齐后再跑锁定校验。',
+            primary: attentionAction('goTalk', '回到对话补决定者', true),
+            secondary: p.derivedCount > 0 ? attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值') : attentionAction('scrollLock', '到锁定卡确认'),
+          })
+        }
+        if (p.derivedCount > 0) {
+          return withPending({
+            tone: 'warn', icon: '!',
+            title: '有 ' + p.derivedCount + ' 个值等待确认',
+            desc: '系统建议 / AI 推导值尚未确认；可在锁定卡或这里批量确认，再请求锁定。',
+            primary: attentionAction('confirmDerived', '确认 ' + p.derivedCount + ' 个推导值', true),
+            secondary: attentionAction('scrollLock', '到锁定卡确认'),
+          })
+        }
+        if (p.ledgerCount > 0) {
+          return withPending({
+            tone: 'warn', icon: '!',
+            title: '校验通过；还有 ' + p.ledgerCount + ' 条来源记录待过目',
+            desc: '硬校验与建议项都已通过；这些账本记录不挡锁定，但建议回到对话补上来源（锁定后只能通过 CR 修改）。',
+            primary: attentionAction('requestLock', '请求锁定', true),
+            secondary: attentionAction('goTalk', '回到对话补来源'),
+          })
+        }
+        return withPending({
+          tone: 'info', icon: '→', title: '可以请求锁定',
+          desc: '所有校验通过；请求锁定后由你确认冻结方案。',
+          primary: attentionAction('requestLock', '请求锁定', true),
+          secondary: attentionAction('check', checkLabel),
+        })
+      }
+
+      // 已锁定 S3：按工程 → 检查 → 布线 → 制版推进
+      const pendingCR = (state?.change_requests ?? []).filter(entry => entry.status === 'pending')
+      if (pendingCR.length > 0) {
+        return {
+          tone: 'warn', icon: '!',
+          title: '有 ' + pendingCR.length + ' 份变更请求（CR）待你处理',
+          desc: '确认或驳回后方案状态才会落定。',
+          items: pendingCR.slice(0, 4).map(entry => clipAttentionText(String(entry.id ?? 'CR') + ' · ' + String(entry.trigger?.reason ?? entry.reason ?? '变更请求'), 100)),
+          primary: attentionAction('scrollLock', '前往处理', true),
+        }
+      }
+      const report4 = s4?.report ?? null
+      const report5 = s5?.report ?? null
+      const fabFiles = report5?.fabrication?.written ?? []
+      const nextPath = nextStep && nextStep.button ? nextStep.button.path : null
+      if (nextPath === '/marginguard/s4/build') {
+        return {
+          tone: 'info', icon: '→', title: '生成 EDA 工程', desc: nextStep.text,
+          primary: attentionAction('s4build', '生成工程', true),
+        }
+      }
+      if (report4 && report4.ok === false) {
+        const failed = (report4.checks ?? []).filter(check => check.verdict !== 'pass')
+        return {
+          tone: 'danger', icon: '!',
+          title: '工程检查未通过（' + failed.length + ' 项）',
+          desc: 'A1–A13 里还有未通过项；可以重新检查，或回到对话修方案。',
+          items: failed.slice(0, 4).map(check => attentionFailureText(check)),
+          primary: attentionAction('s4check', '重新检查', true),
+          secondary: attentionAction('goTalk', '回到对话修复'),
+        }
+      }
+      if (nextPath === '/marginguard/s4/check') {
+        return {
+          tone: 'info', icon: '→', title: '检查工程（A1–A13）', desc: nextStep.text,
+          primary: attentionAction('s4check', '检查工程', true),
+        }
+      }
+      if (nextPath === '/marginguard/s5/route') {
+        if (report5 && report5.ok === false) {
+          const stats = report5.plan?.stats ?? {}
+          const unrouted = report5.plan?.unrouted ?? []
+          const drc = report5.after?.drc ?? {}
+          const drcViolations = drc.violations ?? []
+          const items = [
+            ...unrouted.slice(0, 4).map(item => clipAttentionText(String(item.net ?? item.name ?? 'net') + '：' + String(item.from ?? '?') + ' → ' + String(item.to ?? '?') + ' 没布通（' + String(item.reason ?? item.blockedBy ?? '') + '）', 100)),
+            ...drcViolations.slice(0, 2).map(item => clipAttentionText(typeof item === 'string' ? item : [item.type ?? item.ruleName ?? 'DRC', item.net ?? item.obj1 ?? ''].filter(Boolean).join(' · '), 100)),
+          ]
+          return {
+            tone: 'danger', icon: '!', title: '布线未通过',
+            desc: (stats.unroutedEdges ?? unrouted.length) + ' 条未布通、DRC ' + (drc.failedItems ?? '?') + ' 处；重新布线会重跑整板。',
+            items,
+            primary: attentionAction('s5route', '重新布线', true),
+          }
+        }
+        return {
+          tone: 'info', icon: '→', title: '布线并校验', desc: nextStep.text,
+          primary: attentionAction('s5route', '布线并校验', true),
+        }
+      }
+      if (nextPath === '/marginguard/s5/fab') {
+        return {
+          tone: 'info', icon: '→', title: '导出制版文件', desc: nextStep.text,
+          primary: attentionAction('s5fab', '导出制版文件', true),
+        }
+      }
+      const finalStats = report5?.plan?.stats ?? {}
+      return {
+        tone: 'success', icon: '✓',
+        title: '全部完成：方案已落地为可制版文件',
+        desc: (finalStats.routedEdges ?? 0) + '/' + (finalStats.edges ?? 0) + ' 条连接 · ' + (finalStats.vias ?? 0) + ' 过孔 · DRC ' + (report5?.after?.drc?.failedItems ?? 0) + ' 处 · ' + fabFiles.length + ' 个制版文件',
+        primary: attentionAction('gerber', '下载 Gerber', true, { href: '/marginguard/s5/gerber.zip?workspace=' + encodeURIComponent(workspace) }),
+        secondary: attentionAction('scrollRoute', '查看出板详情'),
+      }
+    }
+
 
     function layoutForWidth(width) {
       if (width < 360) return 'narrow'
@@ -2709,6 +3290,7 @@ window.__ModuleLoader__.load({
           setState(null)
           setStructure(null)
           setVersions([])
+          setReport(null)
           return
         }
         setBusy(true)
@@ -2727,10 +3309,14 @@ window.__ModuleLoader__.load({
           // 锁定卡才有硬/软项与「接受建议项」勾选框（不能只靠用户先点跑校验）。
           if (next?.lock?.status === 'lock_requested' || next?.stage === 'S2') {
             try {
-              setReport(await call(`/marginguard/lock-check?workspace=${encodeURIComponent(dir)}`))
+              const fresh = await call(`/marginguard/lock-check?workspace=${encodeURIComponent(dir)}`)
+              setReport(reportMatchesState(fresh, next) ? fresh : null)
             } catch {
               setReport(null)
             }
+          } else {
+            // 阶段 / 版本变了，旧报告不再是当前校验结果（尤其 S2 的 24 项不能冒充 S3 的 27 项）。
+            setReport(previous => previous && reportMatchesState(previous, next) ? previous : null)
           }
           setVersions((await call(`/marginguard/versions?workspace=${encodeURIComponent(dir)}`)).versions ?? [])
           if (next?.stage === 'S3' && next?.lock?.status === 'locked') {
@@ -2756,6 +3342,7 @@ window.__ModuleLoader__.load({
           // Not a project yet: the structure card offers to create it.
           setState(null)
           setVersions([])
+          setReport(null)
         } finally {
           setBusy(false)
         }
@@ -2768,10 +3355,11 @@ window.__ModuleLoader__.load({
         setBusy(true)
         setError(null)
         try {
-          setReport(await call(`/marginguard/lock-check?workspace=${encodeURIComponent(workspace)}`))
+          const nextReport = await call(`/marginguard/lock-check?workspace=${encodeURIComponent(workspace)}`)
+          setReport(reportMatchesState(nextReport, state) ? nextReport : null)
         } catch (failure) {
           setError(String(failure.message ?? failure))
-          if (failure?.report) setReport(failure.report)
+          if (failure?.report) setReport(reportMatchesState(failure.report, state) ? failure.report : null)
         } finally {
           setBusy(false)
         }
@@ -3055,47 +3643,16 @@ window.__ModuleLoader__.load({
       }
 
 
-      const confirmAllSystemValues = async () => {
-        if (!workspace) return
-        const nodes = (state?.draft?.architecture ?? [])
-          .map((node, index) => ({ node, index }))
-          .filter(({ node }) => node.decided_by
-            && !DIRECT_USER_DECIDED.has(node.decided_by)
-            && !String(node.confirmed_at ?? '').trim())
-        if (nodes.length === 0) return
+      // 只写 confirmed_at，值本身不动。items 用 { specPath, label } 列表，
+      // 由 collective pending 判定给出（architecture / 其余推导值各有自己的集合，避免重复确认）。
+      const confirmDerivedValues = async (items) => {
+        const list = (Array.isArray(items) ? items : []).filter(item => item && item.specPath)
+        if (!workspace || list.length === 0) return
         setBusy(true)
         setError(null)
         try {
           const now = new Date().toISOString()
-          for (const { index } of nodes) {
-            const result = await call('/marginguard/patch', {
-              workspace,
-              path: `architecture.${index}.confirmed_at`,
-              value: now,
-            })
-            if (!result.ok) {
-              setError(result.message ?? '确认失败')
-              break
-            }
-          }
-          setReport(null)
-          await refresh(workspace)
-        } catch (failure) {
-          setError(String(failure.message ?? failure))
-        } finally {
-          setBusy(false)
-        }
-      }
-
-      // 一键确认「模型推导值」（constraints / power_tree.rails / design_estimates
-      // 等）——给 check 4 补上面板入口。只写 confirmed_at，值本身不动。
-      const confirmAllDerivedValues = async () => {
-        if (!workspace || derivedUnconfirmed.length === 0) return
-        setBusy(true)
-        setError(null)
-        try {
-          const now = new Date().toISOString()
-          for (const item of derivedUnconfirmed) {
+          for (const item of list) {
             const result = await call('/marginguard/patch', {
               workspace,
               path: `${item.specPath}.confirmed_at`,
@@ -3114,6 +3671,15 @@ window.__ModuleLoader__.load({
           setBusy(false)
         }
       }
+
+      const confirmAllSystemValues = async () => confirmDerivedValues(pendingDecisions.architectureSystem)
+
+      // 锁定卡里的「其余 M 个 AI 推导值」：不与系统建议值重叠，计数相加正好是全部待确认值。
+      const confirmOtherDerivedValues = async () => confirmDerivedValues(pendingDecisions.otherDerived)
+
+      // 一键确认「模型推导值」（constraints / power_tree.rails / design_estimates 等，含架构节点）——
+      // 给 check 4 补上面板入口；只写 confirmed_at，值本身不动。
+      const confirmAllDerivedValues = async () => confirmDerivedValues(pendingDecisions.derived)
 
       if (!workspace) {
         if (variant === 'card') {
@@ -3135,10 +3701,15 @@ window.__ModuleLoader__.load({
       }
 
       const seven = state?.intent_items ?? state?.seven_questions ?? {}
-      const checks = report?.checks ?? []
+      // 只认「属于当前阶段与当前 spec 版本」的校验结果：S2 的 24 项报告不能带到 S3 当 27 项用。
+      const currentReport = report && reportMatchesState(report, state) ? report : null
+      const errorReport = error?.report && reportMatchesState(error.report, state) ? error.report : null
+      const shownReport = errorReport ?? currentReport
+      const reportStale = Boolean(report) && !currentReport
+      const checks = currentReport?.checks ?? []
       // 项数不写死：检查条数会随阶段变化（S2 定稿 24、S3 锁定 27），写死就会过期。
       const expectedChecks = state?.stage === 'S3' ? 27 : 24
-      const checkLabel = checks.length > 0 && checks.length === expectedChecks
+      const checkLabel = checks.length > 0
         ? `重跑 ${checks.length} 项校验` : (state?.stage === 'S3' ? '跑锁定校验（27 项）' : '跑锁定校验（24 项）')
       // 意图五项全绿才允许推进：这是阶段门的判据，面板只是提前告诉用户。
       const intentAllGreen = Object.keys(seven).length > 0 && Object.values(seven).every(Boolean)
@@ -3159,14 +3730,12 @@ window.__ModuleLoader__.load({
       }
       const lock = state?.lock ?? null
       const reverseCheck = state?.reverse_check ?? null
-      const unconfirmedCount = (state?.draft?.architecture ?? []).filter(node =>
-        node.decided_by
-        && !DIRECT_USER_DECIDED.has(node.decided_by)
-        && !String(node.confirmed_at ?? '').trim()).length
-      const derivedUnconfirmed = collectUnconfirmedModelValues(state?.draft)
+      const pendingDecisions = collectPendingDecisions(state)
+      const unconfirmedCount = pendingDecisions.architectureSystemCount
+      const derivedUnconfirmed = pendingDecisions.derived
       // soft_accepted 只在确实有软项未过时才需要勾；否则它在初始状态就是 false，
       // 会让"三项已勾齐"的锁定按钮永远不可点（2026-12-14 E2E 抓到的真实缺陷）。
-      const softNeeded = ((error?.report ?? report)?.soft_failures?.length ?? 0) > 0
+      const softNeeded = (shownReport?.soft_failures?.length ?? 0) > 0
       const confirmationReady = confirmation.function_matches
         && confirmation.constraints_accepted
         && confirmation.risks_accepted
@@ -3239,7 +3808,7 @@ window.__ModuleLoader__.load({
           const element = cardBodyRef.current?.querySelector(`[data-section="${target}"]`)
           if (element?.scrollIntoView) element.scrollIntoView({ block: 'start' })
         }
-        const validationChecks = report?.checks?.length ? report.checks : (state?.draft_validation ?? [])
+        const validationChecks = shownReport?.checks?.length ? shownReport.checks : (state?.draft_validation ?? [])
 
         const startEdit = item => {
           setEditing(item.key)
@@ -3512,7 +4081,7 @@ window.__ModuleLoader__.load({
             hardFailures.length
               ? h('div', { style: { ...CSS.cardMeta, ...CSS.bad } }, `${hardFailures.length} 项草案校验未过`)
               : null,
-            report?.summary ? h('div', { style: CSS.cardMeta }, report.summary) : null,
+            shownReport?.summary ? h('div', { style: CSS.cardMeta }, shownReport.summary) : null,
             structure && !structure.initialized
               ? h('div', { style: { ...CSS.cardMeta, ...CSS.bad } }, '这个工作区还不是 MarginGuard 项目；请先在完整页建立目录。')
               : null,
@@ -3520,7 +4089,7 @@ window.__ModuleLoader__.load({
             h(AuditPanel, { audit, onDismiss: () => setAudit(null) }),
           ),
           h('div', { ref: cardBodyRef, style: CSS.cardBody },
-            plan ? h(CardStats, { state, report }) : null,
+            plan ? h(CardStats, { state, report: shownReport }) : null,
             plan && versions.length > 0 ? h(VersionTimeline, { versions, lock }) : null,
             plan && state?.floorplan && (state.floorplan.ok || ['RESOLVE_FAILED', 'LAYOUT_FAILED'].includes(state.floorplan.code))
               ? h(FloorplanCard, { floorplan: state.floorplan, lock, compact: true })
@@ -3534,7 +4103,7 @@ window.__ModuleLoader__.load({
                     h('span', { style: CSS.sectionTitle }, '校验进度'),
                     h('span', { style: CSS.sectionCount }, String(validationChecks.length)),
                   ),
-                  h(ValidationChart, { state, report }),
+                  h(ValidationChart, { state, report: shownReport }),
                 )
               : null,
             // 锁定前要用户看的两块，放在确认区（cardFoot）上面：只读、无按钮。
@@ -3574,31 +4143,31 @@ window.__ModuleLoader__.load({
               : lock?.status === 'lock_requested'
                 ? h('div', { style: CSS.stack },
                     h('div', { style: CSS.cardMeta }, '模型请求锁定，请确认：'),
-                    h(LockFailurePanel, { report, error }),
+                    h(LockFailurePanel, { report: shownReport, error }),
                     unconfirmedCount > 0
                       ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllSystemValues }, `确认 ${unconfirmedCount} 个系统建议值`)
                       : null,
-                    derivedUnconfirmed.length > 0
-                      ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllDerivedValues }, `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
+                    pendingDecisions.otherDerivedCount > 0
+                      ? h('button', { style: CSS.button, disabled: busy, onClick: confirmOtherDerivedValues }, `确认其余 ${pendingDecisions.otherDerivedCount} 个 AI 推导值`)
                       : null,
                     checkbox('function_matches', '功能与需求一致'),
                     checkbox('constraints_accepted', '尺寸/成本/工期可接受'),
                     checkbox('risks_accepted', '已阅读并接受风险'),
-                    ((error?.report ?? report)?.soft_failures?.length ?? 0) > 0
-                      ? checkbox('soft_accepted', `接受 ${(error?.report ?? report).soft_failures.length} 项建议项未过（仅软项；硬项不能接受）`)
+                    (shownReport?.soft_failures?.length ?? 0) > 0
+                      ? checkbox('soft_accepted', `接受 ${shownReport.soft_failures.length} 项建议项未过（仅软项；硬项不能接受）`)
                       : null,
                     h('button', { style: CSS.primary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(confirmation.soft_accepted) }, lock?.change_request ? '生成新版本' : '确认锁定'),
                   )
                 : h('div', { style: CSS.stack },
                     h('div', { style: CSS.cardMeta }, '先跑校验，再由你发起锁定请求并确认三点。'),
-                    h(LockFailurePanel, { report, error }),
+                    h(LockFailurePanel, { report: shownReport, error }),
                     h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
                       h('button', { style: CSS.button, disabled: busy, onClick: check }, checkLabel),
                       unconfirmedCount > 0
                         ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllSystemValues }, `确认 ${unconfirmedCount} 个系统建议值`)
                         : null,
-                      derivedUnconfirmed.length > 0
-                        ? h('button', { style: CSS.button, disabled: busy, onClick: confirmAllDerivedValues }, `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
+                      pendingDecisions.otherDerivedCount > 0
+                        ? h('button', { style: CSS.button, disabled: busy, onClick: confirmOtherDerivedValues }, `确认其余 ${pendingDecisions.otherDerivedCount} 个 AI 推导值`)
                         : null,
                       h('button', { style: CSS.primary, disabled: busy, onClick: requestLockForUser }, '请求锁定'),
                     ),
@@ -4189,23 +4758,23 @@ window.__ModuleLoader__.load({
                 h('span', { style: CSS.pgCardCount }, `request ${String(lock.request_id ?? '').slice(0, 8)}…`),
               ),
               h('div', { style: CSS.pgHint }, '确认这三件事后才会锁定。锁定后方案只读；改动先提交修改请求（CR），确认后按 scope 改，再锁定生成新版本。'),
-              h(LockFailurePanel, { report, error }),
+              h(LockFailurePanel, { report: shownReport, error }),
               unconfirmedCount > 0
                 ? h('button', { style: { ...CSS.pgBtn, marginTop: 8 }, disabled: busy, onClick: confirmAllSystemValues },
                     `确认 ${unconfirmedCount} 个系统建议值`)
                 : null,
-              derivedUnconfirmed.length > 0
-                ? h('button', { style: { ...CSS.pgBtn, marginTop: 8 }, disabled: busy, onClick: confirmAllDerivedValues },
-                    `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
+              pendingDecisions.otherDerivedCount > 0
+                ? h('button', { style: { ...CSS.pgBtn, marginTop: 8 }, disabled: busy, onClick: confirmOtherDerivedValues },
+                    `确认其余 ${pendingDecisions.otherDerivedCount} 个 AI 推导值`)
                 : null,
               h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 10 } },
                 checkbox('function_matches', '功能与需求一致'),
                 checkbox('constraints_accepted', '尺寸 / 成本 / 工期可接受'),
                 checkbox('risks_accepted', '已阅读并接受风险'),
               ),
-              ((error?.report ?? report)?.soft_failures?.length ?? 0) > 0
+              (shownReport?.soft_failures?.length ?? 0) > 0
                 ? h('div', { style: { ...CSS.pgRow, flexWrap: 'wrap', marginTop: 6 } },
-                    checkbox('soft_accepted', `接受 ${(error?.report ?? report).soft_failures.length} 项建议项未过（仅软项；硬项不能接受）`),
+                    checkbox('soft_accepted', `接受 ${shownReport.soft_failures.length} 项建议项未过（仅软项；硬项不能接受）`),
                   )
                 : null,
               h('button', { style: CSS.pgPrimary, disabled: busy || !confirmationReady, onClick: () => confirmTheLock(confirmation.soft_accepted) },
@@ -4217,14 +4786,14 @@ window.__ModuleLoader__.load({
                 lock?.base_version
                   ? `基于 ${lock.base_version} 修改中（回退阶段 ${lock.reentry_stage ?? 'S1'}）。改完重新跑校验并锁定，会生成保留 ${lock.base_version} 的新版本。`
                   : '先跑校验，再由你在面板发起锁定并确认三点。模型不能自锁。'),
-              h(LockFailurePanel, { report, error }),
+              h(LockFailurePanel, { report: shownReport, error }),
               unconfirmedCount > 0
                 ? h('button', { style: { ...CSS.pgBtn, marginTop: 10 }, disabled: busy, onClick: confirmAllSystemValues },
                     `确认 ${unconfirmedCount} 个系统建议值`)
                 : null,
-              derivedUnconfirmed.length > 0
-                ? h('button', { style: { ...CSS.pgBtn, marginTop: 10 }, disabled: busy, onClick: confirmAllDerivedValues },
-                    `确认这 ${derivedUnconfirmed.length} 个 AI 推导值`)
+              pendingDecisions.otherDerivedCount > 0
+                ? h('button', { style: { ...CSS.pgBtn, marginTop: 10 }, disabled: busy, onClick: confirmOtherDerivedValues },
+                    `确认其余 ${pendingDecisions.otherDerivedCount} 个 AI 推导值`)
                 : null,
               h('button', { style: { ...CSS.pgPrimary, marginTop: 10 }, disabled: busy, onClick: requestLockForUser }, '请求锁定'),
             )
@@ -4588,6 +5157,17 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
             ),
           ),
           h('div', { className: 'mg-hero-tools' },
+            (stage === 'S2' || stage === 'S3')
+              ? h('button', {
+                  type: 'button',
+                  className: 'mg-ghost',
+                  disabled: busy,
+                  onClick: check,
+                  title: lockedS3
+                    ? '锁定后仍可重跑方案校验（27 项）；不会改方案'
+                    : (currentReport ? '当前结果属于本阶段与当前版本' : '还没有当前阶段/版本的校验结果，点这里重跑'),
+                }, lockedS3 ? '重跑锁定校验' : checkLabel)
+              : null,
             h('button', { type: 'button', className: 'mg-ghost', disabled: busy, onClick: () => refresh(workspace) }, busy ? '读取中…' : '刷新'),
             h('button', { type: 'button', className: 'mg-ghost', disabled: busy, onClick: runAudit }, '审计链'),
             lockChip,
@@ -4600,224 +5180,105 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
         heroRail,
       )
 
-      // ── 注意力卡：这一屏只需要看这一件事 ──────────────────────────
-      const clip = (text, n = 90) => { const s = String(text); return s.length > n ? s.slice(0, n) + '…' : s }
-      const failureText = (failure) => {
-        if (typeof failure === 'string') return failure
-        const id = failure && failure.id ? String(failure.id) + ' ' : ''
-        const body = failure ? String(failure.message ?? failure.detail ?? '') : ''
-        return (id + body).trim() || '未通过'
+      // ── 注意力卡：判定是纯函数（evaluateAttention），这里只做 action → handler 映射与渲染 ──
+      const runAttentionAction = (id) => {
+        switch (id) {
+          case 'setup': return setup()
+          case 'goTalk': return goTalk()
+          case 'advanceBoard': return advanceBoard()
+          case 'advanceToS2': return advanceTo('S2')
+          case 'advanceToS3': return advanceTo('S3')
+          case 'check': return check()
+          case 'requestLock': return requestLockForUser()
+          case 'scrollLock': return scrollToAnchor('lock')
+          case 'confirmDerived': return confirmAllDerivedValues()
+          case 's4build': return runPanelAction('/marginguard/s4/build')
+          case 's4check': return runPanelAction('/marginguard/s4/check')
+          case 's5route': return runPanelAction('/marginguard/s5/route')
+          case 's5fab': return runPanelAction('/marginguard/s5/fab')
+          case 'scrollRoute': return scrollToAnchor('route')
+          default: return undefined
+        }
       }
-      const attentionButton = (label, onClick, primary) => h('button', {
-        type: 'button',
-        className: 'mg-btn' + (primary ? ' primary' : ''),
-        disabled: busy,
-        onClick,
-      }, label)
-      const attentionLink = (label, href) => h('a', {
-        className: 'mg-btn primary',
-        href,
-        target: '_blank',
-        rel: 'noreferrer',
-      }, label)
-      const attention = (() => {
-        if (reviewingStage || !workspace) return null
-        if (structure && !structure.initialized) {
-          return { tone: 'info', icon: '1', title: '建立工作区结构', desc: '初始化 .marginguard 目录；只增不改。', primary: attentionButton('建立目录结构', setup, true) }
+      const attention = evaluateAttention({
+        workspace, structure, state, stage, reviewingStage, lock, s4, s5, nextStep,
+        pending: pendingDecisions, report, reportStale, checkLabel,
+      })
+      const attentionElement = (action, key) => {
+        if (!action) return null
+        const className = 'mg-btn' + (action.primary ? ' primary' : '')
+        if (action.href) {
+          return h('a', { key, className, href: action.href, target: '_blank', rel: 'noreferrer' }, action.label)
         }
-        if (state === null) {
-          return { tone: 'info', icon: '…', title: '正在读取项目状态', desc: '稍等片刻；如果一直没有内容，点右上角刷新。' }
-        }
-        if (!state.draft) {
-          return { tone: 'info', icon: '＋', title: '还没有方案草案', desc: '回到对话，用一句愿望告诉 AI 你想做什么板子；需求谈清后这里会出现五项意图与推进按钮。', primary: attentionButton('回到对话', goTalk, true) }
-        }
-        if (stage === 'S0') {
-          if (missingIntent.length > 0) {
-            return {
-              tone: 'warn', icon: '!',
-              title: '还有 ' + missingIntent.length + ' 项需求没谈清',
-              desc: '五项意图全绿才能进入方案阶段；回到对话补齐。',
-              items: missingIntent.map(([key]) => INTENT_LABEL[key] ?? key),
-              primary: attentionButton('回到对话补需求', goTalk, true),
-            }
-          }
-          return {
-            tone: 'success', icon: '✓',
-            title: '需求已谈清，可以进入方案阶段',
-            desc: '五项意图全部确认；下一步由你把阶段推到方案阶段。',
-            primary: attentionButton('进入方案阶段 →', advanceBoard, true),
-          }
-        }
-        if (stage === 'S1') {
-          const hardFailures = (state.draft_validation ?? []).filter(check => checkHard(check) && checkFails(check))
-          if (hardFailures.length > 0) {
-            return {
-              tone: 'danger', icon: '!',
-              title: '草案有 ' + hardFailures.length + ' 项硬性校验未过',
-              desc: '硬项不修不能进入定稿检查；回到对话让 AI 修改。',
-              items: hardFailures.slice(0, 4).map(failureText),
-              primary: attentionButton('回到对话修复', goTalk, true),
-              secondary: attentionButton(checkLabel, check),
-            }
-          }
-          return {
-            tone: 'info', icon: '→',
-            title: '方案草案就绪',
-            desc: '校验无硬性失败；可以进入定稿检查（由你在面板推进）。',
-            primary: attentionButton('进入定稿检查 →', () => advanceTo('S2'), true),
-            secondary: attentionButton(checkLabel, check),
-          }
-        }
-        if (stage === 'S2') {
-          const hard = report?.hard_failures ?? []
-          const soft = report?.soft_failures ?? []
-          if (hard.length > 0) {
-            return {
-              tone: 'danger', icon: '!',
-              title: '锁定校验有 ' + hard.length + ' 项硬性未过',
-              desc: '硬项不能接受，修完再做定稿；也可以先进入 S3 选型。',
-              items: hard.slice(0, 4).map(failureText),
-              primary: attentionButton('回到对话修复', goTalk, true),
-              secondary: attentionButton(checkLabel, check),
-            }
-          }
-          if (!report) {
-            return { tone: 'warn', icon: '?', title: '先跑定稿检查', desc: '锁定前需要 24 项校验结果；点这里运行（不推进阶段）。', primary: attentionButton('运行定稿校验', check, true) }
-          }
-          return {
-            tone: soft.length > 0 ? 'warn' : 'success', icon: soft.length > 0 ? '!' : '✓',
-            title: soft.length > 0 ? '定稿检查通过，有 ' + soft.length + ' 项建议项' : '定稿检查通过',
-            desc: soft.length > 0 ? '建议项可在锁定确认时接受；现在可进入 S3 选型。' : '可以进入 S3 选型；全部选型完成后在这里锁定一次。',
-            primary: attentionButton('进入选型阶段 →', () => advanceTo('S3'), true),
-            secondary: attentionButton(checkLabel, check),
-          }
-        }
-        // stage === 'S3'
-        if (lock?.status !== 'locked') {
-          if (lock?.status === 'lock_requested') {
-            return {
-              tone: 'warn', icon: '!',
-              title: '有一份锁定请求等你确认',
-              desc: '请逐项勾选确认框（有建议项再勾 soft）；锁定后方案冻结。',
-              primary: attentionButton('前往确认锁定', () => scrollToAnchor('lock'), true),
-              secondary: attentionButton(checkLabel, check),
-            }
-          }
-          if (!report) {
-            return { tone: 'info', icon: '?', title: '跑锁定校验（27 项）', desc: '锁定前的一次性检查；有硬项先回对话修。', primary: attentionButton('跑锁定校验', check, true) }
-          }
-          const hard = report.hard_failures ?? []
-          const soft = report.soft_failures ?? []
-          if (hard.length > 0) {
-            return {
-              tone: 'danger', icon: '!',
-              title: '锁定校验有 ' + hard.length + ' 项硬性未过',
-              desc: '硬项不能接受，修完再请求锁定。',
-              items: hard.slice(0, 4).map(failureText),
-              primary: attentionButton('回到对话修复', goTalk, true),
-              secondary: attentionButton(checkLabel, check),
-            }
-          }
-          if (soft.length > 0) {
-            return {
-              tone: 'warn', icon: '!',
-              title: '校验通过，有 ' + soft.length + ' 项建议项待接受',
-              desc: '请求锁定后需在锁定卡勾选同意建议项。',
-              primary: attentionButton('请求锁定', requestLockForUser, true),
-              secondary: attentionButton(checkLabel, check),
-            }
-          }
-          const pendingValues = unconfirmedCount + derivedUnconfirmed.length
-          if (pendingValues > 0) {
-            return {
-              tone: 'warn', icon: '!',
-              title: '有 ' + pendingValues + ' 个值等待确认',
-              desc: '有系统建议或 AI 推导值尚未确认；可在锁定卡批量确认，再请求锁定。',
-              primary: attentionButton('前往锁定', () => scrollToAnchor('lock'), true),
-            }
-          }
-          return {
-            tone: 'info', icon: '→',
-            title: '可以请求锁定',
-            desc: '所有校验通过；请求锁定后由你确认冻结方案。',
-            primary: attentionButton('请求锁定', requestLockForUser, true),
-            secondary: attentionButton(checkLabel, check),
-          }
-        }
-        // 已锁定 S3：按工程 → 检查 → 布线 → 制版推进
-        if (pendingChangeRequests.length > 0) {
-          return {
-            tone: 'warn', icon: '!',
-            title: '有 ' + pendingChangeRequests.length + ' 份变更请求（CR）待你处理',
-            desc: '确认或驳回后方案状态才会落定。',
-            items: pendingChangeRequests.slice(0, 4).map(entry => clip(String(entry.id ?? 'CR') + ' · ' + String(entry.trigger?.reason ?? entry.reason ?? '变更请求'), 100)),
-            primary: attentionButton('前往处理', () => scrollToAnchor('lock'), true),
-          }
-        }
-        const nextPath = nextStep && nextStep.button ? nextStep.button.path : null
-        if (nextPath === '/marginguard/s4/build') {
-          return { tone: 'info', icon: '→', title: '生成 EDA 工程', desc: nextStep.text, primary: attentionButton('生成工程', () => runPanelAction('/marginguard/s4/build'), true) }
-        }
-        if (report4 && report4.ok === false) {
-          const failed = (report4.checks ?? []).filter(check => check.verdict !== 'pass')
-          return {
-            tone: 'danger', icon: '!',
-            title: '工程检查未通过（' + failed.length + ' 项）',
-            desc: 'A1–A13 里还有未通过项；可以重新检查，或回到对话修方案。',
-            items: failed.slice(0, 4).map(failureText),
-            primary: attentionButton('重新检查', () => runPanelAction('/marginguard/s4/check'), true),
-            secondary: attentionButton('回到对话修复', goTalk),
-          }
-        }
-        if (nextPath === '/marginguard/s4/check') {
-          return { tone: 'info', icon: '→', title: '检查工程（A1–A13）', desc: nextStep.text, primary: attentionButton('检查工程', () => runPanelAction('/marginguard/s4/check'), true) }
-        }
-        if (nextPath === '/marginguard/s5/route') {
-          if (report5 && report5.ok === false) {
-            const stats = report5.plan?.stats ?? {}
-            const unrouted = report5.plan?.unrouted ?? []
-            const drc = report5.after?.drc ?? {}
-            const drcViolations = drc.violations ?? []
-            const items = [
-              ...unrouted.slice(0, 4).map(u => clip(String(u.net ?? u.name ?? 'net') + '：' + String(u.from ?? '?') + ' → ' + String(u.to ?? '?') + ' 没布通（' + String(u.reason ?? u.blockedBy ?? '') + '）', 100)),
-              ...drcViolations.slice(0, 2).map(v => clip(typeof v === 'string' ? v : [v.type ?? v.ruleName ?? 'DRC', v.net ?? v.obj1 ?? ''].filter(Boolean).join(' · '), 100)),
-            ]
-            return {
-              tone: 'danger', icon: '!',
-              title: '布线未通过',
-              desc: (stats.unroutedEdges ?? unrouted.length) + ' 条未布通、DRC ' + (drc.failedItems ?? '?') + ' 处；重新布线会重跑整板。',
-              items,
-              primary: attentionButton('重新布线', () => runPanelAction('/marginguard/s5/route'), true),
-            }
-          }
-          return { tone: 'info', icon: '→', title: '布线并校验', desc: nextStep.text, primary: attentionButton('布线并校验', () => runPanelAction('/marginguard/s5/route'), true) }
-        }
-        if (nextPath === '/marginguard/s5/fab') {
-          return { tone: 'info', icon: '→', title: '导出制版文件', desc: nextStep.text, primary: attentionButton('导出制版文件', () => runPanelAction('/marginguard/s5/fab'), true) }
-        }
-        const finalStats = report5?.plan?.stats ?? {}
-        return {
-          tone: 'success', icon: '✓',
-          title: '全部完成：方案已落地为可制版文件',
-          desc: (finalStats.routedEdges ?? 0) + '/' + (finalStats.edges ?? 0) + ' 条连接 · ' + (finalStats.vias ?? 0) + ' 过孔 · DRC ' + (report5?.after?.drc?.failedItems ?? 0) + ' 处 · ' + fabFiles.length + ' 个制版文件',
-          primary: attentionLink('下载 Gerber', '/marginguard/s5/gerber.zip?workspace=' + encodeURIComponent(workspace)),
-          secondary: attentionButton('查看出板详情', () => scrollToAnchor('route')),
-        }
-      })()
+        return h('button', {
+          key,
+          type: 'button',
+          className,
+          disabled: busy,
+          onClick: () => runAttentionAction(action.id),
+        }, action.label)
+      }
+      const renderPendingBlock = (pending, primary, secondary) => {
+        if (!pending) return null
+        const taken = new Set([primary?.id, secondary?.id].filter(Boolean))
+        const extraActions = (pending.actions ?? []).filter(action => !taken.has(action.id))
+        const metaParts = ['当前草案 ' + pending.derivedCount + ' 个待确认值']
+        if (pending.missingArchitectureCount > 0) metaParts.push('架构缺决定者 ' + pending.missingArchitectureCount)
+        if (pending.ledgerCount > 0) metaParts.push('历史账本 ' + pending.ledgerCount + ' 条')
+        return h('div', { className: 'mg-attn-pending' },
+          h('div', { className: 'mg-attn-pending-head' },
+            h('span', { className: 'mg-attn-pending-title' }, '待确认决策'),
+            h('span', { className: 'mg-attn-pending-meta' }, metaParts.join(' · ')),
+          ),
+          pending.chips.length > 0
+            ? h('div', { className: 'mg-attn-pending-chips' },
+                pending.chips.map((chip, index) => h('span', {
+                  key: 'pending-chip-' + index,
+                  className: 'mg-attn-pending-chip ' + (chip.tone || 'info'),
+                }, chip.text)))
+            : null,
+          pending.samples.length > 0 || pending.more > 0
+            ? h('div', { className: 'mg-attn-pending-list' },
+                pending.samples.map((sample, index) => h('span', {
+                  key: 'pending-sample-' + index,
+                  className: 'mg-attn-pending-item',
+                  title: sample.note ? sample.label + '\n' + sample.note : sample.label,
+                }, h('b', null, sample.tag), sample.label)),
+                pending.more > 0
+                  ? h('span', { className: 'mg-attn-pending-more' }, '另有 ' + pending.more + ' 项')
+                  : null,
+              )
+            : null,
+          extraActions.length > 0
+            ? h('div', { className: 'mg-attn-pending-actions' },
+                extraActions.map(action => attentionElement({ ...action, primary: false }, 'pending-action-' + action.id)))
+            : null,
+          pending.countsText
+            ? h('div', { className: 'mg-attn-pending-counts' }, pending.countsText)
+            : null,
+        )
+      }
       const renderAttention = (att) => {
         if (!att) return null
-        return h('div', { className: 'mg-attn ' + (att.tone || 'info') },
+        const actions = [att.primary, att.secondary].filter(Boolean)
+        return h('div', { className: 'mg-attn ' + (att.tone || 'info'), 'aria-live': 'polite' },
           h('div', { className: 'mg-attn-icon', 'aria-hidden': 'true' }, att.icon || '→'),
           h('div', { style: { minWidth: 0 } },
             h('div', { className: 'mg-attn-title' }, att.title),
             att.desc ? h('div', { className: 'mg-attn-desc' }, att.desc) : null,
             att.items && att.items.length > 0
               ? h('div', { className: 'mg-attn-items' },
-                  att.items.map((text, i) => h('span', { key: 'item-' + i, className: 'mg-attn-item', title: String(text) }, text)))
+                  att.items.map((text, index) => h('span', {
+                    key: 'item-' + index,
+                    className: 'mg-attn-item',
+                    title: String(text),
+                  }, text)))
               : null,
+            renderPendingBlock(att.pending, att.primary, att.secondary),
           ),
-          att.primary || att.secondary
-            ? h('div', { className: 'mg-attn-actions' }, att.primary || null, att.secondary || null)
+          actions.length > 0
+            ? h('div', { className: 'mg-attn-actions' },
+                actions.map((action, index) => attentionElement(action, 'attention-action-' + action.id + '-' + index)))
             : null,
         )
       }
@@ -4892,6 +5353,13 @@ if (!report) return { text: '对已生成的工程跑 A1–A13 十三项检查�
       checkHard,
       checkSummaryText,
       checkVerdict,
+      collectUnconfirmedModelValues,
+      collectPendingDecisions,
+      reportMatchesState,
+      evaluateAttention,
+      describePending,
+      hardFailureIds,
+      attentionFailureText,
       layoutForWidth,
       visibleItems,
       sourceLabel,

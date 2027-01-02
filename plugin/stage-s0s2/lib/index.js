@@ -428,6 +428,11 @@ export function apply(ctx, config = {}) {
         checks: [],
         can_lock: false,
         summary: `${state.lock.version} 已锁定`,
+        // 报告新鲜度指纹：面板据此判断这份结果是否还属于当前阶段/版本。
+        stage: state?.stage ?? 'S2',
+        spec_version: state?.spec_version ?? null,
+        spec_hash: state?.spec_hash ?? null,
+        checked_at: new Date().toISOString(),
       }
     }
     const reverseCheck = await readReverseCheck(ws)
@@ -443,7 +448,15 @@ export function apply(ctx, config = {}) {
     // 谁触发的这次校验要分得清：模型自检与用户点面板都写 'panel'，
     // 审计时就分不出"这次锁定依据是模型自己跑的，还是用户盯着的"（审计 s2）。
     await recordLockCheck(ws, { by: by === 'model' ? 'model' : 'panel' })
-    return { ...report, lock: state.lock, reverse_check: reverseCheck }
+    return {
+      ...report,
+      lock: state.lock,
+      reverse_check: reverseCheck,
+      stage: state?.stage ?? 'S2',
+      spec_version: state?.spec_version ?? null,
+      spec_hash: state?.spec_hash ?? null,
+      checked_at: new Date().toISOString(),
+    }
   }
 
   /** The model-facing half of a lock: ask, never perform. */
