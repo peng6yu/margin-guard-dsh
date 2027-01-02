@@ -1301,7 +1301,11 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
   // ---- 块内排布：按原摆位的 y/x 阅读顺序逐件紧凑摆放，旋转不变 ----
   // 原始 placements 常把同一块的器件摊满整板（块 bbox 相互交错），直接刚体
   // 平移放不下，所以块内也要收拢；组间再做货架装箱。
-  const buildOne = (g, rot, padding, band, innerGap, availW) => {
+  // 2026-12-29（W7）：块内顺序也不能只看原摆位的 y/x 阅读序——同一组器件在约束布局
+  // 下可能摊成一条竖列，按阅读序排出来是窄高块（AFE CH0 606×750 → 装箱放不下）；
+  // 同一批器件按高度降序排则是紧凑近方（598×584 → 放得下）。每块同时生成两种
+  // 顺序 × 两个朝向，交给装箱器挑。
+  const buildOne = (g, rot, padding, band, innerGap, availW, orderMode = 'base') => {
     const items = g.members.map((desig) => {
       const pl = base.get(desig)
       const geom = geoms.get(desig)
@@ -1319,6 +1323,8 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
       }
     })
     items.sort((a, b) => a.baseY - b.baseY || a.baseX - b.baseX || cmp(a.desig, b.desig))
+    if (orderMode === 'height') items.sort((a, b) => b.h - a.h || b.w - a.w || cmp(a.desig, b.desig))
+    else if (orderMode === 'width') items.sort((a, b) => b.w - a.w || b.h - a.h || cmp(a.desig, b.desig))
     const area = items.reduce((s, it) => s + (it.w + innerGap) * (it.h + innerGap), 0)
     const maxItemW = items.reduce((m, it) => Math.max(m, it.w), 0)
     // 目标内容宽：接近方形（1.5 倍面积），不超出板内可用宽。
@@ -1365,7 +1371,12 @@ export function layoutPcbByBlocks(parts, spec, options = {}) {
     const availW = Math.max(1, W - 2 * margin - 2 * padding)
     // 每块给两个朝向（原样 / 整体转 90°）——窄长块转向后能塞进板面空档，
     // 不用为装箱牺牲器件/块之间的间隙。
-    return rawGroups.map((g) => [buildOne(g, 0, padding, band, innerGap, availW), buildOne(g, 90, padding, band, innerGap, availW)])
+    return rawGroups.map((g) => [
+      buildOne(g, 0, padding, band, innerGap, availW, 'base'),
+      buildOne(g, 90, padding, band, innerGap, availW, 'base'),
+      buildOne(g, 0, padding, band, innerGap, availW, 'height'),
+      buildOne(g, 90, padding, band, innerGap, availW, 'height'),
+    ])
   }
 
   const packFrames = (order, gap, margin, mode = 'bl') => {

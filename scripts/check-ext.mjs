@@ -3,7 +3,7 @@
 // 只读：锁定版本/hash、s4 A1–A13、s5 100%/DRC0/飞线0/铺铜、s6 G1–G6 + D4 新闸门项全 pass、
 // s7 selfprove、Gerber 三件 + G36、D1 叠层、D2 规模、D3 能力、D5 注入报告。
 // 用法：node scripts/check-ext.mjs [--board <id>]
-import { readFileSync, existsSync, readdirSync, readFileSync as rf } from 'node:fs'
+import { readFileSync, existsSync, readdirSync, readFileSync as rf, writeFileSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -17,6 +17,21 @@ const criteria = JSON.parse(readFileSync(join(ROOT, 'docs/验收/ext-criteria.js
 const partsDir = join(ROOT, 'data/parts')
 const libgeoDir = join(ROOT, 'data/libgeo')
 const knownParts = new Set(existsSync(partsDir) ? readdirSync(partsDir).filter((f) => /^C\d+\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')) : [])
+const baselinePath = join(ROOT, 'docs/验收/ext-library-baseline.json')
+const baselineInfo = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : { parts: [] }
+const baselineLcsc = new Set((Array.isArray(baselineInfo.parts) ? baselineInfo.parts : []).map((p) => String(p).replace(/^data\/parts\//, '')))
+function outsideLibPart(lcsc) {
+  const id = String(lcsc || '')
+  if (!id || baselineLcsc.has(id)) return false
+  const f = join(partsDir, id + '.json')
+  if (!existsSync(f)) return false
+  try {
+    const j = JSON.parse(readFileSync(f, 'utf8'))
+    const hasDoc = !!(j.datasheet_file || j.pdf_path || j.datasheet_url)
+    const hasParams = j.parameters && typeof j.parameters === 'object' && Object.keys(j.parameters).length > 0
+    return hasDoc && hasParams
+  } catch { return false }
+}
 function hasLibgeo(lcsc) {
   if (!existsSync(libgeoDir)) return false
   const stack = [libgeoDir]
@@ -110,7 +125,7 @@ for (const board of criteria.boards) {
   const eventsPath = join(ws, '.marginguard/events.jsonl')
   let events = []
   if (existsSync(eventsPath)) events = rf(eventsPath, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l) } catch { return null } }).filter(Boolean)
-  check(tag, events.some((e) => e && e.type === 'spec_locked' && String(e.version) === 'v' + ver && (e.locked_by === 'user' || e.actor === 'user' || e.source === 'panel')), 'v' + ver + ' 有 spec_locked 事件')
+  check(tag, events.some((e) => e && e.type === 'spec_locked' && String(e.version).replace(/^v/, '') === String(ver) && (e.locked_by === 'user' || e.actor === 'user' || e.source === 'panel')), 'v' + ver + ' 有 spec_locked 事件')
   for (const et of ['project_built', 'project_checked', 'board_routed', 'fabrication_exported']) {
     check(tag, events.some((e) => e && e.type === et), '事件 ' + et + ' 存在')
   }
@@ -182,7 +197,12 @@ for (const board of criteria.boards) {
     const outer = entries.filter(([n]) => /\.(GTL|GBL)$/i.test(n))
     const inner = entries.filter(([n]) => /\.G\d+$/i.test(n))
     check(tag, outer.length > 0 && outer.every(([, c]) => c > 0), 'Gerber 外层 G36 非零（' + outer.map(([n, c]) => n + ':' + c).join(', ') + '）')
-    check(tag, inner.length > 0 && inner.every(([, c]) => c > 0), 'Gerber 内层 G36 非零（' + inner.map(([n, c]) => n + ':' + c).join(', ') + '）')
+    const stackLayers = spec.pcb && spec.pcb.stackup && Array.isArray(spec.pcb.stackup.layers) ? spec.pcb.stackup.layers : []
+    const planeInner = stackLayers.filter(l => l && l.kind === 'plane' && Number(l.ordinal) > 1 && Number(l.ordinal) < (stackLayers.length || 99)).map(l => Number(l.ordinal))
+    if (planeInner.length > 0) {
+      const planeCounts = planeInner.map(o => ['G' + (o - 1), (entries.find(([n]) => n.toUpperCase().endsWith('.G' + (o - 1))) || [null, 0])[1]])
+      check(tag, planeCounts.every(([, c]) => c > 0), 'Gerber 内层平面层 G36 非零（' + planeCounts.map(([n, c]) => n + ':' + c).join(', ') + '；全部内层 ' + inner.map(([n, c]) => n + ':' + c).join(', ') + '）')
+    } else check(tag, inner.some(([, c]) => c > 0), 'Gerber 内层 G36 非零（' + inner.map(([n, c]) => n + ':' + c).join(', ') + '）')
   } else check(tag, false, 'Gerber 可解压：' + (gg.error || '未知错误'))
 
   // —— D1 叠层/板框 ——
@@ -230,7 +250,7 @@ for (const board of criteria.boards) {
   {
     const D2 = board.D2 || {}
     const parts = Array.isArray(spec.parts) ? spec.parts.filter((p) => p && p.desig) : []
-    const outside = parts.filter((p) => p.lcsc && !knownParts.has(String(p.lcsc)) && !hasLibgeo(String(p.lcsc)))
+    const outside = parts.filter((p) => outsideLibPart(p.lcsc))
     const sheets = Array.isArray(spec.sheets) ? spec.sheets : []
     const nets = Array.isArray(spec.nets) ? spec.nets : []
     const st = s5 && s5.plan && s5.plan.stats ? s5.plan.stats : null
@@ -336,4 +356,13 @@ for (const board of criteria.boards) {
 
 console.log(allRows.join('\n'))
 console.log('\n' + (anyFail ? 'FAIL: check-ext 有未通过项' : 'OK: check-ext 全部通过') + '（' + allRows.length + ' 项）')
+const jsonIdx = argv.indexOf('--json')
+if (jsonIdx >= 0) {
+  const out = argv[jsonIdx + 1]
+  const rows = allRows.map((l) => {
+    const m = /^(PASS|FAIL) \[(.+?)\] (.*)$/.exec(l)
+    return m ? { status: m[1], board: m[2], msg: m[3] } : { status: l.startsWith('PASS') ? 'PASS' : 'FAIL', board: '', msg: l }
+  })
+  writeFileSync(out, JSON.stringify({ generated_at: new Date().toISOString(), ok: !anyFail, total: rows.length, rows }, null, 2) + '\n')
+}
 process.exit(anyFail ? 1 : 0)

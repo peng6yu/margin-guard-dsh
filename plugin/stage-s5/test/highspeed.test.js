@@ -25,7 +25,8 @@ const HS = {
 }
 
 test('差分对：p 布通后 n 沿 p 等距偏移（gap=10mil）耦合，线宽为受控宽度，偏斜经蛇形收敛到限内', () => {
-  const pads = [pad('D_P', 100, 100), pad('D_P', 400, 100), pad('D_N', 100, 160), pad('D_N', 400, 160), pad('CLK', 100, 300), pad('CLK', 400, 300)]
+  // n 焊盘离 p 行 80mil（而不是 60mil）：偏移 stubs 带来的初始偏斜超过 max_skew 40，必须靠蛇形收敛
+  const pads = [pad('D_P', 100, 100), pad('D_P', 400, 100), pad('D_N', 100, 180), pad('D_N', 400, 180), pad('CLK', 100, 300), pad('CLK', 400, 300)]
   const r = planRoutes({ pads, outline: OUTLINE, rules: { ...BASE_RULES, highSpeed: HS } })
   assert.equal(r.stats.unroutedEdges, 0)
   assert.equal(r.stats.routedEdges, r.stats.edges)
@@ -34,11 +35,14 @@ test('差分对：p 布通后 n 沿 p 等距偏移（gap=10mil）耦合，线宽
   const wp = hs.pairs[0].widthByLayer[1]
   assert.ok(Math.abs(wp - 11.7) < 0.11, `90Ω 差分在 L1 的受控线宽应约 11.7mil，实际 ${wp}`)
   const dseg = r.segments.filter((s) => s.net === 'D_N')
-  const lane = dseg.find((s) => Math.abs(s.y1 - s.y2) < 0.01 && Math.abs(s.x2 - s.x1) > 200)
-  assert.ok(lane, 'n 应有平行于 p 的长主干')
-  assert.ok(Math.abs(lane.y1 - (100 + wp + 10)) < 0.2, `n 主干中心应在 y=${(100 + wp + 10).toFixed(2)}（p 中心 100 + w + gap），实际 ${lane.y1}`)
-  assert.ok(dseg.every((s) => s.widthMil === wp), 'n 各段都应是受控线宽')
-  assert.ok(r.segments.filter((s) => s.net === 'D_P').every((s) => s.widthMil === wp))
+  // 输出前 alignDiffPairSegments 会按 p 的蛇形/端点把 n 主干切成多段，所以按“水平耦合段集合”判断
+  const laneSegs = dseg.filter((s) => Math.abs(s.y1 - s.y2) < 0.01 && s.widthMil === wp && Math.abs(s.x2 - s.x1) > 20)
+  assert.ok(laneSegs.reduce((a, s) => a + Math.abs(s.x2 - s.x1), 0) > 200, 'n 应有平行于 p 的长主干')
+  const gapMargin = 0.8 // diffPairGapMarginMil 缺省 0.8：布线栅格量化余量
+  assert.ok(laneSegs.every((s) => Math.abs(s.y1 - (100 + wp + 10 + gapMargin)) < 0.3), `n 主干中心应在 y=${(100 + wp + 10 + gapMargin).toFixed(2)}（p 中心 100 + w + gap + margin），实际 ${laneSegs.map((s) => s.y1)}`)
+  assert.ok(dseg.filter((s) => s.widthMil === wp).length > 0, 'n 耦合主干应是受控线宽')
+  assert.ok(dseg.every((s) => s.widthMil === wp || s.neck === true), 'n 仅焊盘 stub 可为颈段窄线，其余为受控线宽')
+  assert.ok(r.segments.filter((s) => s.net === 'D_P').every((s) => s.widthMil === wp || s.neck === true))
   // 蛇形：较短网应出现额外弯（stats.meanders > 0 且偏斜 ≤ maxSkew 的一半附近）
   assert.ok(r.stats.meanders >= 1, '偏斜超限时应插蛇形')
   assert.ok(r.stats.addedLengthMil > 0)

@@ -338,18 +338,32 @@ export function planeViasFor(pads, planes, opts = {}) {
     const vy = y - c.y / c.n
     const vlen = Math.hypot(vx, vy)
     const dirs = []
-    if (vlen > 1e-6) dirs.push([vx / vlen, vy / vlen])
+    if (vlen > 1e-6) {
+      const ux = vx / vlen, uy = vy / vlen
+      // 2027-01-01：外法向吸附主轴。QFN 四边排焊盘的重心≈封装中心，顶排焊盘算出的外法向带 ~0.3 斜角，
+      // 扇出线会斜穿相邻焊盘区（U4.6 3V3_SYS 的 via 被放到 133mil 外、斜线盖掉 USB 差分对出线列）；
+      // 吸附后竖直排沿列直上，只越过自己的出线走廊，不侵入邻列信号通道。
+      if (Math.abs(ux) >= 1.6 * Math.abs(uy)) dirs.push([Math.sign(ux), 0])
+      else if (Math.abs(uy) >= 1.6 * Math.abs(ux)) dirs.push([0, Math.sign(uy)])
+      else dirs.push([ux, uy])
+    }
     for (const a of [90, 270, 0, 180, 45, 135, 225, 315]) dirs.push([Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)])
     let site = null
-    // 搜索半径至少越过最长的出线走廊 + 过孔半径 + 间距：via 必须落在走廊外（走廊是引脚逃逸专用）。
-    let laneReach = 0
+    // 2027-01-01：原实现「方向优先」——先沿外法向一路找到 maxD（maxD 还按全板所有 lane 的距离放大），
+    // 0.5mm QFN 的 GND 脚因此把平面 via 放到 196mil 外，扇出长线横穿邻块信号走廊（U4.2 GND 的
+    // fanout 切死 J1–U4 的 USB 差分对通道）。改为「距离优先」：按 d 递增、每个距离上试所有方向与
+    // 横向偏移，取全局最近的合法 site；搜索半径只按本器件自身出线走廊估算并封顶，超过就回落
+    // 细间距 via-in-pad（10/6，DRC 实测可通过）。
+    let localReach = 0
+    const desig = String(p.desig ?? '')
     for (const l of lanes) {
-      laneReach = Math.max(laneReach, Math.hypot(l.x1 - l.x, l.y1 - l.y), Math.hypot(l.x0 - l.x, l.y0 - l.y), Math.hypot(l.x1 - l.x, l.y0 - l.y), Math.hypot(l.x0 - l.x, l.y1 - l.y))
+      if (l.desig !== desig) continue
+      localReach = Math.max(localReach, Math.hypot(l.x1 - l.x, l.y1 - l.y), Math.hypot(l.x0 - l.x, l.y0 - l.y), Math.hypot(l.x1 - l.x, l.y0 - l.y), Math.hypot(l.x0 - l.x, l.y1 - l.y))
     }
-    const maxD = Math.max(90, laneReach + viaR + clearance + cell + 5)
+    const maxD = Math.min(140, Math.max(90, localReach + viaR + clearance + cell + 5))
     outer:
-    for (const [dx, dy] of dirs) {
-      for (let d = viaR + 2; d <= maxD; d += 2.5) {
+    for (let d = viaR + 2; d <= maxD; d += 2.5) {
+      for (const [dx, dy] of dirs) {
         for (const lat of [0, 5, -5, 10, -10, 15, -15, 20, -20, 25, -25]) {
           const sx = x + dx * d - dy * lat
           const sy = y + dy * d + dx * lat
@@ -362,8 +376,12 @@ export function planeViasFor(pads, planes, opts = {}) {
     }
     if (!site) {
       // 找不到合法 site：保留中心 via 并标 fanoutFailed（不静默丢焊盘；DRC 会如实报）。
+      // 2026-12-30（W7 ext_hs）：标准孔 24/12 在 0.5mm 间距 QFN 焊盘上会压邻盘（DRC Safe Spacing pad↔via 0.6mm），
+      // 中心落孔改退回细间距小过孔 10/6（实测 EasyEDA DRC 通过，仍标 fanoutFailed 如实记录）。
+      const fh = Math.min(viaHole, 6)
+      const fd = Math.min(viaDia, 10)
       placed.push({ net, x, y })
-      out.push({ net, x, y, holeMil: viaHole, diameterMil: viaDia, fanoutFailed: true })
+      out.push({ net, x, y, holeMil: fh, diameterMil: fd, fanoutFailed: true })
       continue
     }
     placed.push({ net, x: site.x, y: site.y })
@@ -1122,7 +1140,7 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
     const routeClearance = baseClearance + clearanceMargin
     const keepouts = rules.keepouts === false ? [] : componentKeepouts(spec, projectFile)
     const planeVias = planeViasFor(pads, planes, { clearanceMil: baseClearance, cellMil: Number(rules.cellMil) > 0 ? Number(rules.cellMil) : undefined, box: outlineBox(outline, pads), edgeClearanceMil: Number.isFinite(Number(rules.edgeClearanceMil)) ? Number(rules.edgeClearanceMil) : BOARD_EDGE_CLEARANCE_MIL })
-    const plan = planRoutes({
+    const planArgs = {
       pads,
       outline,
       keepouts,
@@ -1133,7 +1151,8 @@ export async function runS5({ workspace, spec, projectFile, export: doExport = t
         planes,
         planeVias,
       }),
-    })
+    }
+    const plan = planRoutes(planArgs)
     plan.pourRect = pourRectFor(outline, pads)
     plan.outerPours = planOuterPours(spec, outline, pads, rules)
     plan.clearanceMil = baseClearance

@@ -59,13 +59,13 @@
       }
     },
     "gain_bandwidth_product": {
-      "value": "2MHz",
-      "unit": null,
+      "value": 2000000,
+      "unit": "Hz",
       "source": {
-        "doc": "立创EDA官方库 C94271（OPA4188AIDR）",
-        "page": null,
-        "table": "Gain Bandwidth Product",
-        "excerpt": "2MHz"
+        "file": "data/datasheets/C94271.pdf",
+        "page": 8,
+        "table": "Electrical Characteristics: Low-Voltage Operation (continued)",
+        "quote": "GBW Gain-bandwidth product 2 MHz"
       }
     },
     "rail_to_rail": {
@@ -185,7 +185,74 @@
         "file": "data/datasheets/C94271.pdf",
         "page": 5,
         "table": "7.1 Absolute Maximum Ratings",
-        "quote": "Supply voltage ±20 40 (single supply)"
+        "quote": "40 (single supply)"
+      }
+    },
+    "vos_uv": {
+      "value": 25,
+      "unit": "µV",
+      "condition": "TA=25°C, low-voltage operation",
+      "source": {
+        "file": "data/datasheets/C94271.pdf",
+        "page": 7,
+        "table": "7.6 Electrical Characteristics: Low-Voltage Operation",
+        "quote": "6 25 μV"
+      }
+    },
+    "vos_drift_uv_per_c": {
+      "value": 0.085,
+      "unit": "µV/°C",
+      "condition": "TA = –40°C to 125°C",
+      "source": {
+        "file": "data/datasheets/C94271.pdf",
+        "page": 7,
+        "table": "7.6 Electrical Characteristics: Low-Voltage Operation",
+        "quote": "0.03 0.085"
+      }
+    },
+    "ib_pa": {
+      "value": 1400,
+      "unit": "pA",
+      "condition": "VCM = VS / 2, TA=25°C",
+      "source": {
+        "file": "data/datasheets/C94271.pdf",
+        "page": 7,
+        "table": "7.6 Electrical Characteristics: Low-Voltage Operation",
+        "quote": "±160 ±1400"
+      }
+    },
+    "cmrr_db": {
+      "value": 114,
+      "unit": "dB",
+      "condition": "(V–) + 0.5 V < VCM < (V+) – 1.5 V, VS = ±2 V",
+      "source": {
+        "file": "data/datasheets/C94271.pdf",
+        "page": 7,
+        "table": "7.6 Electrical Characteristics: Low-Voltage Operation",
+        "quote": "114 120 dB"
+      }
+    },
+    "en_nv_rthz": {
+      "value": 8.8,
+      "unit": "nV/√Hz",
+      "condition": "f = 1 kHz",
+      "source": {
+        "file": "data/datasheets/C94271.pdf",
+        "page": 7,
+        "table": "7.6 Electrical Characteristics: Low-Voltage Operation",
+        "quote": "8.8 nV/√Hz"
+      }
+    },
+    "in_pa_rthz": {
+      "value": 0.007,
+      "unit": "pA/√Hz",
+      "condition": "f = 1 kHz",
+      "source": {
+        "file": "data/datasheets/C94271.pdf",
+        "page": 7,
+        "table": "7.6 Electrical Characteristics: Low-Voltage Operation",
+        "quote": "f = 1 kHz 7 fA/√Hz",
+        "note": "7 fA/√Hz = 0.007 pA/√Hz"
       }
     }
   },
@@ -266,5 +333,5 @@
     "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C94271",
     "fetched_at": "2026-12-25T14:05:36.514Z"
   },
-  "datasheet_pulled_at": "2026-12-25T14:06:40.329Z"
+  "datasheet_pulled_at": "2026-12-29T14:50:41.641Z"
 }

@@ -104,3 +104,86 @@ test('effectiveRouteRules：扩展字段 stackup / highSpeed / powerIntegrity / 
   assert.equal('powerIntegrity' in plain, false)
   assert.equal('copperLayers' in plain, false, '未声明叠层/high_speed 不注入 copperLayers')
 })
+
+test('effectiveRouteRules：外层 2oz/内层 1oz 时大电流网内层所需线宽 >1.5×外层 → 外层优先；高压网仍下沉内层', () => {
+  const spec = {
+    power_tree: {
+      rails: {
+        '48V_IN': { net: '48V_IN', kind: 'input', vout: '48V', iout_max: '3A', spacing_class3: true },
+        '12V': { net: '12V_OUT', kind: 'regulator', vout: '12V', iout_max: '5A' },
+      },
+      net_voltages: { '48V_IN': 48, 'SW_12': 48, '12V_SENSE': 2 },
+    },
+    parts: [{ desig: 'F1', pins: { 1: { kind: 'power' }, 2: { kind: 'power' } } }, { desig: 'J1', pins: { 1: { kind: 'power' }, 2: { kind: 'power' } } }],
+    nets: [{ name: '12V_OUT', members: [{ desig: 'F1', pin: '2' }, { desig: 'J1', pin: '1' }] }, { name: '48V_IN', members: [{ desig: 'F1', pin: '1' }, { desig: 'J1', pin: '2' }] }],
+    pcb: {
+      board: { layers: 6 },
+      stackup: {
+        layers: [
+          { ordinal: 1, kind: 'signal', copper_oz: 2 },
+          { ordinal: 2, kind: 'plane', net: 'GND', copper_oz: 1 },
+          { ordinal: 3, kind: 'signal', copper_oz: 1 },
+          { ordinal: 4, kind: 'plane', net: '12V', copper_oz: 1 },
+          { ordinal: 5, kind: 'plane', net: 'GND', copper_oz: 1 },
+          { ordinal: 6, kind: 'signal', copper_oz: 2 },
+        ],
+      },
+      planes: [{ net: 'GND', layer: 2 }, { net: '12V', layer: 4 }, { net: 'GND', layer: 5 }],
+      rules: { min_spacing_mil: 6 },
+    },
+  }
+  const out = effectiveRouteRules(spec, {})
+  assert.deepEqual(out.layers, [1, 16, 2], '布线层 = 非平面铜层 L1/L3/L6')
+  assert.deepEqual(out.netMinWidths, { '12V_OUT': 283.5, '48V_IN': 140.5 })
+  assert.deepEqual(out.netMinWidthsExternal, { '12V_OUT': 54.5, '48V_IN': 27 })
+  assert.equal(out.netMinWidths['12V_OUT'] > out.netMinWidthsExternal['12V_OUT'] * 1.5, true)
+  assert.deepEqual(out.netLayerWeight['12V_OUT'], [1, 20, 1], '12V_OUT 外层优先（外层 2oz 窄线）')
+  assert.deepEqual(out.netLayerWeight['SW_12'], [20, 1, 20], '48V 网仍下沉内层（外层 0.6mm 间距档）')
+  assert.deepEqual(out.netLayerWeight['48V_IN'], [20, 1, 20], 'class3 高压轨下沉内层')
+})
+test('effectiveRouteRules：高电流网超过单孔降额载流（≈0.544A）→ avoidViaNets（被下沉内层的高压网除外）', async () => {
+  const { viaLimitedNets } = await import('../../stage-s6/lib/gates/g5.js')
+  const spec = {
+    power_tree: {
+      rails: {
+        '48V_IN': { net: '48V_IN', kind: 'input', vout: '48V', iout_max: '1.8A', spacing_class3: true },
+        '12V': { net: '12V_OUT', kind: 'regulator', vout: '12V', iout_max: '5A' },
+        '5V': { net: '5V', kind: 'regulator', vout: '5V', iout_max: '3A' },
+        '3V3': { net: '3V3', kind: 'regulator', vout: '3.3V', iout_max: '0.3A' },
+      },
+      net_voltages: { '48V_IN': 48 },
+    },
+    parts: [{ desig: 'F1', pins: { 1: { kind: 'power' }, 2: { kind: 'power' } } }, { desig: 'J1', pins: { 1: { kind: 'power' }, 2: { kind: 'power' } } }],
+    nets: [
+      { name: '12V_OUT', members: [{ desig: 'F1', pin: '2' }, { desig: 'J1', pin: '1' }] },
+      { name: '5V', members: [{ desig: 'F1', pin: '1' }, { desig: 'J1', pin: '2' }] },
+      { name: '3V3', members: [{ desig: 'F1', pin: '1' }] },
+    ],
+    pcb: {
+      board: { layers: 6 },
+      stackup: { layers: [
+        { ordinal: 1, kind: 'signal', copper_oz: 2 }, { ordinal: 2, kind: 'plane', net: 'GND', copper_oz: 1 },
+        { ordinal: 3, kind: 'signal', copper_oz: 1 }, { ordinal: 4, kind: 'plane', net: '12V', copper_oz: 1 },
+        { ordinal: 5, kind: 'plane', net: 'GND', copper_oz: 1 }, { ordinal: 6, kind: 'signal', copper_oz: 2 },
+      ], via_plating_um: 25 },
+      planes: [{ net: 'GND', layer: 2 }, { net: '12V', layer: 4 }, { net: 'GND', layer: 5 }],
+      rules: { min_spacing_mil: 6 },
+      power_integrity: { enabled: true, nets: [{ net: '48V_IN' }, { net: '12V_OUT' }, { net: '5V' }, { net: '3V3' }], via_derating: 0.6 },
+    },
+  }
+  const limited = viaLimitedNets(spec)
+  assert.deepEqual(limited.map((x) => x.net).sort(), ['12V_OUT', '48V_IN', '5V'], '3V3 0.3A < 0.544A 不列入')
+  const r12 = limited.find((x) => x.net === '12V_OUT')
+  assert.equal(r12.vias_needed, 10, '5A / 0.5448A 向上取整 = 10 个标准过孔')
+  const out = effectiveRouteRules(spec, {})
+  assert.deepEqual(out.avoidViaNets, ['12V_OUT', '5V'], '48V_IN 已下沉内层（必须换层），不进 avoidViaNets')
+  assert.deepEqual(effectiveRouteRules(spec, { avoidViaNets: ['5V'] }).avoidViaNets, ['5V'])
+  assert.equal('avoidViaNets' in effectiveRouteRules({ pcb: { rules: {} } }, {}), false)
+})
+
+test('effectiveRouteRules：min_track_mil 透传为 minTrackMil（颈段/出口缩线不得低于板级最小线宽）', () => {
+  const out = effectiveRouteRules({ pcb: { rules: { min_track_mil: 6 } } }, {})
+  assert.equal(out.minTrackMil, 6)
+  assert.equal(effectiveRouteRules({ pcb: { rules: { min_track_mil: 6 } } }, { minTrackMil: 5 }).minTrackMil, 5)
+  assert.equal('minTrackMil' in effectiveRouteRules({ pcb: { rules: { min_track_mil: 0 } } }, {}), false)
+})

@@ -633,6 +633,13 @@ export function pcbExtensionProblems(maybeSpec) {
       problems.push(`pcb.fab_vendor=${JSON.stringify(pcb.fab_vendor)} 非法（应为 jlc / pcbway / hqpcb 这类板厂 id）`)
     }
   }
+  // 2026-12-30：组装后保形涂覆（IPC-2221B Table 6-1 外层 A5 列，0.13mm@≤100V）。
+  if (pcb.conformal_coating !== undefined && pcb.conformal_coating !== null) {
+    declared = true
+    if (typeof pcb.conformal_coating !== 'boolean') {
+      problems.push('pcb.conformal_coating 必须是布尔值（组装后是否保形涂覆；外层间距列取 A5）')
+    }
+  }
 
   // ---- stackup ----
   const st = pcb.stackup

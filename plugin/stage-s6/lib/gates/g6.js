@@ -45,6 +45,10 @@ function specBoardThicknessMm(spec) {
     if (isNum(spec.pcb.board.thickness_mm)) return { mm: spec.pcb.board.thickness_mm, source: 'spec.pcb.board.thickness_mm' }
     if (isNum(spec.pcb.board.thickness)) return { mm: spec.pcb.board.thickness, source: 'spec.pcb.board.thickness' }
   }
+  // 2026-12-29（W7）：叠层声明的板厚也算板厚——扩展字段 pcb.stackup.board_thickness_mm。
+  if (isObj(spec.pcb) && isObj(spec.pcb.stackup) && isNum(spec.pcb.stackup.board_thickness_mm)) {
+    return { mm: spec.pcb.stackup.board_thickness_mm, source: 'spec.pcb.stackup.board_thickness_mm' }
+  }
   const c = isObj(spec.constraints) ? spec.constraints : {}
   if (isObj(c.pcb)) {
     const v = isObj(c.pcb.value) ? c.pcb.value : c.pcb
@@ -248,7 +252,10 @@ export function runG6(ctx) {
       const rows = stackupOzs.rows.map((r) => ({ ...r, side: (r.ordinal === 1 || r.ordinal === nLayers) ? 'outer' : 'inner' }))
       const measured = { declared: true, layer_count: nLayers, layers: rows, source: stackupOzs.source }
       const cap = fab ? fabCapability(fab) : null
-      const opts = cap && isObj(cap.copper_options) ? cap.copper_options : null
+      // capability-*.json 的 copper_options 是 { value: {outer_oz_...}, unit, source } 包一层；
+      // 也兼容直接平铺的旧 fixture。
+      const rawOpts = cap && isObj(cap.copper_options) ? cap.copper_options : null
+      const opts = rawOpts && isObj(rawOpts.value) ? rawOpts.value : rawOpts
       if (!fab) {
         items.push(item('G6.fab.copper_oz', title, 'undetermined', '缺少 ' + ctx.fabRel + '，无法核对铜厚档位', fabEv, { measured }))
       } else if (!opts) {

@@ -177,9 +177,15 @@ const PATCHERS = {
   uncoupled(spec, routes) {
     const hs = spec.pcb && spec.pcb.high_speed && typeof spec.pcb.high_speed === 'object' ? spec.pcb.high_speed : null
     if (!hs || !Array.isArray(hs.pairs) || !hs.pairs.length) throw new Error('no high_speed.pairs')
-    const pr = hs.pairs[0]
-    const net = String(pr.n)
     const segs = Array.isArray(routes.segments) ? routes.segments : []
+    const lenOf = (net) => segs.reduce((a, s) => (String(s.net) === net ? a + Math.hypot(Number(s.x2) - Number(s.x1), Number(s.y2) - Number(s.y1)) : a), 0)
+    const maxUncOf = (pr) => Number(pr.max_uncoupled_mil) > 0 ? Number(pr.max_uncoupled_mil) : Number(hs.rules && hs.rules.max_uncoupled_mil) > 0 ? Number(hs.rules.max_uncoupled_mil) : 150
+    // 整网平移后该网耦合长度=0，未耦合长度=全长；因此必须选 p/n 全长都超过 max_uncoupled 的对（短于上限的对平移也不可能违反上限）。
+    const pr = hs.pairs
+      .filter((x) => x && x.p && x.n && lenOf(String(x.p)) > maxUncOf(x) + 10 && lenOf(String(x.n)) > maxUncOf(x) + 10)
+      .sort((a, b) => Math.max(lenOf(String(b.p)), lenOf(String(b.n))) - Math.max(lenOf(String(a.p)), lenOf(String(a.n))))[0]
+    if (!pr) throw new Error('no diff pair with p/n length > max_uncoupled_mil + 10 for uncoupled injection')
+    const net = String(pr.n)
     let n = 0
     for (const s of segs) {
       if (String(s.net) !== net) continue
@@ -188,7 +194,7 @@ const PATCHERS = {
     }
     for (const v of Array.isArray(routes.vias) ? routes.vias : []) if (String(v.net) === net) { v.x = Number(v.x) + 600; v.y = Number(v.y) + 600 }
     if (!n) throw new Error('net ' + net + ' has no segments')
-    return { desc: '差分对 ' + (pr.id || pr.p + '/' + pr.n) + ' 的 ' + net + ' 整网平移 600mil（p/n 不再平行耦合）', expectItem: 'G5.length_match', expectGate: 'G5' }
+    return { desc: '差分对 ' + (pr.id || pr.p + '/' + pr.n) + ' 的 ' + net + ' 整网平移 600mil（P/N 不再平行耦合；该对全长 ' + lenOf(String(pr.p)).toFixed(1) + '/' + lenOf(String(pr.n)).toFixed(1) + 'mil > 上限 ' + maxUncOf(pr) + 'mil）', expectItem: 'G5.length_match', expectGate: 'G5' }
   },
   // 放大器 Vos 改到 50mV → G3.analog.<chain>.dc fail
   analog_dc_vos(spec) {

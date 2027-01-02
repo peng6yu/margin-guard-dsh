@@ -141,6 +141,19 @@ test('G5.spacing project Class 3: 24 V entry rail marked class3 uses next band (
   assert.equal(findItem(rep2, 'G5.spacing').verdict, 'pass', findItem(rep2, 'G5.spacing').detail)
 })
 
+test('G5.spacing GND without a ground rail: nets named GND/AGND count as 0V (not worst-case range)', async () => {
+  const edit = (s) => {
+    delete s.power_tree.rails.GND
+    s.power_tree.rails['5V'].vmax = 400; s.power_tree.rails['5V'].vout = 400
+  }
+  // 3V3 与 GND 边到边 1.7 mm：对 0V 地网要求 0.1 mm（通过）；若 GND 被当未知网按 398V 范围算则要求 2.5 mm（误报）
+  const routes = (r) => { const s = r.segments.find((x) => x.net === '3V3'); s.y1 = 280; s.y2 = 280 }
+  const rep = await run(edit, { routes })
+  const it = findItem(rep, 'G5.spacing')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.violations, 0)
+})
+
 test('G5.spacing undetermined: no positive voltage rail or no routes', async () => {
   const rep = await run((s) => {
     for (const k of Object.keys(s.power_tree.rails)) {

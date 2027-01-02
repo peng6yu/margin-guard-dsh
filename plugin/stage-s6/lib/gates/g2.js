@@ -138,11 +138,15 @@ function isPowerPinName(pname, pdef) {
   if (GND_PIN_RE.test(name) || /gnd|vss/i.test(name)) return false
   if (kind === 'power') return true
   if (kind === 'ground' || kind === 'gnd') return false
+  // 2026-12-29（W7）：nc（未用通道/悬空脚）不能当电源脚——运放未用通道 VINB+/VOUTB 这类
+  // 名字以 VIN/VOUT 开头但带通道后缀，之前被名字兜底当成了电源脚，被判「未连接无去耦」。
+  if (kind === 'nc') return false
   // 明确标成 io 的引脚是信号脚（例如运放/比较器的 VIN+/VOUT、基准输出 VREF），不按名字当电源脚；
   // 名字兜底只给没分类（'' / passive / nc）的引脚用。VREF 不在电源名里：它是基准脚不是供电脚
   // （如 SN65HVD230 的 Vref 手册明说 may be left floating）。
-  if (kind === '' || kind === 'nc' || kind === 'passive') {
-    return /^(vdd|vdda|vddio|vcc|vcca|vccd|avdd|dvdd|vbat|vbus|vin|vout|vcore|vio|3v3|5v)/i.test(name)
+  if (kind === '' || kind === 'passive') {
+    // 名字必须以电源名结尾或紧跟分隔符/数字（VIN、VIN_5V、VDD1 是；VINB+、VOUTA、VINC- 不是）。
+    return /^(vdd|vdda|vddio|vcc|vcca|vccd|avdd|dvdd|vbat|vbus|vin|vout|vcore|vio|3v3|5v)(?![a-z])/i.test(name)
   }
   return false
 }
@@ -299,7 +303,7 @@ function absMaxCandidates(part, lib) {
   }
   // 3) rated voltage fallbacks (documented; lower confidence, marked in origin)
   if (!out.length) {
-    for (const k of ['voltage_rating', 'voltage_rating_v', 'voltage_rating_dc', 'voltage_rated', 'rated_voltage', 'rating_voltage', 'voltage_max', 'vin_max', 'vdd_max', 'vcc_max']) {
+    for (const k of ['voltage_rating', 'voltage_rating_v', 'voltage_rating_dc', 'voltage_rated', 'rated_voltage', 'rating_voltage', 'voltage_max', 'vin_max', 'vdd_max', 'vcc_max', 'reverse_stand_off_voltage_vrwm', 'reverse_standoff_voltage', 'vrwm']) {
       if (params[k] !== undefined) push(params[k], 'parameters.' + k + ' (rated)')
     }
   }
@@ -1288,6 +1292,11 @@ function ruleDItems(ctx) {
 const DEFAULT_CURRENT_DERATING = 0.6
 const DEFAULT_INPUT_PROTECTION_DERATING = 0.75
 const RATED_OUTPUT_KEYS = ['iout_max', 'output_current', 'rated_current_a', 'rated_current', 'max_output_current', 'current_rating']
+// 开关电源的「稳压器」位号常常是控制器（LM5146 这类），器件本身没有输出电流额定；
+// 这时功率级的输出能力由电感饱和电流决定：允许显式声明 rail.rated_output_current_a，
+// 否则取 rail.inductor 电感的 Isat（仍要求 spec 显式写 inductor）。
+// 功率电感：优先饱和电流（Isat），没有时退回额定电流 current_rating（热额定，连续工作电流的保守上限）。
+const ISAT_KEYS = ['current_saturation_isat', 'saturation_current_a', 'isat_a', 'saturation_current', 'isat', 'current_rating']
 const FUSE_RATING_KEYS = ['current_rating', 'rated_current_a', 'current_rating_a', 'rated_current']
 function resolveCurrentDerating(spec, key, def) {
   const acc = isObj(spec.acceptance) ? spec.acceptance : {}
@@ -1385,10 +1394,33 @@ function ruleEItems(ctx) {
     const libPath = part && part.lcsc ? ctx.libRel(part.lcsc) : null
     const ev = [...evSpec, ...(libPath ? [{ file: libPath }] : [])]
     const rated = part ? pairAmpsWithSource(part, lib, RATED_OUTPUT_KEYS) : null
+    let ratedFallback = null
+    if (part && (!rated || rated.value === null)) {
+      // E1 回退 1：轨上显式声明的额定输出电流
+      if (rail.rated_output_current_a !== undefined && rail.rated_output_current_a !== null) {
+        const a = parseAmps(rail.rated_output_current_a)
+        if (a !== null && a > 0) ratedFallback = { value: a, source: 'power_tree.rails.' + name + '.rated_output_current_a', kind: 'declared' }
+      }
+      // E1 回退 2：开关轨的功率电感饱和电流（rail.inductor 为位号或 {desig}）
+      if (!ratedFallback) {
+        const indRaw = rail.inductor
+        const indDesig = typeof indRaw === 'string' ? indRaw : (isObj(indRaw) && typeof indRaw.desig === 'string' ? indRaw.desig : null)
+        const indPart = indDesig ? (Array.isArray(spec.parts) ? spec.parts.find((p) => isObj(p) && p.desig === indDesig) : null) : null
+        if (indPart) {
+          const indLib = indPart.lcsc ? ctx.lib(indPart.lcsc) : null
+          const isat = pairAmpsWithSource(indPart, indLib, ISAT_KEYS)
+          if (isat && isat.value !== null && isat.value > 0) {
+            ratedFallback = { value: isat.value, source: indPart.desig + ' ' + isat.source + '（' + part.desig + ' 为控制器、无输出额定，取功率电感饱和电流 Isat）', kind: 'inductor_isat', inductor: indPart.desig }
+          }
+        }
+      }
+    }
+    const ratedEff = rated && rated.value !== null ? rated : ratedFallback
     const measured = {
       regulator: part ? part.desig : null, regulator_how: found ? found.how : null,
       load_a: L ? L.value : null, load_key: L ? L.key : null,
-      rated_a: rated ? rated.value : null, rated_source: rated ? rated.source : null,
+      rated_a: ratedEff ? ratedEff.value : null, rated_source: ratedEff ? ratedEff.source : null,
+      rated_kind: ratedEff ? (ratedEff.kind || 'regulator') : null,
       derating: curDerate.value, derating_source: curDerate.source,
     }
     if (!part) {
@@ -1399,16 +1431,16 @@ function ruleEItems(ctx) {
       items.push(item(itemId, checkText, 'undetermined', part.desig + '：轨 ' + name + ' 缺负载电流（iout_max / current_max_a 等），无法判降额', ev, { rule: 'E', target: name, measured }))
       continue
     }
-    if (!rated || rated.value === null) {
-      items.push(item(itemId, checkText, 'undetermined', part.desig + '（' + (part.lcsc || '无 lcsc') + '）缺额定输出电流（' + RATED_OUTPUT_KEYS.join(' / ') + ' 皆无可用值）', ev, { rule: 'E', target: name, measured }))
+    if (!ratedEff) {
+      items.push(item(itemId, checkText, 'undetermined', part.desig + '（' + (part.lcsc || '无 lcsc') + '）缺额定输出电流（' + RATED_OUTPUT_KEYS.join(' / ') + ' 皆无可用值；也未声明 rail.rated_output_current_a，且 rail.inductor 指不到带 Isat 的电感 ' + ISAT_KEYS.join(' / ') + '）', ev, { rule: 'E', target: name, measured }))
       continue
     }
-    const allowed = curDerate.value * rated.value
-    const ratio = L.value / rated.value
+    const allowed = curDerate.value * ratedEff.value
+    const ratio = L.value / ratedEff.value
     measured.allowed_a = round(allowed, 4)
     measured.ratio_pct = pct(ratio * 100, 1)
     const ok = L.value <= allowed + EPS
-    const detail = part.desig + '：L ' + L.value + 'A（' + L.key + '）vs 额定 ' + rated.value + 'A（' + rated.source + '）× ' + curDerate.value + ' = ' + round(allowed, 4) + 'A（占比 ' + measured.ratio_pct + '%，降额来源 ' + curDerate.source + '）'
+    const detail = part.desig + '：L ' + L.value + 'A（' + L.key + '）vs 额定 ' + ratedEff.value + 'A（' + ratedEff.source + '）× ' + curDerate.value + ' = ' + round(allowed, 4) + 'A（占比 ' + measured.ratio_pct + '%，降额来源 ' + curDerate.source + '）'
     items.push(item(itemId, checkText, ok ? 'pass' : 'fail', detail, ev, { rule: 'E', target: name, measured }))
   }
 
@@ -1739,20 +1771,32 @@ function ruleFItems(ctx) {
       pushAll('undetermined', regPart.desig + '（' + (regPart.lcsc || '无 lcsc') + '）缺开关频率（' + FREQ_SWITCH_KEYS.join(' / ') + '），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value })
       continue
     }
-    if (!isNonEmptyString(rail.inductor)) {
-      pushAll('undetermined', '轨 ' + name + ' 未声明 inductor（功率电感位号），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
+    // 2026-12-29：validator 接受 {desig} 或 {inductance_uh}（或字符串位号）；G2.F 三种都认。
+    const indDecl = rail.inductor
+    const indDesig = typeof indDecl === 'string' ? indDecl : (isObj(indDecl) && isNonEmptyString(indDecl.desig) ? indDecl.desig : null)
+    const indDeclL = isObj(indDecl) && indDecl.inductance_uh !== undefined ? Number(indDecl.inductance_uh) : NaN
+    if (!indDesig && !(indDeclL > 0)) {
+      pushAll('undetermined', '轨 ' + name + ' 未声明 inductor（功率电感位号或电感量），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
       continue
     }
-    const indPart = partOfDesig(spec, rail.inductor)
-    if (!indPart) {
-      pushAll('undetermined', '轨 ' + name + ' 的 inductor=' + rail.inductor + ' 不在 spec.parts 中', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
-      continue
+    let indPart = null
+    let Lval = null
+    let indLibPath = null
+    if (indDesig) {
+      indPart = partOfDesig(spec, indDesig)
+      if (!indPart) {
+        pushAll('undetermined', '轨 ' + name + ' 的 inductor=' + indDesig + ' 不在 spec.parts 中', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
+        continue
+      }
+      const indLib = indPart.lcsc ? ctx.lib(indPart.lcsc) : null
+      indLibPath = indPart.lcsc ? ctx.libRel(indPart.lcsc) : null
+      Lval = qtyParam(ctx, indPart, indLib, INDUCTANCE_KEYS, 'inductance', { min: 0 })
     }
-    const indLib = indPart.lcsc ? ctx.lib(indPart.lcsc) : null
-    const indLibPath = indPart.lcsc ? ctx.libRel(indPart.lcsc) : null
-    const Lval = qtyParam(ctx, indPart, indLib, INDUCTANCE_KEYS, 'inductance', { min: 0 })
+    if ((!Lval || !(Lval.value > 0)) && indDeclL > 0) {
+      Lval = { value: indDeclL * 1e-6, source: 'spec', key: 'inductor.inductance_uh' }
+    }
     if (!Lval || !(Lval.value > 0)) {
-      pushAll('undetermined', indPart.desig + '（' + (indPart.lcsc || '无 lcsc') + '）缺电感量（' + INDUCTANCE_KEYS.join(' / ') + '），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
+      pushAll('undetermined', (indPart ? indPart.desig : indDesig) + '（' + (indPart && indPart.lcsc ? indPart.lcsc : '无 lcsc') + '）缺电感量（' + INDUCTANCE_KEYS.join(' / ') + '），无法算 ΔI_L', { vin_v: vin, vout_v: vout, load_a: iout.value, fsw_hz: fsw.value })
       continue
     }
     const evAll = [...sharedEv, ...(indLibPath ? [{ file: indLibPath }] : [])]
@@ -1762,7 +1806,7 @@ function ruleFItems(ctx) {
       ...measuredBase,
       vin_v: vin, vout_v: vout, load_a: iout.value, load_key: iout.key,
       fsw_hz: fsw.value, fsw_source: fsw.source + ':' + fsw.key,
-      inductor: indPart.desig, inductance_uh: round(Lval.value * 1e6, 4), inductance_source: Lval.source + ':' + Lval.key,
+      inductor: indPart ? indPart.desig : (indDesig || null), inductance_uh: round(Lval.value * 1e6, 4), inductance_source: Lval.source + ':' + Lval.key,
       duty: round(D, 5), delta_il_a: round(dIL, 5),
     }
     if (dIL / 2 > iout.value + EPS) {

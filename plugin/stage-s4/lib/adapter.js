@@ -46,6 +46,27 @@ function boardSizeMil(constraints) {
   }
 }
 
+// 2026-12-29（W7）：spec.pcb.board 的 unit 可为 mil/mm/cm/in（G4 已按此换算板面积），
+// 但 S4/S5 布局与布线内部一律用 mil。若锁定时写了 mm（AFE v1 即 60×40 mm），
+// 不换算会把 60×40 当成 60×40 mil，导致 4 个分区框/全部器件越出板框（A11/A12/A13 全挂）。
+// 这里统一把带单位的板框归一成 mil；无 unit 时沿用旧约定（视为 mil）。
+const BOARD_MM_PER_UNIT = { mil: 0.0254, mm: 1, cm: 10, in: 25.4, inch: 25.4 }
+function boardToMil(board) {
+  if (!board || typeof board !== 'object') return board
+  const unit = String(board.unit || '').trim().toLowerCase()
+  if (!unit || unit === 'mil') return board
+  const factor = BOARD_MM_PER_UNIT[unit]
+  if (!factor) return board
+  const w = Number(board.width)
+  const h = Number(board.height)
+  if (!(w > 0) || !(h > 0)) return board
+  return {
+    ...board,
+    width: Math.round(w * factor * MM_TO_MIL * 1000) / 1000,
+    height: Math.round(h * factor * MM_TO_MIL * 1000) / 1000,
+    unit: 'mil',
+  }
+}
 /** 库几何的引脚 -> 符号引脚（保持 libgeo 的 x/y/rotation/length 与 ATTR 位置）。 */
 function symbolPinsFromLibgeo(libPins) {
   return libPins.map((p) => ({
@@ -237,7 +258,7 @@ export function specFromLocked(boardSpec, options = {}) {
     undetermined,
     pcb: {
       title: String(options.pcbTitle || srcPcb.title || 'PCB1'),
-      board: srcPcb.board ?? board,
+      board: srcPcb.board ? boardToMil(srcPcb.board) : board,
       ...(Array.isArray(srcPcb.placements) && srcPcb.placements.length
         ? { placements: srcPcb.placements }
         : {}),
@@ -246,7 +267,7 @@ export function specFromLocked(boardSpec, options = {}) {
   }
 }
 
-export { pinNumbers, boardSizeMil, MM_TO_MIL }
+export { pinNumbers, boardSizeMil, boardToMil, MM_TO_MIL }
 
 /**
  * 锁定 vN 方案 -> 编辑器引脚键映射 {'J1.A4B9': '5V_RAW', ...}。

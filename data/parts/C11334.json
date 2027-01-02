@@ -155,7 +155,93 @@
         "file": "data/datasheets/C11334.pdf",
         "page": 4,
         "table": "6.1 Absolute Maximum Ratings",
-        "quote": "Supply voltage, IN to GND"
+        "quote": "REF30xx 7"
+      }
+    },
+    "vout_accuracy_initial_pct": {
+      "value": 0.2,
+      "unit": "%",
+      "condition": "REF3025, TA=25°C",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 8,
+        "table": "6.6 REF30",
+        "quote": "Initial accuracy 0.2 %"
+      }
+    },
+    "dropout_v": {
+      "value": 0.05,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 9,
+        "table": "6.6 REF30 (continued)",
+        "quote": "Dropout voltage 1 50 mV"
+      }
+    },
+    "theta_ja": {
+      "value": 297.3,
+      "unit": "°C/W",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 5,
+        "table": "6.4 Thermal Information",
+        "quote": "RθJA Junction-to-ambient thermal resistance 297.3"
+      }
+    },
+    "tj_max": {
+      "value": 150,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 4,
+        "table": "6.1 Absolute Maximum Ratings",
+        "quote": "Junction temperature (TJ max) 150"
+      }
+    },
+    "iout_max": {
+      "value": 0.025,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 1,
+        "table": "Features",
+        "quote": "REF30: 25mA"
+      }
+    },
+    "load_reg_pct": {
+      "value": 0.01,
+      "unit": "%",
+      "condition": "0mA < ILOAD < 25mA",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 9,
+        "table": "6.6 REF30 (continued)",
+        "quote": "3 100 ppm",
+        "note": "100 ppm = 0.01%"
+      }
+    },
+    "tempco_ppm_per_c": {
+      "value": 75,
+      "unit": "ppm/°C",
+      "condition": "–40°C ≤ TA ≤ +125°C",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 9,
+        "table": "6.6 REF30 (continued)",
+        "quote": "35 75"
+      }
+    },
+    "line_reg_pct": {
+      "value": 0.0104,
+      "unit": "%",
+      "condition": "VREF + 50mV ≤ VIN ≤ 5.5V, 325 µV/V max at VIN=3.3V",
+      "source": {
+        "file": "data/datasheets/C11334.pdf",
+        "page": 8,
+        "table": "6.6 REF30 Electrical Characteristics (REF3025 2.5V)",
+        "quote": "Line regulation VREF + 50mV ≤ VIN ≤ 5.5V 120 325 µV/V",
+        "note": "325 µV/V × (3.3V − 2.5V) / 2.5V = 0.0104 %"
       }
     }
   },

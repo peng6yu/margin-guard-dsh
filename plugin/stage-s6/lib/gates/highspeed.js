@@ -70,9 +70,12 @@ export function highSpeedGateItems(ctx, items, routes) {
     const target = Number(n.target_ohm)
     const tol = Number(n.tol_pct) > 0 ? Number(n.tol_pct) : 10
     const mine = segs.filter((s) => String(s.net) === net)
+    // 2026-12-30：终端颈段（neck:true，细间距焊盘出口收窄）不计阻抗，长度仍计入等长/未耦合。
+    const mineImp = mine.filter((s) => s.neck !== true)
     if (!mine.length) { unknowns.push(`单端网 ${net} 未布线，无法核对阻抗`); continue }
+    if (!mineImp.length) { unknowns.push(`单端网 ${net} 只有终端颈段，无受控线宽段`); continue }
     let worst = null
-    for (const s of mine) {
+    for (const s of mineImp) {
       const m = models.get(Number(s.layer))
       if (!m) { unknowns.push(`单端网 ${net} 所在层 ${s.layer} 缺参考面/叠层模型`); continue }
       const z = z0Ohm(m, Number(s.widthMil))
@@ -92,14 +95,18 @@ export function highSpeedGateItems(ctx, items, routes) {
     const pSegs = segs.filter((s) => String(s.net) === pv)
     const nSegs = segs.filter((s) => String(s.net) === nv)
     if (!pSegs.length || !nSegs.length) { unknowns.push(`差分对 ${pr.id || pv + '/' + nv} 未能两侧都布线，无法核对阻抗`); continue }
+    // 终端颈段（neck:true）不算耦合段（线宽≠受控线宽），只由 G5.length_match 的未耦合长度兜底。
+    const pSegsImp = pSegs.filter((s) => s.neck !== true)
+    const nSegsImp = nSegs.filter((s) => s.neck !== true)
+    if (!pSegsImp.length || !nSegsImp.length) { unknowns.push(`差分对 ${pr.id || pv + '/' + nv} 只有终端颈段，无受控线宽段`); continue }
     let coupled = 0
     let worst = null
     const gTol = Math.max(1, 0.2 * gap)
-    for (const ps of pSegs) {
+    for (const ps of pSegsImp) {
       const m = models.get(Number(ps.layer))
       if (!m) continue
       const wp = Number(ps.widthMil)
-      for (const ns of nSegs) {
+      for (const ns of nSegsImp) {
         if (Number(ns.layer) !== Number(ps.layer)) continue
         const c = coupling(ps, ns)
         if (!c || c.overlap <= 0.5) continue

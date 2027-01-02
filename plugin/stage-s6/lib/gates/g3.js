@@ -8,7 +8,7 @@ import { regulatorRails, findRegulatorPart, railOfName } from './g2.js'
 import { analogItems } from './analog.js'
 
 const OVER_TEMP_KEYS = ['vout_accuracy_over_temp_pct', 'vout_accuracy_over_temp', 'output_accuracy_over_temp_pct', 'accuracy_over_temp_pct', 'output_voltage_accuracy_over_temp_pct']
-const INITIAL_KEYS = ['vout_initial_accuracy_pct', 'vout_accuracy_pct', 'initial_accuracy_pct', 'output_voltage_accuracy_pct', 'vout_accuracy']
+const INITIAL_KEYS = ['vout_initial_accuracy_pct', 'vout_accuracy_initial_pct', 'vout_accuracy_pct', 'initial_accuracy_pct', 'output_voltage_accuracy_pct', 'vout_accuracy']
 const LINE_PCT_KEYS = ['line_reg_pct', 'line_regulation_pct', 'line_accuracy_pct']
 const LINE_V_KEYS = ['line_regulation_mv', 'line_reg_mv', 'line_regulation_mv_per_v', 'line_regulation', 'line_reg']
 const LOAD_PCT_KEYS = ['load_reg_pct', 'load_regulation_pct', 'load_accuracy_pct']

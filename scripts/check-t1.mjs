@@ -106,12 +106,23 @@ for (const b of spec.boards) {
     const gates = Array.isArray(s6?.gates) ? s6.gates : [];
     const g5 = gates.find((g) => g.id === 'G5');
     const items = Array.isArray(g5?.items) ? g5.items : [];
+    const allItems = gates.flatMap((g) => (Array.isArray(g?.items) ? g.items : []));
     const itv = (id) => items.find((i) => i.id === id)?.verdict;
     ok(s6?.ok === true && g5?.verdict === 'pass', `${tag} s6-report ok=true 且 G5 pass`);
     ok(itv('G5.s4') === 'pass', `${tag} G5.s4 复核 A1–A13 pass`);
     ok(itv('G5.ratlines') === 'pass', `${tag} G5.ratlines pass（飞线 0）`);
     ok(itv('G5.pour') === 'pass', `${tag} G5.pour pass（外层 GND 铺铜已填充）`);
     ok(itv('G5.quality') === 'pass', `${tag} G5.quality pass（Q4 拐角/碎段）`);
+    // 扩展闸门（2026-12-29）：G2.E（直流电流/保护降额）对每轨必须真算并 pass；其余未声明功能的扩展闸门必须已执行且 pass（N/A）。
+    const g2e = allItems.filter((i) => String(i.id).startsWith('G2.E.'));
+    ok(g2e.length > 0 && g2e.every((i) => i.verdict === 'pass'), `${tag} 扩展闸门 G2.E（${g2e.length} 项）真算且全 pass`);
+    for (const ng of ['G2.F', 'G1.protocol', 'G5.ir_drop', 'G5.via_current', 'G5.impedance', 'G5.length_match']) {
+      const hits = allItems.filter((i) => i.id === ng || String(i.id).startsWith(ng + '.'));
+      ok(hits.length > 0 && hits.every((i) => i.verdict === 'pass'), `${tag} 扩展闸门 ${ng} 已执行且 pass（${hits.length} 项）`);
+    }
+    const g3 = gates.find((g) => g.id === 'G3');
+    const g3a = allItems.filter((i) => i.id === 'G3.analog' || String(i.id).startsWith('G3.analog.'));
+    ok(g3a.length > 0 && g3a.every((i) => i.verdict === 'pass'), `${tag} 扩展闸门 G3.analog 已执行且 pass（${g3a.length} 项）`);
     ok(Number(s5?.after?.ratlines) === 0, `${tag} s5-report after.ratlines=0`);
     ok(Number(s5?.after?.drc?.failedItems) === 0, `${tag} s5-report after.drc.failedItems=0`);
     ok(Number(s5?.plan?.stats?.unroutedEdges) === 0, `${tag} s5-report plan.stats.unroutedEdges=0`);

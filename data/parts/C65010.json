@@ -1,0 +1,158 @@
+{
+  "part": "C65010",
+  "manufacturer_part": "SS510",
+  "category": "肖特基二极管",
+  "manufacturer": "MDD(辰达半导体)",
+  "package": "SMA(DO-214AC)",
+  "datasheet_file": "data/datasheets/C65010.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/SS510/66080.html",
+  "pdf_path": "/upload/public/pdf/source/20241121/20FAA4F18D2B082536178132FC5E9DB8.pdf",
+  "parameters": {
+    "diode_configuration": {
+      "value": "独立式",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65010（SS510）",
+        "page": null,
+        "table": "Diode Configuration",
+        "excerpt": "独立式"
+      }
+    },
+    "voltage_forward_vf_if": {
+      "value": "850mV@5A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65010（SS510）",
+        "page": null,
+        "table": "Voltage - Forward(Vf@If)",
+        "excerpt": "850mV@5A"
+      }
+    },
+    "voltage_dc_reverse_vr": {
+      "value": "100V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65010（SS510）",
+        "page": null,
+        "table": "Voltage - DC Reverse(Vr)",
+        "excerpt": "100V"
+      }
+    },
+    "current_rectified": {
+      "value": "5A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65010（SS510）",
+        "page": null,
+        "table": "Current - Rectified",
+        "excerpt": "5A"
+      }
+    },
+    "reverse_leakage_current_ir": {
+      "value": "1mA@100V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65010（SS510）",
+        "page": null,
+        "table": "Reverse Leakage Current (Ir)",
+        "excerpt": "1mA@100V"
+      }
+    },
+    "operating_junction_temperature_range": {
+      "value": "-55℃~+150℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65010（SS510）",
+        "page": null,
+        "table": "Operating Junction Temperature Range",
+        "excerpt": "-55℃~+150℃"
+      }
+    },
+    "description": {
+      "value": "二极管配置:独立式;正向压降(Vf):850mV@5A;直流反向耐压(Vr):100V;整流电流:5A;",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C65010（SS510）",
+        "page": null,
+        "table": "Description",
+        "excerpt": "二极管配置:独立式;正向压降(Vf):850mV@5A;直流反向耐压(Vr):100V;整流电流:5A;"
+      }
+    },
+    "voltage_rating": {
+      "value": 100,
+      "unit": "V",
+      "condition": "Maximum repetitive peak reverse voltage VRRM",
+      "source": {
+        "file": "data/datasheets/C65010.pdf",
+        "page": 1,
+        "table": "Maximum Ratings And Electrical Characteristics",
+        "quote": "Maximum repetitive peak reverse voltage VRRM 20 30 40 50 60 80 100 150 200 V",
+        "note": "SS510 反向耐压 100V，用于 48V 输入防反接与 5V buck 续流"
+      }
+    },
+    "current_rating": {
+      "value": 5,
+      "unit": "A",
+      "condition": "Maximum average forward rectified current I(AV)",
+      "source": {
+        "file": "data/datasheets/C65010.pdf",
+        "page": 1,
+        "table": "Maximum Ratings And Electrical Characteristics",
+        "quote": "Maximum average forward rectified current I(AV) 5.0 A",
+        "note": "SS510 额定整流电流 5A"
+      }
+    }
+  },
+  "pins": {
+    "A": {
+      "number": "2"
+    },
+    "K": {
+      "number": "1"
+    }
+  },
+  "price": {
+    "stock": 26245,
+    "ladder": [
+      {
+        "from": 10,
+        "to": 90,
+        "cny": 0.302
+      },
+      {
+        "from": 100,
+        "to": 290,
+        "cny": 0.2436
+      },
+      {
+        "from": 300,
+        "to": 990,
+        "cny": 0.2136
+      },
+      {
+        "from": 1000,
+        "to": 4990,
+        "cny": 0.1889
+      },
+      {
+        "from": 5000,
+        "to": 9990,
+        "cny": 0.1616
+      },
+      {
+        "from": 10000,
+        "to": -10,
+        "cny": 0.1557
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C65010",
+    "fetched_at": "2026-12-29T14:59:22.262Z"
+  },
+  "datasheet_pulled_at": "2026-12-29T15:00:00.330Z"
+}

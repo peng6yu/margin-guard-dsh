@@ -74,6 +74,24 @@ test('G5.ir_drop: old S5 without pads / missing stackup / plane net -> undetermi
   assert.match(c.detail, /平面/)
 })
 
+test('G5.ir_drop: THT pad touching trace copper by side overlap (centerline not through pad) counts as connected', async () => {
+  const rep = await run(withPi({ max_drop_mv: 15 }), (r) => {
+    r.segments = r.segments.filter((s) => s.net !== '5V')
+    r.segments.push({ net: '5V', layer: 1, x1: 0, y1: 0, x2: 1000, y2: 0, widthMil: 60 })
+    r.pads = [
+      { desig: 'U1', pin: 'VIN', net: '5V', x: 0, y: 0, w: 20, h: 20, layer: 1 },
+      // THT 焊盘 (layer 12)：矩形 y=20..100，宽 60mil 走线铜皮 y=-30..30 只与焊盘下缘搭接 10mil，
+      // 走线中心线 y=0 不穿过焊盘中心 / 矩形（与 ext_pwrdc TP1.1 同构）。
+      { desig: 'TP1', pin: '1', net: '5V', x: 500, y: 60, w: 80, h: 80, layer: 12, holeDia: 40 },
+      { desig: 'F1', pin: '1', net: '5V', x: 1000, y: 0, w: 20, h: 20, layer: 1 },
+    ]
+  })
+  const it = findItem(rep, 'G5.ir_drop.5V')
+  assert.equal(it.verdict, 'pass', it.detail)
+  assert.equal(it.measured.sinks, 2)
+  assert.deepEqual(it.measured.unreachable_sinks, [])
+})
+
 test('G5.ir_drop: no power_integrity declaration -> single pass N/A item', async () => {
   const rep = await run(() => {})
   const it = findItem(rep, 'G5.ir_drop')

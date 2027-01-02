@@ -177,6 +177,98 @@
         "table": "6.1 Absolute Maximum Ratings",
         "quote": "Supply voltage 7 V"
       }
+    },
+    "vos_uv": {
+      "value": 25,
+      "unit": "µV",
+      "condition": "G=100, TA=25°C",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "±25 ±75/G",
+        "note": "VOSI max at G≥100 is ±25 µV (page 1 features); table max ±25±75/G µV"
+      }
+    },
+    "vos_drift_uv_per_c": {
+      "value": 0.1,
+      "unit": "µV/°C",
+      "condition": "TA = –40°C to +125°C",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "±0.1 ±0.5 / G",
+        "note": "page 1 features: 0.1 µV/°C at G≥100"
+      }
+    },
+    "ib_pa": {
+      "value": 200,
+      "unit": "pA",
+      "condition": "TA=25°C",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "±70 ±200"
+      }
+    },
+    "cmrr_db": {
+      "value": 100,
+      "unit": "dB",
+      "condition": "G=100, DC to 60 Hz",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "100 115 dB"
+      }
+    },
+    "gain_error_pct": {
+      "value": 0.25,
+      "unit": "%",
+      "condition": "G=100, VS=5.5V",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "±0.07% ±0.25%"
+      }
+    },
+    "gain_bandwidth_product": {
+      "value": 350000,
+      "unit": "Hz",
+      "condition": "G = 100, -3dB bandwidth",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 6,
+        "table": "Electrical Characteristics (continued)",
+        "quote": "G = 100 3.5 kHz",
+        "note": "3.5 kHz × 100 = 350 kHz"
+      }
+    },
+    "en_nv_rthz": {
+      "value": 50,
+      "unit": "nV/√Hz",
+      "condition": "G = 100, RS = 0 Ω, f = 1 kHz",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "50 nV/√Hz"
+      }
+    },
+    "in_pa_rthz": {
+      "value": 0.1,
+      "unit": "pA/√Hz",
+      "condition": "f = 10 Hz",
+      "source": {
+        "file": "data/datasheets/C19450.pdf",
+        "page": 5,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "f = 10 Hz 100",
+        "note": "100 fA/√Hz = 0.1 pA/√Hz"
+      }
     }
   },
   "pins": {

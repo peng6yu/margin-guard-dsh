@@ -1,0 +1,179 @@
+{
+  "part": "C626758",
+  "manufacturer_part": "MCP2518FDT-E/SL",
+  "category": "can控制器",
+  "manufacturer": "MICROCHIP(美国微芯)",
+  "package": "SOIC-14",
+  "datasheet_file": "data/datasheets/C626758.pdf",
+  "datasheet_url": "https://item.szlcsc.com/datasheet/MCP2518FDT-E%252FSL/656665.html",
+  "pdf_path": "/upload/public/pdf/source/20220804/3D0588D7417B5330E0F83D8E362581A5.pdf",
+  "parameters": {
+    "type": {
+      "value": "CAN-FD控制器",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C626758（MCP2518FDT-E/SL）",
+        "page": null,
+        "table": "Type",
+        "excerpt": "CAN-FD控制器"
+      }
+    },
+    "data_rate": {
+      "value": "8 Mbps",
+      "source": {
+        "file": "data/datasheets/C626758.pdf",
+        "page": 1,
+        "table": "Features",
+        "quote": "Data Bit Rate up to 8 Mbps"
+      }
+    },
+    "current_supply": {
+      "value": "20mA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C626758（MCP2518FDT-E/SL）",
+        "page": null,
+        "table": "Current - Supply",
+        "excerpt": "20mA"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+125℃",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C626758（MCP2518FDT-E/SL）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+125℃"
+      }
+    },
+    "voltage_supply": {
+      "value": "2.7V~5.5V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C626758（MCP2518FDT-E/SL）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "2.7V~5.5V"
+      }
+    },
+    "protocol": {
+      "value": "SPI",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C626758（MCP2518FDT-E/SL）",
+        "page": null,
+        "table": "Protocol",
+        "excerpt": "SPI"
+      }
+    },
+    "features": {
+      "value": "可编程自动重传控制；监听模式；低功耗模式",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C626758（MCP2518FDT-E/SL）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "可编程自动重传控制；监听模式；低功耗模式"
+      }
+    },
+    "description": {
+      "value": "MCP2518FD是一款带有SPI接口的外部CAN FD控制器。支持CAN 2.0B和CAN FD模式，数据速率高达8 Mbps。",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C626758（MCP2518FDT-E/SL）",
+        "page": null,
+        "table": "Description",
+        "excerpt": "MCP2518FD是一款带有SPI接口的外部CAN FD控制器。支持CAN 2.0B和CAN FD模式，数据速率高达8 Mbps。"
+      }
+    }
+  },
+  "pins": {
+    "TXCAN": {
+      "number": "1"
+    },
+    "RXCAN": {
+      "number": "2"
+    },
+    "CLKO/SOF": {
+      "number": "3"
+    },
+    "INT#": {
+      "number": "4"
+    },
+    "OSC2": {
+      "number": "5"
+    },
+    "OSC1": {
+      "number": "6"
+    },
+    "VSS": {
+      "number": "7"
+    },
+    "INT1#/GPIO1": {
+      "number": "8"
+    },
+    "INT0#/GPIO0/XSTBY": {
+      "number": "9"
+    },
+    "SCK": {
+      "number": "10"
+    },
+    "SDI": {
+      "number": "11"
+    },
+    "SDO": {
+      "number": "12"
+    },
+    "nCS": {
+      "number": "13"
+    },
+    "VDD": {
+      "number": "14"
+    }
+  },
+  "price": {
+    "stock": 13620,
+    "ladder": [
+      {
+        "from": 1,
+        "to": 9,
+        "cny": 8.55
+      },
+      {
+        "from": 10,
+        "to": 29,
+        "cny": 7.44
+      },
+      {
+        "from": 30,
+        "to": 99,
+        "cny": 6.38
+      },
+      {
+        "from": 100,
+        "to": 499,
+        "cny": 5.6
+      },
+      {
+        "from": 500,
+        "to": 999,
+        "cny": 5.27
+      },
+      {
+        "from": 1000,
+        "to": -1,
+        "cny": 5.11
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C626758",
+    "fetched_at": "2026-12-29T14:56:52.593Z"
+  },
+  "datasheet_pulled_at": "2026-12-29T14:57:33.304Z"
+}

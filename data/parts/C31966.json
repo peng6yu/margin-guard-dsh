@@ -1,0 +1,306 @@
+{
+  "part": "C31966",
+  "manufacturer_part": "TPS54560DDAR",
+  "category": "dc-dc电源芯片",
+  "manufacturer": "TI(德州仪器)",
+  "package": "SOIC-8-EP",
+  "datasheet_file": "data/datasheets/C31966.pdf",
+  "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/tps54560.pdf",
+  "pdf_path": "https://www.ti.com.cn/cn/lit/gpn/TPS54560",
+  "parameters": {
+    "function": {
+      "value": "降压型",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Function",
+        "excerpt": "降压型"
+      }
+    },
+    "voltage_supply": {
+      "value": "4.5V~60V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Voltage - Supply",
+        "excerpt": "4.5V~60V"
+      }
+    },
+    "output_voltage": {
+      "value": "800mV~58.8V",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Output Voltage",
+        "excerpt": "800mV~58.8V"
+      }
+    },
+    "output_current": {
+      "value": "5A",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Output Current",
+        "excerpt": "5A"
+      }
+    },
+    "frequency_switching": {
+      "value": 500,
+      "unit": "kHz",
+      "condition": "设计设定 500kHz（RT/CLK 电阻设定）",
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 6,
+        "table": "6.5 Electrical Characteristics",
+        "quote": "Switching frequency range using RT mode 100 2500 kHz",
+        "note": "G2.F 开关频率取设计值 500kHz，位于 datasheet 100–2500kHz 可调范围内"
+      }
+    },
+    "operating_temperature": {
+      "value": "-40℃~+150℃@(TJ)",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Operating Temperature",
+        "excerpt": "-40℃~+150℃@(TJ)"
+      }
+    },
+    "synchronous_rectifier": {
+      "value": "否",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Synchronous Rectifier",
+        "excerpt": "否"
+      }
+    },
+    "number_of_outputs": {
+      "value": "1",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Number of Outputs",
+        "excerpt": "1"
+      }
+    },
+    "topology": {
+      "value": "降压式",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Topology",
+        "excerpt": "降压式"
+      }
+    },
+    "quiescent_current": {
+      "value": "146uA",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Quiescent Current",
+        "excerpt": "146uA"
+      }
+    },
+    "switch_tube_built_in_external": {
+      "value": "内置",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Switch tube (built-in/external)",
+        "excerpt": "内置"
+      }
+    },
+    "output_type": {
+      "value": "可调",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Output Type",
+        "excerpt": "可调"
+      }
+    },
+    "features": {
+      "value": "逐波限流；过流保护；频率同步；轻载高效模式",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Features",
+        "excerpt": "逐波限流；过流保护；频率同步；轻载高效模式"
+      }
+    },
+    "description": {
+      "value": "功能类型:降压型;工作电压:4.5V~60V;输出电压:800mV~58.8V;输出电流:5A;输出类型:可调;",
+      "unit": null,
+      "source": {
+        "doc": "立创EDA官方库 C31966（TPS54560DDAR）",
+        "page": null,
+        "table": "Description",
+        "excerpt": "功能类型:降压型;工作电压:4.5V~60V;输出电压:800mV~58.8V;输出电流:5A;输出类型:可调;"
+      }
+    },
+    "iout_max": {
+      "value": 5,
+      "unit": "A",
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 1,
+        "table": "1 Features / 3 Description",
+        "quote": "The TPS54560 is a 60 V, 5 A, step down regulator",
+        "note": "TPS54560 额定输出 5A，用于 G2.E E1（3A/5A=60%≤60%）"
+      }
+    },
+    "vin_abs_max": {
+      "value": 65,
+      "unit": "V",
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 5,
+        "table": "6.1 Absolute Maximum Ratings",
+        "quote": "VIN –0.3 65",
+        "note": "VIN 绝对最大 65V，12V 输入满足 K9 安全"
+      }
+    },
+    "tj_max": {
+      "value": 150,
+      "unit": "°C",
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 5,
+        "table": "6.1 Absolute Maximum Ratings",
+        "quote": "Operating junction temperature –40 150 °C",
+        "note": "最大结温 150°C"
+      }
+    },
+    "theta_ja": {
+      "value": 42,
+      "unit": "°C/W",
+      "condition": "DDA (8 PINS) 封装 standard board",
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 5,
+        "table": "6.4 Thermal Information",
+        "quote": "Junction-to-ambient thermal resistance (standard board) 42.0 °C/W",
+        "note": "G2.D θJA=42.0°C/W"
+      }
+    },
+    "efficiency": {
+      "value": 0.92,
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 34,
+        "table": "Typical Characteristics",
+        "quote": "Figure 44. Efficiency vs Load Current",
+        "note": "读图：VIN=12V、VOUT=5V、IOUT=3A 附近效率约 92%（取 0.92）"
+      }
+    },
+    "dropout_v": {
+      "value": 0.71,
+      "unit": "V",
+      "condition": "VOUT=5V, IOUT=5A，最小输入 5.71V − 5V",
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 30,
+        "table": "8.2.2.10 Minimum Input Voltage, VIN",
+        "quote": "the minimum input voltage is 5.71 V",
+        "note": "G2.C dropout：5.71V − 5V = 0.71V（datasheet 应用例）"
+      }
+    },
+    "r_drop_ohm": {
+      "value": 0.092,
+      "unit": "Ω",
+      "condition": "High-side MOSFET RDS(on) 典型值 92mΩ",
+      "source": {
+        "file": "data/datasheets/C31966.pdf",
+        "page": 1,
+        "table": "1 Features",
+        "quote": "92-mΩ High-Side MOSFET",
+        "note": "G2.C R_drop 取高侧 MOSFET 导通电阻 92mΩ"
+      }
+    }
+  },
+  "pins": {
+    "BOOT": {
+      "number": "1"
+    },
+    "VIN": {
+      "number": "2"
+    },
+    "EN": {
+      "number": "3"
+    },
+    "RT/CLK": {
+      "number": "4"
+    },
+    "FB": {
+      "number": "5"
+    },
+    "COMP": {
+      "number": "6"
+    },
+    "GND": {
+      "number": "7"
+    },
+    "SW": {
+      "number": "8"
+    },
+    "EP": {
+      "number": "9"
+    }
+  },
+  "price": {
+    "stock": 34920,
+    "ladder": [
+      {
+        "from": 1,
+        "to": 9,
+        "cny": 6.4
+      },
+      {
+        "from": 10,
+        "to": 29,
+        "cny": 5.58
+      },
+      {
+        "from": 30,
+        "to": 99,
+        "cny": 4.8
+      },
+      {
+        "from": 100,
+        "to": 499,
+        "cny": 4.23
+      },
+      {
+        "from": 500,
+        "to": 999,
+        "cny": 3.99
+      },
+      {
+        "from": 1000,
+        "to": -1,
+        "cny": 3.88
+      }
+    ]
+  },
+  "notes": [
+    "参数来自立创EDA官方库的营销属性，只作选型初筛；判定限值请用 datasheet。"
+  ],
+  "source": {
+    "origin": "lceda-official-library",
+    "url": "https://pro.lceda.cn/api/eda/product/search?keyword=C31966",
+    "fetched_at": "2026-12-29T14:47:19.167Z"
+  },
+  "datasheet_pulled_at": "2026-12-29T14:47:53.109Z"
+}

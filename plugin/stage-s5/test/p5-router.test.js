@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { padsForPlan } from '../lib/pipeline.js'
 import {
   planRoutes,
+  astarPath,
   escapeZoneMask,
   escapeLanes,
   Grid,
@@ -283,4 +284,35 @@ test('T2 加权 A*（hWeight 1.5）与 dense-first 网序：细间距排仍全�
     assert.equal(res.unrouted.length, 0, `应全部布通：${JSON.stringify(res.unrouted)}`)
     assert.equal(res.stats.routedEdges, 16)
   }
+})
+
+test('PWRDC U1_SS：颈部区邻线 halo 的格量化误杀由精确几何复核放行（2.5mil 格、走线净空 8、焊盘净空 6）', () => {
+  // 复现 ext_pwrdc_6l U1：0.5mm QFN 的 U1_RT 走线（w7，中心距 U1_SS 焊盘中心 15.55mil）与 U1_SS 焊盘
+  // 真实铜距 6.55 ≥ 6，但 8mil 布线余量 + 2.5mil 格量化把 U1_SS 终端邻格判死，原先 A* exp 0。
+  const g = new Grid({ minX: 0, maxX: 500, minY: 0, maxY: 250 }, 2.5, 12, 8, true, 0)
+  const net = 'U1_SS'
+  g.markPad({ x: 200, y: 121.8, w: 11, h: 33.5, rot: 90, layer: 1 }, 6, net)
+  g.markPad({ x: 400, y: 121.8, w: 11, h: 33.5, rot: 90, layer: 1 }, 6, net)
+  g.markSegment({ x1: 150, y1: 106.25, x2: 250, y2: 106.25, widthMil: 7 }, 'U1_RT')
+  const exactSpotOk = (layer, x, y, half) => {
+    for (const [qx, qy] of [[x, y], [x + half, y], [x - half, y], [x, y + half], [x, y - half]]) {
+      if (!g.exactPointClear(qx, qy, net)) return false
+    }
+    return true
+  }
+  const opts = {
+    clearance: 8, widthForLayer: () => 10,
+    neck: [{ x: 200, y: 121.8, w: 7, r: 32.25 }],
+    terminalVia: false, astarWeight: 1.5,
+    exactSpotOk,
+    exactNeckSeg: true,
+    terminalExactOk: (layer, x, y) => exactSpotOk(layer, x, y, 3.5),
+  }
+  const grids = new Map([[1, g]])
+  assert.equal(astarPath({ x: 200, y: 121.8 }, { x: 400, y: 121.8 }, net, grids, [1], 2.5, 10, { ...opts, exactSpotOk: undefined, terminalExactOk: undefined }), null, '不开精确复核时该格量化确实会封死')
+  assert.equal(astarPath({ x: 200, y: 121.8 }, { x: 400, y: 121.8 }, net, grids, [1], 2.5, 10, { ...opts, exactNeckSeg: false }), null, 'exactNeckSeg 未开时整宽复核仍会拒绝精确-only 颈部段')
+  const p = astarPath({ x: 200, y: 121.8 }, { x: 400, y: 121.8 }, net, grids, [1], 2.5, 10, opts)
+  assert.ok(p && p.segments.length, '开精确复核后应布通')
+  assert.ok(p.segments.some((s) => s.neck === true && s.widthMil === 7), '出焊盘颈部应为 7mil neck 段')
+  assert.ok(p.segments.some((s) => s.neck !== true && s.widthMil === 10), '离开颈部后恢复 10mil')
 })

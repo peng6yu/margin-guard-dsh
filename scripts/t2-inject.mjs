@@ -73,8 +73,10 @@ function materialize(caseDef) {
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(join(dir, 'board'), { recursive: true })
   cpSync(join(wsDir, 'board/spec'), join(dir, 'board/spec'), { recursive: true })
-  for (const rel of ['board/project/s4-report.json', 'board/route/s5-report.json', 'board/route/routes.json']) {
-    if (existsSync(join(wsDir, rel))) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); cpSync(join(wsDir, rel), join(dir, rel)) }
+  // 2026-12-30：整目录拷贝 board/project 与 board/route——G5.pour 要读 board/project/Board/pcb/*.epcb2 的
+  // POUR/POURED 落盘证据（G5 对 ctx.ws 做磁盘复核），只拷三份报告会让基线 G5 变 undetermined。
+  for (const rel of ['board/project', 'board/route']) {
+    if (existsSync(join(wsDir, rel))) cpSync(join(wsDir, rel), join(dir, rel), { recursive: true })
   }
   chmodTree(dir)
   const variant = structuredClone(clean)
@@ -104,8 +106,8 @@ if (d7.injection_cases.some((c) => c.baseline !== false)) {
   rmSync(tmp, { recursive: true, force: true })
   mkdirSync(join(tmp, 'board'), { recursive: true })
   cpSync(join(wsDir, 'board/spec'), join(tmp, 'board/spec'), { recursive: true })
-  for (const rel of ['board/project/s4-report.json', 'board/route/s5-report.json', 'board/route/routes.json']) {
-    if (existsSync(join(wsDir, rel))) { mkdirSync(dirname(join(tmp, rel)), { recursive: true }); cpSync(join(wsDir, rel), join(tmp, rel)) }
+  for (const rel of ['board/project', 'board/route']) {
+    if (existsSync(join(wsDir, rel))) cpSync(join(wsDir, rel), join(tmp, rel), { recursive: true })
   }
   chmodTree(tmp)
   const rep = await runGates(tmp, { write: false })

@@ -209,3 +209,19 @@ test('G2.F: 缺 ESR 按 0 计并在 detail 注明；esr_missing 列出位号', a
   assert.ok(Math.abs(gv.measured.esr_bank_ohm - 0.01) < 1e-6)
   assert.match(gv.detail, /C92 缺 ESR/)
 })
+
+test('G2.F: inductor 接受 {desig} 对象与 {inductance_uh}（validator 口径），数值同字符串位号', async () => {
+  const { rep: a } = await run((s) => addBuck(s, { inductor: { desig: 'L99' } }))
+  const ia = findItem(a, 'G2.F.1V2.ripple_v')
+  assert.equal(ia.verdict, 'pass', ia.detail)
+  assert.ok(Math.abs(ia.measured.inductance_uh - 10) < 1e-9)
+  assert.equal(ia.measured.inductor, 'L99')
+  const { rep: b } = await run((s) => {
+    addBuck(s, { inductor: { inductance_uh: 10 } })
+    s.parts = s.parts.filter((p) => p.desig !== 'L99')
+  })
+  const ib = findItem(b, 'G2.F.1V2.ripple_v')
+  assert.equal(ib.verdict, 'pass', ib.detail)
+  assert.ok(Math.abs(ib.measured.inductance_uh - 10) < 1e-9)
+  assert.ok(Math.abs(ib.measured.delta_il_a - ia.measured.delta_il_a) < 1e-9)
+})

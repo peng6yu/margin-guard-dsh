@@ -12,6 +12,22 @@ const IPC_K_EXTERNAL = 0.048
 const IPC_K_INTERNAL = 0.024
 const OZ_TO_MIL = 1.378
 const MIL_PER_MM = 39.3701
+const MM_PER_BOARD_UNIT = { mil: 0.0254, mm: 1, cm: 10, in: 25.4, inch: 25.4 }
+
+// 板框尺寸（mil）：spec.pcb.board 的 unit 支持 mil/mm/cm/in（与 G4 板面积同口径）。
+function boardSizeMilOf(spec) {
+  const b = spec?.pcb?.board
+  if (!isObj(b)) return null
+  const w = Number(b.width)
+  const h = Number(b.height)
+  if (!(w > 0) || !(h > 0)) return null
+  const unit = String(b.unit || 'mil').trim().toLowerCase()
+  const mm = MM_PER_BOARD_UNIT[unit]
+  if (!mm) return null
+  // mil 是原样单位，不做换算（避免 39.3701 的舍入误差回到 2940.0016）。
+  if (unit === 'mil') return { width: w, height: h }
+  return { width: w * mm * MIL_PER_MM, height: h * mm * MIL_PER_MM }
+}
 
 // 外层铺铜证据（2026-12-28）：直接读 board/project/Board/pcb/*.epcb2 里的 POUR/POURED 记录，
 // 不只看 S5 报告的自述字段。POUR 是覆铜边框，POURED["<pourId>"] 的 pourFill 是实际填充。
@@ -155,6 +171,15 @@ function powerNetsOf(spec) {
       out.set(net, { rail: name })
     }
   }
+  // power_integrity.nets 显式点名的网就是功率网（如 12V_OUT 不是轨名，但有 5A 电流预算）。
+  const pi = powerIntegrityOf(spec)
+  if (pi) {
+    for (const n of pi.nets) {
+      if (n && typeof n.net === 'string' && n.net && !/gnd/i.test(n.net)) {
+        if (!out.has(n.net)) out.set(n.net, { rail: null })
+      }
+    }
+  }
   const partMap = new Map((Array.isArray(spec.parts) ? spec.parts : []).filter(isObj).map((p) => [p.desig, p]))
   for (const net of Array.isArray(spec.nets) ? spec.nets : []) {
     if (!isObj(net) || !net.name || /gnd/i.test(net.name)) continue
@@ -233,10 +258,12 @@ export function ipcRequiredWidthMil(currentA, dT, thicknessMil, external) {
 export function netMinTraceWidthsMil(spec) {
   const out = {}
   const th = thermalConfig(spec, {})
+  const sc = stackupClassOz(spec)
+  const thicknessMil = (sc && sc.innerOz > 0 ? sc.innerOz : th.copperOz) * OZ_TO_MIL
   for (const [net, hint] of powerNetsOf(spec)) {
     const cur = currentForNet(net, spec, hint.rail)
     if (!cur || !(cur.a > 0)) continue
-    const w = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, false)
+    const w = ipcRequiredWidthMil(cur.a, th.dT, thicknessMil, false)
     if (Number.isFinite(w) && w > 0) out[net] = Math.ceil(w * 2) / 2
   }
   return out
@@ -248,11 +275,61 @@ export function netMinTraceWidthsMil(spec) {
 export function netMinTraceWidthsExternalMil(spec) {
   const out = {}
   const th = thermalConfig(spec, {})
+  const sc = stackupClassOz(spec)
+  const thicknessMil = (sc && sc.outerOz > 0 ? sc.outerOz : th.copperOz) * OZ_TO_MIL
   for (const [net, hint] of powerNetsOf(spec)) {
     const cur = currentForNet(net, spec, hint.rail)
     if (!cur || !(cur.a > 0)) continue
-    const w = ipcRequiredWidthMil(cur.a, th.dT, th.thicknessMil, true)
+    const w = ipcRequiredWidthMil(cur.a, th.dT, thicknessMil, true)
     if (Number.isFinite(w) && w > 0) out[net] = Math.ceil(w * 2) / 2
+  }
+  return out
+}
+/** 叠层下内层信号最小铜厚 / 外层最小铜厚（oz）；未声明叠层或某层缺 copper_oz → null（回退全局铜厚）。 */
+export function stackupClassOz(spec) {
+  const st = isObj(spec?.pcb?.stackup) ? spec.pcb.stackup : null
+  if (!st || !Array.isArray(st.layers) || !st.layers.length) return null
+  const ids = copperLayerIdsOf(spec)
+  const outerIds = [ids[0], ids[ids.length - 1]]
+  const innerIds = ids.slice(1, -1)
+  const ozOf = (arr) => {
+    if (!arr.length) return null
+    let min = Infinity
+    for (const id of arr) {
+      const rec = stackupCopperOz(spec, id)
+      if (!rec || !(rec.oz > 0)) return null
+      if (rec.oz < min) min = rec.oz
+    }
+    return Number.isFinite(min) ? min : null
+  }
+  return { outerOz: ozOf(outerIds), innerOz: ozOf(innerIds) }
+}
+/**
+ * 高电流网避免换层（2026-12-30 W7 ext_pwrdc）：按 G5.via_current 同口径算单颗标准过孔
+ * （12mil 孔、25µm 镀铜、降额 0.6）的载流能力（≈0.544A）；网电流超过它的进 power_integrity
+ * 的网交给布线器优先同层走通（否则可能只剩 1–2 个过孔 → G5.via_current fail）。
+ * 返回 [{ net, current_a, per_via_allowed_a, vias_needed }]；未声明 → []。
+ */
+export function viaLimitedNets(spec) {
+  const pi = isObj(spec?.pcb?.power_integrity) ? spec.pcb.power_integrity : null
+  if (!pi || !Array.isArray(pi.nets) || !pi.nets.length) return []
+  const th = thermalConfig(spec, {})
+  const stackup = isObj(spec?.pcb?.stackup) ? spec.pcb.stackup : null
+  const platingUm = Number(stackup?.via_plating_um) > 0 ? Number(stackup.via_plating_um) : 25
+  const platingMil = platingUm / 25.4
+  const deratingRaw = Number(pi.via_derating)
+  const derating = deratingRaw > 0 && deratingRaw <= 1 ? deratingRaw : 0.6
+  const perVia = IPC_K_INTERNAL * Math.pow(th.dT, 0.44) * Math.pow(Math.PI * 12 * platingMil, 0.725)
+  const allowed = derating * perVia
+  const out = []
+  for (const cfg of pi.nets) {
+    if (!isObj(cfg) || !cfg.net) continue
+    const net = String(cfg.net).trim()
+    if (!net) continue
+    const hint = powerNetsOf(spec).get(net)
+    const cur = currentForNet(net, spec, hint ? hint.rail : null)
+    if (!cur || !(cur.a > 0) || cur.a <= allowed + 1e-9) continue
+    out.push({ net, current_a: cur.a, source: cur.source, per_via_allowed_a: allowed, vias_needed: Math.ceil(cur.a / allowed) })
   }
   return out
 }
@@ -299,6 +376,33 @@ function spacingNetsOf(spec) {
     const v = railVoltage(rail)
     if (v !== null && Number.isFinite(v)) volts.set(net, Math.abs(v))
     if (rail.spacing_class3 === true || rail.class3 === true) class3.add(net)
+  }
+  // 2026-12-30：power_tree.net_voltages 声明的信号网/中间节点电压也要用起来。
+  // 以前只看 rails，结果 U1_FB/U1_COMP 这类已声明 0.8V/2V 的网被当成 48V 最坏情况，
+  // 误判出上百对 0.6mm 间距违例（ext_pwrdc_6l 实测 145 对）。
+  const nv = isObj(spec?.power_tree?.net_voltages) ? spec.power_tree.net_voltages : null
+  if (nv) {
+    for (const [net, raw] of Object.entries(nv)) {
+      if (volts.has(net)) continue
+      let v = null
+      if (isObj(raw)) {
+        v = raw.value !== undefined ? raw.value : raw.v
+      } else {
+        v = raw
+      }
+      if (typeof v === 'string') {
+        const m = v.match(/-?\d+(?:\.\d+)?/)
+        v = m ? Number(m[0]) : null
+      }
+      v = Number(v)
+      if (Number.isFinite(v)) volts.set(net, Math.abs(v))
+    }
+  }
+  // 2026-12-30：没有 GND rail 时地网不在 volts 里，会被当成「未知电压」按整板电压范围算最坏间距
+  // （ext_pwrdc_6l 里 U1_FB(0.8V) 对 GND 被算成 ΔV=49.2V → 0.6mm）。地网一律 0V（与 g2.isGndNet 同口径）。
+  const netNames = Array.isArray(spec?.nets) ? spec.nets.map((n) => (isObj(n) ? n.name : n)).filter((n) => typeof n === 'string' && n) : []
+  for (const n of netNames) {
+    if (!volts.has(n) && /gnd|ground|vss/i.test(n)) volts.set(n, 0)
   }
   return { volts, class3 }
 }
@@ -528,6 +632,43 @@ function cgSolve(adj, n, b, maxIter = 4000) {
   return x
 }
 
+// 线段到轴对齐矩形（焊盘铜皮）的最短距离（mil）；相交为 0。
+function distPointRectMil(px, py, cx, cy, hw, hh) {
+  const dx = Math.max(Math.abs(px - cx) - hw, 0)
+  const dy = Math.max(Math.abs(py - cy) - hh, 0)
+  return Math.hypot(dx, dy)
+}
+function distPointSegMil(px, py, s) {
+  const dx = s.x2 - s.x1; const dy = s.y2 - s.y1
+  const L2 = dx * dx + dy * dy
+  if (!(L2 > 0)) return Math.hypot(px - s.x1, py - s.y1)
+  const t = Math.max(0, Math.min(1, ((px - s.x1) * dx + (py - s.y1) * dy) / L2))
+  return Math.hypot(px - (s.x1 + t * dx), py - (s.y1 + t * dy))
+}
+function segIntersectsRectMil(s, cx, cy, hw, hh) {
+  // Liang-Barsky 线段-AABB 裁剪
+  let t0 = 0; let t1 = 1
+  const dx = s.x2 - s.x1; const dy = s.y2 - s.y1
+  const axes = [[s.x1, dx, cx - hw, cx + hw], [s.y1, dy, cy - hh, cy + hh]]
+  for (const [o, d, lo, hi] of axes) {
+    if (Math.abs(d) < 1e-12) { if (o < lo || o > hi) return false; continue }
+    let ta = (lo - o) / d; let tb = (hi - o) / d
+    if (ta > tb) { const tmp = ta; ta = tb; tb = tmp }
+    if (ta > t0) t0 = ta
+    if (tb < t1) t1 = tb
+    if (t0 > t1) return false
+  }
+  return true
+}
+function distSegRectMil(s, cx, cy, hw, hh) {
+  if (segIntersectsRectMil(s, cx, cy, hw, hh)) return 0
+  let d = Math.min(distPointRectMil(s.x1, s.y1, cx, cy, hw, hh), distPointRectMil(s.x2, s.y2, cx, cy, hw, hh))
+  for (const [x, y] of [[cx - hw, cy - hh], [cx + hw, cy - hh], [cx + hw, cy + hh], [cx - hw, cy + hh]]) {
+    d = Math.min(d, distPointSegMil(x, y, s))
+  }
+  return d
+}
+
 /**
  * 对 net 建电阻网络（焊盘中心 / 走线段 / 过孔贯通），按 Laplacian 解每个负载焊盘对源焊盘的有效电阻。
  * 返回 {error, ...} 或缺字段时给出可读原因；成功返回 {ok, rEffBySink:[{desig,pin,r_eff_ohm}], nodes, segments, vias, edges}
@@ -548,6 +689,22 @@ export function solveNetResistance({ netPads, segs, vias, sourceDesig, layerIds,
     const x = Number(p.x); const y = Number(p.y)
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue
     const layer = Number(p.layer)
+    const pw = Number(p.w) > 0 ? Number(p.w) : 0
+    const ph = Number(p.h) > 0 ? Number(p.h) : 0
+    const rot = ((Number(p.rot ?? 0) % 360) + 360) % 360
+    let fw = pw; let fh = ph
+    if (pw > 0 && ph > 0) {
+      if (rot % 90 === 0) {
+        const swap = rot === 90 || rot === 270
+        fw = swap ? ph : pw
+        fh = swap ? pw : ph
+      } else {
+        const rad = (rot * Math.PI) / 180
+        const c = Math.abs(Math.cos(rad)); const s = Math.abs(Math.sin(rad))
+        fw = pw * c + ph * s
+        fh = pw * s + ph * c
+      }
+    }
     let node
     if (layer === 12 || !Number.isFinite(layer) || layer === 0) {
       node = getNode('h|' + pt(x, y))
@@ -555,8 +712,17 @@ export function solveNetResistance({ netPads, segs, vias, sourceDesig, layerIds,
     } else {
       node = getNode('p|' + pt(x, y) + '|' + layer)
     }
-    padNodes.push({ node, desig: String(p.desig ?? ''), pin: String(p.pin ?? ''), x, y, layer })
+    padNodes.push({
+      node, desig: String(p.desig ?? ''), pin: String(p.pin ?? ''), x, y, layer,
+      w: pw, h: ph, fw, fh,
+    })
   }
+  // 2026-12-30 几何图修正：以前只在「完全相同的段端点」之间连边，
+  // 焊盘中心落在走线中段（C9.1 在 1778.8,1607.5→1778.8,2092.7 上）、T 接、同层交叉都不连通，
+  // 48V_IN 有 9 个焊盘被判未连通、压降只覆盖局部（ext_pwrdc_6l v2 实测）。
+  // 现在把每条走线在所有焊盘中心 / 过孔 / 其它段端点 / 同层交点处切分，再按子段长度建电阻边。
+  const EPS_ON = 0.05
+  const rawSegs = []
   let segCount = 0
   for (const s of segs) {
     const x1 = Number(s.x1); const y1 = Number(s.y1); const x2 = Number(s.x2); const y2 = Number(s.y2)
@@ -568,8 +734,136 @@ export function solveNetResistance({ netPads, segs, vias, sourceDesig, layerIds,
     const lenMil = Math.hypot(x2 - x1, y2 - y1)
     if (lenMil <= 1e-9) continue
     const R = (rho * lenMil * MIL_TO_M) / (w * MIL_TO_M * t)
-    addEdge(getNode('p|' + pt(x1, y1) + '|' + layer), getNode('p|' + pt(x2, y2) + '|' + layer), R)
+    rawSegs.push({ x1, y1, x2, y2, layer, lenMil, R, w })
     segCount += 1
+  }
+  const viasPrepared = []
+  for (const v of vias) {
+    const x = Number(v.x); const y = Number(v.y)
+    const holeMil = Number(v.holeMil)
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+    if (!(holeMil > 0)) return { error: 'VIA_HOLE_MISSING', x, y }
+    viasPrepared.push({ x, y, holeMil })
+  }
+  // 转折点集合（点落在某条线段上即切成子段）
+  const cuts = new Map() // layer -> [{x,y}]
+  const pushCut = (layer, x, y) => {
+    if (!cuts.has(layer)) cuts.set(layer, [])
+    cuts.get(layer).push({ x, y })
+  }
+  for (const p of padNodes) {
+    if (p.layer === 12 || !Number.isFinite(p.layer) || p.layer === 0) for (const L of layerIds) pushCut(L, p.x, p.y)
+    else pushCut(p.layer, p.x, p.y)
+  }
+  for (const v of viasPrepared) for (const L of layerIds) pushCut(L, v.x, v.y)
+  // 2027-01-02：焊盘铜皮与走线铜皮几何搭接——THT 焊盘（layer 12）在 padNodes 里已通过 hub 0Ω 边
+  // 连到各层，但若走线中心线不穿过焊盘中心（大焊盘只靠宽线侧边搭接，如 ext_pwrdc TP1.1），
+  // 旧救援会因节点已 incident 而跳过整段，导致该焊盘被判未连通。这里统一按几何：焊盘矩形与同层
+  // 走线铜皮（中心线 ± 线宽/2）相交时，在中心线上取离焊盘中心最近点作为切点，再 0Ω 接到焊盘节点。
+  const padContacts = []
+  for (const p of padNodes) {
+    const layers = p.layer === 12 || !Number.isFinite(p.layer) || p.layer === 0 ? layerIds : [p.layer]
+    const hwP = Math.max(p.fw / 2, 0); const hhP = Math.max(p.fh / 2, 0)
+    for (const L of layers) {
+      for (const s of rawSegs) {
+        if (s.layer !== L) continue
+        if (distSegRectMil(s, p.x, p.y, hwP, hhP) > s.w / 2 + EPS_ON) continue
+        const dx = s.x2 - s.x1; const dy = s.y2 - s.y1
+        const L2 = dx * dx + dy * dy
+        if (!(L2 > 0)) continue
+        let t = ((p.x - s.x1) * dx + (p.y - s.y1) * dy) / L2
+        t = Math.max(0, Math.min(1, t))
+        const qx = s.x1 + t * dx; const qy = s.y1 + t * dy
+        padContacts.push({ p, layer: L, x: qx, y: qy })
+        pushCut(L, qx, qy)
+      }
+    }
+  }
+  const byLayer = new Map()
+  for (const s of rawSegs) {
+    if (!byLayer.has(s.layer)) byLayer.set(s.layer, [])
+    byLayer.get(s.layer).push(s)
+    pushCut(s.layer, s.x1, s.y1)
+    pushCut(s.layer, s.x2, s.y2)
+  }
+  // 同层线段交点
+  const cross = (ax, ay, bx, by) => ax * by - ay * bx
+  for (const [layer, list] of byLayer) {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i]
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j]
+        // 快速 bbox 排斥
+        if (Math.max(a.x1, a.x2) + EPS_ON < Math.min(b.x1, b.x2) || Math.max(b.x1, b.x2) + EPS_ON < Math.min(a.x1, a.x2)) continue
+        if (Math.max(a.y1, a.y2) + EPS_ON < Math.min(b.y1, b.y2) || Math.max(b.y1, b.y2) + EPS_ON < Math.min(a.y1, a.y2)) continue
+        const dx1 = a.x2 - a.x1; const dy1 = a.y2 - a.y1
+        const dx2 = b.x2 - b.x1; const dy2 = b.y2 - b.y1
+        const den = cross(dx1, dy1, dx2, dy2)
+        if (Math.abs(den) < 1e-9) continue // 平行/共线：端点已在 cuts 里
+        const t = cross(b.x1 - a.x1, b.y1 - a.y1, dx2, dy2) / den
+        const u = cross(b.x1 - a.x1, b.y1 - a.y1, dx1, dy1) / den
+        if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) continue
+        pushCut(layer, a.x1 + t * dx1, a.y1 + t * dy1)
+      }
+    }
+  }
+  const layerPts = new Map() // layer -> Map(nodeId -> {x,y})
+  const notePt = (layer, id, x, y) => {
+    if (!layerPts.has(layer)) layerPts.set(layer, new Map())
+    layerPts.get(layer).set(id, { x, y })
+  }
+  for (const s of rawSegs) {
+    const dx = s.x2 - s.x1; const dy = s.y2 - s.y1
+    const L2 = dx * dx + dy * dy
+    const list = (cuts.get(s.layer) || []).map((c) => {
+      const t = ((c.x - s.x1) * dx + (c.y - s.y1) * dy) / L2
+      return { t, x: c.x, y: c.y }
+    }).filter((c) => c.t >= -1e-6 && c.t <= 1 + 1e-6)
+    list.push({ t: 0, x: s.x1, y: s.y1 }, { t: 1, x: s.x2, y: s.y2 })
+    // 沿走线按 t 排序去重后切子段
+    list.sort((p, q) => p.t - q.t)
+    const uniq = []
+    for (const c of list) {
+      const tt = Math.max(0, Math.min(1, c.t))
+      if (!uniq.length || Math.abs(tt - uniq[uniq.length - 1].t) > 1e-9) uniq.push({ t: tt, x: s.x1 + tt * dx, y: s.y1 + tt * dy })
+    }
+    for (let k = 0; k + 1 < uniq.length; k++) {
+      const a = uniq[k]; const b = uniq[k + 1]
+      const dt = b.t - a.t
+      if (dt <= 1e-12) continue
+      const na = getNode('p|' + pt(a.x, a.y) + '|' + s.layer)
+      const nb = getNode('p|' + pt(b.x, b.y) + '|' + s.layer)
+      notePt(s.layer, na, a.x, a.y); notePt(s.layer, nb, b.x, b.y)
+      addEdge(na, nb, s.R * dt)
+    }
+  }
+  // 焊盘铜皮接触点 0Ω 接到焊盘中心节点（铜皮等电位）。
+  for (const c of padContacts) {
+    const pn = getNode('p|' + pt(c.p.x, c.p.y) + '|' + c.layer)
+    const qn = getNode('p|' + pt(c.x, c.y) + '|' + c.layer)
+    addEdge(pn, qn, 0)
+  }
+  // 焊盘铜皮连通：焊盘中心节点若没有落在任何子段上，就把它接到焊盘矩形内最近的分割点（0Ω，铜皮等电位）
+  const incident = new Set()
+  for (const e of edges) { incident.add(e.a); incident.add(e.b) }
+  for (const p of padNodes) {
+    const layers = p.layer === 12 || !Number.isFinite(p.layer) || p.layer === 0 ? layerIds : [p.layer]
+    for (const L of layers) {
+      const pn = getNode('p|' + pt(p.x, p.y) + '|' + L)
+      if (incident.has(pn)) continue
+      const cand = layerPts.get(L)
+      if (!cand) continue
+      let best = null; let bestD = Infinity
+      const hw = p.fw > 0 ? p.fw / 2 + EPS_ON : EPS_ON
+      const hh = p.fh > 0 ? p.fh / 2 + EPS_ON : EPS_ON
+      for (const [id, q] of cand) {
+        if (id === pn) continue
+        if (Math.abs(q.x - p.x) > hw || Math.abs(q.y - p.y) > hh) continue
+        const d = Math.hypot(q.x - p.x, q.y - p.y)
+        if (d < bestD) { bestD = d; best = id }
+      }
+      if (best !== null) { addEdge(pn, best, 0); incident.add(pn); incident.add(best) }
+    }
   }
   let viaCount = 0
   for (const v of vias) {
@@ -1171,9 +1465,9 @@ export function runG5(ctx) {
     if (planeDef) {
       const planPlanes = Array.isArray(routes.planes) ? routes.planes : []
       const planeRec = planPlanes.find((p) => p && String(p.net) === net)
-      const board = spec?.pcb?.board || {}
-      const bw = Number(board.width)
-      const bh = Number(board.height)
+      const boardMil = boardSizeMilOf(spec)
+      const bw = boardMil ? boardMil.width : NaN
+      const bh = boardMil ? boardMil.height : NaN
       if (!planeRec || !Number.isFinite(bw) || !Number.isFinite(bh) || bw <= 0 || bh <= 0) {
         items.push(item(itemId, checkText, 'undetermined',
           net + ' 为平面网，但 routes.json 无 planes 记录或 spec.pcb.board 缺板框尺寸，无法核对平面载流',
